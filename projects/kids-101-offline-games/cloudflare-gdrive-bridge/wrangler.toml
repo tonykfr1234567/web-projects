@@ -1,0 +1,9 @@
+name = "kids-100-games-gdrive"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# 已自動填入你的 Google Drive「遊戲/歡樂百款遊戲島 離線」資料夾 ID
+GDRIVE_FOLDER_ID = "YOUR_GDRIVE_FOLDER_ID"
+# 請填入你的 Google Drive API v3 Key（或在 Cloudflare 後台設定為加密變數）
+GDRIVE_API_KEY = ""

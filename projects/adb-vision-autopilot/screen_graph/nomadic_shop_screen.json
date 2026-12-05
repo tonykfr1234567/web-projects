@@ -1,0 +1,415 @@
+{
+  "schema_version": 1,
+  "screen_id": "nomadic_shop_screen",
+  "name": "底部商店「游蕩商人」分頁（普通資源採購＋免費刷新）",
+  "feature_path": "templates/720x1280/anchor_nomadic_merchant_tab.png",
+  "roi": [
+    0,
+    1188,
+    215,
+    92
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 304,
+      "fail_count": 8,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T03:44:30",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 304,
+          "fail_count": 8
+        }
+      }
+    },
+    {
+      "target_spec": "back",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 7,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T02:43:11",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 7,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:137,943",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-24T20:21:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:139,943",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T12:20:05",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:140,942",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 0,
+      "fail_count": 1,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-27T12:26:31",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 0,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:140,943",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 16,
+      "fail_count": 22,
+      "consecutive_failures": 2,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:27:21",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 16,
+          "fail_count": 22
+        }
+      }
+    },
+    {
+      "target_spec": "xy:145,943",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:05:02",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:148,943",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-25T17:31:55",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:300,1240",
+      "to_screen": "mystery_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 178,
+      "fail_count": 22,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:59:01",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 178,
+          "fail_count": 22
+        }
+      }
+    },
+    {
+      "target_spec": "xy:359,943",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T00:07:13",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,943",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:05:03",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,944",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 0,
+      "fail_count": 1,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-28T00:21:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 0,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:361,943",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 13,
+      "fail_count": 18,
+      "consecutive_failures": 2,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:33:36",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 13,
+          "fail_count": 18
+        }
+      }
+    },
+    {
+      "target_spec": "xy:361,944",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T01:53:41",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:363,943",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-26T10:09:55",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:48,44",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 65,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T10:11:03",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 65,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:580,942",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 0,
+      "fail_count": 1,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-28T01:12:28",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 0,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:581,654",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 13,
+      "fail_count": 15,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:27:19",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 13,
+          "fail_count": 15
+        }
+      }
+    },
+    {
+      "target_spec": "xy:581,655",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 11,
+      "fail_count": 10,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:33:34",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 11,
+          "fail_count": 10
+        }
+      }
+    },
+    {
+      "target_spec": "xy:581,943",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 23,
+      "fail_count": 11,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T01:27:29",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 23,
+          "fail_count": 11
+        }
+      }
+    },
+    {
+      "target_spec": "xy:582,654",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:05:02",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:583,654",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-26T10:09:49",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:583,943",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-25T17:31:56",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:587,653",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T12:26:30",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:596,263",
+      "to_screen": "nomadic_shop_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 33,
+      "fail_count": 5,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:05:02",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 33,
+          "fail_count": 5
+        }
+      }
+    }
+  ]
+}

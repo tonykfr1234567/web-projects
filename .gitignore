@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.local.yaml
+*.db
+*.sqlite*
+*.pem
+*.key
+*.log
+.telemetry_export_key
+.DS_Store
+Thumbs.db

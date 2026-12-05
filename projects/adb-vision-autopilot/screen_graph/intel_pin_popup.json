@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "screen_id": "intel_pin_popup",
+  "name": "情報地圖單一情報點彈窗（含藍色「前往查看」按鈕）",
+  "feature_path": "templates/720x1280/btn_intel_go_view.png",
+  "roi": [
+    180,
+    855,
+    360,
+    155
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "intel_map_screen",
+      "intent": "world_intel",
+      "success_count": 22,
+      "fail_count": 16,
+      "consecutive_failures": 3,
+      "expired": true,
+      "last_used_at": "2026-11-27T18:58:14",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 22,
+          "fail_count": 16
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:btn_intel_go_view",
+      "to_screen": "beast_attack_popup",
+      "intent": "world_intel",
+      "success_count": 181,
+      "fail_count": 63,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:26:58",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 181,
+          "fail_count": 63
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,140",
+      "to_screen": "intel_map_screen",
+      "intent": "world_intel",
+      "success_count": 3,
+      "fail_count": 21,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T01:46:18",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 21
+        }
+      }
+    }
+  ]
+}

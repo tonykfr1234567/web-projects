@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "screen_id": "research_tree_screen",
+  "name": "科研所「科技研究」發展／經濟／戰鬥樹狀圖畫面",
+  "feature_path": "templates/720x1280/anchor_research_tree_header.png",
+  "roi": [
+    75,
+    0,
+    200,
+    76
+  ],
+  "learned_source": "template",
+  "actions": []
+}

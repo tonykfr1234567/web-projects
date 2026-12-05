@@ -1,0 +1,458 @@
+/* ==========================================================================
+   歡樂百款兒童遊戲島 v3.3 — 跨裝置同步人流數＆家長數據觀測面板 (telemetry.css)
+   護眼字級規範：所有可見文字一律 ≥ 14px，內文與按鈕 ≥ 15px
+   ========================================================================== */
+
+.traffic-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2px solid #f59e0b;
+  color: #92400e;
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.traffic-pill b {
+  color: #b45309;
+  font-size: 15px;
+}
+
+.traffic-sub {
+  font-size: 14px;
+  font-weight: 800;
+  color: #78350f;
+  padding-left: 6px;
+  border-left: 2px solid rgba(217, 119, 6, 0.35);
+}
+
+.tm-dialog {
+  max-width: 960px;
+  width: min(960px, 95vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.tm-pin-dialog {
+  max-width: 460px;
+  width: min(460px, 94vw);
+  text-align: center;
+}
+
+.tm-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.tm-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.tm-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.tm-note {
+  margin: 4px 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #475569;
+  text-align: left;
+}
+
+.tm-pin-dialog .tm-note {
+  text-align: center;
+}
+
+.tm-note code {
+  font-size: 14px;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.tm-pin-display {
+  font-size: 28px;
+  letter-spacing: 6px;
+  font-weight: 900;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 2.5px solid #bfdbfe;
+  border-radius: 18px;
+  padding: 12px 16px;
+  margin: 10px 0 6px;
+}
+
+.tm-pin-msg {
+  min-height: 24px;
+  margin: 4px 0 10px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #dc2626;
+}
+
+.tm-pin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.tm-pin-key {
+  min-height: 54px;
+  border-radius: 16px;
+  border: 2.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #cbd5e1;
+  transition: transform 0.1s ease;
+}
+
+.tm-pin-key:active {
+  transform: translateY(2px);
+}
+
+.tm-pin-clear {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+  font-size: 17px;
+}
+
+.tm-pin-ok {
+  background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+  border-color: #059669;
+  color: #ffffff;
+  font-size: 17px;
+  box-shadow: 0 3px 0 #047857;
+}
+
+.tm-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.tm-kpi {
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.tm-kpi-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: #475569;
+}
+
+.tm-kpi-val {
+  font-size: 22px;
+  font-weight: 900;
+  color: #0f172a;
+  margin-top: 2px;
+}
+
+.tm-roster-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: #f0f9ff;
+  border: 2px solid #bae6fd;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.tm-roster-label {
+  font-size: 15px;
+  font-weight: 900;
+  color: #0369a1;
+}
+
+.tm-roster-pill {
+  display: inline-flex;
+  align-items: center;
+  background: #ffffff;
+  border: 2px solid #7dd3fc;
+  color: #0c4a6e;
+  border-radius: 999px;
+  padding: 3px 11px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.tm-rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: #fffbeb;
+  border: 2px solid #fde68a;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #78350f;
+}
+
+.tm-input {
+  flex: 1 1 200px;
+  min-width: 160px;
+  min-height: 40px;
+  border-radius: 12px;
+  border: 2px solid #f59e0b;
+  padding: 6px 12px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.tm-devices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tm-device {
+  background: #ffffff;
+  border: 2.5px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 12px 14px;
+}
+
+.tm-device.is-online {
+  border-color: #34d399;
+  background: #f0fdf4;
+}
+
+.tm-device.is-me {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+.tm-device-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tm-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #94a3b8;
+  flex-shrink: 0;
+}
+
+.tm-device.is-online .tm-dot {
+  background: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
+}
+
+.tm-device-name {
+  font-size: 17px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.tm-device-state {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 800;
+  color: #047857;
+}
+
+.tm-device:not(.is-online) .tm-device-state {
+  color: #64748b;
+}
+
+.tm-tag {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 900;
+  background: #e0f2fe;
+  color: #0369a1;
+  border-radius: 999px;
+  padding: 2px 9px;
+  margin-left: 6px;
+}
+
+.tm-tag-me {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.tm-device-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #334155;
+  margin-bottom: 10px;
+}
+
+.tm-players {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tm-player {
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.tm-player.is-current {
+  border-color: #60a5fa;
+  background: #eff6ff;
+}
+
+.tm-player-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.tm-player-name {
+  font-size: 16px;
+  font-weight: 900;
+  color: #0f172a;
+  margin-right: 4px;
+}
+
+.tm-chip {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  color: #1e293b;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.tm-expand-btn {
+  margin-left: auto;
+  border: 2px solid #818cf8;
+  background: #eef2ff;
+  color: #3730a3;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.tm-sessions {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #475569;
+  word-break: break-word;
+}
+
+.tm-games {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 2px dashed #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tm-game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #334155;
+}
+
+.tm-game-name {
+  font-weight: 900;
+  color: #0f172a;
+  min-width: 180px;
+}
+
+.tm-game-time {
+  margin-left: auto;
+  color: #64748b;
+}
+
+.tm-empty {
+  text-align: center;
+  padding: 18px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #64748b;
+}
+
+@media (max-width: 820px) {
+  .tm-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .traffic-sub {
+    display: none;
+  }
+  .tm-expand-btn {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .tm-dialog {
+    padding: 14px;
+  }
+  .tm-title {
+    font-size: 19px;
+  }
+  .tm-kpi-val {
+    font-size: 19px;
+  }
+  .tm-device-state {
+    margin-left: 0;
+    width: 100%;
+  }
+  .tm-game-name {
+    min-width: 0;
+    width: 100%;
+  }
+  .tm-game-time {
+    margin-left: 0;
+  }
+}

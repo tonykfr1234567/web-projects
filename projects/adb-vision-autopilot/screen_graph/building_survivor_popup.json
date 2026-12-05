@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "screen_id": "building_survivor_popup",
+  "name": "建築「家具／幸存者」詳情彈窗（同時涵蓋預設家具選中態與幸存者選中態，誤觸秒返主城）",
+  "feature_path": "templates/720x1280/anchor_building_survivor_tabs.png",
+  "roi": [
+    10,
+    1145,
+    700,
+    130
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "building_survivor_popup",
+      "intent": "world_intel",
+      "success_count": 129,
+      "fail_count": 152,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T13:06:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 129,
+          "fail_count": 152
+        }
+      }
+    },
+    {
+      "target_spec": "back",
+      "to_screen": "main_city",
+      "intent": "snowfield_travel",
+      "success_count": 840,
+      "fail_count": 190,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T03:48:33",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 840,
+          "fail_count": 190
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,220",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 44,
+      "fail_count": 5,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T10:04:31",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 44,
+          "fail_count": 5
+        }
+      }
+    }
+  ]
+}

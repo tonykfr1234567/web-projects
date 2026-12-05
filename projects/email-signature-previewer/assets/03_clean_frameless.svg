@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="625" height="360" viewBox="0 0 625 360">
+  <rect width="625" height="360" fill="#FFFFFF"/>
+  <rect x="24" y="34" width="104" height="104" rx="52" fill="#0EA5E9"/>
+  <text x="76" y="97" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="36" font-weight="700" fill="#FFFFFF">AC</text>
+  <text x="154" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#0F172A">Alex Chen</text>
+  <text x="154" y="95" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#64748B">Principal Systems Engineer · Acme Wireless Inc. (Demo)</text>
+  <text x="154" y="123" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#334155">alex.chen@example.com · +1 (555) 010-2027 · example.com</text>
+  <rect x="18" y="196" width="589" height="140" rx="14" fill="#0C4A6E"/>
+  <text x="44" y="254" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">FRAMELESS CLEAN BANNER · 2027 EXPO</text>
+  <text x="44" y="286" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#BAE6FD">Lightweight Pure-White Top + Rounded Accent Footer (Demo)</text>
+</svg>

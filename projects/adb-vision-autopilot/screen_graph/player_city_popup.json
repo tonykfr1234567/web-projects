@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "screen_id": "player_city_popup",
+  "name": "其他玩家城池互動彈窗（含偵察／集結，自動按返回關閉）",
+  "feature_path": "templates/720x1280/anchor_player_city_scout.png",
+  "roi": [
+    260,
+    596,
+    240,
+    114
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "unknown",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T23:57:33",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    }
+  ]
+}

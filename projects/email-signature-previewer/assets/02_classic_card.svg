@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="625" height="360" viewBox="0 0 625 360">
+  <rect x="2" y="2" width="621" height="356" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <polygon points="18,176 168,176 146,198 18,198" fill="#1D4ED8"/>
+  <line x1="168" y1="187" x2="606" y2="187" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="28" y="34" width="112" height="112" rx="18" fill="#1E293B"/>
+  <circle cx="84" cy="90" r="32" fill="none" stroke="#60A5FA" stroke-width="7"/>
+  <text x="168" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#0F172A">Alex Chen</text>
+  <text x="168" y="95" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">Principal Systems Engineer · Acme Wireless Inc. (Demo)</text>
+  <text x="168" y="123" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#334155">alex.chen@example.com · +1 (555) 010-2027</text>
+  <text x="168" y="147" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#2563EB">100 Innovation Way, Demo Park · example.com</text>
+  <rect x="18" y="216" width="589" height="126" rx="12" fill="#172554"/>
+  <text x="44" y="268" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">ACME WIRELESS · 2027 ROADSHOW</text>
+  <text x="44" y="298" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#BFDBFE">Classic Card Layout — Demo Template</text>
+</svg>

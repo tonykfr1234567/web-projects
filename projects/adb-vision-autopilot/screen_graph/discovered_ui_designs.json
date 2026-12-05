@@ -1,0 +1,3042 @@
+{
+  "designs": {
+    "90876ad4f0bc": {
+      "id": "90876ad4f0bc",
+      "top_title": "120100",
+      "banner_title": "",
+      "first_seen": "2026-11-21 00:25:26",
+      "last_seen": "2026-11-21 00:25:26",
+      "seen_count": 1,
+      "task_hint": "snowfield_travel",
+      "buttons": []
+    },
+    "671233ed57c7": {
+      "id": "671233ed57c7",
+      "top_title": "··+",
+      "banner_title": "",
+      "first_seen": "2026-11-21 01:29:34",
+      "last_seen": "2026-11-21 01:29:34",
+      "seen_count": 1,
+      "task_hint": "snowfield_travel",
+      "buttons": []
+    },
+    "381d46f4eb24": {
+      "id": "381d46f4eb24",
+      "top_title": "雪域兵器联赛",
+      "banner_title": "赛事任务",
+      "first_seen": "2026-11-21 02:02:09",
+      "last_seen": "2026-11-21 02:02:09",
+      "seen_count": 1,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            146,
+            162
+          ],
+          "bbox": [
+            30,
+            136,
+            232,
+            52
+          ],
+          "text": "战果竞猜"
+        },
+        {
+          "xy": [
+            575,
+            162
+          ],
+          "bbox": [
+            458,
+            136,
+            234,
+            52
+          ],
+          "text": "荣耀殿堂"
+        },
+        {
+          "xy": [
+            248,
+            783
+          ],
+          "bbox": [
+            70,
+            738,
+            356,
+            90
+          ],
+          "text": "0020"
+        },
+        {
+          "xy": [
+            567,
+            785
+          ],
+          "bbox": [
+            488,
+            748,
+            158,
+            74
+          ],
+          "text": "前往"
+        },
+        {
+          "xy": [
+            248,
+            960
+          ],
+          "bbox": [
+            70,
+            916,
+            356,
+            88
+          ],
+          "text": "10万200"
+        },
+        {
+          "xy": [
+            567,
+            962
+          ],
+          "bbox": [
+            488,
+            926,
+            158,
+            72
+          ],
+          "text": "前往"
+        },
+        {
+          "xy": [
+            248,
+            1137
+          ],
+          "bbox": [
+            70,
+            1092,
+            356,
+            90
+          ],
+          "text": "200"
+        },
+        {
+          "xy": [
+            567,
+            1139
+          ],
+          "bbox": [
+            488,
+            1102,
+            158,
+            74
+          ],
+          "text": "前往"
+        }
+      ]
+    },
+    "322732599e22": {
+      "id": "322732599e22",
+      "top_title": "设置",
+      "banner_title": "游戏设置",
+      "first_seen": "2026-11-21 02:06:12",
+      "last_seen": "2026-11-27 12:22:20",
+      "seen_count": 6,
+      "task_hint": "snowfield_travel",
+      "buttons": []
+    },
+    "72a4a28827ae": {
+      "id": "72a4a28827ae",
+      "top_title": "",
+      "banner_title": "70级",
+      "first_seen": "2026-11-21 02:12:18",
+      "last_seen": "2026-11-24 14:07:26",
+      "seen_count": 2,
+      "task_hint": "red_dot_cleaner",
+      "buttons": []
+    },
+    "19be0b12b944": {
+      "id": "19be0b12b944",
+      "top_title": "105.万",
+      "banner_title": "",
+      "first_seen": "2026-11-21 02:33:56",
+      "last_seen": "2026-11-21 02:33:56",
+      "seen_count": 1,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            361,
+            926
+          ],
+          "bbox": [
+            210,
+            880,
+            302,
+            92
+          ],
+          "text": "颁布15万"
+        }
+      ]
+    },
+    "d1fab77fb5d4": {
+      "id": "d1fab77fb5d4",
+      "top_title": "超值活动",
+      "banner_title": "征程的宝藏",
+      "first_seen": "2026-11-21 04:28:11",
+      "last_seen": "2026-11-21 04:28:11",
+      "seen_count": 1,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            167,
+            158
+          ],
+          "bbox": [
+            124,
+            136,
+            86,
+            44
+          ],
+          "text": "28"
+        }
+      ]
+    },
+    "433ae8f33369": {
+      "id": "433ae8f33369",
+      "top_title": "",
+      "banner_title": "科研所",
+      "first_seen": "2026-11-21 04:29:42",
+      "last_seen": "2026-11-21 04:29:42",
+      "seen_count": 1,
+      "task_hint": "claim_mail",
+      "buttons": []
+    },
+    "4e5c6475db0a": {
+      "id": "4e5c6475db0a",
+      "top_title": "超值活动",
+      "banner_title": "登录好礼",
+      "first_seen": "2026-11-21 04:41:55",
+      "last_seen": "2026-12-01 21:55:53",
+      "seen_count": 6,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            148,
+            162
+          ],
+          "bbox": [
+            28,
+            136,
+            240,
+            52
+          ],
+          "text": "征程的宝藏"
+        },
+        {
+          "xy": [
+            575,
+            162
+          ],
+          "bbox": [
+            458,
+            136,
+            234,
+            52
+          ],
+          "text": "正中靶心"
+        }
+      ],
+      "ui_phash": "9d8e99ccd1c8d169"
+    },
+    "ffb97eade382": {
+      "id": "ffb97eade382",
+      "top_title": "超值活动",
+      "banner_title": "正中靶心",
+      "first_seen": "2026-11-21 05:56:51",
+      "last_seen": "2026-11-21 05:56:51",
+      "seen_count": 1,
+      "task_hint": "red_dot_cleaner",
+      "buttons": []
+    },
+    "585702511113": {
+      "id": "585702511113",
+      "top_title": "火晶深度探秘",
+      "banner_title": "",
+      "first_seen": "2026-11-21 06:41:00",
+      "last_seen": "2026-11-28 04:32:15",
+      "seen_count": 3,
+      "task_hint": "collect_resources",
+      "buttons": [
+        {
+          "xy": [
+            380,
+            740
+          ],
+          "bbox": [
+            266,
+            684,
+            228,
+            112
+          ],
+          "text": "12万"
+        },
+        {
+          "xy": [
+            588,
+            739
+          ],
+          "bbox": [
+            504,
+            700,
+            168,
+            78
+          ],
+          "text": "领取"
+        },
+        {
+          "xy": [
+            380,
+            920
+          ],
+          "bbox": [
+            266,
+            864,
+            228,
+            112
+          ],
+          "text": "6:000"
+        },
+        {
+          "xy": [
+            588,
+            920
+          ],
+          "bbox": [
+            502,
+            880,
+            172,
+            80
+          ],
+          "text": "继续领取"
+        }
+      ],
+      "ui_phash": "8d4b0e584a5757f1"
+    },
+    "26bdbdcd1c1b": {
+      "id": "26bdbdcd1c1b",
+      "top_title": "常规活动",
+      "banner_title": "佣兵荣耀",
+      "first_seen": "2026-11-21 08:00:02",
+      "last_seen": "2026-11-21 08:00:02",
+      "seen_count": 1,
+      "task_hint": "daily_missions",
+      "buttons": [
+        {
+          "xy": [
+            146,
+            162
+          ],
+          "bbox": [
+            30,
+            136,
+            232,
+            52
+          ],
+          "text": "欢乐类乱斗"
+        },
+        {
+          "xy": [
+            575,
+            162
+          ],
+          "bbox": [
+            458,
+            136,
+            234,
+            52
+          ],
+          "text": "联盟争霸赛"
+        }
+      ]
+    },
+    "4dbd173abe72": {
+      "id": "4dbd173abe72",
+      "top_title": "心原驿站",
+      "banner_title": "发展指数3.326.910/3.500.00",
+      "first_seen": "2026-11-24 19:23:02",
+      "last_seen": "2026-11-24 19:23:02",
+      "seen_count": 1,
+      "task_hint": "red_dot_cleaner",
+      "buttons": []
+    },
+    "7a214ddb69ed": {
+      "id": "7a214ddb69ed",
+      "top_title": "超值活动",
+      "banner_title": "登录好礼",
+      "first_seen": "2026-11-24 20:51:32",
+      "last_seen": "2026-11-24 23:20:05",
+      "seen_count": 2,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            146,
+            162
+          ],
+          "bbox": [
+            30,
+            136,
+            232,
+            52
+          ],
+          "text": "征程的宝藏"
+        },
+        {
+          "xy": [
+            575,
+            162
+          ],
+          "bbox": [
+            458,
+            136,
+            234,
+            52
+          ],
+          "text": "版本更新"
+        },
+        {
+          "xy": [
+            104,
+            404
+          ],
+          "bbox": [
+            16,
+            382,
+            176,
+            44
+          ],
+          "text": ""
+        }
+      ]
+    },
+    "138c9a5f5768": {
+      "id": "138c9a5f5768",
+      "top_title": "阿赫摩斯s",
+      "banner_title": "",
+      "first_seen": "2026-11-24 21:18:10",
+      "last_seen": "2026-11-30 12:53:44",
+      "seen_count": 3,
+      "task_hint": "free_recruit",
+      "buttons": [
+        {
+          "xy": [
+            204,
+            1113
+          ],
+          "bbox": [
+            54,
+            1064,
+            300,
+            98
+          ],
+          "text": "—键脱下"
+        }
+      ],
+      "ui_phash": "e1a3969ca47959e1"
+    },
+    "e9158556a0be": {
+      "id": "e9158556a0be",
+      "top_title": "x1603032323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-24 21:35:29",
+      "last_seen": "2026-11-24 21:35:29",
+      "seen_count": 1,
+      "task_hint": "upgrade_buildings",
+      "buttons": [
+        {
+          "xy": [
+            584,
+            867
+          ],
+          "bbox": [
+            464,
+            812,
+            240,
+            110
+          ],
+          "text": "0-70/分"
+        },
+        {
+          "xy": [
+            642,
+            1106
+          ],
+          "bbox": [
+            580,
+            1074,
+            124,
+            64
+          ],
+          "text": "开"
+        },
+        {
+          "xy": [
+            209,
+            1144
+          ],
+          "bbox": [
+            142,
+            1126,
+            134,
+            36
+          ],
+          "text": "最大功率"
+        },
+        {
+          "xy": [
+            638,
+            1196
+          ],
+          "bbox": [
+            572,
+            1164,
+            132,
+            64
+          ],
+          "text": ""
+        }
+      ]
+    },
+    "017cf2939b79": {
+      "id": "017cf2939b79",
+      "top_title": "x1646032323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-24 22:11:51",
+      "last_seen": "2026-11-24 22:11:51",
+      "seen_count": 1,
+      "task_hint": "collect_resources",
+      "buttons": [
+        {
+          "xy": [
+            637,
+            174
+          ],
+          "bbox": [
+            570,
+            136,
+            134,
+            76
+          ],
+          "text": ""
+        },
+        {
+          "xy": [
+            615,
+            678
+          ],
+          "bbox": [
+            526,
+            622,
+            178,
+            112
+          ],
+          "text": ""
+        },
+        {
+          "xy": [
+            225,
+            928
+          ],
+          "bbox": [
+            174,
+            908,
+            102,
+            40
+          ],
+          "text": ""
+        },
+        {
+          "xy": [
+            362,
+            931
+          ],
+          "bbox": [
+            306,
+            910,
+            112,
+            42
+          ],
+          "text": ""
+        }
+      ]
+    },
+    "7fbf9cc9c99e": {
+      "id": "7fbf9cc9c99e",
+      "top_title": "领主档案",
+      "banner_title": "",
+      "first_seen": "2026-11-24 22:14:18",
+      "last_seen": "2026-11-24 22:14:18",
+      "seen_count": 1,
+      "task_hint": "daily_missions",
+      "buttons": [
+        {
+          "xy": [
+            366,
+            243
+          ],
+          "bbox": [
+            320,
+            218,
+            92,
+            50
+          ],
+          "text": ""
+        }
+      ]
+    },
+    "1ec16b726b8d": {
+      "id": "1ec16b726b8d",
+      "top_title": "阿赫摩斯sa",
+      "banner_title": "",
+      "first_seen": "2026-11-24 22:33:54",
+      "last_seen": "2026-11-24 22:33:54",
+      "seen_count": 1,
+      "task_hint": "free_recruit",
+      "buttons": [
+        {
+          "xy": [
+            184,
+            1113
+          ],
+          "bbox": [
+            16,
+            1064,
+            336,
+            98
+          ],
+          "text": "一键脱下"
+        }
+      ]
+    },
+    "2ddaea98bf65": {
+      "id": "2ddaea98bf65",
+      "top_title": "领主档案",
+      "banner_title": "5",
+      "first_seen": "2026-11-24 22:41:59",
+      "last_seen": "2026-11-24 22:41:59",
+      "seen_count": 1,
+      "task_hint": "daily_missions",
+      "buttons": []
+    },
+    "14cbe0841625": {
+      "id": "14cbe0841625",
+      "top_title": "领主档案",
+      "banner_title": "阶",
+      "first_seen": "2026-11-24 23:06:16",
+      "last_seen": "2026-11-27 15:55:46",
+      "seen_count": 6,
+      "task_hint": "snowfield_travel",
+      "buttons": [
+        {
+          "xy": [
+            366,
+            244
+          ],
+          "bbox": [
+            316,
+            218,
+            100,
+            52
+          ],
+          "text": ""
+        },
+        {
+          "xy": [
+            155,
+            1028
+          ],
+          "bbox": [
+            70,
+            1004,
+            170,
+            48
+          ],
+          "text": "十心情"
+        },
+        {
+          "xy": [
+            337,
+            1040
+          ],
+          "bbox": [
+            276,
+            1022,
+            122,
+            36
+          ],
+          "text": "联盟：sky"
+        },
+        {
+          "xy": [
+            158,
+            1073
+          ],
+          "bbox": [
+            120,
+            1054,
+            76,
+            38
+          ],
+          "text": "道级"
+        }
+      ],
+      "ui_phash": "c09f1f601fe9701d"
+    },
+    "9a775b2abf07": {
+      "id": "9a775b2abf07",
+      "top_title": "）科技研究",
+      "banner_title": "",
+      "first_seen": "2026-11-24 23:09:42",
+      "last_seen": "2026-11-24 23:09:42",
+      "seen_count": 1,
+      "task_hint": "claim_mail",
+      "buttons": []
+    },
+    "0ac2d7b43b14": {
+      "id": "0ac2d7b43b14",
+      "top_title": "20:40032323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-24 23:37:51",
+      "last_seen": "2026-11-24 23:37:51",
+      "seen_count": 1,
+      "task_hint": "upgrade_buildings",
+      "buttons": [
+        {
+          "xy": [
+            215,
+            1155
+          ],
+          "bbox": [
+            100,
+            1128,
+            230,
+            54
+          ],
+          "text": "最士切"
+        },
+        {
+          "xy": [
+            619,
+            1199
+          ],
+          "bbox": [
+            534,
+            1164,
+            170,
+            70
+          ],
+          "text": ""
+        }
+      ]
+    },
+    "39ca83773130": {
+      "id": "39ca83773130",
+      "top_title": "22632323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-24 23:38:43",
+      "last_seen": "2026-11-24 23:38:43",
+      "seen_count": 1,
+      "task_hint": "world_intel",
+      "buttons": [
+        {
+          "xy": [
+            586,
+            668
+          ],
+          "bbox": [
+            468,
+            614,
+            236,
+            108
+          ],
+          "text": "满级"
+        },
+        {
+          "xy": [
+            525,
+            1214
+          ],
+          "bbox": [
+            346,
+            1164,
+            358,
+            100
+          ],
+          "text": "车存者"
+        }
+      ]
+    },
+    "9e82b8a50560": {
+      "id": "9e82b8a50560",
+      "top_title": "领主档案",
+      "banner_title": "阶",
+      "first_seen": "2026-11-24 23:41:47",
+      "last_seen": "2026-11-25 00:20:40",
+      "seen_count": 3,
+      "task_hint": "heal_wounded",
+      "buttons": []
+    },
+    "8abe1e44677e": {
+      "id": "8abe1e44677e",
+      "top_title": "）目标：雪豹",
+      "banner_title": "178,110/178,110",
+      "first_seen": "2026-11-25 00:04:14",
+      "last_seen": "2026-11-25 00:04:14",
+      "seen_count": 1,
+      "task_hint": "hunt_beasts",
+      "buttons": [
+        {
+          "xy": [
+            360,
+            532
+          ],
+          "bbox": [
+            278,
+            482,
+            164,
+            100
+          ],
+          "text": "80级"
+        },
+        {
+          "xy": [
+            282,
+            1089
+          ],
+          "bbox": [
+            228,
+            1066,
+            108,
+            46
+          ],
+          "text": "100%"
+        },
+        {
+          "xy": [
+            445,
+            1089
+          ],
+          "bbox": [
+            402,
+            1066,
+            86,
+            46
+          ],
+          "text": "0%"
+        },
+        {
+          "xy": [
+            607,
+            1089
+          ],
+          "bbox": [
+            564,
+            1066,
+            86,
+            46
+          ],
+          "text": "四%"
+        }
+      ]
+    },
+    "00df0af8568d": {
+      "id": "00df0af8568d",
+      "top_title": "052932323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-25 00:18:16",
+      "last_seen": "2026-11-25 00:18:16",
+      "seen_count": 1,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            624,
+            183
+          ],
+          "bbox": [
+            572,
+            154,
+            104,
+            58
+          ],
+          "text": ""
+        },
+        {
+          "xy": [
+            524,
+            1213
+          ],
+          "bbox": [
+            344,
+            1162,
+            360,
+            102
+          ],
+          "text": "车存者"
+        }
+      ]
+    },
+    "d6c49d509e36": {
+      "id": "d6c49d509e36",
+      "top_title": "阿赫摩斯sa",
+      "banner_title": "",
+      "first_seen": "2026-11-25 00:21:10",
+      "last_seen": "2026-11-25 00:21:10",
+      "seen_count": 1,
+      "task_hint": "free_recruit",
+      "buttons": [
+        {
+          "xy": [
+            173,
+            956
+          ],
+          "bbox": [
+            120,
+            940,
+            106,
+            32
+          ],
+          "text": "护卫数量"
+        },
+        {
+          "xy": [
+            555,
+            956
+          ],
+          "bbox": [
+            502,
+            940,
+            106,
+            32
+          ],
+          "text": "部队容量"
+        }
+      ]
+    },
+    "bca95381423e": {
+      "id": "bca95381423e",
+      "top_title": "募兵所",
+      "banner_title": "忠诚值累14.500",
+      "first_seen": "2026-11-25 00:24:52",
+      "last_seen": "2026-11-25 00:24:52",
+      "seen_count": 1,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            164,
+            282
+          ],
+          "bbox": [
+            124,
+            266,
+            80,
+            32
+          ],
+          "text": "忠诚值"
+        }
+      ]
+    },
+    "5c09bced5bdb": {
+      "id": "5c09bced5bdb",
+      "top_title": "x18030632323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-25 00:36:32",
+      "last_seen": "2026-11-25 00:36:32",
+      "seen_count": 1,
+      "task_hint": "world_intel",
+      "buttons": [
+        {
+          "xy": [
+            586,
+            668
+          ],
+          "bbox": [
+            468,
+            614,
+            236,
+            108
+          ],
+          "text": "满级"
+        },
+        {
+          "xy": [
+            528,
+            1211
+          ],
+          "bbox": [
+            352,
+            1164,
+            352,
+            94
+          ],
+          "text": "率存者"
+        }
+      ]
+    },
+    "2309cd489968": {
+      "id": "2309cd489968",
+      "top_title": "726+561",
+      "banner_title": "牧动",
+      "first_seen": "2026-11-25 16:55:40",
+      "last_seen": "2026-11-25 16:55:40",
+      "seen_count": 1,
+      "task_hint": "free_recruit",
+      "buttons": []
+    },
+    "df9602d24c52": {
+      "id": "df9602d24c52",
+      "top_title": "x1848232323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-25 16:56:23",
+      "last_seen": "2026-11-25 16:56:23",
+      "seen_count": 1,
+      "task_hint": "train_troops",
+      "buttons": [
+        {
+          "xy": [
+            621,
+            184
+          ],
+          "bbox": [
+            568,
+            156,
+            106,
+            56
+          ],
+          "text": ""
+        },
+        {
+          "xy": [
+            240,
+            633
+          ],
+          "bbox": [
+            190,
+            614,
+            100,
+            38
+          ],
+          "text": "工作台"
+        },
+        {
+          "xy": [
+            528,
+            1211
+          ],
+          "bbox": [
+            352,
+            1164,
+            352,
+            94
+          ],
+          "text": "率存者"
+        }
+      ]
+    },
+    "2be47ca1931b": {
+      "id": "2be47ca1931b",
+      "top_title": "阿赫摩斯s3",
+      "banner_title": "",
+      "first_seen": "2026-11-25 17:20:32",
+      "last_seen": "2026-11-25 17:20:32",
+      "seen_count": 1,
+      "task_hint": "free_recruit",
+      "buttons": [
+        {
+          "xy": [
+            211,
+            1113
+          ],
+          "bbox": [
+            52,
+            1064,
+            318,
+            98
+          ],
+          "text": "一键脱下"
+        }
+      ]
+    },
+    "2a02130a14e6": {
+      "id": "2a02130a14e6",
+      "top_title": "03327432323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-25 17:36:45",
+      "last_seen": "2026-11-25 17:36:45",
+      "seen_count": 1,
+      "task_hint": "upgrade_buildings",
+      "buttons": [
+        {
+          "xy": [
+            611,
+            661
+          ],
+          "bbox": [
+            518,
+            606,
+            186,
+            110
+          ],
+          "text": "满级"
+        },
+        {
+          "xy": [
+            239,
+            627
+          ],
+          "bbox": [
+            190,
+            608,
+            98,
+            38
+          ],
+          "text": "工作台"
+        }
+      ]
+    },
+    "81555122fc12": {
+      "id": "81555122fc12",
+      "top_title": "x0097432323.9亿",
+      "banner_title": "活着真好啊！",
+      "first_seen": "2026-11-25 17:39:33",
+      "last_seen": "2026-11-25 17:39:33",
+      "seen_count": 1,
+      "task_hint": "free_recruit",
+      "buttons": [
+        {
+          "xy": [
+            239,
+            633
+          ],
+          "bbox": [
+            190,
+            614,
+            98,
+            38
+          ],
+          "text": "工作台"
+        },
+        {
+          "xy": [
+            528,
+            1211
+          ],
+          "bbox": [
+            352,
+            1164,
+            352,
+            94
+          ],
+          "text": "率存者"
+        }
+      ]
+    },
+    "339eea578af6": {
+      "id": "339eea578af6",
+      "top_title": "x15321742323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-25 17:42:54",
+      "last_seen": "2026-11-25 17:42:54",
+      "seen_count": 1,
+      "task_hint": "collect_resources",
+      "buttons": [
+        {
+          "xy": [
+            638,
+            174
+          ],
+          "bbox": [
+            572,
+            136,
+            132,
+            76
+          ],
+          "text": ""
+        },
+        {
+          "xy": [
+            614,
+            670
+          ],
+          "bbox": [
+            524,
+            616,
+            180,
+            108
+          ],
+          "text": "满级"
+        }
+      ]
+    },
+    "fa0793dcf96b": {
+      "id": "fa0793dcf96b",
+      "top_title": "阿赫摩斯s",
+      "banner_title": "",
+      "first_seen": "2026-11-25 17:51:38",
+      "last_seen": "2026-11-25 17:51:38",
+      "seen_count": 1,
+      "task_hint": "free_recruit",
+      "buttons": [
+        {
+          "xy": [
+            203,
+            1112
+          ],
+          "bbox": [
+            54,
+            1064,
+            298,
+            96
+          ],
+          "text": "—键脱下"
+        }
+      ]
+    },
+    "966d6089039e": {
+      "id": "966d6089039e",
+      "top_title": "2137217432323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-25 17:57:48",
+      "last_seen": "2026-11-25 17:57:48",
+      "seen_count": 1,
+      "task_hint": "free_recruit",
+      "buttons": [
+        {
+          "xy": [
+            239,
+            633
+          ],
+          "bbox": [
+            190,
+            614,
+            98,
+            38
+          ],
+          "text": "工作台"
+        },
+        {
+          "xy": [
+            528,
+            1211
+          ],
+          "bbox": [
+            352,
+            1164,
+            352,
+            94
+          ],
+          "text": "率存者"
+        }
+      ]
+    },
+    "664ed03fff1a": {
+      "id": "664ed03fff1a",
+      "top_title": "领主档案",
+      "banner_title": "阶",
+      "first_seen": "2026-11-25 18:26:37",
+      "last_seen": "2026-11-25 18:26:37",
+      "seen_count": 1,
+      "task_hint": "world_intel",
+      "buttons": [
+        {
+          "xy": [
+            155,
+            1029
+          ],
+          "bbox": [
+            70,
+            1004,
+            170,
+            50
+          ],
+          "text": "+心情"
+        },
+        {
+          "xy": [
+            337,
+            1039
+          ],
+          "bbox": [
+            276,
+            1020,
+            122,
+            38
+          ],
+          "text": "联盟：sky"
+        },
+        {
+          "xy": [
+            158,
+            1073
+          ],
+          "bbox": [
+            120,
+            1054,
+            76,
+            38
+          ],
+          "text": "道级"
+        }
+      ]
+    },
+    "0f8f5f3874ff": {
+      "id": "0f8f5f3874ff",
+      "top_title": "22832323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-25 18:34:13",
+      "last_seen": "2026-11-25 18:34:13",
+      "seen_count": 1,
+      "task_hint": "upgrade_buildings",
+      "buttons": [
+        {
+          "xy": [
+            593,
+            704
+          ],
+          "bbox": [
+            482,
+            668,
+            222,
+            72
+          ],
+          "text": "升级"
+        },
+        {
+          "xy": [
+            209,
+            1146
+          ],
+          "bbox": [
+            140,
+            1130,
+            138,
+            32
+          ],
+          "text": "开启"
+        }
+      ]
+    },
+    "b7aab081a1b4": {
+      "id": "b7aab081a1b4",
+      "top_title": "053632323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-25 18:37:46",
+      "last_seen": "2026-11-25 18:37:46",
+      "seen_count": 1,
+      "task_hint": "free_recruit",
+      "buttons": [
+        {
+          "xy": [
+            239,
+            633
+          ],
+          "bbox": [
+            190,
+            614,
+            98,
+            38
+          ],
+          "text": "工作台"
+        },
+        {
+          "xy": [
+            528,
+            1211
+          ],
+          "bbox": [
+            352,
+            1164,
+            352,
+            94
+          ],
+          "text": "率存者"
+        }
+      ]
+    },
+    "ed16080eb8d0": {
+      "id": "ed16080eb8d0",
+      "top_title": "135432323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-26 10:08:24",
+      "last_seen": "2026-11-26 10:08:24",
+      "seen_count": 1,
+      "task_hint": "free_recruit",
+      "buttons": [
+        {
+          "xy": [
+            239,
+            633
+          ],
+          "bbox": [
+            190,
+            614,
+            98,
+            38
+          ],
+          "text": "工作台"
+        },
+        {
+          "xy": [
+            528,
+            1211
+          ],
+          "bbox": [
+            352,
+            1164,
+            352,
+            94
+          ],
+          "text": "率存者"
+        }
+      ]
+    },
+    "676aa17c8ab7": {
+      "id": "676aa17c8ab7",
+      "top_title": "领主档案",
+      "banner_title": "",
+      "first_seen": "2026-11-26 10:29:27",
+      "last_seen": "2026-11-26 10:29:27",
+      "seen_count": 1,
+      "task_hint": "world_intel",
+      "buttons": [
+        {
+          "xy": [
+            369,
+            245
+          ],
+          "bbox": [
+            320,
+            222,
+            98,
+            46
+          ],
+          "text": ""
+        },
+        {
+          "xy": [
+            155,
+            1047
+          ],
+          "bbox": [
+            70,
+            1004,
+            170,
+            86
+          ],
+          "text": "十心情单0级"
+        },
+        {
+          "xy": [
+            336,
+            1040
+          ],
+          "bbox": [
+            274,
+            1022,
+            124,
+            36
+          ],
+          "text": "联盟：sky"
+        }
+      ]
+    },
+    "5faebe08c739": {
+      "id": "5faebe08c739",
+      "top_title": "025032323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-26 10:38:53",
+      "last_seen": "2026-11-26 10:38:53",
+      "seen_count": 1,
+      "task_hint": "upgrade_buildings",
+      "buttons": [
+        {
+          "xy": [
+            594,
+            700
+          ],
+          "bbox": [
+            484,
+            662,
+            220,
+            76
+          ],
+          "text": "升级"
+        },
+        {
+          "xy": [
+            582,
+            866
+          ],
+          "bbox": [
+            460,
+            810,
+            244,
+            112
+          ],
+          "text": "0-351分"
+        },
+        {
+          "xy": [
+            641,
+            1102
+          ],
+          "bbox": [
+            578,
+            1066,
+            126,
+            72
+          ],
+          "text": "开"
+        }
+      ]
+    },
+    "dd3ca8625447": {
+      "id": "dd3ca8625447",
+      "top_title": "打062932323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-26 10:41:53",
+      "last_seen": "2026-11-26 10:41:53",
+      "seen_count": 1,
+      "task_hint": "heal_wounded",
+      "buttons": [
+        {
+          "xy": [
+            240,
+            633
+          ],
+          "bbox": [
+            190,
+            614,
+            100,
+            38
+          ],
+          "text": "工作台"
+        },
+        {
+          "xy": [
+            528,
+            1214
+          ],
+          "bbox": [
+            352,
+            1164,
+            352,
+            100
+          ],
+          "text": "率存者"
+        }
+      ]
+    },
+    "aba52d0a417b": {
+      "id": "aba52d0a417b",
+      "top_title": "051432323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-26 10:59:35",
+      "last_seen": "2026-11-26 10:59:35",
+      "seen_count": 1,
+      "task_hint": "free_recruit",
+      "buttons": [
+        {
+          "xy": [
+            239,
+            633
+          ],
+          "bbox": [
+            190,
+            614,
+            98,
+            38
+          ],
+          "text": "工作台"
+        },
+        {
+          "xy": [
+            528,
+            1211
+          ],
+          "bbox": [
+            352,
+            1164,
+            352,
+            94
+          ],
+          "text": "率存者"
+        }
+      ]
+    },
+    "2d45cc55b609": {
+      "id": "2d45cc55b609",
+      "top_title": "领主档案",
+      "banner_title": "阶",
+      "first_seen": "2026-11-26 11:06:01",
+      "last_seen": "2026-11-26 11:06:01",
+      "seen_count": 1,
+      "task_hint": "world_intel",
+      "buttons": [
+        {
+          "xy": [
+            155,
+            1028
+          ],
+          "bbox": [
+            70,
+            1004,
+            170,
+            48
+          ],
+          "text": "十心情"
+        },
+        {
+          "xy": [
+            337,
+            1040
+          ],
+          "bbox": [
+            276,
+            1022,
+            122,
+            36
+          ],
+          "text": "联盟：sky"
+        },
+        {
+          "xy": [
+            158,
+            1073
+          ],
+          "bbox": [
+            120,
+            1054,
+            76,
+            38
+          ],
+          "text": "道级"
+        }
+      ]
+    },
+    "8b49dd3ac57b": {
+      "id": "8b49dd3ac57b",
+      "top_title": "x193632323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-26 11:06:49",
+      "last_seen": "2026-11-26 11:06:49",
+      "seen_count": 1,
+      "task_hint": "arena_free",
+      "buttons": [
+        {
+          "xy": [
+            240,
+            633
+          ],
+          "bbox": [
+            190,
+            614,
+            100,
+            38
+          ],
+          "text": "工作台"
+        },
+        {
+          "xy": [
+            528,
+            1211
+          ],
+          "bbox": [
+            352,
+            1164,
+            352,
+            94
+          ],
+          "text": "率存者"
+        }
+      ]
+    },
+    "4310be65fe71": {
+      "id": "4310be65fe71",
+      "top_title": "。",
+      "banner_title": "",
+      "first_seen": "2026-11-27 11:38:03",
+      "last_seen": "2026-11-27 11:38:03",
+      "seen_count": 1,
+      "task_hint": "arena_free",
+      "buttons": []
+    },
+    "d1a9ea2ca9a2": {
+      "id": "d1a9ea2ca9a2",
+      "top_title": "043032323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-27 12:16:43",
+      "last_seen": "2026-11-27 12:16:43",
+      "seen_count": 1,
+      "task_hint": "train_troops",
+      "buttons": [
+        {
+          "xy": [
+            239,
+            633
+          ],
+          "bbox": [
+            190,
+            614,
+            98,
+            38
+          ],
+          "text": "工作台"
+        },
+        {
+          "xy": [
+            528,
+            1211
+          ],
+          "bbox": [
+            352,
+            1164,
+            352,
+            94
+          ],
+          "text": "率存者"
+        }
+      ]
+    },
+    "78d37df78d24": {
+      "id": "78d37df78d24",
+      "top_title": "",
+      "banner_title": "士兵训练加速",
+      "first_seen": "2026-11-27 12:28:56",
+      "last_seen": "2026-11-27 12:28:56",
+      "seen_count": 1,
+      "task_hint": "train_troops",
+      "buttons": []
+    },
+    "0840dbfaccb8": {
+      "id": "0840dbfaccb8",
+      "top_title": "x18531432323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-27 12:35:57",
+      "last_seen": "2026-11-27 12:35:57",
+      "seen_count": 1,
+      "task_hint": "upgrade_buildings",
+      "buttons": [
+        {
+          "xy": [
+            598,
+            700
+          ],
+          "bbox": [
+            492,
+            664,
+            212,
+            72
+          ],
+          "text": "升级"
+        },
+        {
+          "xy": [
+            638,
+            1105
+          ],
+          "bbox": [
+            572,
+            1074,
+            132,
+            62
+          ],
+          "text": "开"
+        }
+      ]
+    },
+    "ae16d6231d6d": {
+      "id": "ae16d6231d6d",
+      "top_title": "x1541142323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-27 12:46:20",
+      "last_seen": "2026-11-27 12:46:20",
+      "seen_count": 1,
+      "task_hint": "upgrade_buildings",
+      "buttons": [
+        {
+          "xy": [
+            596,
+            698
+          ],
+          "bbox": [
+            488,
+            662,
+            216,
+            72
+          ],
+          "text": "升级"
+        },
+        {
+          "xy": [
+            642,
+            1097
+          ],
+          "bbox": [
+            580,
+            1062,
+            124,
+            70
+          ],
+          "text": ""
+        }
+      ]
+    },
+    "8ed0e2b5658d": {
+      "id": "8ed0e2b5658d",
+      "top_title": "1450132323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-27 12:57:55",
+      "last_seen": "2026-11-27 12:57:55",
+      "seen_count": 1,
+      "task_hint": "world_intel",
+      "buttons": [
+        {
+          "xy": [
+            239,
+            633
+          ],
+          "bbox": [
+            190,
+            614,
+            98,
+            38
+          ],
+          "text": "工作台"
+        },
+        {
+          "xy": [
+            528,
+            1211
+          ],
+          "bbox": [
+            352,
+            1164,
+            352,
+            94
+          ],
+          "text": "率存者"
+        }
+      ]
+    },
+    "2e9f36e1b0de": {
+      "id": "2e9f36e1b0de",
+      "top_title": "领主档案",
+      "banner_title": "阶",
+      "first_seen": "2026-11-27 13:02:46",
+      "last_seen": "2026-11-27 13:02:46",
+      "seen_count": 1,
+      "task_hint": "world_intel",
+      "buttons": [
+        {
+          "xy": [
+            155,
+            1028
+          ],
+          "bbox": [
+            70,
+            1004,
+            170,
+            48
+          ],
+          "text": "十心情"
+        },
+        {
+          "xy": [
+            158,
+            1073
+          ],
+          "bbox": [
+            120,
+            1054,
+            76,
+            38
+          ],
+          "text": "道级"
+        }
+      ]
+    },
+    "54a5d29164e4": {
+      "id": "54a5d29164e4",
+      "top_title": "053932323.9亿",
+      "banner_title": "",
+      "first_seen": "2026-11-27 13:05:20",
+      "last_seen": "2026-11-27 13:05:20",
+      "seen_count": 1,
+      "task_hint": "upgrade_buildings",
+      "buttons": [
+        {
+          "xy": [
+            594,
+            704
+          ],
+          "bbox": [
+            484,
+            668,
+            220,
+            72
+          ],
+          "text": "升级"
+        },
+        {
+          "xy": [
+            642,
+            1099
+          ],
+          "bbox": [
+            580,
+            1060,
+            124,
+            78
+          ],
+          "text": ""
+        }
+      ]
+    },
+    "df5142ba4333": {
+      "id": "df5142ba4333",
+      "top_title": "领主档案",
+      "banner_title": "$",
+      "first_seen": "2026-11-27 13:09:16",
+      "last_seen": "2026-11-27 13:09:16",
+      "seen_count": 1,
+      "task_hint": "heal_wounded",
+      "buttons": [
+        {
+          "xy": [
+            155,
+            1028
+          ],
+          "bbox": [
+            70,
+            1004,
+            170,
+            48
+          ],
+          "text": "十心情"
+        },
+        {
+          "xy": [
+            337,
+            1040
+          ],
+          "bbox": [
+            276,
+            1022,
+            122,
+            36
+          ],
+          "text": "联盟：sky"
+        },
+        {
+          "xy": [
+            158,
+            1073
+          ],
+          "bbox": [
+            120,
+            1054,
+            76,
+            38
+          ],
+          "text": "道级"
+        }
+      ]
+    },
+    "6287c78d4cce": {
+      "id": "6287c78d4cce",
+      "top_title": "情报",
+      "banner_title": "",
+      "ui_phash": "907a2d0c7a5b39e9",
+      "first_seen": "2026-11-27 16:46:30",
+      "last_seen": "2026-11-27 16:46:30",
+      "seen_count": 1,
+      "task_hint": "world_intel",
+      "buttons": []
+    },
+    "a32a7239c8ca": {
+      "id": "a32a7239c8ca",
+      "top_title": "国探险竞技场",
+      "banner_title": "",
+      "ui_phash": "9e7d45bc40e19ce1",
+      "first_seen": "2026-11-27 20:10:02",
+      "last_seen": "2026-11-27 20:10:02",
+      "seen_count": 1,
+      "task_hint": "heal_wounded",
+      "buttons": [
+        {
+          "xy": [
+            219,
+            876
+          ],
+          "bbox": [
+            142,
+            826,
+            154,
+            100
+          ],
+          "text": "[sky]左#2"
+        },
+        {
+          "xy": [
+            298,
+            882
+          ],
+          "bbox": [
+            252,
+            864,
+            92,
+            36
+          ],
+          "text": "1.0亿"
+        },
+        {
+          "xy": [
+            361,
+            1216
+          ],
+          "bbox": [
+            196,
+            1168,
+            330,
+            96
+          ],
+          "text": "挑战"
+        }
+      ]
+    },
+    "e8a15e501bbd": {
+      "id": "e8a15e501bbd",
+      "top_title": "超值活动",
+      "banner_title": "史诗",
+      "ui_phash": "8db3646cfed24541",
+      "first_seen": "2026-11-27 21:54:01",
+      "last_seen": "2026-11-28 09:14:03",
+      "seen_count": 2,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            131,
+            159
+          ],
+          "bbox": [
+            94,
+            136,
+            74,
+            46
+          ],
+          "text": ""
+        },
+        {
+          "xy": [
+            534,
+            224
+          ],
+          "bbox": [
+            364,
+            192,
+            340,
+            64
+          ],
+          "text": "传说"
+        },
+        {
+          "xy": [
+            589,
+            620
+          ],
+          "bbox": [
+            502,
+            584,
+            174,
+            72
+          ],
+          "text": "选择礼包"
+        },
+        {
+          "xy": [
+            595,
+            994
+          ],
+          "bbox": [
+            516,
+            958,
+            158,
+            72
+          ],
+          "text": "领取"
+        },
+        {
+          "xy": [
+            595,
+            1185
+          ],
+          "bbox": [
+            516,
+            1150,
+            158,
+            70
+          ],
+          "text": "领取"
+        }
+      ]
+    },
+    "43084d146423": {
+      "id": "43084d146423",
+      "top_title": "常规活动",
+      "banner_title": "峡谷会战",
+      "ui_phash": "ddc1487ad81dd187",
+      "first_seen": "2026-11-28 02:50:29",
+      "last_seen": "2026-11-28 18:48:03",
+      "seen_count": 8,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            146,
+            162
+          ],
+          "bbox": [
+            30,
+            136,
+            232,
+            52
+          ],
+          "text": "最强全国"
+        },
+        {
+          "xy": [
+            575,
+            162
+          ],
+          "bbox": [
+            458,
+            136,
+            234,
+            52
+          ],
+          "text": "联盟总动员"
+        },
+        {
+          "xy": [
+            284,
+            220
+          ],
+          "bbox": [
+            244,
+            192,
+            80,
+            56
+          ],
+          "text": ""
+        },
+        {
+          "xy": [
+            360,
+            1182
+          ],
+          "bbox": [
+            210,
+            1134,
+            300,
+            96
+          ],
+          "text": "编队"
+        }
+      ]
+    },
+    "30088ca996e5": {
+      "id": "30088ca996e5",
+      "top_title": "丰收与欢宴",
+      "banner_title": "丰穗领主",
+      "ui_phash": "936dd9cc49489b96",
+      "first_seen": "2026-11-28 04:50:24",
+      "last_seen": "2026-11-28 18:33:24",
+      "seen_count": 3,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            301,
+            794
+          ],
+          "bbox": [
+            152,
+            746,
+            298,
+            96
+          ],
+          "text": "100010005分钟0010"
+        },
+        {
+          "xy": [
+            301,
+            970
+          ],
+          "bbox": [
+            152,
+            922,
+            298,
+            96
+          ],
+          "text": "1000100010002"
+        },
+        {
+          "xy": [
+            200,
+            1147
+          ],
+          "bbox": [
+            50,
+            1098,
+            300,
+            98
+          ],
+          "text": "800"
+        }
+      ]
+    },
+    "3d04e75fad1b": {
+      "id": "3d04e75fad1b",
+      "top_title": "烈日盾兵",
+      "banner_title": "",
+      "ui_phash": "809f423def98613e",
+      "first_seen": "2026-11-28 05:04:09",
+      "last_seen": "2026-11-28 05:04:09",
+      "seen_count": 1,
+      "task_hint": "snowfield_travel",
+      "buttons": [
+        {
+          "xy": [
+            191,
+            1121
+          ],
+          "bbox": [
+            26,
+            1074,
+            330,
+            94
+          ],
+          "text": "立即完成3,005"
+        },
+        {
+          "xy": [
+            535,
+            1121
+          ],
+          "bbox": [
+            366,
+            1074,
+            338,
+            94
+          ],
+          "text": "加速"
+        }
+      ]
+    },
+    "3cb65e7239ac": {
+      "id": "3cb65e7239ac",
+      "top_title": "防守小队配置",
+      "banner_title": "",
+      "ui_phash": "84196a5f7c7249f2",
+      "first_seen": "2026-11-28 05:49:19",
+      "last_seen": "2026-11-28 05:56:03",
+      "seen_count": 4,
+      "task_hint": "alliance_help_donate",
+      "buttons": [
+        {
+          "xy": [
+            494,
+            866
+          ],
+          "bbox": [
+            442,
+            828,
+            104,
+            76
+          ],
+          "text": "57****+"
+        },
+        {
+          "xy": [
+            228,
+            1100
+          ],
+          "bbox": [
+            164,
+            1060,
+            128,
+            80
+          ],
+          "text": "80级"
+        },
+        {
+          "xy": [
+            623,
+            1100
+          ],
+          "bbox": [
+            564,
+            1060,
+            118,
+            80
+          ],
+          "text": "80级"
+        },
+        {
+          "xy": [
+            355,
+            1101
+          ],
+          "bbox": [
+            298,
+            1062,
+            114,
+            78
+          ],
+          "text": "80级"
+        },
+        {
+          "xy": [
+            192,
+            1204
+          ],
+          "bbox": [
+            40,
+            1156,
+            304,
+            96
+          ],
+          "text": "—键上阵"
+        },
+        {
+          "xy": [
+            529,
+            1202
+          ],
+          "bbox": [
+            380,
+            1158,
+            298,
+            88
+          ],
+          "text": "保存设置"
+        }
+      ]
+    },
+    "017edd09d5dc": {
+      "id": "017edd09d5dc",
+      "top_title": "探险",
+      "banner_title": "",
+      "ui_phash": "c6b90be4994b6696",
+      "first_seen": "2026-11-28 11:30:39",
+      "last_seen": "2026-11-28 11:30:39",
+      "seen_count": 1,
+      "task_hint": "world_intel",
+      "buttons": [
+        {
+          "xy": [
+            665,
+            154
+          ],
+          "bbox": [
+            626,
+            136,
+            78,
+            36
+          ],
+          "text": ""
+        },
+        {
+          "xy": [
+            661,
+            866
+          ],
+          "bbox": [
+            618,
+            836,
+            86,
+            60
+          ],
+          "text": "领耳"
+        },
+        {
+          "xy": [
+            361,
+            1234
+          ],
+          "bbox": [
+            210,
+            1204,
+            302,
+            60
+          ],
+          "text": "探险"
+        }
+      ]
+    },
+    "90f8f5cdb192": {
+      "id": "90f8f5cdb192",
+      "top_title": "常规活动",
+      "banner_title": "最强王国",
+      "ui_phash": "d5cd6ae2089c9697",
+      "first_seen": "2026-11-29 01:00:08",
+      "last_seen": "2026-11-29 01:35:01",
+      "seen_count": 8,
+      "task_hint": "collect_resources",
+      "buttons": [
+        {
+          "xy": [
+            137,
+            162
+          ],
+          "bbox": [
+            36,
+            136,
+            202,
+            52
+          ],
+          "text": ""
+        },
+        {
+          "xy": [
+            563,
+            162
+          ],
+          "bbox": [
+            434,
+            136,
+            258,
+            52
+          ],
+          "text": "兵工筝夺战"
+        },
+        {
+          "xy": [
+            361,
+            699
+          ],
+          "bbox": [
+            304,
+            682,
+            114,
+            34
+          ],
+          "text": "配对结果"
+        },
+        {
+          "xy": [
+            377,
+            1204
+          ],
+          "bbox": [
+            316,
+            1186,
+            122,
+            36
+          ],
+          "text": "查看奖励"
+        }
+      ]
+    },
+    "9444743f314f": {
+      "id": "9444743f314f",
+      "top_title": "聊天",
+      "banner_title": "全部个人聊天",
+      "ui_phash": "f081fc85077e7c16",
+      "first_seen": "2026-11-29 03:00:19",
+      "last_seen": "2026-11-29 03:00:19",
+      "seen_count": 1,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            89,
+            1229
+          ],
+          "bbox": [
+            36,
+            1194,
+            106,
+            70
+          ],
+          "text": ""
+        }
+      ]
+    },
+    "a4c93dd7454e": {
+      "id": "a4c93dd7454e",
+      "top_title": "蔚牛",
+      "banner_title": "",
+      "ui_phash": "e0e7a5e4955859d8",
+      "first_seen": "2026-11-29 13:16:49",
+      "last_seen": "2026-11-29 13:41:33",
+      "seen_count": 10,
+      "task_hint": "collect_resources",
+      "buttons": [
+        {
+          "xy": [
+            451,
+            386
+          ],
+          "bbox": [
+            388,
+            370,
+            126,
+            32
+          ],
+          "text": "+2,400↑"
+        },
+        {
+          "xy": [
+            153,
+            464
+          ],
+          "bbox": [
+            46,
+            426,
+            214,
+            76
+          ],
+          "text": "盾兵穿透力"
+        },
+        {
+          "xy": [
+            157,
+            543
+          ],
+          "bbox": [
+            46,
+            506,
+            222,
+            74
+          ],
+          "text": "盾兵生命值"
+        },
+        {
+          "xy": [
+            153,
+            622
+          ],
+          "bbox": [
+            46,
+            584,
+            214,
+            76
+          ],
+          "text": "矛兵穿透力"
+        },
+        {
+          "xy": [
+            153,
+            700
+          ],
+          "bbox": [
+            46,
+            662,
+            214,
+            76
+          ],
+          "text": "矛兵生命值"
+        },
+        {
+          "xy": [
+            153,
+            779
+          ],
+          "bbox": [
+            46,
+            742,
+            214,
+            74
+          ],
+          "text": "射于穿透力"
+        },
+        {
+          "xy": [
+            153,
+            858
+          ],
+          "bbox": [
+            46,
+            820,
+            214,
+            76
+          ],
+          "text": "射手生命值"
+        }
+      ]
+    },
+    "5afc13942b6a": {
+      "id": "5afc13942b6a",
+      "top_title": "",
+      "banner_title": "工匠的宝库",
+      "ui_phash": "cfa5d0703f60e06d",
+      "first_seen": "2026-11-29 23:38:48",
+      "last_seen": "2026-11-29 23:38:48",
+      "seen_count": 1,
+      "task_hint": "world_intel",
+      "buttons": [
+        {
+          "xy": [
+            142,
+            157
+          ],
+          "bbox": [
+            102,
+            136,
+            80,
+            42
+          ],
+          "text": ""
+        }
+      ]
+    },
+    "38f6717bb4e2": {
+      "id": "38f6717bb4e2",
+      "top_title": "小队设置",
+      "banner_title": "级",
+      "ui_phash": "aaf9ca039c984bbc",
+      "first_seen": "2026-11-30 00:02:51",
+      "last_seen": "2026-12-01 09:31:39",
+      "seen_count": 2,
+      "task_hint": "world_intel",
+      "buttons": [
+        {
+          "xy": [
+            529,
+            1202
+          ],
+          "bbox": [
+            366,
+            1156,
+            326,
+            92
+          ],
+          "text": "战斗"
+        }
+      ]
+    },
+    "278d1f3a08bf": {
+      "id": "278d1f3a08bf",
+      "top_title": "",
+      "banner_title": "铁矿",
+      "ui_phash": "8b3c343db44b545e",
+      "first_seen": "2026-11-30 00:56:32",
+      "last_seen": "2026-12-05 04:34:51",
+      "seen_count": 2,
+      "task_hint": "train_troops",
+      "buttons": [
+        {
+          "xy": [
+            580,
+            382
+          ],
+          "bbox": [
+            488,
+            344,
+            184,
+            76
+          ],
+          "text": "领取"
+        },
+        {
+          "xy": [
+            580,
+            524
+          ],
+          "bbox": [
+            488,
+            486,
+            184,
+            76
+          ],
+          "text": "使用"
+        }
+      ]
+    },
+    "73976edd5eb8": {
+      "id": "73976edd5eb8",
+      "top_title": "冰火战歌联赛",
+      "banner_title": "报名阶段倒计时",
+      "ui_phash": "dc6c53f06253f624",
+      "first_seen": "2026-11-30 01:01:50",
+      "last_seen": "2026-11-30 01:01:50",
+      "seen_count": 1,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            304,
+            162
+          ],
+          "bbox": [
+            234,
+            136,
+            140,
+            52
+          ],
+          "text": "联赛赛事"
+        },
+        {
+          "xy": [
+            494,
+            162
+          ],
+          "bbox": [
+            434,
+            136,
+            120,
+            52
+          ],
+          "text": "联赛任"
+        }
+      ]
+    },
+    "9b2f77edb6b3": {
+      "id": "9b2f77edb6b3",
+      "top_title": "冰封的宝藏",
+      "banner_title": "寻宝特训",
+      "ui_phash": "9568c3d1f0e2f0b5",
+      "first_seen": "2026-11-30 02:12:05",
+      "last_seen": "2026-11-30 02:12:05",
+      "seen_count": 1,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            125,
+            237
+          ],
+          "bbox": [
+            40,
+            212,
+            170,
+            50
+          ],
+          "text": "寻宝特训"
+        }
+      ]
+    },
+    "7383268fda60": {
+      "id": "7383268fda60",
+      "top_title": "超值活动",
+      "banner_title": "登录好礼一",
+      "ui_phash": "9d8c99c059d9c9f1",
+      "first_seen": "2026-11-30 03:27:37",
+      "last_seen": "2026-11-30 04:45:46",
+      "seen_count": 2,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            149,
+            162
+          ],
+          "bbox": [
+            30,
+            136,
+            238,
+            52
+          ],
+          "text": "征程的宝藏"
+        },
+        {
+          "xy": [
+            575,
+            162
+          ],
+          "bbox": [
+            458,
+            136,
+            234,
+            52
+          ],
+          "text": "正中靶心"
+        },
+        {
+          "xy": [
+            104,
+            404
+          ],
+          "bbox": [
+            16,
+            382,
+            176,
+            44
+          ],
+          "text": ""
+        }
+      ]
+    },
+    "38c635631e6f": {
+      "id": "38c635631e6f",
+      "top_title": "常规活动",
+      "banner_title": "",
+      "ui_phash": "d7874c991926a6d9",
+      "first_seen": "2026-11-30 14:41:59",
+      "last_seen": "2026-11-30 14:41:59",
+      "seen_count": 1,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            146,
+            162
+          ],
+          "bbox": [
+            30,
+            136,
+            232,
+            52
+          ],
+          "text": "士管计划"
+        },
+        {
+          "xy": [
+            575,
+            162
+          ],
+          "bbox": [
+            458,
+            136,
+            234,
+            52
+          ],
+          "text": "烈焰写猿牙"
+        }
+      ]
+    },
+    "4eb528e86579": {
+      "id": "4eb528e86579",
+      "top_title": "小队设置",
+      "banner_title": "",
+      "ui_phash": "ea39a8eb38b8c1b8",
+      "first_seen": "2026-11-30 21:53:33",
+      "last_seen": "2026-11-30 21:53:33",
+      "seen_count": 1,
+      "task_hint": "world_intel",
+      "buttons": [
+        {
+          "xy": [
+            362,
+            152
+          ],
+          "bbox": [
+            306,
+            136,
+            112,
+            32
+          ],
+          "text": ""
+        },
+        {
+          "xy": [
+            528,
+            1202
+          ],
+          "bbox": [
+            364,
+            1156,
+            328,
+            92
+          ],
+          "text": "战斗"
+        }
+      ]
+    },
+    "18e240295dd2": {
+      "id": "18e240295dd2",
+      "top_title": "超值活动",
+      "banner_title": "神秘藏宝室",
+      "ui_phash": "dfe1e260c2f08ef0",
+      "first_seen": "2026-12-01 02:56:08",
+      "last_seen": "2026-12-01 02:56:08",
+      "seen_count": 1,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            356,
+            1041
+          ],
+          "bbox": [
+            196,
+            990,
+            320,
+            102
+          ],
+          "text": "100b8025"
+        },
+        {
+          "xy": [
+            360,
+            1183
+          ],
+          "bbox": [
+            196,
+            1136,
+            328,
+            94
+          ],
+          "text": "30.00"
+        }
+      ]
+    },
+    "95b1371c12fc": {
+      "id": "95b1371c12fc",
+      "top_title": "国远征竞技场",
+      "banner_title": "",
+      "ui_phash": "de4e45bc25e11cc3",
+      "first_seen": "2026-12-01 08:08:24",
+      "last_seen": "2026-12-01 08:19:41",
+      "seen_count": 3,
+      "task_hint": "arena_free",
+      "buttons": [
+        {
+          "xy": [
+            191,
+            731
+          ],
+          "bbox": [
+            148,
+            700,
+            86,
+            62
+          ],
+          "text": ""
+        },
+        {
+          "xy": [
+            304,
+            751
+          ],
+          "bbox": [
+            250,
+            730,
+            108,
+            42
+          ],
+          "text": "18.2亿"
+        }
+      ]
+    },
+    "096155d43d1d": {
+      "id": "096155d43d1d",
+      "top_title": "联盟",
+      "banner_title": "",
+      "ui_phash": "f0e46c7a619485b7",
+      "first_seen": "2026-12-01 19:51:48",
+      "last_seen": "2026-12-01 19:54:59",
+      "seen_count": 2,
+      "task_hint": "alliance_help_donate",
+      "buttons": []
+    },
+    "1613ddf43df6": {
+      "id": "1613ddf43df6",
+      "top_title": "常规活动",
+      "banner_title": "管家服务",
+      "ui_phash": "df70ca95293c28d5",
+      "first_seen": "2026-12-02 05:52:52",
+      "last_seen": "2026-12-02 05:52:52",
+      "seen_count": 1,
+      "task_hint": "red_dot_cleaner",
+      "buttons": [
+        {
+          "xy": [
+            163,
+            162
+          ],
+          "bbox": [
+            28,
+            136,
+            270,
+            52
+          ],
+          "text": "熊行动"
+        },
+        {
+          "xy": [
+            396,
+            156
+          ],
+          "bbox": [
+            354,
+            136,
+            84,
+            40
+          ],
+          "text": ""
+        },
+        {
+          "xy": [
+            593,
+            162
+          ],
+          "bbox": [
+            494,
+            136,
+            198,
+            52
+          ],
+          "text": "疯狂的乔伊"
+        }
+      ]
+    },
+    "28d5fffb3b91": {
+      "id": "28d5fffb3b91",
+      "top_title": "",
+      "banner_title": "领主体力全部恢复",
+      "ui_phash": "8b3c343db44f445e",
+      "first_seen": "2026-12-02 12:08:24",
+      "last_seen": "2026-12-02 12:08:24",
+      "seen_count": 1,
+      "task_hint": "world_intel",
+      "buttons": [
+        {
+          "xy": [
+            580,
+            383
+          ],
+          "bbox": [
+            488,
+            344,
+            184,
+            78
+          ],
+          "text": "领取"
+        },
+        {
+          "xy": [
+            580,
+            524
+          ],
+          "bbox": [
+            488,
+            486,
+            184,
+            76
+          ],
+          "text": "使用"
+        }
+      ]
+    }
+  },
+  "updated_at": "2026-12-05 04:34:51",
+  "total_designs": 81
+}

@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "screen_id": "snowfield_travel_screen",
+  "name": "「雪原遊歷」行駛／事件互動畫面",
+  "feature_path": "templates/720x1280/anchor_snowfield_expert_btn.png",
+  "roi": [
+    565,
+    75,
+    150,
+    145
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 6,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T16:07:03",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 6,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:110,950",
+      "to_screen": "snowfield_travel_screen",
+      "intent": "snowfield_travel",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T00:27:55",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,1065",
+      "to_screen": "unknown",
+      "intent": "snowfield_travel",
+      "success_count": 92,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T07:06:32",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 92,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,820",
+      "to_screen": "snowfield_travel_screen",
+      "intent": "snowfield_travel",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T00:27:57",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:48,40",
+      "to_screen": "snowfield_travel_screen",
+      "intent": "snowfield_travel",
+      "success_count": 13,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T07:06:36",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 13,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:623,40",
+      "to_screen": "snowfield_travel_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T00:58:46",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:624,42",
+      "to_screen": "snowfield_travel_screen",
+      "intent": "snowfield_travel",
+      "success_count": 7,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T01:02:30",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 7,
+          "fail_count": 0
+        }
+      }
+    }
+  ]
+}

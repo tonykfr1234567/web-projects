@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "screen_id": "congrats_dismiss_popup",
+  "name": "全畫面藍色「獲得獎勵」展示橫幅（雙錨點確認底部黑底「點擊任意位置退出」，絕不誤判銀行頁面）",
+  "feature_path": "templates/720x1280/anchor_reward_splash_banner.png",
+  "roi": [
+    196,
+    181,
+    328,
+    130
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "explore_screen",
+      "intent": "claim_mail",
+      "success_count": 58,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:01:51",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 57,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,1135",
+      "to_screen": "unknown",
+      "intent": "claim_mail",
+      "success_count": 1049,
+      "fail_count": 13,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:28:26",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 44,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 1005,
+          "fail_count": 13
+        }
+      }
+    }
+  ]
+}

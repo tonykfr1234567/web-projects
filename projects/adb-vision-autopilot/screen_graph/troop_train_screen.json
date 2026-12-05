@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "screen_id": "troop_train_screen",
+  "name": "「兵營訓練」面板（盾兵／矛兵／射手共用）",
+  "feature_path": "templates/720x1280/anchor_tab_infantry_blue.png",
+  "roi": [
+    20,
+    1186,
+    210,
+    94
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "main_city",
+      "intent": "train_troops",
+      "success_count": 180,
+      "fail_count": 37,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:22:08",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 75,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 105,
+          "fail_count": 37
+        }
+      }
+    },
+    {
+      "target_spec": "xy:134,1245",
+      "to_screen": "unknown",
+      "intent": "train_troops",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-16T17:31:15",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,1245",
+      "to_screen": "unknown",
+      "intent": "train_troops",
+      "success_count": 6,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T23:50:26",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 5,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:535,1118",
+      "to_screen": "unknown",
+      "intent": "train_troops",
+      "success_count": 106,
+      "fail_count": 19,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:22:02",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 11,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 95,
+          "fail_count": 19
+        }
+      }
+    },
+    {
+      "target_spec": "xy:585,1245",
+      "to_screen": "unknown",
+      "intent": "train_troops",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T12:04:02",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    }
+  ]
+}

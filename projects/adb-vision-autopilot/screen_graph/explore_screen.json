@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "screen_id": "explore_screen",
+  "name": "「探險」畫面（領取右側掛機收益寶箱）",
+  "feature_path": "templates/720x1280/anchor_explore_header.png",
+  "roi": [
+    0,
+    0,
+    184,
+    74
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "main_city",
+      "intent": "upgrade_buildings",
+      "success_count": 440,
+      "fail_count": 191,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T04:59:10",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 170,
+          "fail_count": 33
+        },
+        "WORKSTATION_A": {
+          "success_count": 270,
+          "fail_count": 158
+        }
+      }
+    },
+    {
+      "target_spec": "swipe:610,178,150,178,360",
+      "to_screen": "explore_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 14,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T21:22:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 14,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:btn_explore_claim",
+      "to_screen": "explore_idle_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 146,
+      "fail_count": 8,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-30T06:50:01",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 4,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 142,
+          "fail_count": 8
+        }
+      }
+    },
+    {
+      "target_spec": "xy:44,36",
+      "to_screen": "main_city",
+      "intent": "snowfield_travel",
+      "success_count": 1,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:55:48",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:48,44",
+      "to_screen": "explore_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 5,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T08:12:49",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 5,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:48,44",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 36,
+      "fail_count": 23,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:40:00",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 36,
+          "fail_count": 23
+        }
+      }
+    },
+    {
+      "target_spec": "xy:593,866",
+      "to_screen": "explore_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T15:51:23",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:595,865",
+      "to_screen": "explore_idle_popup",
+      "intent": "world_intel",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T23:59:52",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:595,866",
+      "to_screen": "explore_screen",
+      "intent": "world_intel",
+      "success_count": 23,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:12:36",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 23,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:599,866",
+      "to_screen": "explore_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T16:19:35",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:601,866",
+      "to_screen": "explore_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T16:03:32",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:608,866",
+      "to_screen": "explore_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T10:49:26",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:616,866",
+      "to_screen": "explore_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 16,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T21:22:15",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 4,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 12,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:617,866",
+      "to_screen": "explore_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 17,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T21:03:21",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 7,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 10,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:618,866",
+      "to_screen": "explore_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T21:22:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:637,866",
+      "to_screen": "explore_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T15:45:07",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    }
+  ]
+}

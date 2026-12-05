@@ -1,0 +1,975 @@
+{
+  "schema_version": 1,
+  "screen_id": "chief_profile_screen",
+  "name": "「領主檔案」主畫面（非紅點任務誤入時須點左上返回箭頭 (46,36) 秒離，因 BACK 鍵無效）",
+  "feature_path": "templates/720x1280/anchor_chief_profile_header.png",
+  "roi": [
+    70,
+    0,
+    210,
+    80
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 80,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T07:09:30",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 80,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "swipe:360,860,360,340,420",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 8,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T08:55:45",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 8,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "swipe:520,125,180,125,460",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 44,
+      "fail_count": 8,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T14:00:19",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 44,
+          "fail_count": 8
+        }
+      }
+    },
+    {
+      "target_spec": "xy:163,298",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T17:34:48",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:175,603",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T00:25:42",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:177,598",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T22:06:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:195,242",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T08:55:45",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:241,514",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T22:57:01",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:242,509",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T01:37:59",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:242,510",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T21:36:29",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:243,444",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T12:05:42",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:243,504",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T01:04:21",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:245,519",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T20:10:13",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:245,520",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T22:06:18",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:246,493",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T20:51:30",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:246,494",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T15:13:01",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:247,494",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T14:46:57",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:248,494",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T15:01:18",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:249,494",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T08:15:44",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:251,493",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T23:09:22",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:251,494",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T06:23:33",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:251,515",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T21:39:27",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:254,513",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T06:36:22",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:255,496",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T15:22:11",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:255,513",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T23:57:30",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:258,510",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T21:10:23",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:259,498",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T04:34:26",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:260,508",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T20:02:50",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:261,498",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T22:27:45",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:261,499",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T09:24:39",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:262,500",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T13:37:00",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:262,507",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T15:06:32",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:262,508",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T12:05:41",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:263,500",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T14:40:49",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:263,505",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T13:00:36",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:264,504",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T13:20:46",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:265,501",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T15:41:22",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:265,502",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T14:50:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:273,611",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T13:20:43",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:278,620",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T06:24:59",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:319,506",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T07:58:13",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:323,513",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T14:46:56",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:325,514",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T09:01:53",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:326,514",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T04:54:56",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:326,515",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 16,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T15:01:18",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 16,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:327,512",
+      "to_screen": "exit_confirm_dialog",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T20:16:18",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:328,512",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T14:29:38",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:376,401",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T14:00:20",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:423,592",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T08:55:46",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:425,440",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T02:06:41",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:46,36",
+      "to_screen": "main_city",
+      "intent": "collect_resources",
+      "success_count": 88,
+      "fail_count": 30,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T00:01:13",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 88,
+          "fail_count": 30
+        }
+      }
+    },
+    {
+      "target_spec": "xy:46,38",
+      "to_screen": "main_city",
+      "intent": "collect_resources",
+      "success_count": 68,
+      "fail_count": 4,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T10:11:14",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 68,
+          "fail_count": 4
+        }
+      }
+    },
+    {
+      "target_spec": "xy:46,42",
+      "to_screen": "main_city",
+      "intent": "alliance_help_donate",
+      "success_count": 124,
+      "fail_count": 73,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T07:47:07",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 124,
+          "fail_count": 73
+        }
+      }
+    },
+    {
+      "target_spec": "xy:48,44",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 963,
+      "fail_count": 135,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T07:52:52",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 963,
+          "fail_count": 135
+        }
+      }
+    },
+    {
+      "target_spec": "xy:649,708",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T08:55:47",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:649,734",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T02:06:39",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:649,736",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T00:05:41",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:649,739",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T07:09:27",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:649,740",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 106,
+      "fail_count": 4,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T15:45:44",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 106,
+          "fail_count": 4
+        }
+      }
+    },
+    {
+      "target_spec": "xy:654,1094",
+      "to_screen": "chief_profile_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T19:41:07",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    }
+  ]
+}

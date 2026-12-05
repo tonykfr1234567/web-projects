@@ -1,0 +1,3007 @@
+{
+  "schema_version": 1,
+  "screen_id": "chief_order_screen",
+  "name": "「領主指令（律令所）」6本政令書架畫面",
+  "feature_path": "templates/720x1280/anchor_chief_order_title.png",
+  "roi": [
+    255,
+    68,
+    210,
+    92
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 57,
+      "fail_count": 15,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T07:51:35",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 57,
+          "fail_count": 15
+        }
+      }
+    },
+    {
+      "target_spec": "xy:192,955",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T23:53:37",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:193,311",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T02:00:30",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:193,957",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T23:53:20",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:194,959",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T23:53:29",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:197,316",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T02:00:20",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:205,342",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T00:47:50",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:208,326",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T02:00:11",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:208,972",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T23:59:40",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:208,991",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T14:55:29",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:213,350",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T01:50:49",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:214,344",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 133,
+      "fail_count": 18,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:52:04",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 133,
+          "fail_count": 18
+        }
+      }
+    },
+    {
+      "target_spec": "xy:214,990",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 233,
+      "fail_count": 11,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:51:54",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 233,
+          "fail_count": 11
+        }
+      }
+    },
+    {
+      "target_spec": "xy:215,346",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T05:33:36",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:215,997",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T13:25:11",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:216,1000",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T17:30:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:216,344",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T13:43:18",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:216,345",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 0,
+      "fail_count": 1,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-28T09:02:26",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 0,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:216,346",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 11,
+      "fail_count": 2,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T16:33:32",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 11,
+          "fail_count": 2
+        }
+      }
+    },
+    {
+      "target_spec": "xy:216,347",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 1,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-28T13:25:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:216,348",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T11:56:15",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:216,350",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T04:55:47",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:216,352",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T01:57:34",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:216,990",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 10,
+      "fail_count": 3,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T06:01:53",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 10,
+          "fail_count": 3
+        }
+      }
+    },
+    {
+      "target_spec": "xy:216,992",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 27,
+      "fail_count": 5,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:35:00",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 27,
+          "fail_count": 5
+        }
+      }
+    },
+    {
+      "target_spec": "xy:216,994",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T02:20:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:216,998",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T08:30:17",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:217,350",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T23:40:49",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:217,980",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T23:59:33",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:217,996",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T18:00:18",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:218,1000",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 9,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T12:27:11",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 9,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:218,1001",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:04:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:218,1002",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T15:29:07",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:218,352",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T02:15:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:218,354",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T22:40:59",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:218,355",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T04:22:32",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:218,356",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 5,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T05:02:18",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 5,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:218,997",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T12:24:24",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:218,998",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 10,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:23:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 10,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:221,331",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 5,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T02:00:34",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 5,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:221,977",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 16,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T00:00:19",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 16,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:223,332",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T02:00:31",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:225,987",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T23:46:00",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:44,36",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 14,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:52:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 14,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:460,640",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T05:55:22",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:461,320",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T00:47:50",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:462,322",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T22:51:52",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:463,324",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T01:50:49",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:464,324",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:58:19",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:465,326",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T12:27:11",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:465,625",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-24T23:50:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:467,307",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T04:54:50",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:467,329",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T08:30:17",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:467,627",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T14:26:04",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:467,951",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:57:51",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:467,953",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T01:25:22",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:468,331",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T22:02:08",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:469,309",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T19:54:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:469,331",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:23:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:469,955",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:07:37",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:469,956",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T02:54:11",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:470,311",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T14:26:05",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:471,333",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T22:40:58",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:471,957",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 6,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T08:38:50",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 6,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:471,958",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T02:14:52",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:472,334",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T12:19:46",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:472,959",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T00:59:47",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:473,334",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T17:30:08",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:473,962",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 5,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:14:59",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 5,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:474,316",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-24T21:16:04",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:474,337",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:04:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:474,962",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:28:40",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:475,318",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T13:10:04",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:475,337",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 13,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T02:14:03",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 13,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:475,964",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T02:45:58",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:476,318",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T14:00:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:478,320",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T15:19:13",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:478,339",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 14,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:34:58",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 14,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:479,320",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T21:29:44",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:479,321",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T20:59:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:479,339",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T22:46:32",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:479,966",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:07:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:48,44",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 60,
+      "fail_count": 35,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T07:44:00",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 60,
+          "fail_count": 35
+        }
+      }
+    },
+    {
+      "target_spec": "xy:481,342",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:45:48",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:482,324",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T20:45:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:482,342",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T04:04:27",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:482,970",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T02:54:03",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:484,345",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 5,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:51:52",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 5,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:484,346",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T09:02:25",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:485,326",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-24T15:23:05",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:485,345",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 9,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T04:39:16",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 9,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:485,346",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T22:18:08",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:485,991",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T15:29:07",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:486,326",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-24T14:46:23",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:486,972",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T02:42:59",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:487,347",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T05:44:20",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:487,348",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 22,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T05:56:36",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 22,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:487,993",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T05:55:23",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:488,329",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-24T23:13:51",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:488,975",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T02:20:34",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:489,329",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-25T17:05:36",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:490,344",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 5,
+      "fail_count": 12,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T07:55:17",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 5,
+          "fail_count": 12
+        }
+      }
+    },
+    {
+      "target_spec": "xy:490,350",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 31,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:12:03",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 31,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:490,666",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 182,
+      "fail_count": 5,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:52:00",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 182,
+          "fail_count": 5
+        }
+      }
+    },
+    {
+      "target_spec": "xy:490,990",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 24,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T07:55:22",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 24,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:490,996",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T07:08:57",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:491,332",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T17:46:51",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:491,333",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T12:44:52",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:491,344",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T11:57:13",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:491,352",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T05:33:36",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:491,666",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T02:20:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:491,990",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 23,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:45:50",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 23,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:492,332",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 7,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T19:14:44",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 7,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:492,344",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T19:54:50",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:492,345",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T20:40:27",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:492,346",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T07:19:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:492,352",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 37,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:17:30",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 37,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:492,666",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T08:30:19",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:492,668",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 2,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:23:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 2
+        }
+      }
+    },
+    {
+      "target_spec": "xy:492,978",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T01:25:07",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:492,990",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 47,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:29:13",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 47,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:492,992",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 33,
+      "fail_count": 2,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:12:05",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 33,
+          "fail_count": 2
+        }
+      }
+    },
+    {
+      "target_spec": "xy:492,998",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T18:00:18",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:493,354",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T08:59:49",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:493,992",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 10,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T06:38:02",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 10,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:493,994",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:40:23",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:493,998",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T08:30:17",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,1000",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 27,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:23:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 27,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,1001",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T21:21:54",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,334",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T14:47:02",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,335",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T21:36:11",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,347",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T23:53:24",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,348",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T20:29:14",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,350",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T12:40:56",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,352",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T07:01:53",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,354",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 72,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:01:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 72,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,355",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 24,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:40:23",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 24,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,356",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T07:07:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,668",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 0,
+      "fail_count": 1,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-29T15:29:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 0,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,670",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T07:08:59",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,672",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T17:30:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,980",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T02:10:35",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,981",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T01:08:29",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,992",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 22,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:01:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 22,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,994",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 18,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T04:04:27",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 18,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,996",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 19,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:17:31",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 19,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,998",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 20,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T06:50:27",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 20,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:494,999",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T23:13:25",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:495,1002",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 13,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:51:52",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 13,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:495,355",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T22:55:43",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:495,356",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 9,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T18:24:32",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 9,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:495,357",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T07:51:28",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:496,1002",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 5,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T01:32:58",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 5,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:496,356",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 77,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:29:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 77,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:497,331",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 264,
+      "fail_count": 55,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T21:48:32",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 264,
+          "fail_count": 55
+        }
+      }
+    },
+    {
+      "target_spec": "xy:497,332",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 1,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-27T15:01:43",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:497,337",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 10,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T21:05:05",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 10,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:497,977",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 75,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T01:25:19",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 75,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:497,983",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T00:59:38",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:498,331",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 7,
+      "fail_count": 10,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T19:40:18",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 7,
+          "fail_count": 10
+        }
+      }
+    },
+    {
+      "target_spec": "xy:498,977",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 5,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T00:59:49",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 5,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:499,331",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 9,
+      "fail_count": 14,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T21:48:26",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 9,
+          "fail_count": 14
+        }
+      }
+    },
+    {
+      "target_spec": "xy:499,332",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 3,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-27T21:23:50",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 3
+        }
+      }
+    },
+    {
+      "target_spec": "xy:499,333",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 14,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-27T21:42:38",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 14
+        }
+      }
+    },
+    {
+      "target_spec": "xy:499,339",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T20:06:59",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:499,977",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 10,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T01:25:24",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 10,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:499,985",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:57:41",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:500,333",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 3,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-27T21:36:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 3
+        }
+      }
+    },
+    {
+      "target_spec": "xy:500,339",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T15:19:13",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:500,341",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T15:13:26",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:501,333",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T21:05:07",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:501,334",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T02:42:33",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:501,335",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 3,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T20:07:00",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 3
+        }
+      }
+    },
+    {
+      "target_spec": "xy:501,337",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 8,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T15:44:16",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 8,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:501,339",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 9,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T19:08:42",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 9,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:501,341",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 18,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T19:54:13",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 18,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:501,342",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 13,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T20:59:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 13,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:501,343",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T21:29:45",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:501,981",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T04:30:50",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:501,983",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T04:25:27",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:501,985",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T01:08:45",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:501,987",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T06:19:40",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:502,343",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T21:10:28",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:503,342",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T20:18:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:503,343",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 15,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T21:48:25",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 15,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:503,344",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T17:24:22",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:503,989",
+      "to_screen": "chief_order_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:00:31",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    }
+  ]
+}

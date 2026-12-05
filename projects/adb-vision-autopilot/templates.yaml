@@ -1,0 +1,994 @@
+# 《無盡冬日 Whiteout Survival》720x1280 (DPI 320) 局部 ROI 模板與畫面特徵登記表
+# 由 template_tool.py（或 CAPTURE_TEMPLATE.bat）自動維護，亦可手動微調。
+# 規則：所有模板僅在各自登記的 roi: [x, y, w, h] 區塊內比對，絕不掃描整張畫面。
+
+resolution: {width: 720, height: 1280, dpi: 320}
+screens:
+  network_reconnect_dialog:
+    description: 「無網路 — 重新連接」網路瞬斷彈窗（自動點擊右側藍色重新連接按鈕）
+    priority: 9
+    min_anchors: 2
+    anchors: [anchor_no_network_title, btn_net_reconnect]
+  exit_confirm_dialog:
+    description: 「確認退出遊戲嗎？」系統彈窗
+    priority: 10
+    min_anchors: 2
+    anchors: [anchor_exit_dialog_title, anchor_exit_dialog_body]
+  main_city:
+    description: 主城畫面（底部導覽列與右下野外入口）
+    priority: 20
+    min_anchors: 2
+    anchors: [anchor_main_nav_explore, anchor_main_world_btn]
+  promo_carnival_popup:
+    description: 「狂歡大促」課金禮包彈窗（自動點右上 X 關閉，嚴禁點底部金額鈕）
+    priority: 12
+    min_anchors: 1
+    anchors: [anchor_promo_carnival]
+  player_city_popup:
+    description: 其他玩家城池互動彈窗（含偵察／集結，自動按返回關閉）
+    priority: 13
+    min_anchors: 1
+    anchors: [anchor_player_city_scout]
+  tech_donate_popup:
+    description: 聯盟科技捐獻彈窗（嚴格只點右側藍色資源捐獻鈕，禁點左側鑽石鈕）
+    priority: 14
+    min_anchors: 1
+    anchors: [anchor_tech_donate_popup]
+  resource_tile_popup:
+    description: 野外資源礦點資訊彈窗（藍色「採集」按鈕）
+    priority: 14
+    min_anchors: 1
+    anchors: [btn_tile_gather]
+  left_sidebar:
+    description: 主城左側滑出之「城鎮／野外／日常」總覽面板（右緣收合箭頭為主錨點，抗分頁改版）
+    priority: 15
+    min_anchors: 1
+    anchors: [btn_left_sidebar_close, anchor_left_sidebar_tabs]
+  world_search_panel:
+    description: 野外世界地圖底部「資源／野獸搜尋」面板
+    priority: 16
+    min_anchors: 1
+    anchors: [anchor_world_search_btn]
+  explore_screen:
+    description: 「探險」畫面（領取右側掛機收益寶箱）
+    priority: 20
+    min_anchors: 2
+    anchors: [anchor_explore_header, anchor_explore_rank]
+  alliance_menu:
+    description: 「聯盟」主選單畫面（單一頂部標題錨點抗淡入動畫與懸浮球遮擋）
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_alliance_header]
+  alliance_help_screen:
+    description: 「聯盟互助」清單畫面（priority 19 高於 alliance_menu 防頂部「← 联盟」前綴重疊誤判）
+    priority: 19
+    min_anchors: 1
+    anchors: [anchor_alliance_help_header]
+  alliance_tech_screen:
+    description: 「聯盟科技」樹狀圖畫面（priority 19 高於 alliance_menu 防頂部「← 联盟」前綴重疊誤判）
+    priority: 19
+    min_anchors: 1
+    anchors: [anchor_alliance_tech_header]
+  march_deploy_screen:
+    description: 野外採集／打野怪／情報出征部隊部署畫面（同時支援無體力版與帶體力罐頭版出征鈕）
+    priority: 20
+    min_anchors: 2
+    anchors: [anchor_march_equalize, btn_march_send, btn_march_send_stamina]
+  world_map:
+    description: 野外世界地圖畫面（右下角顯示「城鎮」入口）
+    priority: 20
+    min_anchors: 2
+    anchors: [anchor_main_nav_explore, btn_world_to_city]
+  explore_idle_popup:
+    description: 探險「掛機收益」領獎彈窗（點擊底部綠色領取鈕）
+    priority: 13
+    min_anchors: 1
+    anchors: [btn_explore_popup_claim]
+  congrats_dismiss_popup:
+    description: 全畫面藍色「獲得獎勵」展示橫幅（雙錨點確認底部黑底「點擊任意位置退出」，絕不誤判銀行頁面）
+    priority: 11
+    min_anchors: 2
+    anchors: [anchor_reward_splash_banner, anchor_tap_anywhere_exit]
+  sweep_reward_popup:
+    description: 地心探險「掃蕩獎勵」領取彈窗（點擊中央綠色領取鈕）
+    priority: 12
+    min_anchors: 1
+    anchors: [anchor_sweep_reward_modal]
+  mail_screen:
+    description: 「郵件」信件匣畫面
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_mail_header]
+  daily_missions_screen:
+    description: 「每日任務／成長任務」領獎面板
+    priority: 20
+    min_anchors: 2
+    anchors: [btn_daily_close_x, anchor_daily_missions_title, anchor_growth_missions_title]
+  heroes_screen:
+    description: 「英雄列表」畫面
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_heroes_header]
+  recruit_screen:
+    description: 「英雄招募」抽卡畫面
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_recruit_title]
+  troop_train_screen:
+    description: 「兵營訓練」面板（盾兵／矛兵／射手共用）
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_tab_infantry_blue, anchor_tab_marksman_blue, anchor_train_slider_minus,
+      anchor_train_list_btn]
+  building_upgrade_screen:
+    description: 「建築升級」條件與資源確認面板（含火晶大熔爐半屏升級頁）
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_upgrade_effect_bar, anchor_fc_upgrade_return]
+  arena_screen:
+    description: 「萬國競技場／萬國探險競技場」主畫面
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_arena_header, anchor_svs_arena_header]
+  arena_challenge_popup:
+    description: 競技場「挑戰列表」對手選擇視窗
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_arena_challenge_title]
+  beast_attack_popup:
+    description: 野外野獸目標彈窗（攻擊按鈕與搜尋列同屏）
+    priority: 13
+    min_anchors: 1
+    anchors: [btn_beast_attack]
+  heal_troops_screen:
+    description: 「治療傷兵」面板（嚴格只點右側藍色資源治療鈕，禁點中間立即完成鑽石鈕）
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_heal_title]
+  diamond_donate_confirm_popup:
+    description: 聯盟科技「是否花費10鑽石捐獻？」確認彈窗（自動關閉不花鑽石並進入冷卻）
+    priority: 12
+    min_anchors: 1
+    anchors: [anchor_diamond_donate_confirm]
+  labyrinth_progress_screen:
+    description: 地心探險「查看進度」頁面（自動按返回回主城）
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_labyrinth_progress_header]
+  pet_chest_done_popup:
+    description: 寵物尋寶完成寶箱彈窗（點擊中央發光寶箱領取）
+    priority: 12
+    min_anchors: 1
+    anchors: [anchor_pet_chest_done]
+  ally_treasure_popup:
+    description: 寵物尋寶「聯盟寶藏」彈窗（點擊底部一鍵領取與我的分享）
+    priority: 14
+    min_anchors: 1
+    anchors: [anchor_ally_treasure_title]
+  pet_skill_popup:
+    description: 主城右側「寵物技能」彈窗（僅施放綠錘內政技能，禁碰橘色戰鬥技能）
+    priority: 12
+    min_anchors: 1
+    anchors: [anchor_pet_skill_title]
+  crystal_lab_screen:
+    description: 「煉晶實驗室」提煉畫面（執行普通資源提煉與每日5折超級提煉1次）
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_crystal_lab_top]
+  chief_order_screen:
+    description: 「領主指令（律令所）」6本政令書架畫面
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_chief_order_title]
+  nomadic_shop_screen:
+    description: 底部商店「游蕩商人」分頁（普通資源採購＋免費刷新）
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_nomadic_merchant_tab]
+  mystery_shop_screen:
+    description: 底部商店「神秘商店」分頁（每日免費刷新消除紅點）
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_mystery_shop_tab]
+  bag_screen:
+    description: 底部「背包」道具總覽畫面
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_bag_header]
+  alliance_chest_screen:
+    description: 聯盟「聯盟寶箱」戰利品與盟友贈禮一鍵領取畫面（priority 19 高於 alliance_menu 防頂部「← 联盟」前綴重疊誤判）
+    priority: 19
+    min_anchors: 1
+    anchors: [anchor_alliance_chest_header]
+  vip_screen:
+    description: 頂部「統帥（VIP）」每日免費禮包與連續登錄點數畫面
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_vip_header]
+  pet_adventure_screen:
+    description: 獸欄「寵物尋寶」地圖畫面
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_pet_adventure_header]
+  alliance_manage_deny_screen:
+    description: 聯盟「管理（含橘色退出聯盟）」禁區畫面（偵測到秒按返回，嚴禁觸碰）
+    priority: 9
+    min_anchors: 1
+    anchors: [anchor_alliance_manage_leave]
+  building_survivor_popup:
+    description: 建築「家具／幸存者」詳情彈窗（同時涵蓋預設家具選中態與幸存者選中態，誤觸秒返主城）
+    priority: 14
+    min_anchors: 1
+    anchors: [anchor_building_survivor_tabs, anchor_building_furniture_tabs]
+  furnace_control_panel:
+    description: 「大熔爐」能量儀表與控制浮層（upgrade_buildings 點橘色升級進預覽頁；其他任務秒返主城）
+    priority: 14
+    min_anchors: 1
+    anchors: [anchor_furnace_control_panel]
+  research_tree_screen:
+    description: 科研所「科技研究」發展／經濟／戰鬥樹狀圖畫面
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_research_tree_header]
+  hero_detail_screen:
+    description: 個別英雄「屬性／技能／裝備」詳情頁（囤貨保護區，嚴禁點一鍵脫下或升星，秒返英雄列表）
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_hero_detail_tabs]
+  chief_profile_screen:
+    description: 「領主檔案」主畫面（非紅點任務誤入時須點左上返回箭頭 (46,36) 秒離，因 BACK 鍵無效）
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_chief_profile_header]
+  settings_screen:
+    description: 「設定」頁面（誤入時點右上 X (680,36) 或左上返回箭頭 (46,36) 秒離）
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_settings_header]
+  labyrinth_map_screen:
+    description: 「地心探險」大地圖畫面（非紅點任務誤入點左上返回箭頭秒離）
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_labyrinth_map_header]
+  intel_map_screen:
+    description: 野外世界地圖「情報（燈塔情報）」地圖畫面
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_intel_map_header]
+  intel_pin_popup:
+    description: 情報地圖單一情報點彈窗（含藍色「前往查看」按鈕）
+    priority: 15
+    min_anchors: 1
+    anchors: [btn_intel_go_view]
+  snowfield_travel_screen:
+    description: 「雪原遊歷」行駛／事件互動畫面
+    priority: 20
+    min_anchors: 1
+    anchors: [anchor_snowfield_expert_btn]
+templates:
+  anchor_no_network_title:
+    path: templates/720x1280/anchor_no_network_title.png
+    roi: [260, 405, 200, 100]
+    threshold: 0.88
+    screen: network_reconnect_dialog
+    description: 無網路彈窗頂部「無網路」標題錨點
+  btn_net_reconnect:
+    path: templates/720x1280/btn_net_reconnect.png
+    roi: [360, 745, 325, 120]
+    threshold: 0.86
+    screen: network_reconnect_dialog
+    description: 無網路彈窗右側藍色「重新連接」按鈕
+  anchor_exit_dialog_title:
+    path: templates/720x1280/anchor_exit_dialog_title.png
+    roi: [292, 398, 136, 96]
+    threshold: 0.88
+    screen: exit_confirm_dialog
+    description: 退出確認彈窗頂部「確認」標題
+  anchor_exit_dialog_body:
+    path: templates/720x1280/anchor_exit_dialog_body.png
+    roi: [221, 562, 274, 90]
+    threshold: 0.88
+    screen: exit_confirm_dialog
+    description: 「確認退出遊戲嗎？」內文特徵
+  btn_exit_cancel:
+    path: templates/720x1280/btn_exit_cancel.png
+    roi: [94, 726, 228, 124]
+    threshold: 0.86
+    screen: exit_confirm_dialog
+    description: 退出確認彈窗左側橘色「取消」按鈕
+  btn_exit_close_x:
+    path: templates/720x1280/btn_exit_close_x.png
+    roi: [588, 400, 96, 94]
+    threshold: 0.86
+    screen: exit_confirm_dialog
+    description: 退出確認彈窗右上角關閉 X 按鈕
+  anchor_main_nav_explore:
+    path: templates/720x1280/anchor_main_nav_explore.png
+    roi: [0, 1168, 122, 112]
+    threshold: 0.85
+    screen: main_city
+    description: 主城左下角「探險」雙劍圖示錨點
+  anchor_main_world_btn:
+    path: templates/720x1280/anchor_main_world_btn.png
+    roi: [590, 1156, 130, 124]
+    threshold: 0.85
+    screen: main_city
+    description: 主城右下角「野外」世界地圖切換鈕錨點
+  nav_heroes:
+    path: templates/720x1280/nav_heroes.png
+    roi: [122, 1168, 120, 112]
+    threshold: 0.85
+    screen: main_city
+    description: 主城底部「英雄」按鈕
+  nav_bag:
+    path: templates/720x1280/nav_bag.png
+    roi: [246, 1168, 116, 112]
+    threshold: 0.85
+    screen: main_city
+    description: 主城底部「背包」按鈕
+  nav_shop:
+    path: templates/720x1280/nav_shop.png
+    roi: [372, 1178, 92, 102]
+    threshold: 0.85
+    screen: main_city
+    description: 主城底部「商店」按鈕（避開右上紅點角）
+  nav_alliance:
+    path: templates/720x1280/nav_alliance.png
+    roi: [488, 1180, 92, 100]
+    threshold: 0.85
+    screen: main_city
+    description: 主城底部「聯盟」按鈕（避開右上數字紅章）
+  btn_mail:
+    path: templates/720x1280/btn_mail.png
+    roi: [612, 996, 108, 102]
+    threshold: 0.85
+    screen: main_city
+    description: 主城右側「信件」信封按鈕
+  btn_building_upgrade:
+    path: templates/720x1280/btn_building_upgrade.png
+    roi: [286, 816, 148, 182]
+    threshold: 0.85
+    screen: main_city
+    description: 建築選單「升級」按鈕
+  btn_building_detail:
+    path: templates/720x1280/btn_building_detail.png
+    roi: [168, 788, 146, 172]
+    threshold: 0.85
+    screen: main_city
+    description: building_detail_btn
+  anchor_promo_carnival:
+    path: templates/720x1280/anchor_promo_carnival.png
+    roi: [62, 126, 196, 92]
+    threshold: 0.85
+    screen: promo_carnival_popup
+    description: 狂歡大促左上標題錨點
+  btn_promo_close_x:
+    path: templates/720x1280/btn_promo_close_x.png
+    roi: [562, 128, 92, 92]
+    threshold: 0.85
+    screen: promo_carnival_popup
+    description: 狂歡大促右上白色關閉 X 按鈕
+  btn_main_alliance_help_bubble:
+    path: templates/720x1280/btn_main_alliance_help_bubble.png
+    roi: [472, 1044, 122, 116]
+    threshold: 0.85
+    screen: main_city
+    description: 主城／野外右下懸浮「聯盟互助」綠色握手氣泡（避開右上數字角標）
+  btn_left_sidebar_open:
+    path: templates/720x1280/btn_left_sidebar_open.png
+    roi: [0, 486, 52, 102]
+    threshold: 0.78
+    mask_exclude_rects: [[14, 0, 11, 12]]
+    screen: main_city
+    description: 主城左側邊緣展開「城鎮／野外佇列面板」箭頭鈕（v6 遮罩排除右上紅點干擾區）
+  anchor_player_city_scout:
+    path: templates/720x1280/anchor_player_city_scout.png
+    roi: [260, 596, 240, 114]
+    threshold: 0.88
+    screen: player_city_popup
+    description: 玩家城池彈窗橘色「偵察」按鈕錨點
+  anchor_tech_donate_popup:
+    path: templates/720x1280/anchor_tech_donate_popup.png
+    roi: [54, 744, 194, 90]
+    threshold: 0.88
+    screen: tech_donate_popup
+    description: 聯盟科技捐獻彈窗「捐獻獎勵：」文字錨點
+  btn_tech_donate_resource:
+    path: templates/720x1280/btn_tech_donate_resource.png
+    roi: [372, 970, 302, 86]
+    threshold: 0.85
+    screen: tech_donate_popup
+    description: 聯盟科技捐獻彈窗右側藍色「捐獻」按鈕上半部（避開下方變動資源圖示）
+  btn_tech_popup_close:
+    path: templates/720x1280/btn_tech_popup_close.png
+    roi: [594, 152, 86, 86]
+    threshold: 0.85
+    screen: tech_donate_popup
+    description: 聯盟科技捐獻彈窗右上角 X 關閉鈕
+  btn_tile_gather:
+    path: templates/720x1280/btn_tile_gather.png
+    roi: [236, 566, 248, 122]
+    threshold: 0.88
+    screen: resource_tile_popup
+    description: 野外資源礦點彈窗中央藍色「採集」按鈕
+  anchor_left_sidebar_tabs:
+    path: templates/720x1280/anchor_left_sidebar_tabs.png
+    roi: [0, 222, 455, 92]
+    threshold: 0.85
+    screen: left_sidebar
+    description: 左側總覽面板頂部「城鎮｜野外｜日常」三分頁錨點（已避開最右緣紅點）
+  item_sidebar_warehouse_ready:
+    path: templates/720x1280/item_sidebar_warehouse_ready.png
+    roi: [8, 275, 395, 680]
+    threshold: 0.85
+    screen: left_sidebar
+    description: 左側總覽面板「倉庫補給：已完成」項目列
+  anchor_world_search_btn:
+    path: templates/720x1280/anchor_world_search_btn.png
+    roi: [182, 1148, 356, 130]
+    threshold: 0.88
+    screen: world_search_panel
+    description: 野外搜尋面板底部藍色「搜索」大按鈕
+  icon_search_meat:
+    path: templates/720x1280/icon_search_meat.png
+    roi: [10, 838, 700, 148]
+    threshold: 0.85
+    screen: world_search_panel
+    description: 野外搜尋面板「生肉」圖示
+  icon_search_wood:
+    path: templates/720x1280/icon_search_wood.png
+    roi: [10, 838, 700, 148]
+    threshold: 0.85
+    screen: world_search_panel
+    description: 野外搜尋面板「木材」圖示
+  icon_search_coal:
+    path: templates/720x1280/icon_search_coal.png
+    roi: [10, 838, 700, 148]
+    threshold: 0.85
+    screen: world_search_panel
+    description: 野外搜尋面板「煤礦」圖示
+  icon_search_iron:
+    path: templates/720x1280/icon_search_iron.png
+    roi: [10, 838, 700, 148]
+    threshold: 0.85
+    screen: world_search_panel
+    description: 野外搜尋面板「鐵礦」圖示
+  btn_search_minus:
+    path: templates/720x1280/btn_search_minus.png
+    roi: [22, 1000, 98, 94]
+    threshold: 0.85
+    screen: world_search_panel
+    description: 野外搜尋面板等級減號「-」按鈕
+  btn_search_plus:
+    path: templates/720x1280/btn_search_plus.png
+    roi: [438, 1000, 98, 94]
+    threshold: 0.85
+    screen: world_search_panel
+    description: 野外搜尋面板等級加號「+」按鈕
+  anchor_explore_header:
+    path: templates/720x1280/anchor_explore_header.png
+    roi: [0, 0, 184, 74]
+    threshold: 0.9
+    screen: explore_screen
+    description: 探險畫面左上角「<- 探險」標題錨點
+  anchor_explore_rank:
+    path: templates/720x1280/anchor_explore_rank.png
+    roi: [608, 58, 112, 122]
+    threshold: 0.85
+    screen: explore_screen
+    description: 探險畫面右上角「排行榜」獎盃錨點
+  btn_explore_claim:
+    path: templates/720x1280/btn_explore_claim.png
+    roi: [510, 760, 205, 165]
+    threshold: 0.84
+    screen: explore_screen
+    description: 探險掛機寶箱下方綠色「領取」按鈕
+  anchor_alliance_header:
+    path: templates/720x1280/anchor_alliance_header.png
+    roi: [0, 0, 184, 74]
+    threshold: 0.9
+    mask_exclude_rects: [[0, 0, 74, 50]]
+    screen: alliance_menu
+    description: 聯盟主選單左上角「<- 聯盟」標題錨點（v6 遮罩排除共用左箭頭，杜絕與其他子頁 0.83 近漏誤判）
+  anchor_alliance_war_btn:
+    path: templates/720x1280/anchor_alliance_war_btn.png
+    roi: [14, 598, 348, 136]
+    threshold: 0.85
+    screen: alliance_menu
+    description: 聯盟主選單左側「聯盟戰爭」卡片錨點
+  btn_alliance_chest_entry:
+    path: templates/720x1280/btn_alliance_chest_entry.png
+    roi: [354, 602, 325, 132]
+    threshold: 0.85
+    screen: alliance_menu
+    description: 聯盟主選單「聯盟寶箱」入口（避開右上數字紅點）
+  btn_alliance_tech_entry:
+    path: templates/720x1280/btn_alliance_tech_entry.png
+    roi: [350, 845, 335, 165]
+    threshold: 0.78
+    mask_exclude_rects: [[240, 0, 45, 34]]
+    screen: alliance_menu
+    description: 聯盟主選單「聯盟科技」入口（v6 遮罩排除右上紅點）
+  btn_alliance_help_entry:
+    path: templates/720x1280/btn_alliance_help_entry.png
+    roi: [354, 998, 325, 132]
+    threshold: 0.85
+    screen: alliance_menu
+    description: 聯盟主選單「聯盟互助」入口（避開右上數字紅點）
+  anchor_alliance_help_header:
+    path: templates/720x1280/anchor_alliance_help_header.png
+    roi: [0, 0, 250, 74]
+    threshold: 0.9
+    screen: alliance_help_screen
+    description: 聯盟互助左上角「<- 聯盟互助」標題錨點
+  btn_alliance_help_all:
+    path: templates/720x1280/btn_alliance_help_all.png
+    roi: [180, 1144, 360, 122]
+    threshold: 0.85
+    screen: alliance_help_screen
+    description: 聯盟互助底部綠色「全部幫助」按鈕
+  anchor_alliance_tech_header:
+    path: templates/720x1280/anchor_alliance_tech_header.png
+    roi: [0, 0, 250, 74]
+    threshold: 0.9
+    screen: alliance_tech_screen
+    description: 聯盟科技左上角「<- 聯盟科技」標題錨點
+  icon_alliance_tech_thumb:
+    path: templates/720x1280/icon_alliance_tech_thumb.png
+    roi: [40, 260, 640, 920]
+    threshold: 0.85
+    screen: alliance_tech_screen
+    description: 聯盟科技樹上官員推薦之綠色「大拇指」標章
+  anchor_march_equalize:
+    path: templates/720x1280/anchor_march_equalize.png
+    roi: [130, 1128, 138, 150]
+    threshold: 0.85
+    screen: march_deploy_screen
+    description: 出征部署畫面左下「平均配置」圖示錨點
+  btn_march_send:
+    path: templates/720x1280/btn_march_send.png
+    roi: [411, 1158, 278, 120]
+    threshold: 0.85
+    screen: march_deploy_screen
+    description: 出征部署畫面右下藍色「出征」按鈕
+  btn_world_to_city:
+    path: templates/720x1280/btn_world_to_city.png
+    roi: [588, 1144, 132, 136]
+    threshold: 0.85
+    screen: world_map
+    description: 野外世界地圖右下角返回「城鎮」大門按鈕
+  btn_world_search:
+    path: templates/720x1280/btn_world_search.png
+    roi: [0, 816, 104, 116]
+    threshold: 0.75
+    mask_exclude_rects: [[44, 0, 24, 24]]
+    screen: world_map
+    description: 野外世界地圖左側「搜索（放大鏡）」按鈕（v6 遮罩排除右上角標）
+  btn_explore_popup_claim:
+    path: templates/720x1280/btn_explore_popup_claim.png
+    roi: [190, 858, 341, 127]
+    threshold: 0.86
+    screen: explore_idle_popup
+    description: 掛機收益彈窗底部綠色「領取」大按鈕
+  anchor_reward_splash_banner:
+    path: templates/720x1280/anchor_reward_splash_banner.png
+    roi: [196, 181, 328, 130]
+    threshold: 0.90
+    screen: congrats_dismiss_popup
+    description: 獲得獎勵藍色冰晶橫幅標題
+  anchor_tap_anywhere_exit:
+    path: templates/720x1280/anchor_tap_anywhere_exit.png
+    roi: [180, 1135, 360, 95]
+    threshold: 0.84
+    screen: congrats_dismiss_popup
+    description: 獲得獎勵彈窗底部黑底「點擊任意位置退出」提示（防誤判銀行頁）
+  anchor_sweep_reward_modal:
+    path: templates/720x1280/anchor_sweep_reward_modal.png
+    roi: [190, 375, 340, 120]
+    threshold: 0.86
+    screen: sweep_reward_popup
+    description: 地心探險「掃蕩獎勵」標題橫幅
+  btn_left_sidebar_close:
+    path: templates/720x1280/btn_left_sidebar_close.png
+    roi: [422, 466, 86, 142]
+    threshold: 0.80
+    screen: left_sidebar
+    description: 左側總覽面板右緣收合箭頭鈕（跨 1,200+ 張歷史圖 0 誤報主錨點）
+  btn_main_missions:
+    path: templates/720x1280/btn_main_missions.png
+    roi: [0, 988, 94, 110]
+    threshold: 0.85
+    screen: main_city
+    description: 主城左下角任務卷軸（避開右上數字紅章）
+  anchor_mail_header:
+    path: templates/720x1280/anchor_mail_header.png
+    roi: [0, 0, 182, 78]
+    threshold: 0.88
+    screen: mail_screen
+    description: 郵件畫面左上角「<- 郵件」標題錨點
+  btn_mail_claim_all:
+    path: templates/720x1280/btn_mail_claim_all.png
+    roi: [404, 1196, 276, 84]
+    threshold: 0.85
+    screen: mail_screen
+    description: 郵件畫面右下角「一鍵已讀&領取」按鈕
+  anchor_daily_missions_title:
+    path: templates/720x1280/anchor_daily_missions_title.png
+    roi: [262, 74, 196, 100]
+    threshold: 0.86
+    screen: daily_missions_screen
+    description: 每日任務面板頂部標題錨點
+  btn_daily_claim_all:
+    path: templates/720x1280/btn_daily_claim_all.png
+    roi: [220, 976, 280, 110]
+    threshold: 0.85
+    screen: daily_missions_screen
+    description: 每日任務底部綠色「一鍵領取」按鈕
+  btn_daily_claim_single:
+    path: templates/720x1280/btn_daily_claim_single.png
+    roi: [500, 470, 192, 480]
+    threshold: 0.85
+    screen: daily_missions_screen
+    description: 每日任務單列綠色「領取」按鈕
+  btn_daily_close_x:
+    path: templates/720x1280/btn_daily_close_x.png
+    roi: [634, 78, 86, 92]
+    threshold: 0.82
+    screen: daily_missions_screen
+    description: 每日任務右上角關閉 X 按鈕
+  anchor_heroes_header:
+    path: templates/720x1280/anchor_heroes_header.png
+    roi: [0, 0, 250, 78]
+    threshold: 0.88
+    screen: heroes_screen
+    description: 英雄列表左上角「<- 英雄列表」標題錨點
+  btn_heroes_recruit_entry:
+    path: templates/720x1280/btn_heroes_recruit_entry.png
+    roi: [396, 1160, 276, 104]
+    threshold: 0.85
+    screen: heroes_screen
+    description: 英雄列表右下角「英雄招募」按鈕（避開紅點）
+  anchor_recruit_title:
+    path: templates/720x1280/anchor_recruit_title.png
+    roi: [576, 62, 144, 158]
+    threshold: 0.86
+    screen: recruit_screen
+    description: 英雄招募右上角「英雄招募」大字錨點
+  anchor_train_slider_minus:
+    path: templates/720x1280/anchor_train_slider_minus.png
+    roi: [8, 932, 98, 94]
+    threshold: 0.86
+    screen: troop_train_screen
+    description: 訓練面板數量滑桿減號鈕錨點
+  anchor_train_list_btn:
+    path: templates/720x1280/anchor_train_list_btn.png
+    roi: [590, 516, 118, 98]
+    threshold: 0.86
+    screen: troop_train_screen
+    description: 訓練面板右側兵種總覽清單圖示錨點
+  anchor_tab_infantry_blue:
+    path: templates/720x1280/anchor_tab_infantry_blue.png
+    roi: [20, 1186, 210, 94]
+    threshold: 0.9
+    screen: troop_train_screen
+    description: 兵營訓練底部未選取之藍色「盾兵營」分頁標籤
+  anchor_tab_marksman_blue:
+    path: templates/720x1280/anchor_tab_marksman_blue.png
+    roi: [500, 1186, 210, 94]
+    threshold: 0.9
+    screen: troop_train_screen
+    description: 兵營訓練底部未選取之藍色「射手營」分頁標籤
+  anchor_upgrade_effect_bar:
+    path: templates/720x1280/anchor_upgrade_effect_bar.png
+    roi: [228, 312, 264, 108]
+    threshold: 0.86
+    screen: building_upgrade_screen
+    description: 建築升級面板中央「升級效果」橫條錨點
+  icon_search_beast:
+    path: templates/720x1280/icon_search_beast.png
+    roi: [10, 838, 700, 148]
+    threshold: 0.84
+    screen: world_search_panel
+    description: 野外搜尋面板「野獸」圖示
+  anchor_arena_header:
+    path: templates/720x1280/anchor_arena_header.png
+    roi: [0, 0, 306, 78]
+    threshold: 0.88
+    screen: arena_screen
+    description: 萬國競技場左上角標題錨點
+  btn_arena_challenge:
+    path: templates/720x1280/btn_arena_challenge.png
+    roi: [244, 1164, 232, 102]
+    threshold: 0.85
+    screen: arena_screen
+    description: 萬國競技場底部藍色「挑戰」按鈕（避開右上數字紅章）
+  anchor_arena_challenge_title:
+    path: templates/720x1280/anchor_arena_challenge_title.png
+    roi: [260, 142, 200, 98]
+    threshold: 0.86
+    screen: arena_challenge_popup
+    description: 挑戰列表頂部標題錨點
+  btn_arena_sword:
+    path: templates/720x1280/btn_arena_sword.png
+    roi: [570, 240, 108, 680]
+    threshold: 0.85
+    screen: arena_challenge_popup
+    description: 挑戰列表右側藍色雙劍挑戰按鈕
+  btn_beast_attack:
+    path: templates/720x1280/btn_beast_attack.png
+    roi: [218, 536, 284, 130]
+    threshold: 0.85
+    screen: beast_attack_popup
+    description: 野外野獸彈窗橘色「攻擊」按鈕錨點
+  bubble_warehouse_chest:
+    path: templates/720x1280/bubble_warehouse_chest.png
+    roi: [20, 130, 520, 860]
+    threshold: 0.8
+    screen: main_city
+    description: 主城倉庫上方懸浮木寶箱獎勵氣泡
+  bubble_enlist_office:
+    path: templates/720x1280/bubble_enlist_office.png
+    roi: [20, 130, 520, 860]
+    threshold: 0.8
+    screen: main_city
+    description: 主城募兵所上方懸浮老兵頭像氣泡
+  bubble_infirmary_wounded:
+    path: templates/720x1280/bubble_infirmary_wounded.png
+    roi: [20, 130, 520, 860]
+    threshold: 0.8
+    screen: main_city
+    description: 主城軍醫所上方懸浮傷兵包紮氣泡
+  bubble_lighthouse_hero:
+    path: templates/720x1280/bubble_lighthouse_hero.png
+    roi: [20, 130, 520, 860]
+    threshold: 0.8
+    screen: main_city
+    description: 主城燈塔上方懸浮英雄互動氣泡
+  bubble_monument_book:
+    path: templates/720x1280/bubble_monument_book.png
+    roi: [20, 130, 520, 860]
+    threshold: 0.82
+    screen: main_city
+    description: 主城紀念碑上方懸浮拼圖書氣泡
+  anchor_heal_title:
+    path: templates/720x1280/anchor_heal_title.png
+    roi: [70, 0, 186, 74]
+    threshold: 0.85
+    screen: heal_troops_screen
+    description: 治療傷兵畫面左上標題錨點
+  anchor_missions_tab_daily:
+    path: templates/720x1280/anchor_missions_tab_daily.png
+    roi: [384, 1086, 232, 110]
+    threshold: 0.78
+    screen: daily_missions_screen
+    description: 任務面板底部「每日任務」分頁標籤
+  anchor_growth_missions_title:
+    path: templates/720x1280/anchor_growth_missions_title.png
+    roi: [262, 74, 196, 100]
+    threshold: 0.85
+    screen: daily_missions_screen
+    description: 任務面板頂部「成長任務」標題錨點
+  anchor_diamond_donate_confirm:
+    path: templates/720x1280/anchor_diamond_donate_confirm.png
+    roi: [191, 531, 338, 100]
+    threshold: 0.86
+    screen: diamond_donate_confirm_popup
+    description: 是否花費鑽石捐獻確認內文錨點
+  anchor_labyrinth_progress_header:
+    path: templates/720x1280/anchor_labyrinth_progress_header.png
+    roi: [0, 0, 250, 78]
+    threshold: 0.88
+    screen: labyrinth_progress_screen
+    description: 左上角「查看進度」標題錨點
+  bubble_crystal_lab:
+    path: templates/720x1280/bubble_crystal_lab.png
+    roi: [16, 130, 490, 860]
+    threshold: 0.78
+    screen: main_city
+    description: 主城煉晶實驗室火晶提煉懸浮氣泡 (#10)
+  anchor_crystal_lab_top:
+    path: templates/720x1280/anchor_crystal_lab_top.png
+    roi: [330, 0, 100, 74]
+    threshold: 0.86
+    screen: crystal_lab_screen
+    description: 煉晶實驗室頂部精煉火晶圖示錨點
+  btn_crystal_refine:
+    path: templates/720x1280/btn_crystal_refine.png
+    roi: [215, 605, 290, 110]
+    threshold: 0.84
+    screen: crystal_lab_screen
+    description: 煉晶實驗室普通資源「提煉」藍色按鈕 (#11)
+  btn_crystal_super_once:
+    path: templates/720x1280/btn_crystal_super_once.png
+    roi: [370, 1110, 310, 115]
+    threshold: 0.84
+    screen: crystal_lab_screen
+    description: 煉晶實驗室右下「超級提煉1次」藍色按鈕 (#12)
+  badge_crystal_50off:
+    path: templates/720x1280/badge_crystal_50off.png
+    roi: [30, 795, 115, 115]
+    threshold: 0.82
+    screen: crystal_lab_screen
+    description: 煉晶實驗室「-50% 每日特惠」粉紅角標
+  anchor_chief_order_title:
+    path: templates/720x1280/anchor_chief_order_title.png
+    roi: [255, 68, 210, 92]
+    threshold: 0.85
+    screen: chief_order_screen
+    description: 律令所「領主指令」書架頂部標題錨點 (#02)
+  anchor_pet_skill_title:
+    path: templates/720x1280/anchor_pet_skill_title.png
+    roi: [260, 96, 200, 96]
+    threshold: 0.85
+    screen: pet_skill_popup
+    description: 寵物技能彈窗頂部標題錨點 (#01)
+  anchor_pet_chest_done:
+    path: templates/720x1280/anchor_pet_chest_done.png
+    roi: [230, 145, 260, 130]
+    threshold: 0.84
+    screen: pet_chest_done_popup
+    description: 寵物尋寶「尋寶完成」寶箱彈窗標題錨點
+  anchor_ally_treasure_title:
+    path: templates/720x1280/anchor_ally_treasure_title.png
+    roi: [260, 72, 200, 96]
+    threshold: 0.96
+    screen: ally_treasure_popup
+    description: 寵物尋寶「聯盟寶藏」彈窗標題錨點
+  anchor_nomadic_merchant_tab:
+    path: templates/720x1280/anchor_nomadic_merchant_tab.png
+    roi: [0, 1188, 215, 92]
+    threshold: 0.85
+    screen: nomadic_shop_screen
+    description: 商店底部選取中之白底「游蕩商人」分頁錨點 (#05)
+  anchor_mystery_shop_tab:
+    path: templates/720x1280/anchor_mystery_shop_tab.png
+    roi: [188, 1188, 224, 92]
+    threshold: 0.85
+    screen: mystery_shop_screen
+    description: 商店底部選取中之白底「神秘商店」分頁錨點 (#05)
+  anchor_bag_header:
+    path: templates/720x1280/anchor_bag_header.png
+    roi: [75, 0, 160, 82]
+    threshold: 0.86
+    screen: bag_screen
+    description: 背包左上角「背包」標題錨點 (#06)
+  anchor_alliance_chest_header:
+    path: templates/720x1280/anchor_alliance_chest_header.png
+    roi: [75, 0, 195, 82]
+    threshold: 0.86
+    screen: alliance_chest_screen
+    description: 聯盟寶箱左上角標題錨點 (#04)
+  anchor_vip_header:
+    path: templates/720x1280/anchor_vip_header.png
+    roi: [75, 0, 155, 82]
+    threshold: 0.86
+    screen: vip_screen
+    description: 統帥 VIP 左上角「統帥」標題錨點 (#13)
+  anchor_pet_adventure_header:
+    path: templates/720x1280/anchor_pet_adventure_header.png
+    roi: [75, 0, 195, 82]
+    threshold: 0.86
+    screen: pet_adventure_screen
+    description: 寵物尋寶左上角標題錨點 (#01)
+  anchor_alliance_manage_leave:
+    path: templates/720x1280/anchor_alliance_manage_leave.png
+    roi: [20, 485, 355, 135]
+    threshold: 0.85
+    screen: alliance_manage_deny_screen
+    description: 聯盟管理頁橘色「退出聯盟」禁區錨點（防連點誤觸）
+  anchor_building_survivor_tabs:
+    path: templates/720x1280/anchor_building_survivor_tabs.png
+    roi: [10, 1145, 700, 130]
+    threshold: 0.86
+    screen: building_survivor_popup
+    description: 建築詳情底部「家具／幸存者」分頁錨點
+  anchor_intel_map_header:
+    path: templates/720x1280/anchor_intel_map_header.png
+    roi: [65, 0, 160, 82]
+    threshold: 0.86
+    screen: intel_map_screen
+    description: 野外情報燈塔左上「情報」標題錨點
+  btn_intel_go_view:
+    path: templates/720x1280/btn_intel_go_view.png
+    roi: [180, 855, 360, 155]
+    threshold: 0.85
+    screen: intel_pin_popup
+    description: 情報任務彈窗藍色「前往查看」按鈕
+  anchor_snowfield_expert_btn:
+    path: templates/720x1280/anchor_snowfield_expert_btn.png
+    roi: [565, 75, 150, 145]
+    threshold: 0.85
+    screen: snowfield_travel_screen
+    description: 雪原遊歷右上「專家列表」博士帽錨點
+  btn_march_send_stamina:
+    path: templates/720x1280/btn_march_send_stamina.png
+    roi: [400, 1150, 305, 128]
+    threshold: 0.85
+    mask_exclude_rects: [[122, 34, 68, 38]]
+    screen: march_deploy_screen
+    description: 出征部署畫面右下藍色帶體力罐頭「出征」按鈕（v6 遮罩排除右側體力數值，通用於野獸與情報）
+  anchor_building_furniture_tabs:
+    path: templates/720x1280/anchor_building_furniture_tabs.png
+    roi: [10, 1145, 700, 130]
+    threshold: 0.86
+    screen: building_survivor_popup
+    description: 建築詳情底部預設白底選中「家具」分頁錨點（解決 276 次 unknown 漏判）
+  anchor_furnace_control_panel:
+    path: templates/720x1280/anchor_furnace_control_panel.png
+    roi: [0, 655, 160, 95]
+    threshold: 0.86
+    screen: furnace_control_panel
+    description: 大熔爐控制浮層左側「大熔爐」標題錨點
+  anchor_research_tree_header:
+    path: templates/720x1280/anchor_research_tree_header.png
+    roi: [75, 0, 200, 76]
+    threshold: 0.86
+    screen: research_tree_screen
+    description: 科研所「科技研究」頂部標題錨點（x>=75 避開共用左返回箭頭）
+  anchor_hero_detail_tabs:
+    path: templates/720x1280/anchor_hero_detail_tabs.png
+    roi: [10, 1175, 650, 105]
+    threshold: 0.85
+    screen: hero_detail_screen
+    description: 個別英雄詳情頁底部「屬性／技能／裝備」三分頁錨點（已避開右側裝備紅點，零遮罩開銷）
+  anchor_fc_upgrade_return:
+    path: templates/720x1280/anchor_fc_upgrade_return.png
+    roi: [500, 460, 215, 90]
+    threshold: 0.86
+    screen: building_upgrade_screen
+    description: 火晶大熔爐升級預覽頁右上藍色「返回」按鈕錨點（0/120 歷史圖誤報）
+  anchor_chief_profile_header:
+    path: templates/720x1280/anchor_chief_profile_header.png
+    roi: [70, 0, 210, 80]
+    threshold: 0.88
+    screen: chief_profile_screen
+    description: 領主檔案頂部「領主檔案」標題錨點（實測 0 誤報，真實頁 0.999+）
+  anchor_settings_header:
+    path: templates/720x1280/anchor_settings_header.png
+    roi: [70, 0, 140, 76]
+    threshold: 0.88
+    screen: settings_screen
+    description: 設定頁頂部「設置」標題錨點（已避開共用左箭頭，實測 3/3 命中 1.000、0/164 誤報）
+  anchor_svs_arena_header:
+    path: templates/720x1280/anchor_svs_arena_header.png
+    roi: [70, 0, 290, 76]
+    threshold: 0.88
+    screen: arena_screen
+    description: 跨服「萬國探險競技場」頂部標題錨點（實測 1.000 命中、0/173 誤報，max_fp=0.479）
+  anchor_labyrinth_map_header:
+    path: templates/720x1280/anchor_labyrinth_map_header.png
+    roi: [70, 0, 190, 76]
+    threshold: 0.88
+    screen: labyrinth_map_screen
+    description: 地心探險大地圖頂部「地心探險」標題錨點（實測 1.000 命中、0/173 誤報，max_fp=0.637）
+  btn_universal_back_arrow:
+    path: templates/720x1280/btn_universal_back_arrow.png
+    roi: [0, 0, 95, 76]
+    threshold: 0.85
+    screen: ""
+    description: 全遊戲共用左上角「←」返回箭頭（48 張主城／野外／側欄 0 誤報 max=0.2343，子頁命中 53 張）
+ocr_rois:
+  top_timer:
+    roi: [135, 4, 90, 30]
+    kind: timer
+    description: 頂部建造／佇列倒數時間
+  top_queue:
+    roi: [275, 4, 85, 30]
+    kind: ratio
+    description: 頂部倖存者或隊列比例
+  top_coal:
+    roi: [425, 4, 95, 30]
+    kind: resource
+    description: 頂部生肉／煤礦資源數量
+  top_diamond:
+    roi: [580, 4, 105, 30]
+    kind: resource
+    description: 頂部鑽石數量
+  top_power:
+    roi: [128, 42, 155, 34]
+    kind: integer
+    description: 左上角總戰力數值
+  chief_stamina:
+    roi: [24, 96, 70, 28]
+    kind: integer
+    description: 左上角領主體力罐頭數值

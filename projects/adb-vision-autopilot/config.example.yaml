@@ -1,0 +1,21 @@
+# 機密與本機覆寫設定範本（請複製為 config.local.yaml 後填入真實金鑰）
+# config.local.yaml 已被 .gitignore 排除，絕不會進 Git 版控
+
+vlm:
+  enabled: false
+  provider: 'openai_compatible'   # 可切換：openai_compatible / gemini / anthropic
+  base_url: 'https://api.openai.com/v1'
+  model: 'gpt-4o-mini'
+  api_key: 'PUT_YOUR_VLM_API_KEY_HERE'
+  timeout_sec: 15
+
+line_notify:
+  enabled: false
+  # 支援 LINE Messaging API 或自架轉發 Webhook（斷線或「其他裝置登入」時推播）
+  webhook_url: ''
+  channel_access_token: 'PUT_YOUR_LINE_TOKEN_HERE'
+  target_user_id: 'PUT_YOUR_LINE_USER_ID_HERE'
+
+rclone:
+  enabled: false
+  remote_path: 'gdrive:Demo_Vision_Logs/workstation_b'

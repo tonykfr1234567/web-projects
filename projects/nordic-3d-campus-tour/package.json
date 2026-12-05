@@ -1,0 +1,27 @@
+{
+  "name": "nordic-3d-campus-tour",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "NordicTech北歐示範園區 B 棟 2F 3D 互動導覽系統（北歐簡約風 × 電腦與 iPhone 16 Pro Max 雙端適配）",
+  "scripts": {
+    "copy-draco": "node scripts/copy-draco.mjs",
+    "predev": "node scripts/copy-draco.mjs",
+    "dev": "vite --host",
+    "prebuild": "node scripts/copy-draco.mjs",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "cf:dev": "wrangler dev",
+    "cf:dry-run": "wrangler deploy --dry-run",
+    "cf:manifest": "node scripts/cf-build-manifest.mjs",
+    "cf:upload-buckets": "node scripts/cf-upload-buckets.mjs"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "hash-wasm": "^4.13.0",
+    "vite": "^6.2.0",
+    "wrangler": "^4.14.0"
+  }
+}

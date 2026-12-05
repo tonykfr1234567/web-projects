@@ -1,0 +1,8 @@
+name = "task-ops-dashboard"
+main = "web/worker.js"
+compatibility_date = "2026-11-16"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "task-ops-db"
+database_id = "YOUR_D1_DATABASE_ID"

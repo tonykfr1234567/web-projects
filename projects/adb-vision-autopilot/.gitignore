@@ -1,0 +1,26 @@
+# 日誌與截圖（透過 rclone 同步雲端，不進 Git 版控）
+logs/
+screens/
+records/
+bridge/
+*.log
+
+# 機密設定、金鑰與帳號資訊（嚴禁提交）
+config.local.yaml
+*.secret*
+.env
+.env.*
+
+# 資料庫執行檔（改由 export_graph.py 匯出 JSON 進版控）
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Python 虛擬環境與編譯快取
+.venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec

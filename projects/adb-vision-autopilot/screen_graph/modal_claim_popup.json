@@ -1,0 +1,1139 @@
+{
+  "schema_version": 1,
+  "screen_id": "modal_claim_popup",
+  "name": "modal_claim_popup",
+  "feature_path": "",
+  "roi": [
+    0,
+    0,
+    720,
+    1280
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "xy:182,552",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T03:26:23",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:359,1025",
+      "to_screen": "main_city",
+      "intent": "upgrade_buildings",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T02:34:26",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:359,819",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-24T22:18:23",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:359,866",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-11T18:06:56",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,752",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-11T18:06:25",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,786",
+      "to_screen": "modal_claim_popup",
+      "intent": "free_recruit",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T14:57:15",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,788",
+      "to_screen": "unknown",
+      "intent": "free_recruit",
+      "success_count": 39,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T07:21:40",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 17,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 22,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,789",
+      "to_screen": "unknown",
+      "intent": "free_recruit",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T07:34:46",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,790",
+      "to_screen": "modal_claim_popup",
+      "intent": "free_recruit",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-12T22:52:56",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,795",
+      "to_screen": "modal_claim_popup",
+      "intent": "free_recruit",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T04:18:11",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,796",
+      "to_screen": "recruit_screen",
+      "intent": "free_recruit",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T01:26:27",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,820",
+      "to_screen": "modal_claim_popup",
+      "intent": "free_recruit",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T01:10:03",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,897",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-11T18:06:37",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,955",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T02:22:37",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,967",
+      "to_screen": "explore_idle_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T16:43:56",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,979",
+      "to_screen": "march_deploy_screen",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T05:49:28",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,980",
+      "to_screen": "march_deploy_screen",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T07:20:22",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:361,784",
+      "to_screen": "modal_claim_popup",
+      "intent": "free_recruit",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T08:11:15",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:361,789",
+      "to_screen": "recruit_screen",
+      "intent": "free_recruit",
+      "success_count": 76,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-24T20:37:26",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 76,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:361,792",
+      "to_screen": "modal_claim_popup",
+      "intent": "free_recruit",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T08:29:13",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:361,821",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 6,
+      "fail_count": 4,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T05:29:58",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 6,
+          "fail_count": 4
+        }
+      }
+    },
+    {
+      "target_spec": "xy:361,927",
+      "to_screen": "explore_idle_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T02:15:46",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:500,867",
+      "to_screen": "unknown",
+      "intent": "free_recruit",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T07:01:13",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:500,868",
+      "to_screen": "unknown",
+      "intent": "free_recruit",
+      "success_count": 5,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-24T20:31:16",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 5,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:505,790",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 7,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-24T20:28:47",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 7,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:505,805",
+      "to_screen": "world_map",
+      "intent": "daily_missions",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T21:16:45",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:505,822",
+      "to_screen": "main_city",
+      "intent": "alliance_help_donate",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T21:29:13",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:506,812",
+      "to_screen": "exit_confirm_dialog",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T02:58:06",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:506,813",
+      "to_screen": "exit_confirm_dialog",
+      "intent": "train_troops",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T23:42:35",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:506,823",
+      "to_screen": "exit_confirm_dialog",
+      "intent": "alliance_help_donate",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T14:15:11",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:506,824",
+      "to_screen": "exit_confirm_dialog",
+      "intent": "collect_resources",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T23:49:49",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:508,868",
+      "to_screen": "unknown",
+      "intent": "free_recruit",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T01:09:38",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:511,810",
+      "to_screen": "exit_confirm_dialog",
+      "intent": "heal_wounded",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T06:08:30",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:512,783",
+      "to_screen": "exit_confirm_dialog",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T11:25:05",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:512,788",
+      "to_screen": "unknown",
+      "intent": "collect_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-12T18:32:35",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:512,796",
+      "to_screen": "exit_confirm_dialog",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T20:36:15",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:512,810",
+      "to_screen": "exit_confirm_dialog",
+      "intent": "heal_wounded",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T04:29:22",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:512,820",
+      "to_screen": "exit_confirm_dialog",
+      "intent": "alliance_help_donate",
+      "success_count": 6,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T02:58:24",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 5,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:562,784",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 9,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T02:02:04",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 9,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:562,785",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T05:53:51",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:563,784",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T02:28:21",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:563,961",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T02:28:15",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:564,771",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 12,
+      "fail_count": 12,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T02:39:43",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 12,
+          "fail_count": 12
+        }
+      }
+    },
+    {
+      "target_spec": "xy:565,771",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T06:03:55",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:565,772",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T12:18:27",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:566,594",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T04:24:23",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:567,783",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T00:22:43",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:567,784",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T00:05:27",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:567,795",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 6,
+      "fail_count": 3,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T18:44:28",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 6,
+          "fail_count": 3
+        }
+      }
+    },
+    {
+      "target_spec": "xy:567,961",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-16T18:34:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:568,784",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 11,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T05:54:22",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 2,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 9,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:568,795",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 8,
+      "fail_count": 3,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T18:44:25",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 8,
+          "fail_count": 3
+        }
+      }
+    },
+    {
+      "target_spec": "xy:569,738",
+      "to_screen": "congrats_dismiss_popup",
+      "intent": "collect_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:39:32",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:569,784",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T05:24:21",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:570,639",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 4,
+      "consecutive_failures": 2,
+      "expired": false,
+      "last_used_at": "2026-11-27T16:10:54",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 4
+        }
+      }
+    },
+    {
+      "target_spec": "xy:570,662",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T00:09:44",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:570,663",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T00:09:38",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:577,662",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T00:19:38",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:577,663",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 2,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-28T00:19:20",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 2
+        }
+      }
+    },
+    {
+      "target_spec": "xy:577,823",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T12:06:31",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:577,824",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 6,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T05:25:57",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 6,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:578,1060",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T06:25:23",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:578,690",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T01:59:11",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:578,801",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 77,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T09:43:17",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 77,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:579,1060",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T04:42:58",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:579,801",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 895,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T10:33:41",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 895,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:579,802",
+      "to_screen": "modal_claim_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 31,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T10:29:54",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 31,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:582,825",
+      "to_screen": "congrats_dismiss_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T00:30:44",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:601,713",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T15:30:41",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    }
+  ]
+}

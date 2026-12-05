@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "screen_id": "arena_challenge_popup",
+  "name": "競技場「挑戰列表」對手選擇視窗",
+  "feature_path": "templates/720x1280/anchor_arena_challenge_title.png",
+  "roi": [
+    260,
+    142,
+    200,
+    98
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "arena_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T17:02:54",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:235,378",
+      "to_screen": "arena_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T07:10:55",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:622,451",
+      "to_screen": "arena_challenge_popup",
+      "intent": "arena_free",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T17:39:46",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:622,711",
+      "to_screen": "unknown",
+      "intent": "arena_free",
+      "success_count": 7,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T17:39:36",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 6,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:666,154",
+      "to_screen": "arena_screen",
+      "intent": "arena_free",
+      "success_count": 2,
+      "fail_count": 2,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T17:40:23",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 1
+        },
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:67,902",
+      "to_screen": "arena_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T08:53:03",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    }
+  ]
+}

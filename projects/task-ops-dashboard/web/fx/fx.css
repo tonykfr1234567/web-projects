@@ -1,0 +1,96 @@
+/* ==== 2026-12-03 FX 改版：液態玻璃／長虹壓紋／貝塞爾流向／取色鏡／三層景深／磁力點陣 ==== */
+/* ==== 2026-12-03 fix1：分頁列真正 fixed，玻璃 canvas 放進 header／nav 內部 ==== */
+#fx,.fx-grid{display:none!important}
+#fxBg{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+/* 不再使用全頁 #fxLens；玻璃層改為元素內 .fx-lens */
+#fxLens{display:none!important}
+
+/* 手機底部分頁列：壓過稍後的 position:relative，並跟隨 --vv-bottom（iOS 動態工具列／visualViewport） */
+html.fx-on nav.tabs{
+  position:fixed!important;
+  left:0!important;
+  right:0!important;
+  top:auto!important;
+  bottom:var(--vv-bottom,0px)!important;
+  z-index:30!important;
+  transform:none!important;
+  margin:0!important;
+  padding-bottom:max(var(--sb),env(safe-area-inset-bottom,0px));
+  overflow:visible;
+  -webkit-backface-visibility:hidden;
+  backface-visibility:hidden;
+}
+@media (min-width:900px){
+  html.fx-on nav.tabs{
+    position:sticky!important;
+    top:0!important;
+    bottom:auto!important;
+    left:auto!important;
+    right:auto!important;
+  }
+  html.fx-on .fab{bottom:24px}
+}
+/* 主畫面捷徑／standalone：沒有 Safari 工具列，貼齊底部，只留安全區 */
+@media (display-mode:standalone),(display-mode:fullscreen){
+  html.fx-on nav.tabs{bottom:0!important}
+}
+html.fx-on body>header{
+  position:sticky!important;
+  top:0!important;
+  z-index:20!important;
+  overflow:visible;
+}
+/* 玻璃 canvas 與文字同容器，位置由 CSS 跟著走，不再用全頁對位 */
+html.fx-gl body>header,html.fx-gl nav.tabs{isolation:isolate}
+html.fx-gl .fx-lens{
+  position:absolute;
+  left:0;top:0;
+  width:100%;height:100%;
+  pointer-events:none;
+  z-index:0;
+  display:block;
+}
+html.fx-gl nav.tabs>.fx-lens,html.fx-gl body>header>.fx-lens{z-index:0}
+html.fx-gl nav.tabs>button{position:relative;z-index:1}
+html.fx-gl body>header>:not(.fx-lens){position:relative;z-index:1}
+
+/* 1 液態玻璃：WebGL 生效時移除平面 blur 與底色，由元素內透鏡 shader 負責 */
+html.fx-gl header{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-bottom-color:transparent!important}
+html.fx-gl nav.tabs{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-top-color:transparent!important;box-shadow:none!important}
+html.fx-gl nav.tabs button.on{background:transparent!important}
+html.fx-gl nav.tabs button{overflow:visible}
+
+/* 浮動鈕／提示跟著分頁列，避免 iOS 工具列縮放時被擋住 */
+html.fx-on .fab{bottom:calc(72px + var(--sb) + var(--vv-bottom,0px))}
+html.fx-on .toast{bottom:calc(76px + var(--sb) + var(--vv-bottom,0px))}
+@media (min-width:900px){html.fx-on .fab{bottom:24px}}
+
+/* 2 長虹壓紋玻璃：覆蓋 .stats／篩選列／週報標題列 */
+html.fx-on .stats{padding:10px;border-radius:18px}
+html.fx-on #tab-todo .filters{padding:8px;border-radius:14px}
+html.fx-on .donehd{padding:8px 10px;border-radius:14px}
+html.fx-on.fx-nogl .stats,html.fx-on.fx-nogl #tab-todo .filters,html.fx-on.fx-nogl .donehd{background:repeating-linear-gradient(90deg,rgba(148,197,255,.07) 0 2px,rgba(8,14,34,.5) 5px 11px,rgba(148,197,255,.05) 14px);border:1px solid rgba(125,211,252,.16)}
+/* 5 三層空間景深卡片 */
+html.fx-on .stat{position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .28s cubic-bezier(.2,.7,.2,1);background:transparent!important;border-color:transparent!important;overflow:visible;isolation:auto}
+html.fx-on .stat>.fx-plate{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(20,34,70,.58),rgba(7,11,28,.5));border:1px solid rgba(56,189,248,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transform:translateZ(0);pointer-events:none}
+html.fx-on .stat>.n,html.fx-on .stat>.l{position:relative;transform:translateZ(56px) scale(.9378);transform-origin:0 50%}
+.fx-geo{position:absolute;right:8px;top:8px;width:42px;height:42px;pointer-events:none;transform:translateZ(34px) scale(.9622);filter:drop-shadow(var(--sx,0px) var(--sy,6px) 5px rgba(0,0,0,.6));transition:filter .28s ease;opacity:.85;color:#38bdf8}
+.fx-geo svg{width:100%;height:100%;display:block}
+.stat.p0 .fx-geo{color:var(--p0)}.stat.p1 .fx-geo{color:var(--p1)}.stat.p2 .fx-geo{color:var(--p2)}.stat.od .fx-geo{color:#f87171}.stat.dec .fx-geo{color:#60a5fa}
+.card>.fx-geo{right:10px;top:auto;bottom:8px;width:34px;height:34px;opacity:.55}
+html.fx-on .card.fx3d-on{transform-style:preserve-3d;-webkit-transform-style:preserve-3d;overflow:visible;isolation:auto}
+html.fx-on .card.fx3d-on>*:not(.fx-geo){transform:translateZ(56px) scale(.9378)}
+html.fx-on .card>*{transition:transform .22s ease}
+/* 3 彈性節點貝塞爾線（卡片詳情：來源 → 卡片 → Redmine） */
+.fx-flow{margin:10px 0 4px;border:1px solid rgba(56,189,248,.22);border-radius:14px;background:linear-gradient(180deg,rgba(8,14,34,.7),rgba(5,8,22,.7));overflow:hidden}
+.fx-flow .h{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);padding:6px 10px 0}
+.fx-flow canvas{display:block;width:100%;height:170px;touch-action:none;cursor:grab}
+.fx-flow canvas.drag{cursor:grabbing}
+/* 4 7x7 光學取色放大鏡 */
+#btnLoupe[aria-pressed="true"]{border-color:#38bdf8;color:#e0f2fe;box-shadow:0 0 0 1px rgba(56,189,248,.5),0 0 12px rgba(56,189,248,.45)}
+#fxLoupe{position:fixed;left:0;top:0;z-index:95;pointer-events:none;display:none;flex-direction:column;align-items:center;gap:6px;will-change:transform}
+#fxLoupe.on{display:flex}
+#fxLoupe canvas{width:112px;height:112px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 3px rgba(0,0,0,.6),0 10px 24px rgba(0,0,0,.55);background:#000}
+#fxLoupe .hex{font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;padding:5px 10px;border-radius:999px;background:rgba(3,6,16,.88);color:#e2e8f0;border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;gap:6px;min-width:96px;justify-content:center}
+#fxLoupe .hex i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.6)}
+@media (prefers-reduced-motion:reduce){html.fx-on .stat,html.fx-on .card>*{transition:none}html.fx-on .stat{transform:none}}

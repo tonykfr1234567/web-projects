@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "screen_id": "labyrinth_progress_screen",
+  "name": "地心探險「查看進度」頁面（自動按返回回主城）",
+  "feature_path": "templates/720x1280/anchor_labyrinth_progress_header.png",
+  "roi": [
+    0,
+    0,
+    250,
+    78
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "explore_screen",
+      "intent": "collect_resources",
+      "success_count": 14,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T19:10:16",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 14,
+          "fail_count": 0
+        }
+      }
+    }
+  ]
+}

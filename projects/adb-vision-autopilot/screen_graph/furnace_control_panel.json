@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "screen_id": "furnace_control_panel",
+  "name": "「大熔爐」能量儀表與控制浮層（upgrade_buildings 點橘色升級進預覽頁；其他任務秒返主城）",
+  "feature_path": "templates/720x1280/anchor_furnace_control_panel.png",
+  "roi": [
+    0,
+    655,
+    160,
+    95
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "main_city",
+      "intent": "upgrade_buildings",
+      "success_count": 126,
+      "fail_count": 26,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T10:33:02",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 126,
+          "fail_count": 26
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,260",
+      "to_screen": "main_city",
+      "intent": "upgrade_buildings",
+      "success_count": 382,
+      "fail_count": 70,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T10:10:06",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 382,
+          "fail_count": 70
+        }
+      }
+    },
+    {
+      "target_spec": "xy:595,705",
+      "to_screen": "building_upgrade_screen",
+      "intent": "upgrade_buildings",
+      "success_count": 348,
+      "fail_count": 100,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T10:09:58",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 348,
+          "fail_count": 100
+        }
+      }
+    }
+  ]
+}

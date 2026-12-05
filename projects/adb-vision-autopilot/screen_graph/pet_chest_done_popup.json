@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "screen_id": "pet_chest_done_popup",
+  "name": "寵物尋寶完成寶箱彈窗（點擊中央發光寶箱領取）",
+  "feature_path": "templates/720x1280/anchor_pet_chest_done.png",
+  "roi": [
+    230,
+    145,
+    260,
+    130
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "recruit_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 42,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T06:45:48",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 42,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,650",
+      "to_screen": "pet_chest_done_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 107,
+      "fail_count": 4,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T06:16:15",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 107,
+          "fail_count": 4
+        }
+      }
+    }
+  ]
+}

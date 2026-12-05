@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "screen_id": "tech_donate_popup",
+  "name": "聯盟科技捐獻彈窗（嚴格只點右側藍色資源捐獻鈕，禁點左側鑽石鈕）",
+  "feature_path": "templates/720x1280/anchor_tech_donate_popup.png",
+  "roi": [
+    54,
+    744,
+    194,
+    90
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "alliance_tech_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 548,
+      "fail_count": 94,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T12:45:56",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 303,
+          "fail_count": 8
+        },
+        "WORKSTATION_A": {
+          "success_count": 245,
+          "fail_count": 86
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:btn_tech_donate_resource",
+      "to_screen": "tech_donate_popup",
+      "intent": "alliance_help_donate",
+      "success_count": 2555,
+      "fail_count": 11,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T10:03:09",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 206,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 2349,
+          "fail_count": 11
+        }
+      }
+    },
+    {
+      "target_spec": "xy:638,197",
+      "to_screen": "alliance_tech_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 55,
+      "fail_count": 6,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T10:05:50",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 55,
+          "fail_count": 6
+        }
+      }
+    },
+    {
+      "target_spec": "xy:640,195",
+      "to_screen": "alliance_tech_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 465,
+      "fail_count": 42,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T04:55:54",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 465,
+          "fail_count": 42
+        }
+      }
+    }
+  ]
+}

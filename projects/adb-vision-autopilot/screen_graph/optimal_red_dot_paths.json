@@ -1,0 +1,1541 @@
+{
+  "version": 3,
+  "patrol_interval_sec": 300,
+  "watched_targets_count": 17,
+  "watched_targets": [
+    {
+      "slot_id": "img00_chief_profile_charms",
+      "order_index": 0,
+      "name": "左上「領主頭像」點讚紅點與零鑽石寶石升級 (86,9)",
+      "dot_roi": [
+        62,
+        0,
+        48,
+        38
+      ],
+      "entry_xy": [
+        65,
+        45
+      ],
+      "entry_template": "",
+      "handler_macro": "macro_chief_profile_charms",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img13_vip_commander",
+      "order_index": 1,
+      "name": "頂部「統帥 VIP」連續登錄日曆與免費領取 (580,825) (#13)",
+      "dot_roi": [
+        545,
+        36,
+        42,
+        40
+      ],
+      "entry_xy": [
+        515,
+        58
+      ],
+      "entry_template": "",
+      "handler_macro": "macro_vip_commander",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img14_deal_shop_cart",
+      "order_index": 2,
+      "name": "右上「橘色購物車商城」免費木寶箱＋橫滑 (560,138->80,138) 每日特惠銀寶箱 (86,420) (#14)",
+      "dot_roi": [
+        688,
+        36,
+        32,
+        40
+      ],
+      "entry_xy": [
+        685,
+        58
+      ],
+      "entry_template": "",
+      "handler_macro": "macro_deal_shop_cart",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img15_dream_cat_event",
+      "order_index": 3,
+      "name": "右上「夢境尋憶／繽紛刨冰鋪／活動首格」免費通行證格 (202,772) 與每日任務 (#15)",
+      "dot_roi": [
+        560,
+        102,
+        44,
+        42
+      ],
+      "entry_xy": [
+        558,
+        145
+      ],
+      "entry_template": "",
+      "handler_macro": "macro_top_right_event",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img16_reg_events",
+      "order_index": 4,
+      "name": "右上「常規活動」凍土之王／全軍參戰筆記本紅點與瘋狂的喬伊更多獎勵",
+      "dot_roi": [
+        668,
+        102,
+        48,
+        44
+      ],
+      "entry_xy": [
+        665,
+        145
+      ],
+      "entry_template": "",
+      "handler_macro": "macro_reg_events",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img17_silverfrost_shop",
+      "order_index": 5,
+      "name": "右上「銀霜商鋪」盈途輕歌綠領取＋50里程碑 (195,470,+3000鑽)＋免費銀貝禮包 (195,615->512,354)",
+      "dot_roi": [
+        560,
+        195,
+        48,
+        46
+      ],
+      "entry_xy": [
+        558,
+        240
+      ],
+      "entry_template": "",
+      "handler_macro": "macro_silverfrost_shop",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img18_val_events",
+      "order_index": 6,
+      "name": "右上「超值活動」輝煌城邦每日獎勵 (+100鑽)＋征程木寶箱 (110,360)＋正中靶心簽到＋英雄集結",
+      "dot_roi": [
+        668,
+        195,
+        48,
+        46
+      ],
+      "entry_xy": [
+        665,
+        240
+      ],
+      "entry_template": "",
+      "handler_macro": "macro_val_events",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img10_11_12_crystal_lab",
+      "order_index": 7,
+      "name": "主城「煉晶實驗室」火晶氣泡 -> 普通提煉 ＋ 每日特惠超級提煉1次 (#10~#12)",
+      "dot_roi": [
+        16,
+        130,
+        490,
+        860
+      ],
+      "entry_xy": [
+        52,
+        855
+      ],
+      "entry_template": "bubble_crystal_lab",
+      "handler_macro": "macro_crystal_lab",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img09_left_sidebar",
+      "order_index": 8,
+      "name": "左側「佇列總覽面板」倉庫補給＋生命之樹＋地心探險雙掃蕩 (360,1215)＋遊歷補給 (624,42->575,595) (#09)",
+      "dot_roi": [
+        10,
+        485,
+        42,
+        48
+      ],
+      "entry_xy": [
+        18,
+        535
+      ],
+      "entry_template": "btn_left_sidebar_open",
+      "handler_macro": "macro_left_sidebar",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img01_pet_skills_adv",
+      "order_index": 9,
+      "name": "右側「寵物腳印」和平內政技能＋聯盟寶藏 (360,1085)＋全自動橘/紫/藍寶箱尋寶派遣 (360,1050->360,1005) (#01)",
+      "dot_roi": [
+        672,
+        810,
+        42,
+        42
+      ],
+      "entry_xy": [
+        668,
+        862
+      ],
+      "entry_template": "",
+      "handler_macro": "macro_pet_skills_and_adv",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img02_chief_orders",
+      "order_index": 10,
+      "name": "右側「律令所（領主指令）」滿意度政令頒布 (#02)",
+      "dot_roi": [
+        672,
+        902,
+        42,
+        42
+      ],
+      "entry_xy": [
+        668,
+        954
+      ],
+      "entry_template": "",
+      "handler_macro": "macro_chief_orders",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img03_mail_inbox",
+      "order_index": 11,
+      "name": "右側「郵件」分頁巡檢與一鍵已讀領取 (#03)",
+      "dot_roi": [
+        670,
+        996,
+        46,
+        44
+      ],
+      "entry_xy": [
+        667,
+        1047
+      ],
+      "entry_template": "btn_mail",
+      "handler_macro": "macro_mail_inbox",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img08_bottom_explore",
+      "order_index": 12,
+      "name": "底部「探險」掛機收益寶箱領取 (#08)",
+      "dot_roi": [
+        72,
+        1168,
+        52,
+        44
+      ],
+      "entry_xy": [
+        62,
+        1235
+      ],
+      "entry_template": "anchor_main_nav_explore",
+      "handler_macro": "macro_explore_chest",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img07_bottom_heroes",
+      "order_index": 13,
+      "name": "底部「英雄」免費單抽＋積分寶箱 (658,448)＋特訓營空位自動放 1 級英雄 (#07)",
+      "dot_roi": [
+        192,
+        1168,
+        52,
+        44
+      ],
+      "entry_xy": [
+        182,
+        1235
+      ],
+      "entry_template": "nav_heroes",
+      "handler_macro": "macro_heroes_free",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img06_bottom_bag",
+      "order_index": 14,
+      "name": "底部「背包」新獲得道具分頁紅點消除 (#06)",
+      "dot_roi": [
+        308,
+        1168,
+        50,
+        44
+      ],
+      "entry_xy": [
+        305,
+        1235
+      ],
+      "entry_template": "nav_bag",
+      "handler_macro": "macro_bag_tabs",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img05_bottom_shop",
+      "order_index": 15,
+      "name": "底部「商店」游蕩商人零鑽白框＋12次免費刷新＋神秘商店10次免費刷新＋地心商店分頁 (#05)",
+      "dot_roi": [
+        422,
+        1168,
+        52,
+        44
+      ],
+      "entry_xy": [
+        418,
+        1235
+      ],
+      "entry_template": "nav_shop",
+      "handler_macro": "macro_bottom_shop",
+      "max_patrol_interval_sec": 300.0
+    },
+    {
+      "slot_id": "img04_bottom_alliance",
+      "order_index": 16,
+      "name": "底部「聯盟」互助＋戰利品 (360,1185)＋盟友贈禮右側一鍵領取 (595,1185)＋科技捐獻 (#04)",
+      "dot_roi": [
+        535,
+        1166,
+        68,
+        48
+      ],
+      "entry_xy": [
+        534,
+        1235
+      ],
+      "entry_template": "nav_alliance",
+      "handler_macro": "macro_alliance_full",
+      "max_patrol_interval_sec": 300.0
+    }
+  ],
+  "learned_paths": {
+    "main_city:11:42": {
+      "dot_key": "main_city:11:42",
+      "label": "底部「背包」新獲得道具分頁紅點消除 (#06)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_template",
+          "target_xy": null,
+          "template_id": "nav_bag",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑吸附] 主城底部「背包」(#06) (nav_bag, 8.6ms)"
+        }
+      ],
+      "clear_count": 508,
+      "fail_count": 0,
+      "avg_steps": 3.45,
+      "updated_at": 1796484393.25
+    },
+    "main_city:16:42": {
+      "dot_key": "main_city:16:42",
+      "label": "底部「商店」游蕩商人普通資源採購／免費刷新＋神秘商店免費徽章 (#05)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_template",
+          "target_xy": null,
+          "template_id": "nav_shop",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑吸附] 主城底部「商店」(#05) (nav_shop, 12.2ms)"
+        },
+        {
+          "screen": "nomadic_shop_screen",
+          "kind": "tap_xy",
+          "target_xy": [
+            361,
+            943
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": true,
+          "reason": "[最佳路徑 #05] 游蕩商人零鑽石採購普通資源商品 (361, 943)"
+        },
+        {
+          "screen": "nomadic_shop_screen",
+          "kind": "tap_xy",
+          "target_xy": [
+            581,
+            943
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": true,
+          "reason": "[最佳路徑 #05] 游蕩商人零鑽石採購普通資源商品 (581, 943)"
+        },
+        {
+          "screen": "nomadic_shop_screen",
+          "kind": "tap_xy",
+          "target_xy": [
+            300,
+            1240
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑 #05] 切換至底部「神秘商店」消除免費刷新紅點"
+        },
+        {
+          "screen": "mystery_shop_screen",
+          "kind": "tap_xy",
+          "target_xy": [
+            596,
+            301
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": true,
+          "reason": "[最佳路徑 #05] 點擊神秘商店綠色「免費刷新」(第 3 次)"
+        },
+        {
+          "screen": "mystery_shop_screen",
+          "kind": "tap_xy",
+          "target_xy": [
+            596,
+            301
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": true,
+          "reason": "[最佳路徑 #05] 點擊神秘商店綠色「免費刷新」(第 4 次)"
+        }
+      ],
+      "clear_count": 3,
+      "fail_count": 0,
+      "avg_steps": 8.45,
+      "updated_at": 1795599929.64
+    },
+    "main_city:1:18": {
+      "dot_key": "main_city:1:18",
+      "label": "左側「佇列總覽面板」藍底白箭頭紅點與綠勾完成獎勵 (#09)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_template",
+          "target_xy": null,
+          "template_id": "btn_left_sidebar_open",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑吸附] 主城左側「佇列總覽」(#09) (btn_left_sidebar_open, 20.2ms)"
+        }
+      ],
+      "clear_count": 403,
+      "fail_count": 0,
+      "avg_steps": 2.08,
+      "updated_at": 1796466798.76
+    },
+    "main_city:24:36": {
+      "dot_key": "main_city:24:36",
+      "label": "右側「郵件」分頁巡檢與一鍵已讀領取 (#03)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_template",
+          "target_xy": null,
+          "template_id": "btn_mail",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑吸附] 主城右側「郵件」(#03) (btn_mail, 17.5ms)"
+        }
+      ],
+      "clear_count": 181,
+      "fail_count": 0,
+      "avg_steps": 3.14,
+      "updated_at": 1796484388.93
+    },
+    "main_city:20:19": {
+      "dot_key": "main_city:20:19",
+      "label": "主城紅點(578, 547)",
+      "steps": [
+        {
+          "screen": "unknown",
+          "kind": "tap_xy",
+          "target_xy": [
+            680,
+            373
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (696, 357) -> (680, 373)"
+        },
+        {
+          "screen": "unknown",
+          "kind": "tap_xy",
+          "target_xy": [
+            633,
+            540
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 1/4] 試探點擊紅點 (649, 524) -> (633, 540)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 2.0,
+      "updated_at": 1795045428.36
+    },
+    "main_city:24:11": {
+      "dot_key": "main_city:24:11",
+      "label": "主城紅點(694, 314)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            665,
+            336
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑直達] 主城右上「雪域兵器聯賽／活動三列」 -> (665, 336) (10.1ms)"
+        }
+      ],
+      "clear_count": 3,
+      "fail_count": 0,
+      "avg_steps": 2.69,
+      "updated_at": 1796400254.32
+    },
+    "main_city:25:2": {
+      "dot_key": "main_city:25:2",
+      "label": "右上「橘色購物車商城」免費木寶箱＋橫滑 (560,138->80,138) 每日特惠銀寶箱 (86,420) (#14)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            685,
+            58
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑直達] 主城右上「橘色購物車商城」(#14) -> (685, 58) (10.5ms)"
+        },
+        {
+          "screen": "unknown",
+          "kind": "swipe",
+          "target_xy": null,
+          "template_id": "",
+          "swipe_coords": [
+            560,
+            138,
+            80,
+            138,
+            550
+          ],
+          "is_claim": false,
+          "reason": "[最佳路徑 #14] 精準橫滑商城頂部分頁列 (560,138->80,138) 尋找「每日特惠」銀寶箱"
+        }
+      ],
+      "clear_count": 13,
+      "fail_count": 0,
+      "avg_steps": 6.61,
+      "updated_at": 1796464781.5
+    },
+    "main_city:3:42": {
+      "dot_key": "main_city:3:42",
+      "label": "底部「探險」掛機收益寶箱領取 (#08)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_template",
+          "target_xy": null,
+          "template_id": "anchor_main_nav_explore",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑吸附] 主城底部「探險」(#08) (anchor_main_nav_explore, 14.7ms)"
+        },
+        {
+          "screen": "explore_screen",
+          "kind": "tap_template",
+          "target_xy": null,
+          "template_id": "btn_explore_claim",
+          "swipe_coords": null,
+          "is_claim": true,
+          "reason": "[最佳路徑 #08] 點擊探險右側綠色「領取」寶箱按鈕（v6.20 鎖定預期畫面杜絕 3D 戰鬥動畫騙過 absdiff 連點）"
+        },
+        {
+          "screen": "explore_idle_popup",
+          "kind": "tap_template",
+          "target_xy": null,
+          "template_id": "btn_explore_popup_claim",
+          "swipe_coords": null,
+          "is_claim": true,
+          "reason": "[最佳路徑 #08] 點擊掛機收益彈窗綠色「領取」（v6.20 給足 1.6s 領獎動畫等待）"
+        },
+        {
+          "screen": "explore_screen",
+          "kind": "tap_xy",
+          "target_xy": [
+            48,
+            44
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "探險掛機寶箱已領取，點左上「←」(48,44) 返回主城（v6.24 杜絕 BACK 失效與退出彈窗）"
+        }
+      ],
+      "clear_count": 10,
+      "fail_count": 0,
+      "avg_steps": 4.36,
+      "updated_at": 1796428532.95
+    },
+    "main_city:24:14": {
+      "dot_key": "main_city:24:14",
+      "label": "主城紅點(694, 410)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            665,
+            435
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑直達] 主城右上「登錄好禮」 -> (665, 435) (7.8ms)"
+        }
+      ],
+      "clear_count": 14,
+      "fail_count": 1,
+      "avg_steps": 1.76,
+      "updated_at": 1796400689.9
+    },
+    "main_city:2:6": {
+      "dot_key": "main_city:2:6",
+      "label": "主城紅點(74, 171)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            58,
+            187
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (74, 171) -> (58, 187)"
+        },
+        {
+          "screen": "alliance_menu",
+          "kind": "tap_xy",
+          "target_xy": [
+            328,
+            773
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 1/4] 試探點擊紅點 (344, 757) -> (328, 773)"
+        },
+        {
+          "screen": "alliance_menu",
+          "kind": "tap_xy",
+          "target_xy": [
+            575,
+            115
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 1/4] 試探點擊紅點 (591, 99) -> (575, 115)"
+        },
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            58,
+            187
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (74, 171) -> (58, 187)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 4.0,
+      "updated_at": 1795219717.5
+    },
+    "main_city:20:2": {
+      "dot_key": "main_city:20:2",
+      "label": "頂部「統帥 VIP」連續登錄日曆與免費領取 (580,825) (#13)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            515,
+            58
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑直達] 主城頂部「統帥 VIP」(#13) -> (515, 58) (8.7ms)"
+        },
+        {
+          "screen": "vip_screen",
+          "kind": "tap_xy",
+          "target_xy": [
+            630,
+            285
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": true,
+          "reason": "[最佳路徑 #13] 點擊統帥右上「連續登錄日曆」領取每日統帥點數"
+        }
+      ],
+      "clear_count": 8,
+      "fail_count": 0,
+      "avg_steps": 4.17,
+      "updated_at": 1796400023.05
+    },
+    "main_city:21:22": {
+      "dot_key": "main_city:21:22",
+      "label": "主城紅點(612, 619)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            597,
+            637
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (613, 621) -> (597, 637)"
+        }
+      ],
+      "clear_count": 35,
+      "fail_count": 0,
+      "avg_steps": 1.21,
+      "updated_at": 1796106839.53
+    },
+    "main_city:20:20": {
+      "dot_key": "main_city:20:20",
+      "label": "主城紅點(578, 564)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            562,
+            580
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (578, 564) -> (562, 580)"
+        },
+        {
+          "screen": "unknown",
+          "kind": "tap_xy",
+          "target_xy": [
+            233,
+            128
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 1/4] 試探點擊紅點 (249, 112) -> (233, 128)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 2.0,
+      "updated_at": 1795526756.85
+    },
+    "main_city:19:16": {
+      "dot_key": "main_city:19:16",
+      "label": "主城紅點(542, 450)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            526,
+            466
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (542, 450) -> (526, 466)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1795526760.12
+    },
+    "main_city:24:4": {
+      "dot_key": "main_city:24:4",
+      "label": "右上「常規活動」凍土之王／全軍參戰筆記本紅點與瘋狂的喬伊更多獎勵",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            665,
+            145
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑直達] 主城右上「常規活動」 -> (665, 145) (15.4ms)"
+        }
+      ],
+      "clear_count": 6,
+      "fail_count": 0,
+      "avg_steps": 3.58,
+      "updated_at": 1796387445.0
+    },
+    "main_city:22:21": {
+      "dot_key": "main_city:22:21",
+      "label": "主城紅點(638, 607)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            621,
+            620
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (637, 604) -> (621, 620)"
+        }
+      ],
+      "clear_count": 11,
+      "fail_count": 0,
+      "avg_steps": 1.01,
+      "updated_at": 1796087789.5
+    },
+    "main_city:2:36": {
+      "dot_key": "main_city:2:36",
+      "label": "主城紅點(66, 1028)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_template",
+          "target_xy": null,
+          "template_id": "btn_main_missions",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑吸附] 主城左下「每日任務」 (btn_main_missions, 19.4ms)"
+        }
+      ],
+      "clear_count": 71,
+      "fail_count": 0,
+      "avg_steps": 3.01,
+      "updated_at": 1796467989.07
+    },
+    "main_city:19:32": {
+      "dot_key": "main_city:19:32",
+      "label": "主城紅點(534, 921)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            518,
+            937
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (534, 921) -> (518, 937)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1795773464.31
+    },
+    "main_city:3:17": {
+      "dot_key": "main_city:3:17",
+      "label": "主城紅點(87, 502)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            71,
+            518
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (87, 502) -> (71, 518)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1795776154.25
+    },
+    "main_city:21:25": {
+      "dot_key": "main_city:21:25",
+      "label": "主城紅點(599, 720)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            585,
+            736
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (601, 720) -> (585, 736)"
+        }
+      ],
+      "clear_count": 21,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796118019.33
+    },
+    "main_city:20:4": {
+      "dot_key": "main_city:20:4",
+      "label": "右上「夢境尋憶／繽紛刨冰鋪／活動首格」免費通行證格 (202,772) 與每日任務 (#15)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            558,
+            145
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑直達] 主城右上「夢境尋憶／活動首格」(#15) -> (558, 145) (8.7ms)"
+        }
+      ],
+      "clear_count": 18,
+      "fail_count": 0,
+      "avg_steps": 1.34,
+      "updated_at": 1796096026.78
+    },
+    "main_city:25:12": {
+      "dot_key": "main_city:25:12",
+      "label": "主城紅點(701, 356)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            685,
+            372
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (701, 356) -> (685, 372)"
+        },
+        {
+          "screen": "unknown",
+          "kind": "tap_xy",
+          "target_xy": [
+            431,
+            127
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 1/4] 試探點擊紅點 (447, 111) -> (431, 127)"
+        },
+        {
+          "screen": "unknown",
+          "kind": "tap_xy",
+          "target_xy": [
+            630,
+            128
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 2/4] 試探點擊紅點 (646, 112) -> (630, 128)"
+        },
+        {
+          "screen": "unknown",
+          "kind": "tap_xy",
+          "target_xy": [
+            88,
+            460
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 2/4] 試探點擊紅點 (104, 444) -> (88, 460)"
+        }
+      ],
+      "clear_count": 2,
+      "fail_count": 5,
+      "avg_steps": 4.3,
+      "updated_at": 1796320656.99
+    },
+    "main_city:22:22": {
+      "dot_key": "main_city:22:22",
+      "label": "主城紅點(620, 621)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            604,
+            637
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (620, 621) -> (604, 637)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1795850975.68
+    },
+    "main_city:21:26": {
+      "dot_key": "main_city:21:26",
+      "label": "主城紅點(600, 735)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            584,
+            751
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (600, 735) -> (584, 751)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1795880797.49
+    },
+    "main_city:2:8": {
+      "dot_key": "main_city:2:8",
+      "label": "主城紅點(66, 246)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            49,
+            262
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (65, 246) -> (49, 262)"
+        }
+      ],
+      "clear_count": 13,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796067348.89
+    },
+    "main_city:20:7": {
+      "dot_key": "main_city:20:7",
+      "label": "右上「銀霜商鋪」盈途輕歌綠領取＋50里程碑 (195,470,+3000鑽)＋免費銀貝禮包 (195,615->512,354)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            558,
+            240
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑直達] 主城右上「銀霜商鋪／活動次列左」 -> (558, 240) (9.0ms)"
+        }
+      ],
+      "clear_count": 7,
+      "fail_count": 0,
+      "avg_steps": 1.52,
+      "updated_at": 1796192433.59
+    },
+    "main_city:25:25": {
+      "dot_key": "main_city:25:25",
+      "label": "主城紅點(712, 718)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            696,
+            734
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (712, 718) -> (696, 734)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796017564.69
+    },
+    "main_city:4:8": {
+      "dot_key": "main_city:4:8",
+      "label": "主城紅點(115, 245)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            99,
+            261
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (115, 245) -> (99, 261)"
+        }
+      ],
+      "clear_count": 8,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796062639.61
+    },
+    "main_city:0:12": {
+      "dot_key": "main_city:0:12",
+      "label": "主城紅點(13, 347)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            16,
+            363
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (13, 347) -> (16, 363)"
+        }
+      ],
+      "clear_count": 7,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796064144.34
+    },
+    "main_city:0:29": {
+      "dot_key": "main_city:0:29",
+      "label": "主城紅點(17, 818)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            16,
+            835
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (17, 819) -> (16, 835)"
+        }
+      ],
+      "clear_count": 9,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796067709.43
+    },
+    "main_city:2:29": {
+      "dot_key": "main_city:2:29",
+      "label": "主城紅點(68, 818)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            52,
+            834
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (68, 818) -> (52, 834)"
+        }
+      ],
+      "clear_count": 10,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796058474.87
+    },
+    "main_city:0:8": {
+      "dot_key": "main_city:0:8",
+      "label": "主城紅點(16, 247)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            16,
+            261
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (16, 245) -> (16, 261)"
+        }
+      ],
+      "clear_count": 3,
+      "fail_count": 0,
+      "avg_steps": 1.6,
+      "updated_at": 1796065613.69
+    },
+    "main_city:21:11": {
+      "dot_key": "main_city:21:11",
+      "label": "主城紅點(613, 323)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            597,
+            339
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (613, 323) -> (597, 339)"
+        },
+        {
+          "screen": "unknown",
+          "kind": "swipe",
+          "target_xy": null,
+          "template_id": "",
+          "swipe_coords": [
+            520,
+            125,
+            180,
+            125,
+            460
+          ],
+          "is_claim": false,
+          "reason": "頂部活動分頁列小步向左橫滑 (第 1/4 步)，絕不遺漏中間紅點分頁"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 2.0,
+      "updated_at": 1796052303.24
+    },
+    "main_city:4:25": {
+      "dot_key": "main_city:4:25",
+      "label": "主城紅點(118, 706)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            102,
+            722
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (118, 706) -> (102, 722)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796059171.3
+    },
+    "main_city:2:12": {
+      "dot_key": "main_city:2:12",
+      "label": "主城紅點(68, 357)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            52,
+            373
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (68, 357) -> (52, 373)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796063172.31
+    },
+    "main_city:21:31": {
+      "dot_key": "main_city:21:31",
+      "label": "主城紅點(599, 893)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            586,
+            907
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (602, 891) -> (586, 907)"
+        },
+        {
+          "screen": "labyrinth_map_screen",
+          "kind": "tap_xy",
+          "target_xy": [
+            671,
+            305
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑重播] 執行已學習最短步驟 (671,305)：[深度 1/4] 試探點擊紅點 (687, 289) -> (671, 305)"
+        }
+      ],
+      "clear_count": 2,
+      "fail_count": 0,
+      "avg_steps": 2.0,
+      "updated_at": 1796113212.83
+    },
+    "main_city:19:14": {
+      "dot_key": "main_city:19:14",
+      "label": "主城紅點(553, 402)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            537,
+            418
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (553, 402) -> (537, 418)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796160723.59
+    },
+    "main_city:17:1": {
+      "dot_key": "main_city:17:1",
+      "label": "主城紅點(481, 33)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            465,
+            49
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (481, 33) -> (465, 49)"
+        },
+        {
+          "screen": "vip_screen",
+          "kind": "tap_xy",
+          "target_xy": [
+            630,
+            285
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": true,
+          "reason": "[最佳路徑 #13] 點擊統帥右上「連續登錄日曆」領取每日統帥點數（v6.59 延至 2.2s 防午夜假逾時）"
+        },
+        {
+          "screen": "vip_screen",
+          "kind": "tap_xy",
+          "target_xy": [
+            48,
+            44
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "統帥免費獎勵已巡檢完畢，點左上「←」(48,44) 直回主城（v6.59 延至 2.8s 防穿透領主頭像）"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 3.0,
+      "updated_at": 1796229104.08
+    },
+    "main_city:13:2": {
+      "dot_key": "main_city:13:2",
+      "label": "主城紅點(390, 75)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            374,
+            91
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (390, 75) -> (374, 91)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796314554.62
+    },
+    "main_city:14:2": {
+      "dot_key": "main_city:14:2",
+      "label": "主城紅點(395, 76)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            379,
+            92
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (395, 76) -> (379, 92)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796319409.48
+    },
+    "main_city:25:38": {
+      "dot_key": "main_city:25:38",
+      "label": "主城紅點(706, 1074)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            690,
+            1088
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (706, 1072) -> (690, 1088)"
+        },
+        {
+          "screen": "mail_screen",
+          "kind": "tap_xy",
+          "target_xy": [
+            44,
+            36
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "所有紅點信件分頁均已領取，點左上「←」(44,36) 一步直回主城（v6.68 居中對齊＋延至 3.0s）"
+        }
+      ],
+      "clear_count": 2,
+      "fail_count": 0,
+      "avg_steps": 2.0,
+      "updated_at": 1796366166.09
+    },
+    "main_city:21:12": {
+      "dot_key": "main_city:21:12",
+      "label": "主城紅點(595, 348)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            579,
+            364
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (595, 348) -> (579, 364)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796430134.55
+    },
+    "main_city:18:12": {
+      "dot_key": "main_city:18:12",
+      "label": "主城紅點(526, 361)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            510,
+            377
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (526, 361) -> (510, 377)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796440933.04
+    },
+    "main_city:20:13": {
+      "dot_key": "main_city:20:13",
+      "label": "主城紅點(580, 376)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            564,
+            392
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (580, 376) -> (564, 392)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796463999.25
+    }
+  }
+}

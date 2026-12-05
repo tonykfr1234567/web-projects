@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "screen_id": "march_deploy_screen",
+  "name": "野外採集／打野怪／情報出征部隊部署畫面（同時支援無體力版與帶體力罐頭版出征鈕）",
+  "feature_path": "templates/720x1280/anchor_march_equalize.png",
+  "roi": [
+    130,
+    1128,
+    138,
+    150
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "world_map",
+      "intent": "gather_resources",
+      "success_count": 70,
+      "fail_count": 1,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-24T22:38:42",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 5,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 65,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:btn_march_send",
+      "to_screen": "world_map",
+      "intent": "gather_resources",
+      "success_count": 50,
+      "fail_count": 49,
+      "consecutive_failures": 23,
+      "expired": true,
+      "last_used_at": "2026-11-20T07:20:18",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 50,
+          "fail_count": 6
+        },
+        "WORKSTATION_A": {
+          "success_count": 0,
+          "fail_count": 43
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:btn_march_send_stamina",
+      "to_screen": "world_map",
+      "intent": "world_intel",
+      "success_count": 131,
+      "fail_count": 10,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:26:36",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 131,
+          "fail_count": 10
+        }
+      }
+    },
+    {
+      "target_spec": "xy:156,437",
+      "to_screen": "ally_treasure_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T07:19:53",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:192,509",
+      "to_screen": "ally_treasure_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T07:19:43",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:195,1190",
+      "to_screen": "march_deploy_screen",
+      "intent": "world_intel",
+      "success_count": 0,
+      "fail_count": 49,
+      "consecutive_failures": 44,
+      "expired": true,
+      "last_used_at": "2026-11-30T02:39:00",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 0,
+          "fail_count": 49
+        }
+      }
+    },
+    {
+      "target_spec": "xy:46,44",
+      "to_screen": "world_map",
+      "intent": "world_intel",
+      "success_count": 24,
+      "fail_count": 15,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T07:37:55",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 24,
+          "fail_count": 15
+        }
+      }
+    },
+    {
+      "target_spec": "xy:48,44",
+      "to_screen": "world_map",
+      "intent": "world_intel",
+      "success_count": 23,
+      "fail_count": 3,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T02:39:03",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 23,
+          "fail_count": 3
+        }
+      }
+    }
+  ]
+}

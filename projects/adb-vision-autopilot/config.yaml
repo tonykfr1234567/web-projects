@@ -1,0 +1,86 @@
+# 《無盡冬日 Whiteout Survival》自動遊戲腳本主設定檔
+# 注意：API 金鑰、LINE 權杖與私人帳號設定請寫在 config.local.yaml（不會進 Git 版控）
+
+general:
+  offline_mode: true           # 純離線最佳路徑模式：不呼叫雲端 VLM，由本地模板＋極速色塊 OCR＋最佳路徑引擎獨立運作
+  explore_mode: false          # 探索模式（預設關）：允許嘗試未記錄按鈕擴充流程圖（嚴守黑名單）
+  max_consecutive_failures: 3  # 連續失敗 3 次自動按返回鍵回主城
+  idle_watchdog_sec: 30        # 每 30 秒檢查自己與遊戲是否沒人操作，是的話立即繼續玩、繼續訓練
+  ui_activity_diff_threshold: 4.5 # 判定真人手動操作畫面變化的平均像素門檻
+  auto_train_graph: true       # 無人操作空檔自動執行安全畫面流程圖自我訓練並匯出學習紀錄
+  log_retention_days: 7        # 本機 logs 與截圖保留最近 7 天
+
+emulator:
+  adb_path: 'D:\Program Files\Microvirt\MEmu\adb.exe'
+  memuc_path: 'D:\Program Files\Microvirt\MEmu\memuc.exe'
+  game_package: 'com.gof.china'
+  target_resolution:
+    width: 720
+    height: 1280
+    dpi: 320
+    auto_fix_on_start: true    # 正式啟動若非 720x1280 / DPI 320，自動用 memuc 修正並重開
+
+# 支援 MEmu 多開：每個模擬器實例擁有獨立 adb 連線、scrcpy 本地埠與任務覆寫設定
+instances:
+  - name: 'instance_0'
+    enabled: true
+    memu_index: 0
+    adb_serial: '127.0.0.1:21503'
+    scrcpy_local_port: 27183
+  - name: 'instance_1'
+    enabled: false
+    memu_index: 1
+    adb_serial: '127.0.0.1:21513'
+    scrcpy_local_port: 27184
+
+stream:
+  server_jar: 'vendor/scrcpy/scrcpy-server.jar'
+  server_version: '2.7'
+  enable_control: true           # 啟用 scrcpy v2.7 Control Socket 二進位高速觸控／按鍵注入（< 25ms，斷線自動降級常駐 shell）
+  max_fps: 60
+  bit_rate: 8000000
+  repeat_previous_frame_ms: 100  # 畫面靜止時每 100ms 重送影格，確保新鮮度時間戳持續更新
+  stale_timeout_ms: 1800         # 超過 1800ms 未更新視為串流卡住（避開 Unity 場景切換 500ms 瞬頓誤重連）
+
+recognition:
+  template_threshold: 0.85       # OpenCV ROI 模板比對門檻
+  poll_timeout_sec: 2.0          # 點擊後輪詢目標 ROI 變化的基準逾時秒數（狀態機再依轉場分層：頁內 0.95s／換頁 2.0s／野外 3.2s）
+  poll_interval_ms: 15           # 輪詢最新影格間隔（毫秒）
+  roi_diff_threshold: 6.0        # 判定畫面 ROI 已發生變化的平均像素差異門檻
+
+humanize:
+  offset_px: 5                   # 點擊座標 ±5px 隨機偏移
+  delay_min_sec: 0.10            # 動作間隨機擬人延遲下限（秒，俐落真人點擊節奏）
+  delay_max_sec: 0.22            # 動作間隨機擬人延遲上限（秒）
+
+# 建築升級優先順序（完全依照 strategy.md 查證之「大熔爐核心前置法」設定）
+building_priority:
+  - 'furnace'          # 1. 大熔爐（絕對優先，決定全城等級上限與新兵種解鎖）
+  - 'embassy'          # 2. 大使館（大熔爐最常卡的升級前置，且增加盟友加速幫助次數）
+  - 'infantry_camp'    # 3. 盾兵營（前排肉盾最優先兵營）
+  - 'research_center'  # 4. 科研所（優先點發展類：指揮藝術解鎖隊伍、科研加速、建築加速）
+  - 'marksman_camp'    # 5. 射手營（主力輸出兵營）
+  - 'lancer_camp'      # 6. 矛兵營
+  - 'command_center'   # 7. 指揮部（影響出征容量與集結）
+  - 'infirmary'        # 8. 軍醫所（傷兵容量保護）
+
+# 模組化任務開關與排程間隔（分鐘；另有每 60 秒畫面無動作自動喚醒巡檢）
+tasks:
+  daily:
+    collect_resources: { enabled: true, interval_min: 1 }
+    free_recruit:      { enabled: true, interval_min: 5 }
+    alliance_help_donate: { enabled: true, interval_min: 2, max_donations_per_run: 6 }
+    red_dot_cleaner:   { enabled: true, interval_min: 1, patrol_interval_sec: 300, max_depth: 4, max_steps: 96, max_dives: 20, max_probe_per_dot: 16, skip_world_intel: true }
+    claim_mail:        { enabled: true, interval_min: 5 }
+    daily_missions:    { enabled: true, interval_min: 5 }
+  loop:
+    gather_resources:  { enabled: false, interval_min: 15, stage: 'mid_late', preferred_level: 7, min_level: 5, early_priority: ['wood', 'meat'], mid_late_priority: ['coal', 'iron', 'wood', 'meat'] }
+    upgrade_buildings: { enabled: true, interval_min: 10, protect_fire_crystals: true, fire_crystal_whitelist: ['furnace'] }
+    research_tech:     { enabled: true, interval_min: 10, branch_priority: ['growth', 'territory', 'battle'] }
+    train_troops:      { enabled: true, interval_min: 5, camp_priority: ['infantry', 'marksman', 'lancer'] }
+    heal_wounded:      { enabled: true, interval_min: 3 }
+  events:
+    world_intel:       { enabled: true, interval_min: 15, min_stamina: 80, max_intel_per_run: 3 }
+    snowfield_travel:  { enabled: true, interval_min: 10, max_actions_per_run: 7 }
+    hunt_beasts:       { enabled: true, interval_min: 15, min_stamina: 100, protect_hoarded_stamina: false }
+    arena_free:        { enabled: true, interval_min: 30, max_challenges_per_run: 2 }

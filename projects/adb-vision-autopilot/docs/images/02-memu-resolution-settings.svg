@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 420" width="980" height="420">
+  <defs>
+    <linearGradient id="bgRes" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="980" height="420" rx="16" fill="url(#bgRes)"/>
+  <text x="490" y="38" text-anchor="middle" fill="#f8fafc" font-family="Microsoft JhengHei, sans-serif" font-size="21" font-weight="bold">逍遙模擬器（MEmu）解析度與 DPI 硬性要求設定圖解（差一點都會比對不到！）</text>
+
+  <!-- 左側：模擬器設定視窗示意圖 -->
+  <rect x="28" y="64" width="440" height="288" rx="12" fill="#111827" stroke="#475569" stroke-width="2"/>
+  <rect x="28" y="64" width="440" height="36" rx="12" fill="#1f2937"/>
+  <text x="48" y="87" fill="#f9fafb" font-family="Microsoft JhengHei, sans-serif" font-size="14" font-weight="bold">⚙ 逍遙模擬器右側工具列 →「系統設定 (System Settings)」</text>
+
+  <!-- 左側選單欄 -->
+  <rect x="42" y="114" width="110" height="222" rx="8" fill="#1e293b"/>
+  <text x="60" y="142" fill="#94a3b8" font-family="Microsoft JhengHei, sans-serif" font-size="13">引擎設定</text>
+  <rect x="48" y="156" width="98" height="32" rx="6" fill="#0284c7"/>
+  <text x="60" y="177" fill="#ffffff" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="bold">▶ 顯示設定</text>
+  <text x="60" y="212" fill="#94a3b8" font-family="Microsoft JhengHei, sans-serif" font-size="13">儲存空間</text>
+  <text x="60" y="242" fill="#94a3b8" font-family="Microsoft JhengHei, sans-serif" font-size="13">屬性設定</text>
+  <text x="60" y="272" fill="#94a3b8" font-family="Microsoft JhengHei, sans-serif" font-size="13">網路設定</text>
+
+  <!-- 右側表單欄 -->
+  <text x="172" y="138" fill="#e2e8f0" font-family="Microsoft JhengHei, sans-serif" font-size="14" font-weight="bold">步驟 ①：點選「顯示設定（Display）」</text>
+  <rect x="172" y="152" width="276" height="68" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="186" y="175" fill="#7dd3fc" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="bold">步驟 ②：選擇對應模式的解析度與 DPI</text>
+  <text x="186" y="198" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="12">寬度 × 高度 × DPI 必須與下方兩套模式之一完全一致</text>
+
+  <rect x="172" y="234" width="276" height="48" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="186" y="255" fill="#fcd34d" font-family="Microsoft JhengHei, sans-serif" font-size="12" font-weight="bold">步驟 ③：幀率設 60 FPS，關閉抗鋸齒</text>
+  <text x="186" y="273" fill="#94a3b8" font-family="Microsoft JhengHei, sans-serif" font-size="11">儲存後按「立即重啟」才會真正套用到 Android 系統</text>
+
+  <rect x="330" y="298" width="118" height="34" rx="6" fill="#22c55e"/>
+  <text x="389" y="320" text-anchor="middle" fill="#052e16" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="bold">確定並重啟</text>
+
+  <!-- 右側上卡：模式 A 現有穩定掛機版 -->
+  <rect x="492" y="64" width="460" height="136" rx="12" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+  <text x="512" y="92" fill="#86efac" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="bold">模式 A：現有 24/7 穩定掛機版（INSTALL.bat 預設）</text>
+  <text x="512" y="118" fill="#f8fafc" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 遊戲實際直向畫面：<tspan fill="#fde047" font-weight="bold">寬 900 × 高 1600，DPI 300</tspan></text>
+  <text x="512" y="142" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• MEmu 預設平板 1600×900 (DPI 300) 進遊戲會自動轉為 900×1600</text>
+  <text x="512" y="166" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 內附全部 120 張 900×1600 實機驗證小圖，下載即可直接跑！</text>
+  <text x="512" y="188" fill="#94a3b8" font-family="Consolas, monospace" font-size="12">一鍵切回指令：.\switch_resolution.ps1 -Preset Legacy900x1600</text>
+
+  <!-- 右側下卡：模式 B 新一代 Python + scrcpy 版 -->
+  <rect x="492" y="216" width="460" height="136" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="512" y="244" fill="#7dd3fc" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="bold">模式 B：Python 3.11 + scrcpy 高速串流版（新架構標準）</text>
+  <text x="512" y="270" fill="#f8fafc" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 固定自訂手機模式：<tspan fill="#38bdf8" font-weight="bold">寬 720 × 高 1280，DPI 320</tspan></text>
+  <text x="512" y="294" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 720 與 1280 皆為 16 的倍數，H.264 視訊串流解碼零像素誤差</text>
+  <text x="512" y="318" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 正式啟動時程式會自動檢查，不符即自動呼叫 memuc 改好並重開！</text>
+  <text x="512" y="340" fill="#94a3b8" font-family="Consolas, monospace" font-size="12">一鍵切換指令：.\switch_resolution.ps1 -Preset Py720x1280</text>
+
+  <!-- 底部提醒列 -->
+  <rect x="28" y="366" width="924" height="38" rx="10" fill="#450a0a" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="490" y="390" text-anchor="middle" fill="#fecaca" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="bold">重要提醒：不同解析度或不同 DPI 截出來的小圖不能混用！跑哪一套模式，就用 switch_resolution.ps1 切到對應解析度。</text>
+</svg>

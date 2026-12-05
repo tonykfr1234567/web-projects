@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "screen_id": "heal_troops_screen",
+  "name": "「治療傷兵」面板（嚴格只點右側藍色資源治療鈕，禁點中間立即完成鑽石鈕）",
+  "feature_path": "templates/720x1280/anchor_heal_title.png",
+  "roi": [
+    70,
+    0,
+    186,
+    74
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "heal_troops_screen",
+      "intent": "claim_mail",
+      "success_count": 10,
+      "fail_count": 2,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T14:16:44",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 9,
+          "fail_count": 2
+        }
+      }
+    },
+    {
+      "target_spec": "back",
+      "to_screen": "main_city",
+      "intent": "collect_resources",
+      "success_count": 0,
+      "fail_count": 6,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T04:55:38",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 0,
+          "fail_count": 6
+        }
+      }
+    },
+    {
+      "target_spec": "swipe:520,125,180,125,460",
+      "to_screen": "heal_troops_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 0,
+      "fail_count": 2,
+      "consecutive_failures": 2,
+      "expired": false,
+      "last_used_at": "2026-11-26T10:34:47",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 0,
+          "fail_count": 2
+        }
+      }
+    },
+    {
+      "target_spec": "swipe:610,178,150,178,360",
+      "to_screen": "heal_troops_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T02:03:00",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:57,1030",
+      "to_screen": "heal_troops_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 0,
+      "fail_count": 2,
+      "consecutive_failures": 2,
+      "expired": false,
+      "last_used_at": "2026-11-27T14:14:36",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 0,
+          "fail_count": 2
+        }
+      }
+    },
+    {
+      "target_spec": "xy:570,1220",
+      "to_screen": "main_city",
+      "intent": "collect_resources",
+      "success_count": 4,
+      "fail_count": 5,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T14:15:00",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 2
+        },
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 3
+        }
+      }
+    }
+  ]
+}

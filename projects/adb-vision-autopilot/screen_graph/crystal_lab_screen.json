@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "screen_id": "crystal_lab_screen",
+  "name": "「煉晶實驗室」提煉畫面（執行普通資源提煉與每日5折超級提煉1次）",
+  "feature_path": "templates/720x1280/anchor_crystal_lab_top.png",
+  "roi": [
+    330,
+    0,
+    100,
+    74
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 7,
+      "fail_count": 4,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T16:19:18",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 7,
+          "fail_count": 4
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:btn_crystal_super_once",
+      "to_screen": "crystal_lab_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 2,
+      "consecutive_failures": 2,
+      "expired": false,
+      "last_used_at": "2026-11-28T16:19:14",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 2
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,659",
+      "to_screen": "crystal_lab_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 19,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T08:34:48",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 19,
+          "fail_count": 1
+        }
+      }
+    }
+  ]
+}

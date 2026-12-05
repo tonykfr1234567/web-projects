@@ -1,0 +1,1875 @@
+{
+  "schema_version": 1,
+  "screen_id": "world_search_panel",
+  "name": "野外世界地圖底部「資源／野獸搜尋」面板",
+  "feature_path": "templates/720x1280/anchor_world_search_btn.png",
+  "roi": [
+    182,
+    1148,
+    356,
+    130
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "world_map",
+      "intent": "hunt_beasts",
+      "success_count": 233,
+      "fail_count": 7,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T09:36:25",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 167,
+          "fail_count": 3
+        },
+        "WORKSTATION_A": {
+          "success_count": 66,
+          "fail_count": 4
+        }
+      }
+    },
+    {
+      "target_spec": "swipe:120,910,620,910,280",
+      "to_screen": "world_search_panel",
+      "intent": "hunt_beasts",
+      "success_count": 51,
+      "fail_count": 4,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T11:41:15",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 25,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 26,
+          "fail_count": 4
+        }
+      }
+    },
+    {
+      "target_spec": "swipe:120,910,620,910,380",
+      "to_screen": "world_search_panel",
+      "intent": "hunt_beasts",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-12T00:50:03",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "swipe:155,1046,445,1046,320",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 19,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:04:08",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 6,
+          "fail_count": 1
+        },
+        "WORKSTATION_A": {
+          "success_count": 13,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "swipe:580,955,140,955,400",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 201,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T05:08:48",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 124,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 77,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:anchor_world_search_btn",
+      "to_screen": "beast_attack_popup",
+      "intent": "hunt_beasts",
+      "success_count": 1646,
+      "fail_count": 101,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T09:38:27",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 997,
+          "fail_count": 21
+        },
+        "WORKSTATION_A": {
+          "success_count": 649,
+          "fail_count": 80
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:anchor_world_search_btn",
+      "to_screen": "world_map",
+      "intent": "gather_resources",
+      "success_count": 33,
+      "fail_count": 3,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T12:31:31",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 33,
+          "fail_count": 3
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:btn_search_minus",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 34,
+      "fail_count": 9,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:04:18",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 10,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 24,
+          "fail_count": 9
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:btn_search_plus",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 29,
+      "fail_count": 2,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T02:48:27",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 6,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 23,
+          "fail_count": 2
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:icon_search_beast",
+      "to_screen": "world_search_panel",
+      "intent": "hunt_beasts",
+      "success_count": 72,
+      "fail_count": 68,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-29T09:38:25",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 42,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 30,
+          "fail_count": 68
+        }
+      }
+    },
+    {
+      "target_spec": "xy:159,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 23,
+      "fail_count": 16,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:54:46",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 14,
+          "fail_count": 13
+        },
+        "WORKSTATION_A": {
+          "success_count": 9,
+          "fail_count": 3
+        }
+      }
+    },
+    {
+      "target_spec": "xy:205,908",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T14:05:57",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:205,910",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T20:49:37",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:205,911",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T14:49:30",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:205,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 7,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T20:37:04",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 7,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:206,911",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T02:26:02",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:206,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 26,
+      "fail_count": 25,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T04:49:49",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 23,
+          "fail_count": 24
+        },
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:295,915",
+      "to_screen": "world_search_panel",
+      "intent": "hunt_beasts",
+      "success_count": 8,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T13:11:02",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 2,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 6,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:303,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-12T20:06:49",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:317,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T11:16:11",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:319,908",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:48:22",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:319,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 116,
+      "fail_count": 8,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T04:22:50",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 82,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 34,
+          "fail_count": 8
+        }
+      }
+    },
+    {
+      "target_spec": "xy:356,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 9,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T22:33:05",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 9,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:359,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 9,
+      "fail_count": 2,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T04:04:29",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 6,
+          "fail_count": 1
+        },
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:365,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 9,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T20:36:58",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 9,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:366,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 13,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T16:40:00",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 13,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:378,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T11:24:49",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:379,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T14:29:38",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:381,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T14:12:08",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:382,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T20:49:56",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:385,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T16:18:43",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:394,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T17:07:19",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:397,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-12T22:54:21",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:401,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T14:30:55",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:402,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T04:52:22",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:403,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T05:00:49",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:404,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T14:19:18",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:414,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-12T19:18:20",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:425,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T17:44:43",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:431,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T05:08:49",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:432,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T14:34:59",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:444,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T04:47:00",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:451,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T04:18:58",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:454,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-12T19:31:00",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:455,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T10:35:39",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:456,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T11:22:55",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:458,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T12:34:18",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:460,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T10:52:10",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:461,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T11:53:45",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:462,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-12T20:41:38",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:463,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T11:55:22",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:464,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-16T17:44:17",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:465,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T11:45:29",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:470,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T13:44:15",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:471,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T23:56:45",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 2,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:472,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-16T22:14:40",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 2,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:473,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 6,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T16:54:54",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 6,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:474,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 5,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T16:34:36",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 3,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:475,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T12:03:16",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:476,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T12:54:04",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:477,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T12:01:06",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:478,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 5,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T11:52:09",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 5,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:479,907",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T04:35:14",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:479,909",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T05:04:01",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:479,912",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T23:57:25",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:479,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 82,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T07:20:00",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 49,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 33,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:483,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:40:43",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:489,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T17:00:48",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:492,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T10:50:19",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:497,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-16T18:48:28",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:499,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T19:30:04",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:503,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:48:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:510,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T19:20:37",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:516,908",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T12:39:04",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:516,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 5,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T20:40:13",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 5,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:517,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T19:25:19",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:519,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 19,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T03:31:08",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 17,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:525,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 9,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T17:52:55",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 9,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:526,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 10,
+      "fail_count": 2,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T02:08:04",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 9,
+          "fail_count": 2
+        },
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:537,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T02:50:51",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:543,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T14:13:30",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:546,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T23:44:23",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:550,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T04:01:24",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:554,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-12T23:04:53",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:559,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T14:27:12",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:571,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:12:13",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:591,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T14:11:38",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:599,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T10:49:03",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:601,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T04:08:31",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:607,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:18:37",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:609,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T02:25:39",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:610,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T16:23:57",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:611,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:54:25",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:621,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T10:38:47",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:625,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T11:07:57",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:626,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T13:54:08",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:630,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 5,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T17:59:49",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 4,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:631,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T16:33:28",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:632,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T14:05:36",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 3,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:633,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T14:53:56",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:634,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 7,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T15:58:04",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 7,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:635,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T11:43:47",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:636,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 6,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T16:35:14",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 6,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:637,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 5,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T02:48:50",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 3,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:638,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T14:06:50",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:639,907",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-16T18:31:00",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:639,908",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T19:45:49",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:639,909",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T04:10:30",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:639,911",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-12T21:02:26",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:639,913",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 95,
+      "fail_count": 52,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T03:37:13",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 50,
+          "fail_count": 36
+        },
+        "WORKSTATION_A": {
+          "success_count": 45,
+          "fail_count": 16
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#F8F6F2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="北歐示範園區 4K 實景" />
+  <title>NordicTech｜北歐示範園區 B 棟 5F × 100m 實景 4K 光追導覽</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+</head>
+<body>
+  <div id="app">
+    <!-- 3D 畫布掛載層 -->
+    <div id="canvas-container" aria-label="3D 實景互動畫布"></div>
+
+    <!-- 3D 空間房間標籤投影層（5F 掀頂鳥瞰顯示） -->
+    <div id="room-labels-layer" aria-hidden="false"></div>
+
+    <!-- 69 位同仁即時浮動互動氣泡層（第一視角經過招呼 ＋ 同事互相談論） -->
+    <div id="people-bubbles-layer" aria-live="polite"></div>
+
+    <!-- 5F 電梯出口 ↔ 1F 戶外大門 3D 互動傳送門標牌層 -->
+    <div id="portals-layer" aria-live="polite"></div>
+
+    <!-- WebGL Context 遺失自動恢復提示條 -->
+    <div id="webgl-recovery-banner" class="recovery-banner glass-card hidden" role="alert">
+      正在重新建立 3D 光影渲染畫面，請稍候…
+    </div>
+
+    <!-- 雙端 HUD 疊層 -->
+    <div id="hud-root">
+      <!-- 頂部導覽列：Google Maps 風格地址牌 + 四視角膠囊 + 核心功能 -->
+      <header class="hud-top">
+        <div class="brand-card glass-card">
+          <button type="button" id="btn-replay-intro" class="brand-logo-btn" title="點擊重播NordicTech品牌合作開場動畫" aria-label="重播NordicTech品牌開場動畫">
+            <svg class="brand-logo-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="9" fill="#0F4C81"/><polygon points="18,7 28,25 8,25" fill="none" stroke="#F8FAFC" stroke-width="2.4" stroke-linejoin="round"/><circle cx="18" cy="18" r="3.2" fill="#38BDF8"/></svg>
+          </button>
+          <div class="brand-text">
+            <h1>
+              NordicTech <span id="brand-floor-label">B 棟 5F（2A～2H）</span>
+              <span id="rt-status-chip" class="rt-status-chip hidden">光追 ON</span>
+              <span id="uhd-status-chip" class="uhd-status-chip hidden">4K</span>
+            </h1>
+            <p id="location-subtitle">示範科技園區創新大道 100 號 5 樓 · 北歐智慧科技園區</p>
+          </div>
+          <span id="preview-badge" class="preview-badge hidden">預覽模式</span>
+        </div>
+
+        <nav class="mode-switcher glass-card" aria-label="視角模式切換">
+          <button type="button" class="mode-btn is-active" data-mode="walk" aria-pressed="true">
+            <span class="mode-icon" aria-hidden="true">🏢</span>
+            <span class="mode-label">5F 實景</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="street_1f" aria-pressed="false">
+            <span class="mode-icon" aria-hidden="true">🌳</span>
+            <span class="mode-label">戶外 100m</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="dollhouse" aria-pressed="false">
+            <span class="mode-icon" aria-hidden="true">🏛️</span>
+            <span class="mode-label" id="dollhouse-mode-label">5F 掀頂</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="campus" aria-pressed="false">
+            <span class="mode-icon" aria-hidden="true">🚁</span>
+            <span class="mode-label">園區鳥瞰</span>
+          </button>
+        </nav>
+
+        <div class="top-actions">
+          <button type="button" id="btn-open-people" class="icon-btn glass-card" title="搜尋並互動全公司 69 位同仁" aria-label="搜尋全公司69位同仁">
+            <span aria-hidden="true">👥</span>
+            <span class="btn-text">69 同仁</span>
+          </button>
+          <button type="button" id="btn-auto-tour-4k" class="icon-btn glass-card" title="啟動 4K 畫質自動導覽（1F 園區＋5F 辦公全區）" aria-label="啟動4K自動導覽">
+            <span aria-hidden="true">🎬</span>
+            <span class="btn-text">4K 導覽</span>
+          </button>
+          <button type="button" id="btn-toggle-rt" class="icon-btn glass-card" title="開關即時光影追蹤（SSR 反射＋GTAO 遮蔽＋動態反射探針）" aria-label="開關光影追蹤">
+            <span aria-hidden="true">✨</span>
+            <span class="btn-text">光影追蹤</span>
+          </button>
+          <button type="button" id="btn-open-gallery" class="icon-btn glass-card" title="檢視 4K Cycles 光追實景模擬圖庫" aria-label="檢視4K實景圖庫">
+            <span aria-hidden="true">📸</span>
+            <span class="btn-text">4K 圖庫</span>
+          </button>
+          <button type="button" id="btn-toggle-music" class="icon-btn glass-card" title="開關 Google Flow Music（Lyria 3.5）原創北歐配樂" aria-label="開關背景配樂" aria-pressed="false">
+            <span id="music-btn-icon" aria-hidden="true">🎵</span>
+            <span class="btn-text">配樂</span>
+          </button>
+          <button type="button" id="btn-toggle-settings" class="icon-btn glass-card" title="4K 畫質、光影追蹤與日照時間設定" aria-label="光影與畫質設定">
+            <span aria-hidden="true">☀️</span>
+            <span class="btn-text">設定</span>
+          </button>
+          <button type="button" id="btn-toggle-help" class="icon-btn glass-card" title="Google Maps 實景操作說明" aria-label="操作說明">
+            <span class="help-glyph" aria-hidden="true">?</span>
+            <span class="btn-text">說明</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 快速切換列：人物風格（政策島預設↔動森風）＋ 辦公狀態（全員回位辦公↔自由時間走動） -->
+      <div id="quick-pills-row" class="quick-pills-row" aria-label="人物風格與辦公狀態快速切換">
+        <div id="char-style-bar" class="char-style-bar glass-card" role="group" aria-label="人物風格切換">
+          <span class="char-style-prefix">風格</span>
+          <button type="button" class="char-style-btn is-active" data-char-style="heart_island" aria-pressed="true" title="預設：模仿 HEART 政策島霧面黏土微縮公仔（全體 83 位角色即時套用）">
+            <span aria-hidden="true">🏝️</span>
+            <span>政策島</span>
+          </button>
+          <button type="button" class="char-style-btn" data-char-style="acnh" aria-pressed="false" title="切換為動物森友會經典 Q 版風格（全體 83 位角色即時套用）">
+            <span aria-hidden="true">🌿</span>
+            <span>動森風</span>
+          </button>
+        </div>
+
+        <div id="office-activity-bar" class="office-activity-bar glass-card" role="group" aria-label="同仁自由時間與回位辦公切換">
+          <span class="char-style-prefix">狀態</span>
+          <button type="button" class="activity-btn is-active" data-office-activity="free_roam" aria-pressed="true" title="預設自由時間：開放同仁自由走動、到 2C 吧台喝咖啡與沙發聊天">
+            <span aria-hidden="true">☕</span>
+            <span>自由時間</span>
+          </button>
+          <button type="button" class="activity-btn" data-office-activity="work_seated" aria-pressed="false" title="上班辦公：全公司 69 位同仁全數回到各自部門座位坐好辦公">
+            <span aria-hidden="true">💼</span>
+            <span>回位辦公</span>
+          </button>
+        </div>
+
+        <div id="day-night-bar" class="day-night-bar glass-card" role="group" aria-label="白天黑夜光影切換">
+          <button type="button" class="day-night-btn is-active" data-day-night="day" aria-pressed="true" title="切換為白天日照模式（示範園區晴朗北歐自然採光）">
+            <span aria-hidden="true">☀️</span>
+            <span class="dn-full">白天</span><span class="dn-short">日</span>
+          </button>
+          <button type="button" class="day-night-btn" data-day-night="night" aria-pressed="false" title="切換為黑夜星空模式（示範園區繁星圓月＋5F 3200K 暖光＋1F 園區路燈）">
+            <span aria-hidden="true">🌙</span>
+            <span class="dn-full">黑夜</span><span class="dn-short">夜</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 辦公狀態切換即時浮動提示膠囊 -->
+      <div id="activity-toast" class="activity-toast glass-card hidden" role="status" aria-live="polite"></div>
+
+      <!-- 園區鳥瞰專屬快速機位膠囊列 -->
+      <div id="campus-presets-bar" class="campus-presets-bar glass-card hidden" aria-label="園區鳥瞰快速機位">
+        <div id="campus-presets-list" class="campus-presets-list"></div>
+      </div>
+
+      <!-- 4K 電影級自動導覽字幕橫幅 -->
+      <div id="auto-tour-banner" class="auto-tour-banner glass-card hidden" role="status">
+        <div class="auto-tour-copy">
+          <div class="auto-tour-title-row">
+            <span class="follow-dot" aria-hidden="true"></span>
+            <strong id="auto-tour-title">4K 導覽進行中</strong>
+            <span id="auto-tour-progress" class="tour-step-pill">1 / 7</span>
+          </div>
+          <p id="auto-tour-sub"></p>
+        </div>
+        <div class="auto-tour-btns">
+          <button type="button" id="btn-tour-next" class="secondary-btn small-btn">下一站 ›</button>
+          <button type="button" id="btn-tour-stop" class="follow-stop-btn">結束導覽</button>
+        </div>
+      </div>
+
+      <!-- 同仁帶路導覽中橫幅 -->
+      <div id="follow-tour-banner" class="follow-tour-banner glass-card hidden" role="status">
+        <span class="follow-dot" aria-hidden="true"></span>
+        <span id="follow-tour-text">正在跟隨導覽員逛北歐示範 5F · 拖曳或點擊地面可隨時接管</span>
+        <button type="button" id="btn-stop-follow" class="follow-stop-btn">停止帶路</button>
+      </div>
+
+      <!-- Google Street View 地面箭頭目標方向提示膠囊 -->
+      <div id="gsv-chevron-tip" class="gsv-chevron-tip hidden" role="status"></div>
+
+      <!-- 靠近 5F 出口電梯／1F B 棟大門時顯示之快速進出提示條 -->
+      <button type="button" id="portal-prompt-banner" class="portal-prompt-banner glass-card hidden" role="status">
+        <span id="portal-prompt-text">🌳 點擊或按 F 走出 1F 戶外（100m 實景）</span>
+      </button>
+
+      <!-- 準星與滑鼠鎖定提示（進階選項） -->
+      <div id="walk-reticle" class="walk-reticle hidden" aria-hidden="true"></div>
+      <div id="pointer-lock-banner" class="pointer-lock-banner glass-card hidden">
+        已鎖定滑鼠環視 · <strong>方向鍵 / WASD</strong> 移動 · 按 <strong>Esc</strong> 釋放游標
+      </div>
+
+      <!-- 光影追蹤、日照時間與 4K 畫質設定浮動面板 -->
+      <aside id="settings-popover" class="settings-popover glass-card hidden" aria-label="光影追蹤與4K畫質設定">
+        <div class="popover-header">
+          <h2>4K 畫質與光影追蹤設定</h2>
+          <button type="button" class="close-mini-btn" data-close="settings-popover" aria-label="關閉設定">✕</button>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">
+            <span>人物公仔風格（83 位即時切換）</span>
+            <span id="char-style-badge" class="fps-pill">政策島預設</span>
+          </div>
+          <div class="segmented-control segmented-two" id="char-style-settings">
+            <button type="button" class="seg-btn is-active" data-char-style="heart_island">🏝️ 政策島（預設）</button>
+            <button type="button" class="seg-btn" data-char-style="acnh">🌿 動物森友會</button>
+          </div>
+          <p class="setting-hint" id="char-style-hint">預設採用 HEART 政策島霧面黏土公仔，點選即可零重整秒切動物森友會風。</p>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">
+            <span>員工辦公／自由活動狀態</span>
+            <span id="office-activity-badge" class="fps-pill">自由走動（預設）</span>
+          </div>
+          <div class="segmented-control segmented-two" id="office-activity-settings">
+            <button type="button" class="seg-btn is-active" data-office-activity="free_roam">☕ 自由時間（預設）</button>
+            <button type="button" class="seg-btn" data-office-activity="work_seated">💼 全員回位辦公</button>
+          </div>
+          <p class="setting-hint" id="office-activity-hint">預設為自由時間，同仁自由走動與沙發交流；點「全員回位辦公」即 69/69 全數坐回各自工位。</p>
+        </div>
+
+        <div class="setting-group">
+          <label class="toggle-row" for="chk-raytracing">
+            <span>✨ 即時光影追蹤（Ray Tracing）</span>
+            <input type="checkbox" id="chk-raytracing" />
+          </label>
+          <p class="setting-hint" id="rt-mode-hint">開啟後啟用即時地板/水池光線反射、地景光線遮蔽與動態環境反射探針。</p>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">
+            <span>示範園區物理日照與日夜時段</span>
+            <span id="sun-time-readout" class="fps-pill">10:30</span>
+          </div>
+          <input type="range" id="sun-time-slider" class="sun-slider" min="6.0" max="23.0" step="0.25" value="10.5" />
+          <div class="segmented-control segmented-two" id="lighting-switcher" style="margin-top: 8px;">
+            <button type="button" class="seg-btn is-active" data-lighting="nordic_day">☀️ 北歐晴晝</button>
+            <button type="button" class="seg-btn" data-lighting="morning_soft">🌅 清晨柔光</button>
+            <button type="button" class="seg-btn" data-lighting="warm_evening">🌇 暖陽傍晚</button>
+            <button type="button" class="seg-btn" data-lighting="nordic_night">🌙 星空夜晚</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">
+            <span>解析度與 4K 畫質檔位</span>
+            <span id="fps-indicator" class="fps-pill">-- FPS</span>
+          </div>
+          <div class="segmented-control" id="quality-switcher">
+            <button type="button" class="seg-btn" data-quality="4k_ultra">4K 極致</button>
+            <button type="button" class="seg-btn is-active" data-quality="balanced">均衡高畫質</button>
+            <button type="button" class="seg-btn" data-quality="performance">節電流暢</button>
+          </div>
+          <p class="setting-hint" id="quality-hint">自動針對裝置調校，兼顧擬真北歐光影與流暢 60fps。</p>
+        </div>
+
+        <div class="setting-group setting-toggles-grid">
+          <label class="toggle-row" for="chk-toggle-people">
+            <span>顯示全公司 69 位同仁</span>
+            <input type="checkbox" id="chk-toggle-people" checked />
+          </label>
+          <label class="toggle-row" for="chk-toggle-labels">
+            <span>顯示 5F 掀頂空間標籤</span>
+            <input type="checkbox" id="chk-toggle-labels" checked />
+          </label>
+          <label class="toggle-row" for="chk-auto-pointerlock">
+            <span>傳統 FPS 滑鼠鎖定模式</span>
+            <input type="checkbox" id="chk-auto-pointerlock" />
+          </label>
+        </div>
+      </aside>
+
+      <!-- 點擊同仁完整實名檔案與互動氣泡卡 -->
+      <section id="person-dialog" class="person-dialog glass-card hidden" aria-live="polite" aria-label="同仁實名檔案與互動">
+        <div class="person-dialog-head">
+          <div class="person-avatar" id="person-dialog-avatar" aria-hidden="true">林</div>
+          <div class="person-meta">
+            <div class="person-name-row">
+              <strong id="person-dialog-name">高品碩</strong>
+              <span class="person-en-name" id="person-dialog-en">alex.chen</span>
+              <span class="person-empid-chip" id="person-dialog-empid">#D037</span>
+            </div>
+            <div class="person-role" id="person-dialog-role">5000 研發處 · 資深工程師</div>
+            <div class="person-outfit-tag" id="person-dialog-outfit">🩴 經典藍白拖・深灰寬鬆帽T・短褲</div>
+          </div>
+          <button type="button" id="btn-close-person-dialog" class="close-mini-btn" aria-label="關閉名片">✕</button>
+        </div>
+        <p class="person-greeting" id="person-dialog-text"></p>
+        <div class="person-dialog-actions">
+          <button type="button" id="btn-person-peer" class="secondary-btn small-btn">🤝 與鄰近同事互動</button>
+          <button type="button" id="btn-person-follow" class="primary-btn small-btn">👣 跟隨他逛辦公室</button>
+          <button type="button" id="btn-person-visit" class="secondary-btn small-btn">🚀 看此部門空間</button>
+        </div>
+      </section>
+
+      <!-- 左側統合導覽抽屜（雙分頁：全公司 69 位同仁名冊 / 52 處 5F 空間＋1F 園區地標） -->
+      <aside id="spaces-drawer" class="spaces-drawer glass-card is-collapsed" aria-label="全公司同仁與空間導覽">
+        <div class="drawer-header">
+          <div>
+            <h2 id="drawer-title">空間與全公司同仁導覽</h2>
+            <p id="spaces-summary" class="drawer-sub">點選任一同仁或空間，實景鏡頭平滑飛抵面前</p>
+          </div>
+          <button type="button" id="btn-close-drawer" class="close-mini-btn" aria-label="收合抽屜">✕</button>
+        </div>
+
+        <div class="drawer-tabs" role="tablist">
+          <button type="button" class="drawer-tab is-active" data-drawer-tab="people" role="tab" aria-selected="true">👥 全公司 69 同仁</button>
+          <button type="button" class="drawer-tab" data-drawer-tab="rooms" role="tab" aria-selected="false">🧭 5F 空間與 1F 地標</button>
+        </div>
+
+        <!-- 分頁 A：69 位實名同仁搜尋與一鍵面對面互動 -->
+        <div id="drawer-pane-people" class="drawer-pane">
+          <div class="drawer-search-wrap">
+            <input
+              type="search"
+              id="people-search-input"
+              class="drawer-search-input"
+              placeholder="搜姓名、英文名、工號、部門或拖鞋（如 Alex、D037、總經理）"
+              autocomplete="off"
+            />
+          </div>
+          <div id="people-filter-chips" class="zone-chips" role="tablist" aria-label="依部門或角色篩選"></div>
+          <div id="people-list" class="room-list"></div>
+        </div>
+
+        <!-- 分頁 B：52 處 5F 空間 ＋ 1F 北歐示範園區方圓 100m 實景地標 -->
+        <div id="drawer-pane-rooms" class="drawer-pane hidden">
+          <div class="drawer-search-wrap">
+            <input
+              type="search"
+              id="room-search-input"
+              class="drawer-search-input"
+              placeholder="搜尋 5F 房名或 1F 地標（如 2E、會議、7-11、北歐咖啡館、生態池）"
+              autocomplete="off"
+            />
+          </div>
+          <div id="zone-filter-chips" class="zone-chips" role="tablist" aria-label="依分區篩選"></div>
+          <div id="room-list" class="room-list"></div>
+        </div>
+      </aside>
+
+      <!-- 右側 Google Maps 經典街景控制組（指北針、+- 縮放焦距、5F/1F 樓層切換） -->
+      <div id="gsv-controls" class="gsv-controls" aria-label="Google Maps 實景操控列">
+        <button type="button" id="btn-compass" class="gsv-btn glass-card" title="點擊面向地理北方（示範園區真北方位）" aria-label="指北針回正北方">
+          <svg id="compass-needle" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
+            <polygon points="14,3 18,14 14,12 10,14" fill="#D93025" />
+            <polygon points="14,25 18,14 14,16 10,14" fill="#5F6368" />
+            <circle cx="14" cy="14" r="2" fill="#FFFFFF" />
+          </svg>
+        </button>
+        <div class="gsv-zoom-stack glass-card">
+          <button type="button" id="btn-zoom-in" class="gsv-stack-btn" title="放大焦距（滑鼠滾輪向上）" aria-label="放大畫面">＋</button>
+          <div class="gsv-divider"></div>
+          <button type="button" id="btn-zoom-out" class="gsv-stack-btn" title="拉遠廣角（滑鼠滾輪向下）" aria-label="縮小畫面">－</button>
+        </div>
+        <div class="gsv-level-stack glass-card">
+          <button type="button" id="btn-level-5f" class="gsv-stack-btn is-active" title="切換至 B 棟 5F 室內實景">5F</button>
+          <div class="gsv-divider"></div>
+          <button type="button" id="btn-level-1f" class="gsv-stack-btn" title="切換至 1F 北歐示範園區方圓 100m 戶外街景">1F</button>
+        </div>
+      </div>
+
+      <!-- Google Maps 風格雙模式互動小地圖（5F 辦公室平面 ＋ 1F 北歐示範園區 100m 實景街道） -->
+      <section id="minimap-card" class="minimap-card glass-card" aria-label="雙模式實景小地圖">
+        <div class="minimap-header">
+          <span class="minimap-title" id="minimap-title-label">5F 實景小地圖</span>
+          <span class="minimap-hint">點擊任意點秒飛</span>
+          <button type="button" id="btn-toggle-minimap-size" class="close-mini-btn" title="收合或展開小地圖" aria-label="收合或展開小地圖">－</button>
+        </div>
+        <div class="minimap-body">
+          <canvas id="minimap-canvas" width="286" height="148"></canvas>
+          <div class="minimap-legend">
+            <span class="legend-dot"></span><span id="minimap-legend-text">小黃人位置與視野方向 · 藍線為街景動線</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 底部精簡膠囊列 -->
+      <div class="hud-bottom-bar">
+        <button type="button" id="btn-open-spaces" class="capsule-btn glass-card">
+          <span aria-hidden="true">🔍</span>
+          <span id="current-room-pill">找同事 / 空間傳送</span>
+          <span class="capsule-caret" aria-hidden="true">▴</span>
+        </button>
+        <button type="button" id="btn-guided-tour" class="capsule-btn glass-card" title="跟隨專案經理簡廷宇（Evan）沿真實走廊逛 5F">
+          <span aria-hidden="true">👣</span>
+          <span>同仁帶路</span>
+        </button>
+        <button type="button" id="btn-mobile-minimap" class="capsule-btn glass-card mobile-only" aria-label="開啟或關閉實景小地圖">
+          <span aria-hidden="true">🗺️</span>
+          <span>小地圖</span>
+        </button>
+        <button type="button" id="btn-exit-outdoor" class="capsule-btn capsule-outdoor glass-card" title="搭電梯走出 B 棟 1F 戶外園區，於方圓 100 公尺自由走動">
+          <span aria-hidden="true">🌳</span>
+          <span id="exit-outdoor-label">走出戶外 100m</span>
+        </button>
+        <button type="button" id="btn-walk-enter-lobby" class="capsule-btn capsule-accent glass-card hidden">
+          <span aria-hidden="true">🏢</span>
+          <span id="enter-lobby-label">回 5F 辦公室</span>
+        </button>
+      </div>
+
+      <!-- 觸控操作提示微膠囊（Google Maps 街景直覺提示，不需虛擬搖桿擋畫面！） -->
+      <div id="touch-look-hint" class="touch-look-hint glass-card hidden">
+        單指拖曳 360° 環視 · 輕點地板或白色箭頭前進 · 雙指縮放
+      </div>
+      <!-- 保留相容隱藏節點供內部參考 -->
+      <div id="joystick-zone" class="joystick-zone hidden" aria-hidden="true">
+        <div class="joystick-base"><div class="joystick-knob" id="joystick-knob"></div></div>
+      </div>
+    </div>
+
+    <!-- 全螢幕 4K 光追實景模擬圖庫彈窗 -->
+    <div id="gallery-modal" class="modal-backdrop gallery-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gallery-title">
+      <div class="gallery-shell glass-card">
+        <div class="gallery-topbar">
+          <div>
+            <h2 id="gallery-title">📸 4K Cycles OptiX 光追實景圖庫</h2>
+            <p class="gallery-counter" id="gallery-counter">1 / 6 · RTX 3070 Cycles OptiX 3840×2160</p>
+          </div>
+          <div class="gallery-top-btns">
+            <button type="button" id="btn-gallery-zoom" class="secondary-btn small-btn">🔍 1:1 放大檢視</button>
+            <button type="button" class="close-mini-btn" data-close="gallery-modal" aria-label="關閉圖庫">✕</button>
+          </div>
+        </div>
+        <div class="gallery-stage" id="gallery-stage">
+          <button type="button" id="btn-gallery-prev" class="gallery-nav-btn is-prev" aria-label="上一張">‹</button>
+          <div class="gallery-img-viewport" id="gallery-img-viewport">
+            <img id="gallery-main-img" src="" alt="" />
+            <div id="gallery-empty-state" class="gallery-empty-state hidden">
+              <div class="gallery-empty-icon">✨</div>
+              <p id="gallery-empty-title">4K Cycles 光追實景圖準備中</p>
+              <span>點下方按鈕可直接飛入對應的即時 3D 實景空間。</span>
+            </div>
+          </div>
+          <button type="button" id="btn-gallery-next" class="gallery-nav-btn is-next" aria-label="下一張">›</button>
+        </div>
+        <div class="gallery-footer">
+          <div class="gallery-caption">
+            <strong id="gallery-item-title"></strong>
+            <p id="gallery-item-sub"></p>
+          </div>
+          <button type="button" id="btn-gallery-jump" class="primary-btn">🚀 跳轉到此 3D 實景</button>
+        </div>
+        <div id="gallery-thumbs" class="gallery-thumbs" aria-label="選擇 4K 實景模擬圖"></div>
+      </div>
+    </div>
+
+    <!-- Google Maps 實景操作說明彈窗 -->
+    <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+      <div class="modal-card glass-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="help-modal-title">Google Maps 實景操作導覽指南</h2>
+            <p id="device-mode-label" class="modal-subtitle">自動偵測您的操作裝置</p>
+          </div>
+          <button type="button" class="close-mini-btn" data-close="help-modal" aria-label="關閉說明">✕</button>
+        </div>
+        <div id="help-content-desktop" class="help-grid">
+          <div class="help-item">
+            <div class="help-badge">🗺️ 像 Google 街景一樣操作</div>
+            <p>按住滑鼠左鍵直接<strong>抓曳 360° 環視</strong>；移動滑鼠在地板出現<strong>白色光圈</strong>或<strong>前進箭頭</strong>，<strong>單擊即平滑飛移過去</strong>！滑鼠滾輪可無段縮放焦距。</p>
+          </div>
+          <div class="help-item">
+            <div class="help-badge">🏝️ 政策島（預設）↔ 動森風雙風格秒切</div>
+            <p>全公司 69 位同仁（男 41／女 28）與 14 位戶外行人預設採用 <strong>HEART 政策島霧面黏土公仔</strong>，隨時點左上「<strong>🏝️ 政策島 / 🌿 動森風</strong>」一鍵即時切換，保留性別髮型、藍白拖與互動狀態！</p>
+          </div>
+          <div class="help-item">
+            <div class="help-badge">🌳 走出戶外 100m Google 實景</div>
+            <p>點底部綠色「<strong>走出戶外 100m</strong>」、頂部「<strong>戶外 100m</strong>」或走進 5F 地上發光電梯門，直接步出 B 棟正門在方圓 <strong>100 公尺</strong>內自由走動（創新大道、7-11、北歐咖啡館、生態池、南側公園、北側機車棚）！</p>
+          </div>
+          <div class="help-item">
+            <div class="help-badge">✨ 4K 導覽、光影追蹤與原創配樂</div>
+            <p>點「<strong>✨ 光影追蹤</strong>」啟用即時地板/水池反射；點「<strong>🎬 4K 導覽</strong>」開啟自動巡禮；點「<strong>🎵 配樂</strong>」可隨時開關由 <strong>Google Flow Music（Lyria 3.5）</strong>生成的北歐示範專屬北歐配樂。</p>
+          </div>
+        </div>
+        <div id="help-content-touch" class="help-grid hidden">
+          <div class="help-item">
+            <div class="help-badge">👆 Google 街景手勢</div>
+            <p><strong>單指滑動</strong> 360° 抓曳環視，<strong>輕點地板或白色箭頭</strong>立即平滑前進，<strong>雙指開合</strong>無段縮放焦距！</p>
+          </div>
+          <div class="help-item">
+            <div class="help-badge">🏝️ 政策島（預設）↔ 動森風一鍵切換</div>
+            <p>預設採用 <strong>HEART 政策島黏土公仔</strong>，隨時點左上切換鈕秒變<strong>動物森友會風</strong>；走近任一同仁皆會開心揮手問候，輕點可開實名名片互動！</p>
+          </div>
+          <div class="help-item">
+            <div class="help-badge">🗺️ 5F／1F 雙實景秒切</div>
+            <p>點右下 <strong>5F / 1F</strong> 按鈕可一秒切換室內辦公室與 1F 創新大道 100m 實景（7-11、北歐咖啡館、生態池），點小地圖秒飛！</p>
+          </div>
+          <div class="help-item">
+            <div class="help-badge">✨ 4K 導覽、安全光追與原創配樂</div>
+            <p>專為 iPhone 16 Pro Max 最佳化，支援 4K 巡禮導覽、安全動態反射與 <strong>Google Flow Music（Lyria 3.5）</strong>專屬配樂（點右上 <strong>🎵</strong> 開關），長逛不發燙不閃退。</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="primary-btn" data-close="help-modal">我知道了，開始實景導覽</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NordicTech官方 LOGO 多方合作匯聚・格局磅礴動態開場畫面（先暖機合成器→第一階段純 60fps 跑順動畫→第二階段啟動下方進度條載入 3D） -->
+    <div id="loading-overlay" class="loading-overlay nordic-grand-intro is-stage-intro is-anim-paused" role="status" aria-live="polite">
+      <canvas id="nordic-intro-canvas" class="nordic-intro-canvas" aria-hidden="true"></canvas>
+      <div class="nordic-intro-vignette" aria-hidden="true"></div>
+
+      <div class="nordic-stage">
+        <div class="nordic-eyebrow">
+          <span class="eyebrow-line"></span>
+          <span>NORDIC COMMUNICATIONS INC. · TAIWAN</span>
+          <span class="eyebrow-line"></span>
+        </div>
+
+        <!-- 100% NordicTech官方正版向量 LOGO：三大三角節點構件分向匯聚卡扣合體 ＋ B-R-O-W-A-N 六字母接力點亮 -->
+        <div class="nordic-logo-stage">
+          <div class="nordic-logo-aura" aria-hidden="true"></div>
+          <svg id="nordic-hero-svg" class="nordic-hero-svg" viewBox="0 0 260 54" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NordicTech NORDIC 官方標誌">
+            <defs>
+              <linearGradient id="nordicEmblemGrad" x1="0" y1="0" x2="62" y2="54" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#E0F4FF"/>
+                <stop offset="38%" stop-color="#53B7FF"/>
+                <stop offset="76%" stop-color="#0B63C2"/>
+                <stop offset="100%" stop-color="#004688"/>
+              </linearGradient>
+              <linearGradient id="nordicWordGrad" x1="75" y1="10" x2="260" y2="46" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="52%" stop-color="#DCEEFF"/>
+                <stop offset="100%" stop-color="#8FD0FF"/>
+              </linearGradient>
+              <linearGradient id="nordicGoldSweep" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+                <stop offset="32%" stop-color="#F6C86E" stop-opacity="0.72"/>
+                <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+                <stop offset="68%" stop-color="#7DD3FC" stop-opacity="0.65"/>
+                <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+              </linearGradient>
+              <filter id="nordicGlow" x="-25%" y="-25%" width="150%" height="150%">
+                <feDropShadow dx="0" dy="0" stdDeviation="2.4" flood-color="#38BDF8" flood-opacity="0.72"/>
+                <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#004688" flood-opacity="0.85"/>
+              </filter>
+              <!-- 嚴格鎖定在官方 LOGO 向量輪廓內的金屬掃光遮罩（完全不溢出背景） -->
+              <mask id="nordicLogoSheenMask">
+                <g fill="#FFFFFF">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M9.40909 48.4091C9.40909 50.9091 7.36363 52.9546 4.86363 52.9546C2.36363 52.9546 0.318176 50.9091 0.318176 48.4091C0.318176 45.9091 2.36363 43.8636 4.86363 43.8636C6 43.8636 7.09091 44.2728 7.86363 44.9999L20.8636 37.3636L22.2726 39.8181L9.31818 47.4545C9.37879 47.7575 9.40909 48.0757 9.40909 48.4091ZM6.5909 48.4091C6.5909 47.4545 5.81818 46.6818 4.86363 46.6818C3.90908 46.6818 3.13636 47.4545 3.13636 48.4091C3.13636 49.3636 3.90908 50.1363 4.86363 50.1363C5.81818 50.1363 6.5909 49.3636 6.5909 48.4091Z"/>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M27.9999 23.7727L11.9545 33.3181L31.091 0.0909119L45.0455 24.2727L42.5909 25.6818L31.091 5.77274L19.7726 25.3637L26.6363 21.3181C26.5758 21.0454 26.5455 20.7575 26.5455 20.4546C26.5455 17.9546 28.591 15.9091 31.091 15.9091C33.6364 15.9091 35.6819 17.9546 35.6819 20.4546C35.6819 22.9545 33.6364 25 31.091 25C29.909 25 28.8182 24.5454 27.9999 23.7727ZM29.3637 20.4546C29.3637 21.4091 30.1364 22.1818 31.091 22.1818C32.0455 22.1818 32.8182 21.4091 32.8182 20.4546C32.8182 19.5 32.0455 18.7273 31.091 18.7273C30.1364 18.7273 29.3637 19.5 29.3637 20.4546Z"/>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M25.4999 31.2728L7.27271 41.8636L9.95452 37.0909L26.5455 27.409L29.3637 32.2728L36.0909 28.3182L40.9999 36.9545L23.5454 47H54.909L48.3636 35.8637C48.0303 35.9242 47.697 35.9545 47.3637 35.9545C44.8637 35.9545 42.8182 33.909 42.8182 31.409C42.8182 28.9091 44.8637 26.8636 47.3637 26.8636C49.9091 26.8636 51.9546 28.9091 51.9546 31.409C51.9546 32.5454 51.4999 33.6364 50.7728 34.4091L59.8182 49.8183H12.9091L37.1363 35.9091L35.0454 32.2274L28.3181 36.1364L25.4999 31.2728ZM49.0909 31.409C49.0909 30.4545 48.3182 29.6818 47.3637 29.6818C46.4091 29.6818 45.6364 30.4545 45.6364 31.409C45.6364 32.3636 46.4091 33.1363 47.3637 33.1363C48.3182 33.1363 49.0909 32.3636 49.0909 31.409Z"/>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M96.1364 30.8636C96.3485 31.6212 96.4544 32.5151 96.4544 33.5454C96.4544 36.091 95.6363 38.1819 94.0455 39.7273C92.4544 41.2728 90.0454 42.0455 86.7727 42.0455H75.1818V13.8182H87.8637C90.4091 13.8182 92.3636 14.5 93.6818 15.9091C95 17.3182 95.6817 19.2274 95.6817 21.5909C95.6817 22.8181 95.3637 23.9545 94.7728 24.9091C94.2576 25.7274 93.6364 26.3486 92.9091 26.7727C93.3031 26.9849 93.6667 27.2121 94 27.4546C94.5152 27.8183 94.9393 28.2878 95.2727 28.8637C95.6363 29.4395 95.9242 30.1061 96.1364 30.8636ZM80.7272 24.6364H87.1818C89.1817 24.6364 90.1363 23.7273 90.1363 21.8636C90.1363 20.8636 89.8939 20.1516 89.4091 19.7273C88.894 19.2728 88.0454 19.0455 86.8636 19.0455H80.7272V24.6364ZM90.8636 33.1363C90.8636 31.9545 90.5606 31.1061 89.9544 30.5909C89.3181 30.0758 88.4243 29.8182 87.2726 29.8182H80.7272V36.8637H87.2272C88.3788 36.8637 89.2727 36.5151 89.909 35.8181C90.5455 35.091 90.8636 34.197 90.8636 33.1363Z"/>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M123.818 28.5C124.727 28.894 125.394 29.4546 125.818 30.1819C126.318 31.0454 126.545 32.2728 126.545 33.9546V42.0455H120.955V34.6364C120.955 33.3637 120.697 32.4697 120.182 31.9545C119.636 31.4091 118.636 31.1364 117.227 31.1364H111.818V42.0455H106.227V13.8182H119.273C120.455 13.8182 121.545 14 122.5 14.4546C123.5 14.8637 124.364 15.4091 125.045 16.1364C125.773 16.9091 126.318 17.7728 126.682 18.7727C127.046 19.8183 127.227 20.909 127.227 22.0454C127.227 23.5909 126.909 25.0001 126.227 26.1818C125.652 27.2121 124.849 27.9849 123.818 28.5ZM121.864 22.5455C121.864 21.5152 121.591 20.6818 121.045 20.0455C120.53 19.3789 119.636 19.0455 118.364 19.0455H111.818V26.0454H118.182C119.545 26.0454 120.5 25.7121 121.045 25.0455C121.591 24.4092 121.864 23.5758 121.864 22.5455Z"/>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M160.864 21.8636C161.409 23.7727 161.682 25.9092 161.682 28.3182C161.682 33.1363 160.636 36.8183 158.545 39.2727C156.454 41.7272 153.364 43 149.409 43C145.455 43 142.364 41.6818 140.227 39.1364C138.136 36.5909 137.045 32.9091 137.045 28.1818C137.045 25.8182 137.318 23.6819 137.864 21.7728C138.409 19.9091 139.227 18.2728 140.273 16.9546C141.318 15.6364 142.636 14.6364 144.136 13.9546C145.682 13.2273 147.454 12.9091 149.409 12.9091C151.364 12.9091 153.136 13.2273 154.636 13.9546C156.182 14.6364 157.5 15.6364 158.5 17C159.546 18.3182 160.364 19.9545 160.864 21.8636ZM156.045 28.3182C156.045 25.0455 155.455 22.5909 154.318 20.9546C153.227 19.3182 151.546 18.4546 149.409 18.4546C147.273 18.4546 145.591 19.3182 144.455 20.9546C143.318 22.5909 142.727 25.0455 142.727 28.3182C142.727 31.5001 143.318 33.909 144.455 35.3637C145.636 36.8183 147.273 37.591 149.409 37.591C150.318 37.591 151.182 37.4092 152 37.0455C152.788 36.6819 153.485 36.1213 154.091 35.3637C154.682 34.6363 155.182 33.6818 155.5 32.5C155.864 31.3182 156.045 29.909 156.045 28.3182Z"/>
+                  <path d="M192.409 31L188.772 14V13.8182H182.818L179.501 30.9546L175.59 14L175.545 13.8182H169.454L176.682 41.8637L176.727 42.0455H182L185.819 24.7728L189.59 42.0455H195L202.228 13.8182H196.364L192.409 31Z"/>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M220.045 13.8182L229.091 42.0455H222.908L221.272 36.3182H212.318L210.499 42.0455H204.455L213.637 13.8182H220.045ZM219.636 31.091L216.727 21L213.772 31.091H219.636Z"/>
+                  <path d="M254.545 13.8182V31.0454L244.91 13.9091L244.863 13.8182H238.909V42.0455H244.273V23.9545L254.727 42.0455H259.91V13.8182H254.545Z"/>
+                </g>
+              </mask>
+            </defs>
+
+            <!-- 三大官方三角節點構件：由左、上、右三方協力飛入合體（發光改由 GPU 合成層處理，零 CPU 模糊重繪） -->
+            <g class="nordic-emblem-group">
+              <!-- 構件 1：左下脈衝節點與協力連線（專案策略 × 營運管理匯聚） -->
+              <path class="nordic-piece nordic-piece-1" fill-rule="evenodd" clip-rule="evenodd" d="M9.40909 48.4091C9.40909 50.9091 7.36363 52.9546 4.86363 52.9546C2.36363 52.9546 0.318176 50.9091 0.318176 48.4091C0.318176 45.9091 2.36363 43.8636 4.86363 43.8636C6 43.8636 7.09091 44.2728 7.86363 44.9999L20.8636 37.3636L22.2726 39.8181L9.31818 47.4545C9.37879 47.7575 9.40909 48.0757 9.40909 48.4091ZM6.5909 48.4091C6.5909 47.4545 5.81818 46.6818 4.86363 46.6818C3.90908 46.6818 3.13636 47.4545 3.13636 48.4091C3.13636 49.3636 3.90908 50.1363 4.86363 50.1363C5.81818 50.1363 6.5909 49.3636 6.5909 48.4091Z" fill="url(#nordicEmblemGrad)"/>
+              <!-- 構件 2：頂端三角冠與中樞核心節點（研發創新 × 硬體射頻匯聚） -->
+              <path class="nordic-piece nordic-piece-2" fill-rule="evenodd" clip-rule="evenodd" d="M27.9999 23.7727L11.9545 33.3181L31.091 0.0909119L45.0455 24.2727L42.5909 25.6818L31.091 5.77274L19.7726 25.3637L26.6363 21.3181C26.5758 21.0454 26.5455 20.7575 26.5455 20.4546C26.5455 17.9546 28.591 15.9091 31.091 15.9091C33.6364 15.9091 35.6819 17.9546 35.6819 20.4546C35.6819 22.9545 33.6364 25 31.091 25C29.909 25 28.8182 24.5454 27.9999 23.7727ZM29.3637 20.4546C29.3637 21.4091 30.1364 22.1818 31.091 22.1818C32.0455 22.1818 32.8182 21.4091 32.8182 20.4546C32.8182 19.5 32.0455 18.7273 31.091 18.7273C30.1364 18.7273 29.3637 19.5 29.3637 20.4546Z" fill="url(#nordicEmblemGrad)"/>
+              <!-- 構件 3：右下節點、寬闊基座與貫穿三方訊號折線（全球業務 × 智慧產線匯聚） -->
+              <path class="nordic-piece nordic-piece-3" fill-rule="evenodd" clip-rule="evenodd" d="M25.4999 31.2728L7.27271 41.8636L9.95452 37.0909L26.5455 27.409L29.3637 32.2728L36.0909 28.3182L40.9999 36.9545L23.5454 47H54.909L48.3636 35.8637C48.0303 35.9242 47.697 35.9545 47.3637 35.9545C44.8637 35.9545 42.8182 33.909 42.8182 31.409C42.8182 28.9091 44.8637 26.8636 47.3637 26.8636C49.9091 26.8636 51.9546 28.9091 51.9546 31.409C51.9546 32.5454 51.4999 33.6364 50.7728 34.4091L59.8182 49.8183H12.9091L37.1363 35.9091L35.0454 32.2274L28.3181 36.1364L25.4999 31.2728ZM49.0909 31.409C49.0909 30.4545 48.3182 29.6818 47.3637 29.6818C46.4091 29.6818 45.6364 30.4545 45.6364 31.409C45.6364 32.3636 46.4091 33.1363 47.3637 33.1363C48.3182 33.1363 49.0909 32.3636 49.0909 31.409Z" fill="url(#nordicEmblemGrad)"/>
+              <!-- 三方核心節點發光點 -->
+              <circle class="nordic-node-core nordic-node-1" cx="4.86" cy="48.41" r="2.2" fill="#F6C86E"/>
+              <circle class="nordic-node-core nordic-node-2" cx="31.09" cy="20.45" r="2.2" fill="#FFFFFF"/>
+              <circle class="nordic-node-core nordic-node-3" cx="47.36" cy="31.41" r="2.2" fill="#38BDF8"/>
+            </g>
+
+            <!-- NORDIC 六大官方字標逐字點亮登場 -->
+            <g class="nordic-wordmark-group">
+              <path class="nordic-letter nordic-l-1" fill-rule="evenodd" clip-rule="evenodd" d="M96.1364 30.8636C96.3485 31.6212 96.4544 32.5151 96.4544 33.5454C96.4544 36.091 95.6363 38.1819 94.0455 39.7273C92.4544 41.2728 90.0454 42.0455 86.7727 42.0455H75.1818V13.8182H87.8637C90.4091 13.8182 92.3636 14.5 93.6818 15.9091C95 17.3182 95.6817 19.2274 95.6817 21.5909C95.6817 22.8181 95.3637 23.9545 94.7728 24.9091C94.2576 25.7274 93.6364 26.3486 92.9091 26.7727C93.3031 26.9849 93.6667 27.2121 94 27.4546C94.5152 27.8183 94.9393 28.2878 95.2727 28.8637C95.6363 29.4395 95.9242 30.1061 96.1364 30.8636ZM80.7272 24.6364H87.1818C89.1817 24.6364 90.1363 23.7273 90.1363 21.8636C90.1363 20.8636 89.8939 20.1516 89.4091 19.7273C88.894 19.2728 88.0454 19.0455 86.8636 19.0455H80.7272V24.6364ZM90.8636 33.1363C90.8636 31.9545 90.5606 31.1061 89.9544 30.5909C89.3181 30.0758 88.4243 29.8182 87.2726 29.8182H80.7272V36.8637H87.2272C88.3788 36.8637 89.2727 36.5151 89.909 35.8181C90.5455 35.091 90.8636 34.197 90.8636 33.1363Z" fill="url(#nordicWordGrad)"/>
+              <path class="nordic-letter nordic-l-2" fill-rule="evenodd" clip-rule="evenodd" d="M123.818 28.5C124.727 28.894 125.394 29.4546 125.818 30.1819C126.318 31.0454 126.545 32.2728 126.545 33.9546V42.0455H120.955V34.6364C120.955 33.3637 120.697 32.4697 120.182 31.9545C119.636 31.4091 118.636 31.1364 117.227 31.1364H111.818V42.0455H106.227V13.8182H119.273C120.455 13.8182 121.545 14 122.5 14.4546C123.5 14.8637 124.364 15.4091 125.045 16.1364C125.773 16.9091 126.318 17.7728 126.682 18.7727C127.046 19.8183 127.227 20.909 127.227 22.0454C127.227 23.5909 126.909 25.0001 126.227 26.1818C125.652 27.2121 124.849 27.9849 123.818 28.5ZM121.864 22.5455C121.864 21.5152 121.591 20.6818 121.045 20.0455C120.53 19.3789 119.636 19.0455 118.364 19.0455H111.818V26.0454H118.182C119.545 26.0454 120.5 25.7121 121.045 25.0455C121.591 24.4092 121.864 23.5758 121.864 22.5455Z" fill="url(#nordicWordGrad)"/>
+              <path class="nordic-letter nordic-l-3" fill-rule="evenodd" clip-rule="evenodd" d="M160.864 21.8636C161.409 23.7727 161.682 25.9092 161.682 28.3182C161.682 33.1363 160.636 36.8183 158.545 39.2727C156.454 41.7272 153.364 43 149.409 43C145.455 43 142.364 41.6818 140.227 39.1364C138.136 36.5909 137.045 32.9091 137.045 28.1818C137.045 25.8182 137.318 23.6819 137.864 21.7728C138.409 19.9091 139.227 18.2728 140.273 16.9546C141.318 15.6364 142.636 14.6364 144.136 13.9546C145.682 13.2273 147.454 12.9091 149.409 12.9091C151.364 12.9091 153.136 13.2273 154.636 13.9546C156.182 14.6364 157.5 15.6364 158.5 17C159.546 18.3182 160.364 19.9545 160.864 21.8636ZM156.045 28.3182C156.045 25.0455 155.455 22.5909 154.318 20.9546C153.227 19.3182 151.546 18.4546 149.409 18.4546C147.273 18.4546 145.591 19.3182 144.455 20.9546C143.318 22.5909 142.727 25.0455 142.727 28.3182C142.727 31.5001 143.318 33.909 144.455 35.3637C145.636 36.8183 147.273 37.591 149.409 37.591C150.318 37.591 151.182 37.4092 152 37.0455C152.788 36.6819 153.485 36.1213 154.091 35.3637C154.682 34.6363 155.182 33.6818 155.5 32.5C155.864 31.3182 156.045 29.909 156.045 28.3182Z" fill="url(#nordicWordGrad)"/>
+              <path class="nordic-letter nordic-l-4" d="M192.409 31L188.772 14V13.8182H182.818L179.501 30.9546L175.59 14L175.545 13.8182H169.454L176.682 41.8637L176.727 42.0455H182L185.819 24.7728L189.59 42.0455H195L202.228 13.8182H196.364L192.409 31Z" fill="url(#nordicWordGrad)"/>
+              <path class="nordic-letter nordic-l-5" fill-rule="evenodd" clip-rule="evenodd" d="M220.045 13.8182L229.091 42.0455H222.908L221.272 36.3182H212.318L210.499 42.0455H204.455L213.637 13.8182H220.045ZM219.636 31.091L216.727 21L213.772 31.091H219.636Z" fill="url(#nordicWordGrad)"/>
+              <path class="nordic-letter nordic-l-6" d="M254.545 13.8182V31.0454L244.91 13.9091L244.863 13.8182H238.909V42.0455H244.273V23.9545L254.727 42.0455H259.91V13.8182H254.545Z" fill="url(#nordicWordGrad)"/>
+            </g>
+
+            <!-- 專屬 LOGO 向量遮罩內之香檳金銀曜光橫掃（零溢框） -->
+            <g mask="url(#nordicLogoSheenMask)" class="nordic-svg-sheen-layer">
+              <rect class="nordic-svg-sheen-rect" x="-95" y="-12" width="76" height="80" transform="skewX(-18)" fill="url(#nordicGoldSweep)"/>
+            </g>
+          </svg>
+        </div>
+
+        <h2 class="nordic-headline">NordicTech｜北歐示範園區新總部</h2>
+        <p class="nordic-vision">匯聚多方協力 · 共築偉大NordicTech</p>
+        <p class="loading-subtitle" id="loading-subtitle">B 棟 5F（2A～2H）× 方圓 100m 實景 4K 數位總部</p>
+
+        <!-- 六大團隊合作匯聚燈號列 -->
+        <div class="nordic-pillars" aria-label="多方團隊合作">
+          <span class="pillar-chip" style="--pi: 0; --pcol: #38BDF8;">研發創新</span>
+          <span class="pillar-chip" style="--pi: 1; --pcol: #60A5FA;">硬體射頻</span>
+          <span class="pillar-chip" style="--pi: 2; --pcol: #F6C86E;">全球業務</span>
+          <span class="pillar-chip" style="--pi: 3; --pcol: #34D399;">智慧產線</span>
+          <span class="pillar-chip" style="--pi: 4; --pcol: #A5B4FC;">專案策略</span>
+          <span class="pillar-chip" style="--pi: 5; --pcol: #E2E8F0;">營運管理</span>
+        </div>
+
+        <!-- 進度列與動作控制（第一階段維持 0% 靜候動畫順暢播畢，第二階段正式啟動 0% → 100% 3D 載入） -->
+        <div class="nordic-progress-panel">
+          <div class="progress-track">
+            <div id="loading-bar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <div class="loading-meta">
+            <span id="loading-status">NordicTech品牌序幕展開中…</span>
+            <span id="loading-percent">0%</span>
+          </div>
+        </div>
+
+        <button type="button" id="btn-skip-intro" class="nordic-skip-btn hidden">
+          立即進入 3D 總部 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "screen_id": "hero_detail_screen",
+  "name": "個別英雄「屬性／技能／裝備」詳情頁（囤貨保護區，嚴禁點一鍵脫下或升星，秒返英雄列表）",
+  "feature_path": "templates/720x1280/anchor_hero_detail_tabs.png",
+  "roi": [
+    10,
+    1175,
+    650,
+    105
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "xy:48,44",
+      "to_screen": "heroes_screen",
+      "intent": "free_recruit",
+      "success_count": 0,
+      "fail_count": 1,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-28T22:49:08",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 0,
+          "fail_count": 1
+        }
+      }
+    }
+  ]
+}

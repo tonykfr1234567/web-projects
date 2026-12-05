@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "screen_id": "alliance_manage_deny_screen",
+  "name": "聯盟「管理（含橘色退出聯盟）」禁區畫面（偵測到秒按返回，嚴禁觸碰）",
+  "feature_path": "templates/720x1280/anchor_alliance_manage_leave.png",
+  "roi": [
+    20,
+    485,
+    355,
+    135
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "alliance_manage_deny_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 55,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-24T20:26:50",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 55,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "back",
+      "to_screen": "alliance_menu",
+      "intent": "alliance_help_donate",
+      "success_count": 17,
+      "fail_count": 33,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T13:17:48",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 17,
+          "fail_count": 33
+        }
+      }
+    },
+    {
+      "target_spec": "xy:46,36",
+      "to_screen": "alliance_menu",
+      "intent": "alliance_help_donate",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T20:21:27",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:46,42",
+      "to_screen": "alliance_menu",
+      "intent": "alliance_help_donate",
+      "success_count": 2,
+      "fail_count": 5,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-28T07:36:41",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 5
+        }
+      }
+    },
+    {
+      "target_spec": "xy:48,44",
+      "to_screen": "alliance_menu",
+      "intent": "alliance_help_donate",
+      "success_count": 7,
+      "fail_count": 10,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T10:05:31",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 7,
+          "fail_count": 10
+        }
+      }
+    }
+  ]
+}

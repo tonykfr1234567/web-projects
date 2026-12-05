@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "screen_id": "diamond_donate_confirm_popup",
+  "name": "聯盟科技「是否花費10鑽石捐獻？」確認彈窗（自動關閉不花鑽石並進入冷卻）",
+  "feature_path": "templates/720x1280/anchor_diamond_donate_confirm.png",
+  "roi": [
+    191,
+    531,
+    338,
+    100
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "xy:635,353",
+      "to_screen": "tech_donate_popup",
+      "intent": "alliance_help_donate",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T12:08:40",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:635,444",
+      "to_screen": "tech_donate_popup",
+      "intent": "alliance_help_donate",
+      "success_count": 9,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T20:11:17",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 9,
+          "fail_count": 0
+        }
+      }
+    }
+  ]
+}

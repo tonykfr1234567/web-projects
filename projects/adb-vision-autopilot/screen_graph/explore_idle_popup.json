@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "screen_id": "explore_idle_popup",
+  "name": "探險「掛機收益」領獎彈窗（點擊底部綠色領取鈕）",
+  "feature_path": "templates/720x1280/btn_explore_popup_claim.png",
+  "roi": [
+    190,
+    858,
+    341,
+    127
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "explore_idle_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 33,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T09:32:25",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 16,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 17,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:btn_explore_popup_claim",
+      "to_screen": "congrats_dismiss_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 59,
+      "fail_count": 24,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T05:47:04",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 3,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 56,
+          "fail_count": 24
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,918",
+      "to_screen": "explore_idle_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-13T16:55:56",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,919",
+      "to_screen": "explore_idle_popup",
+      "intent": "world_intel",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:12:37",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,922",
+      "to_screen": "explore_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T17:15:15",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,924",
+      "to_screen": "explore_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T16:03:40",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,925",
+      "to_screen": "explore_idle_popup",
+      "intent": "world_intel",
+      "success_count": 11,
+      "fail_count": 2,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:12:39",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 11,
+          "fail_count": 2
+        }
+      }
+    }
+  ]
+}

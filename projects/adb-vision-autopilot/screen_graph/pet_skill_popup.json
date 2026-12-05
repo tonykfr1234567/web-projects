@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "screen_id": "pet_skill_popup",
+  "name": "主城右側「寵物技能」彈窗（僅施放綠錘內政技能，禁碰橘色戰鬥技能）",
+  "feature_path": "templates/720x1280/anchor_pet_skill_title.png",
+  "roi": [
+    260,
+    96,
+    200,
+    96
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 153,
+      "fail_count": 88,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T21:56:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 153,
+          "fail_count": 88
+        }
+      }
+    },
+    {
+      "target_spec": "xy:121,290",
+      "to_screen": "pet_skill_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 140,
+      "fail_count": 46,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T07:57:47",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 140,
+          "fail_count": 46
+        }
+      }
+    },
+    {
+      "target_spec": "xy:268,290",
+      "to_screen": "pet_skill_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 129,
+      "fail_count": 14,
+      "consecutive_failures": 4,
+      "expired": true,
+      "last_used_at": "2026-11-27T19:40:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 129,
+          "fail_count": 14
+        }
+      }
+    },
+    {
+      "target_spec": "xy:268,437",
+      "to_screen": "pet_skill_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 114,
+      "fail_count": 5,
+      "consecutive_failures": 2,
+      "expired": false,
+      "last_used_at": "2026-11-30T07:57:50",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 114,
+          "fail_count": 5
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,1090",
+      "to_screen": "pet_skill_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 68,
+      "fail_count": 6,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T07:57:49",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 68,
+          "fail_count": 6
+        }
+      }
+    },
+    {
+      "target_spec": "xy:414,290",
+      "to_screen": "pet_skill_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 121,
+      "fail_count": 1,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-27T19:40:11",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 121,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:48,40",
+      "to_screen": "main_city",
+      "intent": "snowfield_travel",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T08:16:20",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:560,290",
+      "to_screen": "pet_skill_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 125,
+      "fail_count": 20,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-27T19:40:13",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 125,
+          "fail_count": 20
+        }
+      }
+    },
+    {
+      "target_spec": "xy:625,1192",
+      "to_screen": "pet_skill_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 351,
+      "fail_count": 62,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:51:40",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 351,
+          "fail_count": 62
+        }
+      }
+    },
+    {
+      "target_spec": "xy:625,1215",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 166,
+      "fail_count": 31,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T22:51:47",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 166,
+          "fail_count": 31
+        }
+      }
+    },
+    {
+      "target_spec": "xy:665,150",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 170,
+      "fail_count": 166,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T08:26:56",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 170,
+          "fail_count": 166
+        }
+      }
+    }
+  ]
+}

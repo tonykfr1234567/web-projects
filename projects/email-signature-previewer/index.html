@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AcmeTech 2027 Gmail 簽名檔整合預覽（Alex Chen）</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #5b6778;
+    --border: #dde4ee;
+    --accent: #27538e;
+  }
+  body.dark {
+    --bg: #111418;
+    --card: #1c2026;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --border: #2e3440;
+    --accent: #60a5fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 20px 60px;
+    font-family: "Microsoft JhengHei", "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background 0.2s, color 0.2s;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  h1 { margin: 0; font-size: 22px; }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: transparent;
+  }
+  .link-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+  }
+  code {
+    background: rgba(127,127,127,0.14);
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-family: Consolas, monospace;
+    word-break: break-all;
+  }
+  .mail-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px 24px;
+    margin-bottom: 24px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(39, 83, 142, 0.12);
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .mail-title { margin: 0 0 6px; font-size: 17px; }
+  .mail-desc { margin: 0 0 16px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .email-body {
+    border-top: 1px dashed var(--border);
+    padding-top: 16px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .sig-preview { margin-top: 14px; }
+  .sig-preview img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    transition: width 0.2s;
+  }
+  .file-row {
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #111827;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>AcmeTech 2027 Gmail 簽名檔整合預覽</h1>
+      <p class="sub">點上方按鈕可即時切換「亮色／深色信箱模式」與「625px 原始大小／420px 精巧顯示」</p>
+    </div>
+    <div class="controls">
+      <button onclick="document.body.classList.toggle('dark')">切換亮色 / 深色信箱</button>
+      <button onclick="setWidth(625)">模擬 625px（原始大小）</button>
+      <button onclick="setWidth(420)">模擬 420px（Gmail「大」）</button>
+    </div>
+  </div>
+
+  <div class="link-box">
+    <div>
+      <strong>官方 2027 展覽指定超連結：</strong>
+      <code id="tourUrl">https://example.com/2027-exhibitions/</code>
+    </div>
+    <button class="primary" onclick="copyUrl()">一鍵複製連結</button>
+  </div>
+
+  <div class="mail-card">
+    <span class="badge">推薦主推</span>
+    <h2 class="mail-title">版本一：極簡商務融合版（625 × 340 px）</h2>
+    <p class="mail-desc">移除原本左下獨立藍梯形，改由官方 2027 展會深藍橫幅直接成為一體式底座，左側 ACMETECH 標誌重新垂直置中，整張高度最緊湊協調，亮暗模式皆具備圓角卡片質感。</p>
+    <div class="email-body">
+      Hi Team,<br>
+      附上最新進度，有任何問題請隨時聯繫。<br><br>
+      Best regards,
+      <div class="sig-preview">
+        <a href="https://example.com/2027-exhibitions/" target="_blank" title="前往 AcmeTech 2027 展覽資訊頁">
+          <img class="sig-img" src="assets/01_minimal_card.svg" width="625" alt="Alex Chen AcmeTech 簽名檔 版本一">
+        </a>
+      </div>
+    </div>
+    <div class="file-row">檔案：<code>assets/01_minimal_card.svg</code> ／ <code>assets/01_minimal_card.svg</code></div>
+  </div>
+
+  <div class="mail-card">
+    <span class="badge">100% 保留原元素</span>
+    <h2 class="mail-title">版本二：經典完整卡片版（625 × 361 px）</h2>
+    <p class="mail-desc">完整保留原名片左下角深藍斜角裝飾條與水平延伸細線，精準收斂多餘上下白邊，將名片與展會橫幅整合進同一張微邊框圓角商務卡片。</p>
+    <div class="email-body">
+      Hi Team,<br>
+      附上最新進度，有任何問題請隨時聯繫。<br><br>
+      Best regards,
+      <div class="sig-preview">
+        <a href="https://example.com/2027-exhibitions/" target="_blank" title="前往 AcmeTech 2027 展覽資訊頁">
+          <img class="sig-img" src="assets/02_classic_card.svg" width="625" alt="Alex Chen AcmeTech 簽名檔 版本二">
+        </a>
+      </div>
+    </div>
+    <div class="file-row">檔案：<code>assets/02_classic_card.svg</code> ／ <code>assets/02_classic_card.svg</code></div>
+  </div>
+
+  <div class="mail-card">
+    <span class="badge">無外框清爽風</span>
+    <h2 class="mail-title">版本三：純白無框清爽版（625 × 360 px）</h2>
+    <p class="mail-desc">上半部無外框、純白背景直接融入 Gmail 白色信件底色，下方搭配小圓角深藍展會橫幅，風格最輕盈俐落。</p>
+    <div class="email-body">
+      Hi Team,<br>
+      附上最新進度，有任何問題請隨時聯繫。<br><br>
+      Best regards,
+      <div class="sig-preview">
+        <a href="https://example.com/2027-exhibitions/" target="_blank" title="前往 AcmeTech 2027 展覽資訊頁">
+          <img class="sig-img" src="assets/03_clean_frameless.svg" width="625" alt="Alex Chen AcmeTech 簽名檔 版本三">
+        </a>
+      </div>
+    </div>
+    <div class="file-row">檔案：<code>assets/03_clean_frameless.svg</code> ／ <code>assets/03_clean_frameless.svg</code></div>
+  </div>
+</div>
+<div class="toast" id="toast">已複製展覽官網連結！</div>
+<script>
+function setWidth(px) {
+  document.querySelectorAll('.sig-img').forEach(img => { img.style.width = px + 'px'; });
+}
+function copyUrl() {
+  navigator.clipboard.writeText(document.getElementById('tourUrl').textContent).then(() => {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1800);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "screen_id": "building_upgrade_screen",
+  "name": "「建築升級」條件與資源確認面板（含火晶大熔爐半屏升級頁）",
+  "feature_path": "templates/720x1280/anchor_upgrade_effect_bar.png",
+  "roi": [
+    228,
+    312,
+    264,
+    108
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "xy:608,505",
+      "to_screen": "main_city",
+      "intent": "upgrade_buildings",
+      "success_count": 293,
+      "fail_count": 71,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T10:10:02",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 293,
+          "fail_count": 71
+        }
+      }
+    },
+    {
+      "target_spec": "xy:665,92",
+      "to_screen": "main_city",
+      "intent": "upgrade_buildings",
+      "success_count": 17,
+      "fail_count": 16,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T11:27:00",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 3,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 14,
+          "fail_count": 16
+        }
+      }
+    }
+  ]
+}

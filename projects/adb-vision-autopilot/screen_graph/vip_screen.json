@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "screen_id": "vip_screen",
+  "name": "頂部「統帥（VIP）」每日免費禮包與連續登錄點數畫面",
+  "feature_path": "templates/720x1280/anchor_vip_header.png",
+  "roi": [
+    75,
+    0,
+    155,
+    82
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 35,
+      "fail_count": 183,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T02:41:38",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 35,
+          "fail_count": 183
+        }
+      }
+    },
+    {
+      "target_spec": "xy:48,44",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 6,
+      "fail_count": 102,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T01:15:11",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 6,
+          "fail_count": 102
+        }
+      }
+    },
+    {
+      "target_spec": "xy:568,825",
+      "to_screen": "vip_screen",
+      "intent": "world_intel",
+      "success_count": 0,
+      "fail_count": 24,
+      "consecutive_failures": 24,
+      "expired": true,
+      "last_used_at": "2026-11-29T02:27:31",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 0,
+          "fail_count": 24
+        }
+      }
+    },
+    {
+      "target_spec": "xy:580,825",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 115,
+      "fail_count": 9,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T01:15:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 115,
+          "fail_count": 9
+        }
+      }
+    },
+    {
+      "target_spec": "xy:630,285",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 90,
+      "fail_count": 45,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T01:15:04",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 90,
+          "fail_count": 45
+        }
+      }
+    }
+  ]
+}

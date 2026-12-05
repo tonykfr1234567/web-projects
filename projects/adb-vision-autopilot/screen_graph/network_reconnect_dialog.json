@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "screen_id": "network_reconnect_dialog",
+  "name": "「無網路 — 重新連接」網路瞬斷彈窗（自動點擊右側藍色重新連接按鈕）",
+  "feature_path": "templates/720x1280/anchor_no_network_title.png",
+  "roi": [
+    260,
+    405,
+    200,
+    100
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "tpl:btn_net_reconnect",
+      "to_screen": "main_city",
+      "intent": "free_recruit",
+      "success_count": 4,
+      "fail_count": 16,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-26T10:51:23",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 3,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 16
+        }
+      }
+    }
+  ]
+}

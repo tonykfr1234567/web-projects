@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "screen_id": "ally_treasure_popup",
+  "name": "寵物尋寶「聯盟寶藏」彈窗（點擊底部一鍵領取與我的分享）",
+  "feature_path": "templates/720x1280/anchor_ally_treasure_title.png",
+  "roi": [
+    260,
+    72,
+    200,
+    96
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "pet_adventure_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 101,
+      "fail_count": 129,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:22:15",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 101,
+          "fail_count": 129
+        }
+      }
+    },
+    {
+      "target_spec": "xy:215,232",
+      "to_screen": "ally_treasure_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 14,
+      "fail_count": 5,
+      "consecutive_failures": 5,
+      "expired": true,
+      "last_used_at": "2026-11-29T13:58:18",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 14,
+          "fail_count": 5
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,1085",
+      "to_screen": "congrats_dismiss_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 8,
+      "fail_count": 3,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:22:03",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 8,
+          "fail_count": 3
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,845",
+      "to_screen": "march_deploy_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-19T07:19:56",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:572,345",
+      "to_screen": "ally_treasure_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T13:59:38",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:574,1098",
+      "to_screen": "ally_treasure_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 2,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:22:06",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 2
+        }
+      }
+    },
+    {
+      "target_spec": "xy:574,413",
+      "to_screen": "ally_treasure_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:22:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:574,550",
+      "to_screen": "ally_treasure_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:22:11",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:574,687",
+      "to_screen": "ally_treasure_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 2,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:22:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 2
+        }
+      }
+    },
+    {
+      "target_spec": "xy:574,824",
+      "to_screen": "ally_treasure_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 0,
+      "fail_count": 3,
+      "consecutive_failures": 3,
+      "expired": true,
+      "last_used_at": "2026-11-30T00:22:08",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 0,
+          "fail_count": 3
+        }
+      }
+    },
+    {
+      "target_spec": "xy:574,962",
+      "to_screen": "pet_adventure_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:22:04",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    }
+  ]
+}

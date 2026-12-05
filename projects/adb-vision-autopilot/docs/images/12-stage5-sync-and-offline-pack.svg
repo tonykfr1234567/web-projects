@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="1120" height="520">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="cardBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <linearGradient id="cardGreen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#065f46"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="cardPurple" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4c1d95"/>
+      <stop offset="100%" stop-color="#2e1065"/>
+    </linearGradient>
+    <linearGradient id="cardAmber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="520" rx="18" fill="url(#bg)"/>
+  <text x="40" y="48" fill="#f8fafc" font-family="Microsoft JhengHei, sans-serif" font-size="24" font-weight="bold">
+    第 5 階段完整交付架構：13 項任務排程 × 跨電腦流程圖合併 × rclone 備份 × 免網路離線安裝包
+  </text>
+  <text x="40" y="76" fill="#94a3b8" font-family="Microsoft JhengHei, sans-serif" font-size="15">
+    啟動自動匯入 JSON → 依 config.yaml 循環執行每日／城建／活動任務 → 結束自動匯出 JSON 並同步雲端
+  </text>
+
+  <!-- Box 1: 13 Tasks -->
+  <rect x="36" y="106" width="330" height="378" rx="14" fill="url(#cardBlue)" stroke="#3b82f6" stroke-width="2"/>
+  <text x="56" y="140" fill="#93c5fd" font-family="Microsoft JhengHei, sans-serif" font-size="19" font-weight="bold">
+    ① 13 個獨立任務模組 (wos_bot/tasks/)
+  </text>
+  <text x="56" y="172" fill="#e2e8f0" font-family="Microsoft JhengHei, sans-serif" font-size="14" font-weight="bold">【每日任務 daily】</text>
+  <text x="56" y="196" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• collect_resources：探險掛機＋倉庫補給</text>
+  <text x="56" y="218" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• free_recruit：綠鈕＋OCR 免費招募（零鑰匙）</text>
+  <text x="56" y="240" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• alliance_help_donate：互助＋純資源科技捐獻</text>
+  <text x="56" y="262" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• claim_mail / daily_missions / red_dot_cleaner</text>
+
+  <text x="56" y="296" fill="#e2e8f0" font-family="Microsoft JhengHei, sans-serif" font-size="14" font-weight="bold">【循環建設 loop（依 strategy.md 優先序）】</text>
+  <text x="56" y="320" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• upgrade_buildings：大熔爐優先＋火晶保護</text>
+  <text x="56" y="342" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• train_troops：三兵營自動收兵＋排程訓練</text>
+  <text x="56" y="364" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• research_tech / heal_wounded / gather_resources</text>
+
+  <text x="56" y="398" fill="#e2e8f0" font-family="Microsoft JhengHei, sans-serif" font-size="14" font-weight="bold">【活動任務 events】</text>
+  <text x="56" y="422" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• hunt_beasts：OCR 體力下限＋屯體備戰保護</text>
+  <text x="56" y="444" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• arena_free：OCR 讀剩餘免費次數自動挑戰</text>
+
+  <!-- Box 2: Multi-PC Graph Sync -->
+  <rect x="404" y="106" width="330" height="180" rx="14" fill="url(#cardGreen)" stroke="#10b981" stroke-width="2"/>
+  <text x="424" y="140" fill="#6ee7b7" font-family="Microsoft JhengHei, sans-serif" font-size="18" font-weight="bold">
+    ② 跨電腦流程圖同步 (export / import)
+  </text>
+  <text x="424" y="170" fill="#ecfdf5" font-family="Microsoft JhengHei, sans-serif" font-size="13">• screen_graph.db 本機運算（不進 Git 版控）</text>
+  <text x="424" y="194" fill="#ecfdf5" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 一畫面一檔：screen_graph/&lt;screen_id&gt;.json</text>
+  <text x="424" y="218" fill="#ecfdf5" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 啟動自動匯入、結束自動匯出</text>
+  <text x="424" y="244" fill="#fde047" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="bold">• 雙機合併：依 by_host 分帳將成功／失敗相加！</text>
+  <text x="424" y="268" fill="#a7f3d0" font-family="Microsoft JhengHei, sans-serif" font-size="12">  例：workstation_b (12成/1敗) + PC_NEW (9成/2敗) = 21成/3敗</text>
+
+  <!-- Box 3: rclone & Git security -->
+  <rect x="404" y="304" width="330" height="180" rx="14" fill="url(#cardAmber)" stroke="#f59e0b" stroke-width="2"/>
+  <text x="424" y="338" fill="#fcd34d" font-family="Microsoft JhengHei, sans-serif" font-size="18" font-weight="bold">
+    ③ rclone 雲端同步與 7 天清理
+  </text>
+  <text x="424" y="368" fill="#fef3c7" font-family="Microsoft JhengHei, sans-serif" font-size="13">• sync_logs_rclone.ps1 / SYNC_LOGS.bat</text>
+  <text x="424" y="392" fill="#fef3c7" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 每日背景同步 logs/ 與截圖至 Google Drive</text>
+  <text x="424" y="416" fill="#fef3c7" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 本機自動刪除超過 7 天之舊日誌與截圖資料夾</text>
+  <text x="424" y="442" fill="#fde68a" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="bold">• 機密隔離：config.local.yaml 永不進 Git</text>
+  <text x="424" y="466" fill="#fed7aa" font-family="Microsoft JhengHei, sans-serif" font-size="12">  支援 -RegisterScheduledTask 註冊每日無頭排程</text>
+
+  <!-- Box 4: Offline PyInstaller Bundle -->
+  <rect x="772" y="106" width="312" height="378" rx="14" fill="url(#cardPurple)" stroke="#a855f7" stroke-width="2"/>
+  <text x="792" y="140" fill="#d8b4fe" font-family="Microsoft JhengHei, sans-serif" font-size="18" font-weight="bold">
+    ④ 免 Python／免網路離線安裝包
+  </text>
+  <text x="792" y="168" fill="#f3e8ff" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="bold">build.ps1 一鍵產出雙成品：</text>
+  <text x="792" y="194" fill="#e9d5ff" font-family="Microsoft JhengHei, sans-serif" font-size="13">1. dist\WhiteoutSurvivalAutopilot\</text>
+  <text x="792" y="216" fill="#e9d5ff" font-family="Microsoft JhengHei, sans-serif" font-size="13">2. WhiteoutSurvivalAutopilot_Offline_Setup.exe</text>
+
+  <rect x="792" y="236" width="272" height="168" rx="10" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.2"/>
+  <text x="808" y="262" fill="#c7d2fe" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="bold">內嵌全套離線資源（零外網依賴）：</text>
+  <text x="808" y="286" fill="#e0e7ff" font-family="Microsoft JhengHei, sans-serif" font-size="13">✔ wos_autopilot.exe (Python 3.11 Runtime)</text>
+  <text x="808" y="310" fill="#e0e7ff" font-family="Microsoft JhengHei, sans-serif" font-size="13">✔ vendor/adb/adb.exe + DLLs</text>
+  <text x="808" y="334" fill="#e0e7ff" font-family="Microsoft JhengHei, sans-serif" font-size="13">✔ vendor/scrcpy/scrcpy-server.jar</text>
+  <text x="808" y="358" fill="#e0e7ff" font-family="Microsoft JhengHei, sans-serif" font-size="13">✔ vendor/paddleocr_models/whl/ (中英模型)</text>
+  <text x="808" y="382" fill="#e0e7ff" font-family="Microsoft JhengHei, sans-serif" font-size="13">✔ templates/ 全套小圖 + screen_graph/*.json</text>
+
+  <text x="792" y="434" fill="#86efac" font-family="Microsoft JhengHei, sans-serif" font-size="14" font-weight="bold">
+    新電腦裝完雙擊 START_PY_BOT.bat 即跑！
+  </text>
+  <text x="792" y="458" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="12">
+    內建 --self-test 離線模型與模板自檢驗證
+  </text>
+
+  <!-- Arrows -->
+  <line x1="366" y1="196" x2="400" y2="196" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="366" y1="390" x2="400" y2="390" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="734" y1="196" x2="768" y2="196" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="734" y1="390" x2="768" y2="390" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+</svg>

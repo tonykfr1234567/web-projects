@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "screen_id": "promo_carnival_popup",
+  "name": "「狂歡大促」課金禮包彈窗（自動點右上 X 關閉，嚴禁點底部金額鈕）",
+  "feature_path": "templates/720x1280/anchor_promo_carnival.png",
+  "roi": [
+    62,
+    126,
+    196,
+    92
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "tpl:btn_promo_close_x",
+      "to_screen": "modal_claim_popup",
+      "intent": "collect_resources",
+      "success_count": 5,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-12T18:47:42",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 5,
+          "fail_count": 0
+        }
+      }
+    }
+  ]
+}

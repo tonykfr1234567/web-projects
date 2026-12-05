@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "screen_id": "recruit_screen",
+  "name": "「英雄招募」抽卡畫面",
+  "feature_path": "templates/720x1280/anchor_recruit_title.png",
+  "roi": [
+    576,
+    62,
+    144,
+    158
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "heroes_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1273,
+      "fail_count": 138,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T10:04:40",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 31,
+          "fail_count": 1
+        },
+        "WORKSTATION_A": {
+          "success_count": 1242,
+          "fail_count": 137
+        }
+      }
+    },
+    {
+      "target_spec": "swipe:610,178,150,178,360",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T06:20:00",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:190,1219",
+      "to_screen": "recruit_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T06:19:53",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:191,862",
+      "to_screen": "congrats_dismiss_popup",
+      "intent": "red_dot_cleaner",
+      "success_count": 4,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T05:04:34",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 4,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:192,1210",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 12,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T12:35:17",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 1,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 11,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:192,850",
+      "to_screen": "unknown",
+      "intent": "red_dot_cleaner",
+      "success_count": 123,
+      "fail_count": 33,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T01:21:42",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 27,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 96,
+          "fail_count": 33
+        }
+      }
+    },
+    {
+      "target_spec": "xy:192,862",
+      "to_screen": "recruit_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-17T06:35:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:658,448",
+      "to_screen": "heroes_screen",
+      "intent": "free_recruit",
+      "success_count": 6,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T08:29:29",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 6,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:670,443",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T05:04:44",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:670,444",
+      "to_screen": "heroes_screen",
+      "intent": "red_dot_cleaner",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-18T03:21:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    }
+  ]
+}

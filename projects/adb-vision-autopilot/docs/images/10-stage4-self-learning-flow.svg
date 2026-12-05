@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="440" rx="14" fill="url(#bgGrad)"/>
+  <text x="28" y="38" fill="#f8fafc" font-family="Microsoft JhengHei UI, sans-serif" font-size="20" font-weight="bold">第 4 階段：screen_graph.db 自我學習閉環 ＆ 零模板通用紅點規則</text>
+  <text x="28" y="62" fill="#94a3b8" font-family="Microsoft JhengHei UI, sans-serif" font-size="13">先認畫面再選最高成功率動作 ｜ 連敗 3 次自動標記過期退回 VLM 重學 ｜ HSV＋圓度紅點深度上限 4 層</text>
+
+  <!-- 上半部：自我學習流程圖閉環 -->
+  <rect x="24" y="80" width="912" height="162" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+  <text x="40" y="104" fill="#38bdf8" font-family="Microsoft JhengHei UI, sans-serif" font-size="14" font-weight="bold">A. 畫面流程圖自我學習閉環（screen_graph.db：screens 表 ＋ actions 表）</text>
+
+  <rect x="40" y="122" width="165" height="68" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="122" y="147" text-anchor="middle" fill="#f8fafc" font-family="Microsoft JhengHei UI, sans-serif" font-size="13" font-weight="bold">1. 局部特徵錨點比對</text>
+  <text x="122" y="167" text-anchor="middle" fill="#94a3b8" font-family="Microsoft JhengHei UI, sans-serif" font-size="11">Tier 1 認出目前畫面 ID</text>
+  <text x="122" y="182" text-anchor="middle" fill="#64748b" font-family="Microsoft JhengHei UI, sans-serif" font-size="10">未知畫面 ➔ 呼叫 VLM</text>
+
+  <line x1="205" y1="156" x2="245" y2="156" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrBlue)"/>
+
+  <rect x="248" y="122" width="185" height="68" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+  <text x="340" y="147" text-anchor="middle" fill="#f8fafc" font-family="Microsoft JhengHei UI, sans-serif" font-size="13" font-weight="bold">2. 查 actions 選最優邊</text>
+  <text x="340" y="167" text-anchor="middle" fill="#bbf7d0" font-family="Microsoft JhengHei UI, sans-serif" font-size="11">篩選 expired=0 最高成功率</text>
+  <text x="340" y="182" text-anchor="middle" fill="#94a3b8" font-family="Microsoft JhengHei UI, sans-serif" font-size="10">支援 Dijkstra 多跳路徑規劃</text>
+
+  <line x1="433" y1="156" x2="473" y2="156" stroke="#22c55e" stroke-width="2" marker-end="url(#arrGreen)"/>
+
+  <rect x="476" y="122" width="195" height="68" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+  <text x="573" y="147" text-anchor="middle" fill="#f8fafc" font-family="Microsoft JhengHei UI, sans-serif" font-size="13" font-weight="bold">3. 點擊並驗證結果畫面</text>
+  <text x="573" y="167" text-anchor="middle" fill="#94a3b8" font-family="Microsoft JhengHei UI, sans-serif" font-size="11">先過 blacklist.yaml OCR 閘門</text>
+  <text x="573" y="182" text-anchor="middle" fill="#86efac" font-family="Microsoft JhengHei UI, sans-serif" font-size="10">符合預期 ➔ success_count + 1</text>
+
+  <line x1="671" y1="156" x2="711" y2="156" stroke="#ef4444" stroke-width="2" marker-end="url(#arrRed)"/>
+
+  <rect x="714" y="122" width="204" height="68" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+  <text x="816" y="146" text-anchor="middle" fill="#fde68a" font-family="Microsoft JhengHei UI, sans-serif" font-size="13" font-weight="bold">4. 連敗 3 次過期 ＆ VLM 自學</text>
+  <text x="816" y="165" text-anchor="middle" fill="#fca5a5" font-family="Microsoft JhengHei UI, sans-serif" font-size="11">連敗 3 次標記 expired=1</text>
+  <text x="816" y="181" text-anchor="middle" fill="#fcd34d" font-family="Microsoft JhengHei UI, sans-serif" font-size="10">VLM 重學並自動裁存錨點小圖</text>
+
+  <path d="M 816 190 L 816 224 L 122 224 L 122 194" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrAmber)"/>
+  <text x="470" y="218" text-anchor="middle" fill="#fcd34d" font-family="Microsoft JhengHei UI, sans-serif" font-size="11">自動寫入 templates/720x1280/*.png ＋ templates.yaml ＋ screen_graph.db，下次直接走 Tier 1 OpenCV 比對！</text>
+
+  <!-- 下半部：通用紅點規則 -->
+  <rect x="24" y="258" width="912" height="158" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+  <text x="40" y="282" fill="#f43f5e" font-family="Microsoft JhengHei UI, sans-serif" font-size="14" font-weight="bold">B. 零模板通用紅點規則（HsvRedDotDetector ＋ RedDotCleanerTask，深度上限 4 層）</text>
+
+  <rect x="40" y="300" width="200" height="88" rx="8" fill="#1e293b" stroke="#f43f5e" stroke-width="2"/>
+  <text x="140" y="325" text-anchor="middle" fill="#f8fafc" font-family="Microsoft JhengHei UI, sans-serif" font-size="13" font-weight="bold">HSV 雙紅區遮罩＋圓度</text>
+  <text x="140" y="346" text-anchor="middle" fill="#fda4af" font-family="Microsoft JhengHei UI, sans-serif" font-size="11">4πA/P² ≥ 0.76 (面積 140~660)</text>
+  <text x="140" y="366" text-anchor="middle" fill="#94a3b8" font-family="Microsoft JhengHei UI, sans-serif" font-size="10.5">不存任何紅點模板（耗時 ~4.5ms）</text>
+  <text x="140" y="381" text-anchor="middle" fill="#94a3b8" font-family="Microsoft JhengHei UI, sans-serif" font-size="10.5">通吃純圓點與帶數字紅章 (1, 2, 5)</text>
+
+  <line x1="240" y1="344" x2="280" y2="344" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrBlue)"/>
+
+  <rect x="284" y="300" width="205" height="88" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="386" y="325" text-anchor="middle" fill="#f8fafc" font-family="Microsoft JhengHei UI, sans-serif" font-size="13" font-weight="bold">點最近紅點 ➔ 潛入子畫面</text>
+  <text x="386" y="346" text-anchor="middle" fill="#bae6fd" font-family="Microsoft JhengHei UI, sans-serif" font-size="11">偏移 (-16, +16) 點擊所屬按鈕</text>
+  <text x="386" y="366" text-anchor="middle" fill="#94a3b8" font-family="Microsoft JhengHei UI, sans-serif" font-size="10.5">記憶已訪座標，不重複死點</text>
+  <text x="386" y="381" text-anchor="middle" fill="#94a3b8" font-family="Microsoft JhengHei UI, sans-serif" font-size="10.5">進入子層繼續搜尋未清紅點</text>
+
+  <line x1="489" y1="344" x2="529" y2="344" stroke="#22c55e" stroke-width="2" marker-end="url(#arrGreen)"/>
+
+  <rect x="533" y="300" width="185" height="88" rx="8" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+  <text x="625" y="325" text-anchor="middle" fill="#fecaca" font-family="Microsoft JhengHei UI, sans-serif" font-size="13" font-weight="bold">黑名單與禁區雙重鎖</text>
+  <text x="625" y="346" text-anchor="middle" fill="#f8fafc" font-family="Microsoft JhengHei UI, sans-serif" font-size="11">讀到鑽石/購買/退盟 ➔ 返回</text>
+  <text x="625" y="366" text-anchor="middle" fill="#94a3b8" font-family="Microsoft JhengHei UI, sans-serif" font-size="10.5">自動避開禮包列與情報燈塔</text>
+  <text x="625" y="381" text-anchor="middle" fill="#86efac" font-family="Microsoft JhengHei UI, sans-serif" font-size="10.5">100% 鑽石零消耗保護</text>
+
+  <line x1="718" y1="344" x2="758" y2="344" stroke="#22c55e" stroke-width="2" marker-end="url(#arrGreen)"/>
+
+  <rect x="762" y="300" width="156" height="88" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+  <text x="840" y="325" text-anchor="middle" fill="#bbf7d0" font-family="Microsoft JhengHei UI, sans-serif" font-size="13" font-weight="bold">沒紅點或滿 4 層</text>
+  <text x="840" y="348" text-anchor="middle" fill="#f8fafc" font-family="Microsoft JhengHei UI, sans-serif" font-size="11">自動按 BACK 返回</text>
+  <text x="840" y="369" text-anchor="middle" fill="#94a3b8" font-family="Microsoft JhengHei UI, sans-serif" font-size="10.5">防止無限循環，安全回城</text>
+</svg>

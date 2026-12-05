@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "screen_id": "beast_attack_popup",
+  "name": "野外野獸目標彈窗（攻擊按鈕與搜尋列同屏）",
+  "feature_path": "templates/720x1280/btn_beast_attack.png",
+  "roi": [
+    218,
+    536,
+    284,
+    130
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "world_search_panel",
+      "intent": "world_intel",
+      "success_count": 48,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T16:03:27",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 45,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:btn_beast_attack",
+      "to_screen": "march_deploy_screen",
+      "intent": "hunt_beasts",
+      "success_count": 44,
+      "fail_count": 76,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T09:38:29",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 44,
+          "fail_count": 76
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,627",
+      "to_screen": "unknown",
+      "intent": "world_intel",
+      "success_count": 12,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T01:46:05",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 12,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:361,627",
+      "to_screen": "unknown",
+      "intent": "world_intel",
+      "success_count": 353,
+      "fail_count": 48,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:26:35",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 353,
+          "fail_count": 48
+        }
+      }
+    }
+  ]
+}

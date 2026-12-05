@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="625" height="340" viewBox="0 0 625 340">
+  <rect x="2" y="2" width="621" height="336" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <rect x="24" y="34" width="128" height="128" rx="22" fill="#0F172A"/>
+  <polygon points="88,58 124,126 52,126" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linejoin="round"/>
+  <circle cx="88" cy="104" r="10" fill="#F59E0B"/>
+  <text x="176" y="70" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#0F172A">Alex Chen</text>
+  <text x="176" y="96" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">Principal Systems Engineer · Acme Wireless Inc. (Demo)</text>
+  <text x="176" y="124" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#334155">E: alex.chen@example.com  |  T: +1 (555) 010-2027</text>
+  <text x="176" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#2563EB">https://example.com/2027-exhibitions/</text>
+  <rect x="18" y="196" width="589" height="126" rx="12" fill="#0F294A"/>
+  <text x="44" y="246" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">2027 GLOBAL TECH EXHIBITIONS</text>
+  <text x="44" y="276" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#93C5FD">Barcelona · Taipei · Las Vegas — Sample Demo Banner (No Real PII)</text>
+  <rect x="44" y="290" width="160" height="4" rx="2" fill="#38BDF8"/>
+</svg>

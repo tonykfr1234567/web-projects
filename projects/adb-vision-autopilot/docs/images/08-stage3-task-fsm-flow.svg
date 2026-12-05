@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect width="960" height="430" rx="14" fill="url(#bg)"/>
+  <text x="32" y="42" fill="#f8fafc" font-family="Microsoft JhengHei UI, sans-serif" font-size="22" font-weight="bold">第 3 階段：三大模組化任務狀態機流程（先辨識畫面 → 再決策點擊 → 輪詢變化）</text>
+  <text x="32" y="68" fill="#94a3b8" font-family="Microsoft JhengHei UI, sans-serif" font-size="14">固定 720×1280 (DPI 320) ｜ 每個任務一個獨立 .py 檔案，由 config.yaml 控制開關與排程間隔</text>
+
+  <!-- Task 1 -->
+  <rect x="28" y="92" width="904" height="92" rx="10" fill="#172554" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="46" y="118" fill="#60a5fa" font-family="Microsoft JhengHei UI, sans-serif" font-size="15" font-weight="bold">① 每日收資源（wos_bot/tasks/collect_resources.py）— 嚴守聯盟公告絕不碰燈塔情報</text>
+  <rect x="46" y="132" width="120" height="38" rx="6" fill="#1e3a8a"/><text x="106" y="156" text-anchor="middle" fill="#fff" font-family="Microsoft JhengHei UI" font-size="13">main_city</text>
+  <line x1="166" y1="151" x2="196" y2="151" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="200" y="132" width="150" height="38" rx="6" fill="#1d4ed8"/><text x="275" y="156" text-anchor="middle" fill="#fff" font-family="Microsoft JhengHei UI" font-size="13">explore_screen</text>
+  <line x1="350" y1="151" x2="380" y2="151" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="384" y="132" width="175" height="38" rx="6" fill="#059669"/><text x="471" y="156" text-anchor="middle" fill="#fff" font-family="Microsoft JhengHei UI" font-size="13">掛機收益彈窗 → 領取</text>
+  <line x1="559" y1="151" x2="589" y2="151" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="593" y="132" width="175" height="38" rx="6" fill="#1d4ed8"/><text x="680" y="156" text-anchor="middle" fill="#fff" font-family="Microsoft JhengHei UI" font-size="13">left_sidebar 倉庫補給</text>
+  <line x1="768" y1="151" x2="798" y2="151" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="802" y="132" width="112" height="38" rx="6" fill="#1e3a8a"/><text x="858" y="156" text-anchor="middle" fill="#86efac" font-family="Microsoft JhengHei UI" font-size="13">返回主城</text>
+
+  <!-- Task 2 -->
+  <rect x="28" y="198" width="904" height="92" rx="10" fill="#14332b" stroke="#10b981" stroke-width="1.5"/>
+  <text x="46" y="224" fill="#34d399" font-family="Microsoft JhengHei UI, sans-serif" font-size="15" font-weight="bold">② 聯盟幫助與科技捐獻（wos_bot/tasks/alliance_help_donate.py）— 右側藍鈕雙重鎖，零鑽石消耗</text>
+  <rect x="46" y="238" width="130" height="38" rx="6" fill="#064e3b"/><text x="111" y="262" text-anchor="middle" fill="#fff" font-family="Microsoft JhengHei UI" font-size="13">alliance_menu</text>
+  <line x1="176" y1="257" x2="204" y2="257" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="208" y="238" width="168" height="38" rx="6" fill="#059669"/><text x="292" y="262" text-anchor="middle" fill="#fff" font-family="Microsoft JhengHei UI" font-size="13">聯盟互助 → 全部幫助</text>
+  <line x1="376" y1="257" x2="404" y2="257" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="408" y="238" width="168" height="38" rx="6" fill="#047857"/><text x="492" y="262" text-anchor="middle" fill="#fff" font-family="Microsoft JhengHei UI" font-size="13">聯盟科技 → 找推薦👍</text>
+  <line x1="576" y1="257" x2="604" y2="257" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="608" y="238" width="176" height="38" rx="6" fill="#0284c7"/><text x="696" y="262" text-anchor="middle" fill="#fff" font-family="Microsoft JhengHei UI" font-size="13">右側藍底資源捐獻 ×3</text>
+  <line x1="784" y1="257" x2="806" y2="257" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="810" y="238" width="104" height="38" rx="6" fill="#064e3b"/><text x="862" y="262" text-anchor="middle" fill="#86efac" font-family="Microsoft JhengHei UI" font-size="13">返回主城</text>
+
+  <!-- Task 3 -->
+  <rect x="28" y="304" width="904" height="98" rx="10" fill="#2e1d3a" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="46" y="330" fill="#c084fc" font-family="Microsoft JhengHei UI, sans-serif" font-size="15" font-weight="bold">③ 野外搜尋派採集（wos_bot/tasks/gather_resources.py）— 依 strategy.md 煤＞鐵＞木＞肉輪替</text>
+  <rect x="46" y="346" width="118" height="38" rx="6" fill="#4c1d95"/><text x="105" y="370" text-anchor="middle" fill="#fff" font-family="Microsoft JhengHei UI" font-size="13">world_map</text>
+  <line x1="164" y1="365" x2="190" y2="365" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="194" y="346" width="182" height="38" rx="6" fill="#6d28d9"/><text x="285" y="370" text-anchor="middle" fill="#fff" font-family="Microsoft JhengHei UI" font-size="13">搜尋面板＋OCR 校準等級</text>
+  <line x1="376" y1="365" x2="402" y2="365" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="406" y="346" width="166" height="38" rx="6" fill="#7c3aed"/><text x="489" y="370" text-anchor="middle" fill="#fff" font-family="Microsoft JhengHei UI" font-size="13">resource_tile → 採集</text>
+  <line x1="572" y1="365" x2="598" y2="365" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="602" y="346" width="176" height="38" rx="6" fill="#2563eb"/><text x="690" y="370" text-anchor="middle" fill="#fff" font-family="Microsoft JhengHei UI" font-size="13">march_deploy → 出征</text>
+  <line x1="778" y1="365" x2="804" y2="365" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="808" y="346" width="106" height="38" rx="6" fill="#4c1d95"/><text x="861" y="370" text-anchor="middle" fill="#86efac" font-family="Microsoft JhengHei UI" font-size="13">城鎮回主城</text>
+</svg>

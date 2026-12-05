@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "screen_id": "labyrinth_map_screen",
+  "name": "「地心探險」大地圖畫面（非紅點任務誤入點左上返回箭頭秒離）",
+  "feature_path": "templates/720x1280/anchor_labyrinth_map_header.png",
+  "roi": [
+    70,
+    0,
+    190,
+    76
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "xy:46,36",
+      "to_screen": "main_city",
+      "intent": "alliance_help_donate",
+      "success_count": 2,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T23:05:14",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:46,42",
+      "to_screen": "main_city",
+      "intent": "alliance_help_donate",
+      "success_count": 13,
+      "fail_count": 3,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T10:05:37",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 13,
+          "fail_count": 3
+        }
+      }
+    }
+  ]
+}

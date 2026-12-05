@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "screen_id": "resource_tile_popup",
+  "name": "野外資源礦點資訊彈窗（藍色「採集」按鈕）",
+  "feature_path": "templates/720x1280/btn_tile_gather.png",
+  "roi": [
+    236,
+    566,
+    248,
+    122
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "world_search_panel",
+      "intent": "gather_resources",
+      "success_count": 231,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T05:08:58",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 140,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 91,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:btn_tile_gather",
+      "to_screen": "march_deploy_screen",
+      "intent": "gather_resources",
+      "success_count": 87,
+      "fail_count": 358,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-20T07:20:11",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 56,
+          "fail_count": 187
+        },
+        "WORKSTATION_A": {
+          "success_count": 31,
+          "fail_count": 171
+        }
+      }
+    }
+  ]
+}

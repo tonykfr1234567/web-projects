@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 330" width="980" height="330">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+  <rect width="980" height="330" rx="16" fill="url(#bg)"/>
+  <text x="490" y="38" text-anchor="middle" fill="#f8fafc" font-family="Microsoft JhengHei, sans-serif" font-size="21" font-weight="bold">新電腦換機一鍵部署三步驟（免預裝 Python，全程無視窗背景掛機）</text>
+
+  <rect x="28" y="66" width="280" height="186" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="58" cy="96" r="15" fill="#38bdf8"/>
+  <text x="58" y="102" text-anchor="middle" fill="#0f172a" font-family="Microsoft JhengHei, sans-serif" font-size="15" font-weight="bold">1</text>
+  <text x="82" y="102" fill="#e0f2fe" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="bold">安裝模擬器並登入遊戲</text>
+  <text x="46" y="134" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 安裝逍遙模擬器（MEmu）</text>
+  <text x="46" y="158" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• C 槽或 D 槽皆可自動偵測</text>
+  <text x="46" y="182" fill="#fde047" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 確認解析度與 DPI 符合規格</text>
+  <text x="46" y="206" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 開啟《無盡冬日》登入測試帳號</text>
+  <text x="46" y="230" fill="#94a3b8" font-family="Microsoft JhengHei, sans-serif" font-size="12">預設第一台模擬器埠號 127.0.0.1:21503</text>
+
+  <line x1="308" y1="159" x2="344" y2="159" stroke="#38bdf8" stroke-width="2.8" marker-end="url(#arr)"/>
+
+  <rect x="350" y="66" width="280" height="186" rx="12" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+  <circle cx="380" cy="96" r="15" fill="#22c55e"/>
+  <text x="380" y="102" text-anchor="middle" fill="#0f172a" font-family="Microsoft JhengHei, sans-serif" font-size="15" font-weight="bold">2</text>
+  <text x="404" y="102" fill="#dcfce7" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="bold">下載私人庫並雙擊 INSTALL.bat</text>
+  <text x="368" y="134" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• git clone 私人儲存庫到任意資料夾</text>
+  <text x="368" y="158" fill="#86efac" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 雙擊資料夾內的 INSTALL.bat</text>
+  <text x="368" y="182" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 自動裝好獨立 Python 3.11 (.venv)</text>
+  <text x="368" y="206" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 自動驗證 120 張圖片與 scrcpy</text>
+  <text x="368" y="230" fill="#94a3b8" font-family="Microsoft JhengHei, sans-serif" font-size="12">不依賴系統環境變數、不觸發卡巴斯基誤刪</text>
+
+  <line x1="630" y1="159" x2="666" y2="159" stroke="#38bdf8" stroke-width="2.8" marker-end="url(#arr)"/>
+
+  <rect x="672" y="66" width="280" height="186" rx="12" fill="#1e293b" stroke="#c084fc" stroke-width="2"/>
+  <circle cx="702" cy="96" r="15" fill="#c084fc"/>
+  <text x="702" y="102" text-anchor="middle" fill="#0f172a" font-family="Microsoft JhengHei, sans-serif" font-size="15" font-weight="bold">3</text>
+  <text x="726" y="102" fill="#f3e8ff" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="bold">24/7 背景自動駕駛與自救</text>
+  <text x="690" y="134" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 完全背景執行，不跳任何黑視窗</text>
+  <text x="690" y="158" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 自動清紅點、情報燈塔、免費日常</text>
+  <text x="690" y="182" fill="#e9d5ff" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 模擬器閃退自動 memuc 重開自救</text>
+  <text x="690" y="206" fill="#fda4af" font-family="Microsoft JhengHei, sans-serif" font-size="13">• 嚴守安全紅線：絕不花鑽石與真錢</text>
+  <text x="690" y="230" fill="#94a3b8" font-family="Microsoft JhengHei, sans-serif" font-size="12">要暫停時雙擊 STOP_AUTOPILOT.bat 即可</text>
+
+  <rect x="28" y="268" width="924" height="42" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+  <text x="490" y="294" text-anchor="middle" fill="#94a3b8" font-family="Microsoft JhengHei, sans-serif" font-size="13">提示：若有多開帳號需求，在 MEmu 多開管理器建立第 2 台模擬器（21513），修改 config.yaml 的 instances 清單即可各自獨立執行。</text>
+</svg>

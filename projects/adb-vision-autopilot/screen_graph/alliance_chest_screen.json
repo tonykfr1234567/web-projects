@@ -1,0 +1,367 @@
+{
+  "schema_version": 1,
+  "screen_id": "alliance_chest_screen",
+  "name": "聯盟「聯盟寶箱」戰利品與盟友贈禮一鍵領取畫面（priority 19 高於 alliance_menu 防頂部「← 联盟」前綴重疊誤判）",
+  "feature_path": "templates/720x1280/anchor_alliance_chest_header.png",
+  "roi": [
+    75,
+    0,
+    195,
+    82
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "alliance_menu",
+      "intent": "alliance_help_donate",
+      "success_count": 303,
+      "fail_count": 54,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T05:01:21",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 303,
+          "fail_count": 54
+        }
+      }
+    },
+    {
+      "target_spec": "xy:195,368",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:01:38",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,1185",
+      "to_screen": "congrats_dismiss_popup",
+      "intent": "alliance_help_donate",
+      "success_count": 12,
+      "fail_count": 7,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:01:40",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 12,
+          "fail_count": 7
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,195",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 18,
+      "fail_count": 5,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T06:06:47",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 18,
+          "fail_count": 5
+        }
+      }
+    },
+    {
+      "target_spec": "xy:48,44",
+      "to_screen": "alliance_menu",
+      "intent": "alliance_help_donate",
+      "success_count": 31,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T08:56:12",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 31,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:535,368",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 46,
+      "fail_count": 115,
+      "consecutive_failures": 109,
+      "expired": true,
+      "last_used_at": "2026-11-28T00:28:03",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 46,
+          "fail_count": 115
+        }
+      }
+    },
+    {
+      "target_spec": "xy:595,1185",
+      "to_screen": "congrats_dismiss_popup",
+      "intent": "alliance_help_donate",
+      "success_count": 7,
+      "fail_count": 4,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T12:02:54",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 7,
+          "fail_count": 4
+        }
+      }
+    },
+    {
+      "target_spec": "xy:596,587",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:01:41",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:608,629",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 0,
+      "fail_count": 1,
+      "consecutive_failures": 1,
+      "expired": false,
+      "last_used_at": "2026-11-29T11:19:03",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 0,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:608,770",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T08:53:34",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:608,788",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T05:05:08",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:609,629",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 3,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T08:53:29",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 3,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:609,630",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 27,
+      "fail_count": 25,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T08:56:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 27,
+          "fail_count": 25
+        }
+      }
+    },
+    {
+      "target_spec": "xy:609,768",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 21,
+      "fail_count": 10,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T08:53:36",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 21,
+          "fail_count": 10
+        }
+      }
+    },
+    {
+      "target_spec": "xy:609,769",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T07:37:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:609,770",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T05:05:09",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:609,772",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T07:37:10",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:609,774",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T07:04:25",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:609,778",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-28T07:04:23",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:609,788",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T08:53:37",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:609,907",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 2,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T08:53:37",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:609,916",
+      "to_screen": "alliance_chest_screen",
+      "intent": "alliance_help_donate",
+      "success_count": 1,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T08:53:37",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 1,
+          "fail_count": 0
+        }
+      }
+    }
+  ]
+}

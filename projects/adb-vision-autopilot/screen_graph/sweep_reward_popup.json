@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "screen_id": "sweep_reward_popup",
+  "name": "地心探險「掃蕩獎勵」領取彈窗（點擊中央綠色領取鈕）",
+  "feature_path": "templates/720x1280/anchor_sweep_reward_modal.png",
+  "roi": [
+    190,
+    375,
+    340,
+    120
+  ],
+  "learned_source": "template",
+  "actions": []
+}

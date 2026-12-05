@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wi-Fi 待辦">
+<meta name="theme-color" content="#050816">
+<link rel="manifest" href="/manifest-v20261202.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon-v20261202.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16-v20261202.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v20261202.png">
+<link rel="shortcut icon" href="/favicon-v20261202.ico">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192-v20261202.png">
+<title>負責人｜個人與團隊待辦指揮台</title>
+<style>
+:root{--bg:#0b1220;--card:#151f33;--card2:#1c2944;--line:#26344f;--tx:#e5ecf6;--mut:#94a3b8;--acc:#3b82f6;--p0:#ef4444;--p1:#f97316;--p2:#eab308;--p3:#6b7280;--ok:#22c55e;--sb:env(safe-area-inset-bottom, 0px);--st:env(safe-area-inset-top, 0px)}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:-apple-system,system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:16px;-webkit-text-size-adjust:100%;overflow-x:hidden;max-width:100%;min-height:100vh;min-height:100dvh;touch-action:pan-y;overscroll-behavior-x:none}
+html{height:100%;height:100dvh;background:var(--bg)}
+a{color:#7cb4ff}button,select,input,textarea{font:inherit;color:inherit}
+button,.actions a,.card .acts a{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:0 14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(148,163,184,.35);transition:transform .08s ease,filter .08s ease;text-decoration:none;color:inherit;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
+button.pri,.actions a.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.danger{background:#7f1d1d;border-color:#b91c1c}button.ok{background:#c2410c;border-color:#fb923c;color:#ffedd5}
+button:active,.chip:active,.stat:active,.fab:active,.gm a.b:active,nav.tabs button:active,.card-srcs a:active,.actions a:active,.card .acts a:active{transform:scale(.96);filter:brightness(.8)}
+button:disabled{opacity:.55}button:disabled:active{transform:none;filter:none}
+html{-webkit-tap-highlight-color:rgba(148,163,184,.35)}
+body,input,textarea,select,a,p,div,pre,code,span,.ro,.log,.srcs,.meta,.ttl,.card,.hist,.legend,.note,.ev,.listn,.sync{overflow-wrap:anywhere;word-break:break-word}
+.ro,pre,.log,.hist .it{white-space:pre-wrap;overflow-x:hidden}
+main,header,.list,.card,.fld,.srcs,.ro,.log,.hist,.actions,.grab,.grid2,.donehd,.ev,.legend{min-width:0;max-width:100%}
+select,input[type=text],input[type=search],input[type=date],input[type=datetime-local],textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0f1729;padding:8px 10px;width:100%;max-width:100%;font-size:16px}
+textarea{min-height:90px;resize:vertical;width:100%;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+header{position:sticky;top:0;z-index:20;background:rgba(11,18,32,.96);backdrop-filter:blur(8px);padding:calc(var(--st) + 10px) 14px 10px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;display:flex;align-items:center;gap:8px}header h1 .sp{flex:1}
+header .sync{font-size:12.5px;color:var(--mut);margin-top:4px;line-height:1.5}
+header .sync b{color:var(--tx);font-weight:600}
+.iconbtn{min-height:44px;min-width:44px;padding:0 10px;font-size:14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#btnRefresh{touch-action:manipulation;-webkit-user-select:none;user-select:none;position:relative;z-index:3}
+#btnRefresh.spin{animation:spin .7s linear infinite;pointer-events:none}
+main{padding:12px 12px calc(70px + var(--sb));max-width:min(1500px,100%);margin:0 auto;overflow-x:hidden}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:30;display:flex;gap:0;align-items:stretch;background:rgba(15,23,41,.98);border-top:1px solid var(--line);padding:0;padding-bottom:var(--sb);transform:none}
+nav.tabs button{flex:1;border:0;border-radius:0;background:none;height:58px;min-height:58px;max-height:58px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;line-height:16px;color:#94a3b8;font-weight:500;opacity:1;position:relative;padding:6px 2px 8px;min-width:0;transform:none;overflow:hidden}
+nav.tabs button .i{font-size:20px;line-height:20px;height:20px;opacity:.8;transform:none}
+nav.tabs button .lbl{display:inline-flex;align-items:center;justify-content:center;gap:2px;height:16px;line-height:16px;font-size:12px;font-weight:500;white-space:nowrap;max-width:100%;overflow:hidden}
+nav.tabs button.on{color:#60a5fa;font-weight:500;background:rgba(59,130,246,.14)}
+nav.tabs button.on .i{font-size:20px;line-height:20px;height:20px;opacity:1;transform:none}
+nav.tabs button.on::before,nav.tabs button.on::after{content:none;display:none}
+nav.tabs button:active{transform:none;filter:brightness(.85)}
+nav.tabs .badge{background:var(--p0);color:#fff;border-radius:8px;font-size:10px;line-height:14px;height:14px;padding:0 4px;margin:0;opacity:1;display:inline-flex;align-items:center;box-sizing:border-box}
+@media (min-width:900px){nav.tabs{position:sticky;top:0;bottom:auto;max-width:1500px;margin:0 auto;border:0;border-bottom:1px solid var(--line);padding:0;background:var(--bg);gap:0}nav.tabs button{flex:0 0 auto;flex-direction:row;height:48px;min-height:48px;max-height:48px;padding:0 18px;font-size:15px;gap:6px;border-radius:0}nav.tabs button .lbl{height:auto;line-height:inherit;font-size:15px}main{padding-bottom:40px}}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media (min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}@media (min-width:1100px){.stats{grid-template-columns:repeat(8,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:72px;cursor:pointer;text-align:left}
+.stat .n{font-size:26px;font-weight:700}.stat .l{font-size:13px;color:var(--mut)}
+.stat.p0 .n{color:var(--p0)}.stat.p1 .n{color:var(--p1)}.stat.p2 .n{color:var(--p2)}.stat.p3 .n{color:#9ca3af}.stat.od .n{color:#f87171}.stat.dec .n{color:#60a5fa}
+h2{font-size:16px;margin:18px 2px 8px;color:#cbd5e1}
+.donehd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 2px 8px}.donehd h2{margin:0;flex:1;min-width:12em}.donehd button{min-height:44px;font-size:14px;white-space:nowrap;padding:0 12px}
+.weekly-report,.weekly-edit{display:block;width:100%;box-sizing:border-box;margin:0 0 16px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#0f1729;color:var(--tx);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Noto Sans Mono CJK TC","Microsoft JhengHei",monospace;font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.weekly-edit{min-height:70vh;resize:vertical}
+.rem-panel{margin:4px 2px 12px;border:1px solid rgba(245,158,11,.35);border-radius:12px;padding:8px 10px;background:rgba(40,28,6,.35)}
+.rem-panel>summary{cursor:pointer;font-weight:600;font-size:14.5px;padding:4px 2px;list-style:none}.rem-panel>summary::-webkit-details-marker{display:none}
+.rem-panel>summary b{margin-left:6px;color:#fbbf24}.rem-panel[open]>summary{margin-bottom:8px}
+.rem-panel .ev.rem-td{border-left-color:#f59e0b}
+.wk-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 2px 10px;font-size:13.5px;color:var(--mut)}
+.wk-bar button{min-height:40px;padding:0 12px;font-size:14px}.wk-bar label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.wk-list{display:flex;flex-direction:column;gap:6px;margin:0 2px 14px}.wk-it{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:14px;line-height:1.5;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(15,23,41,.6)}
+.wk-it>span:nth-child(2){flex:1 1 16em!important;min-width:0}@media (max-width:600px){.wk-it>span:nth-child(2){flex-basis:100%!important;order:3}}.wk-it .src{white-space:nowrap;font-size:12.5px;color:#67e8f9}.wk-it.other{opacity:.7}.wk-it .src.other{color:var(--mut)}
+details.legacy-weekly{margin:16px 2px}details.legacy-weekly>summary{cursor:pointer;color:var(--mut);font-size:13.5px;padding:6px 0}
+.listn{font-size:14px;color:var(--mut);min-height:40px;display:flex;align-items:center}
+.legend{font-size:13px;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;line-height:1.7}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px}.filters #fq{grid-column:1/-1}
+@media (min-width:600px){.filters{grid-template-columns:2fr 1fr 1fr 1fr 1fr}.filters #fq{grid-column:auto}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.chip{min-height:40px;border-radius:20px;padding:0 14px;font-size:14px}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips .sp{flex:1}
+.list{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:900px){.list{grid-template-columns:repeat(2,1fr)}}@media (min-width:1300px){.list{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--p3);border-radius:12px;padding:12px;cursor:pointer;position:relative;overflow-x:hidden}
+.card.P0{border-left-color:var(--p0)}.card.P1{border-left-color:var(--p1)}.card.P2{border-left-color:var(--p2)}.card.P3{border-left-color:var(--p3)}
+.card.overdue{box-shadow:inset 0 0 0 1px #b91c1c;background:#2a1418}
+.card .top{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.card .ttl{font-size:15.5px;margin:6px 0;line-height:1.45;font-weight:600}
+.card .meta{font-size:13px;color:var(--mut);line-height:1.5}
+.card-srcs{display:flex;flex-direction:column;gap:4px;margin-top:8px;min-width:0;max-width:100%;overflow:hidden}
+.card-srcs a{display:block;max-width:100%;min-width:0;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:#7cb4ff;font-size:13px;line-height:1.3;font-weight:600;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:keep-all;touch-action:manipulation;transition:transform .08s ease,filter .08s ease;-webkit-tap-highlight-color:rgba(148,163,184,.35)}
+.card-srcs a:active{transform:scale(.96);filter:brightness(.8)}
+.card .row{display:flex;gap:8px;align-items:center;margin-top:8px}.card .row select{flex:1}
+.pb{font-weight:700;border-radius:6px;padding:1px 7px;font-size:12.5px;color:#111}.pb.P0{background:var(--p0);color:#fff}.pb.P1{background:var(--p1)}.pb.P2{background:var(--p2)}.pb.P3{background:#9ca3af}
+.tag{border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px}.tag.red{border-color:#b91c1c;color:#fca5a5}.tag.blue{border-color:#1d4ed8;color:#93c5fd}.tag.green{border-color:#15803d;color:#86efac}
+.rm-tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0;min-width:0;max-width:100%}
+.rm-tags a{display:inline-block;max-width:100%;box-sizing:border-box;padding:1px 7px;border-radius:6px;border:1px solid #ca8a04;background:rgba(202,138,4,.12);color:#fde68a;font-size:12px;line-height:1.4;font-weight:600;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:keep-all}
+.rm-tags a.closed{border-color:#15803d;background:rgba(21,128,61,.15);color:#86efac}
+.rm-tags a:active{transform:scale(.96);filter:brightness(.8)}
+.card.rm-track{cursor:default;border-left-color:#7c3aed}
+.card.rm-track .ttl{overflow-wrap:anywhere;word-break:break-word}
+.card.rm-track .ttl a{color:var(--tx,#e2e8f0);text-decoration:none}
+.card.rm-track .ttl a:active{filter:brightness(.8)}
+.card.membera,.card.membera.P0,.card.membera.P1,.card.membera.P2,.card.membera.P3,.card.rm-track.membera{background:#dbeafe;border-color:#93c5fd;border-left-color:#2563eb;color:#0f172a}
+.card.membera.overdue{background:#dbeafe;box-shadow:inset 0 0 0 1px #b91c1c}
+.card.membera .top,.card.membera .meta{color:#1e3a8a}
+.card.membera .ttl,.card.membera b{color:#0f172a}
+.card.membera .ttl a{color:#1e3a8a;text-decoration:none}
+.card.membera .tag{border-color:#3b82f6;color:#1e3a8a}
+.card.membera .tag.red{border-color:#b91c1c;color:#9f1239}
+.card.membera .tag.blue{border-color:#1d4ed8;color:#1e3a8a}
+.card.membera .tag.green{border-color:#15803d;color:#14532d}
+.card.membera .card-srcs a{background:#bfdbfe;border-color:#60a5fa;color:#1d4ed8}
+.card.membera .acts button,.card.membera .acts a{background:#bfdbfe;border-color:#93c5fd;color:#0f172a}
+.card.membera .rm-tags a{background:#bfdbfe;border-color:#3b82f6;color:#1e3a8a}
+.card.membera .rm-tags a.closed{background:#dcfce7;border-color:#15803d;color:#14532d}
+.card.due-urgent,.card.due-urgent.P0,.card.due-urgent.P1,.card.due-urgent.P2,.card.due-urgent.P3,.card.due-urgent.membera,.card.due-urgent.overdue,.card.rm-track.due-urgent,.card.rm-track.membera.due-urgent{background:#7f1d1d;border-color:#ef4444;border-left-color:#ef4444;color:#fee2e2}
+.card.due-urgent .top,.card.due-urgent .meta{color:#fecaca}
+.card.due-urgent .ttl,.card.due-urgent b{color:#fff}
+.card.due-urgent .ttl a{color:#fecaca;text-decoration:none}
+.card.due-urgent .tag{border-color:#f87171;color:#fecaca}
+.card.due-urgent .tag.red{border-color:#fecaca;background:#991b1b;color:#fff;font-weight:700}
+.card.due-urgent .card-srcs a{background:#991b1b;border-color:#f87171;color:#fecaca}
+.card.due-urgent .acts button,.card.due-urgent .acts a{background:#991b1b;border-color:#f87171;color:#fee2e2}
+.card.due-urgent .rm-tags a{background:#991b1b;border-color:#f87171;color:#fecaca}
+.card.due-urgent .rm-tags a.closed{background:#7f1d1d;border-color:#86efac;color:#86efac}
+h2.watch-grp{font-size:16px;margin:16px 2px 8px}
+h2.watch-grp.membera{color:#93c5fd}
+.kanban{display:none}
+@media (min-width:1024px){.kanban.show{display:grid;grid-template-columns:repeat(6,minmax(220px,1fr));gap:10px;overflow-x:auto;align-items:start}.list.hide{display:none}}
+.col{background:#0f1729;border:1px solid var(--line);border-radius:12px;padding:8px;min-height:300px}
+.col h3{font-size:14px;margin:4px 4px 8px;display:flex;justify-content:space-between}.col.drag{outline:2px dashed var(--acc)}
+.col .card{margin-bottom:8px}.col .card .row,.col .card .acts{display:none}
+.card .acts{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;margin-top:10px}
+.card .acts button,.card .acts a{min-height:48px;padding:4px 6px;font-size:14.5px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:manipulation}
+.card .acts button small,.card .acts a small{font-size:11.5px;opacity:.9;font-weight:400;white-space:nowrap}
+.card .acts .rem.on{background:#14532d;border-color:#22c55e;color:#bbf7d0;font-weight:600}
+.card .acts .rem.pend{background:#3b2f0b;border-color:#ca8a04;color:#fde68a}
+.card .acts .rem.past{background:#1f2937;border-color:#4b5563;color:#cbd5e1}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;margin-right:4px;vertical-align:middle}
+.dot.y{background:#eab308;box-shadow:0 0 6px #eab308}.dot.g{background:#6b7280;box-shadow:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}
+.seg button{border:0;border-radius:0;min-height:46px;background:transparent}.seg button.on{background:var(--acc);color:#fff}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.quick button{min-height:40px;font-size:14px;border-radius:20px;padding:0 12px}
+.hist{font-size:13px;color:var(--mut);line-height:1.55}.hist .it{border-top:1px dashed var(--line);padding:6px 0}.hist .st{font-size:12px;border-radius:6px;padding:0 6px;border:1px solid var(--line)}.hist .st.pending{color:#fde68a;border-color:#ca8a04}.hist .st.done{color:#86efac;border-color:#15803d}.hist .st.failed{color:#fca5a5;border-color:#b91c1c}
+
+.viewtoggle{display:none}@media (min-width:1024px){.viewtoggle{display:inline-flex}}
+.empty{color:var(--mut);text-align:center;padding:30px 0}
+.ev{background:var(--card);border:1px solid var(--line);border-left:5px solid #8b5cf6;border-radius:12px;padding:12px;margin-bottom:10px}
+.ev .t{font-weight:600;margin:4px 0}.ev .w{font-size:13px;color:#c4b5fd}
+.srcs{overflow-x:hidden}.srcs a{display:block;padding:6px 0;word-break:break-all;overflow-wrap:anywhere;font-size:14px}
+.gm-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:70;display:none}.gm-bg.on{display:block}
+.gm{position:fixed;left:0;right:0;bottom:0;z-index:71;width:100%;max-width:100vw;box-sizing:border-box;background:#111a2e;border-top-left-radius:18px;border-top-right-radius:18px;padding:14px 16px calc(16px + var(--sb));display:none;max-height:90vh;overflow-x:hidden;overflow-y:auto}.gm.on{display:block}
+@media (min-width:900px){.gm{left:50%;right:auto;width:480px;transform:translateX(-50%)}}
+.gm .ti{font-weight:700;margin:2px 0 4px}.gm .su{font-size:13px;color:var(--mut);margin-bottom:6px;word-break:break-all}
+.gm .alts{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.gm .alts .hd{font-size:13px;color:var(--mut);margin:0 4px 8px;line-height:1.5}
+.gm a.b.alt{min-height:46px;font-size:14.5px;margin:6px 0}
+.gm a.b,.gm button.b{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;border-radius:12px;margin:8px 0 2px;background:var(--card2);color:var(--tx);text-decoration:none;font-size:16px;border:1px solid var(--line);width:100%;box-sizing:border-box;padding:6px 10px}
+.gm a.b.pri{background:var(--acc);border-color:var(--acc);color:#fff}.gm .hint{font-size:12.5px;color:var(--mut);line-height:1.5;margin:2px 4px 6px}
+.gm .q{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all;background:#0b1220;border:1px dashed var(--line);border-radius:8px;padding:6px 8px;color:#cbd5e1;margin:4px 0}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:none}.sheet-bg.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;width:100%;max-width:100vw;box-sizing:border-box;background:#111a2e;border-top-left-radius:18px;border-top-right-radius:18px;max-height:92vh;overflow-x:hidden;overflow-y:auto;transform:translateY(105%);transition:transform .22s ease;padding:0 16px calc(16px + var(--sb));-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.sheet.on{transform:translateY(0)}
+@media (min-width:900px){.sheet{left:auto;top:0;bottom:0;width:560px;max-width:100vw;max-height:none;border-radius:0;border-left:1px solid var(--line);transform:translateX(105%)}.sheet.on{transform:translateX(0)}}
+.grab{position:sticky;top:0;background:#111a2e;padding:10px 0 8px;z-index:2;display:flex;align-items:center;gap:8px;min-width:0}
+.grab .h{width:44px;height:5px;border-radius:3px;background:#334155;margin:0 auto 6px;position:absolute;left:50%;top:4px;transform:translateX(-50%)}
+.grab .ti{flex:1;font-weight:700;margin-top:6px;min-width:0;overflow-wrap:anywhere}
+.fld{margin:10px 0}.fld label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.grid2>*{min-width:0}input,select,textarea{max-width:100%;min-width:0}input[type=date],input[type=datetime-local]{-webkit-appearance:none;appearance:none}
+.note{font-size:12.5px;color:#fbbf24;line-height:1.5;margin-top:4px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{width:24px;height:24px}
+.ro{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow-x:hidden;font-size:14px;line-height:1.55;background:#0f1729;border:1px solid var(--line);border-radius:10px;padding:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:calc(-16px - var(--sb));background:#111a2e;padding:10px 0 calc(10px + var(--sb));margin-top:8px;min-width:0;max-width:100%}
+.actions button,.actions a{flex:1;min-width:0}
+.log{font-size:12.5px;color:var(--mut);line-height:1.6;overflow-wrap:anywhere;word-break:break-word;overflow-x:hidden}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + var(--sb));background:#1e293b;border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:60;display:none;max-width:92vw}
+.fab{position:fixed;right:16px;bottom:calc(72px + var(--sb));z-index:35;width:56px;height:56px;border-radius:28px;background:var(--acc);border:0;color:#fff;font-size:28px;box-shadow:0 6px 18px #0008}
+@media (min-width:900px){.fab{bottom:24px}}
+/* ===== 2026-11-26 霓虹科幻主題（覆寫上面的基礎樣式；規則不變：三鈕、橘色關閉、紅底急件、MemberA 淡藍置頂、分頁列貼底） ===== */
+:root{--bg:#050816;--card:rgba(12,20,46,.78);--card2:rgba(20,32,66,.78);--line:rgba(56,189,248,.20);--tx:#e6f1ff;--mut:#8fa6cc;--acc:#22d3ee;--acc2:#8b5cf6;--acc3:#3b82f6;--glass:rgba(6,10,28,.72);--p0:#ff4d6d;--p1:#ff9f43;--p2:#facc15;--p3:#7c8aa5;--ok:#34d399;--neon:0 0 0 1px rgba(34,211,238,.35),0 0 18px rgba(34,211,238,.18)}
+html,body{background:var(--bg);color:var(--tx);font-family:"SF Pro Text",-apple-system,system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+html{background:radial-gradient(1200px 700px at 85% -10%,rgba(139,92,246,.20),transparent 60%),radial-gradient(900px 600px at -10% 10%,rgba(34,211,238,.16),transparent 60%),var(--bg)}
+body{background:transparent}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;opacity:.85}
+.fx-grid{position:fixed;inset:-60px;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(56,189,248,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.07) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 75%);animation:gridflow 18s linear infinite;will-change:transform}
+@keyframes gridflow{to{transform:translate3d(48px,48px,0)}}
+.fx-scan{position:fixed;inset:0;z-index:90;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+.fx-scan::after{content:"";position:absolute;left:0;right:0;top:-20%;height:18%;background:linear-gradient(180deg,transparent,rgba(34,211,238,.06),transparent);animation:scanbar 7s linear infinite;will-change:transform}
+@keyframes scanbar{to{transform:translate3d(0,650%,0)}}
+header,main,nav.tabs{position:relative;z-index:2}
+header{position:sticky;background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);border-bottom:1px solid rgba(34,211,238,.28);box-shadow:0 8px 30px rgba(0,0,0,.35),0 1px 0 rgba(139,92,246,.25)}
+header h1{font-size:17px;letter-spacing:.3px;gap:8px;min-width:0}
+header h1 .logo{width:34px;height:34px;flex:0 0 34px;filter:drop-shadow(0 0 8px rgba(34,211,238,.55))}
+header h1 .brand{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+header h1 .brand .t1{background:linear-gradient(90deg,#67e8f9,#93c5fd 45%,#d8b4fe);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 .brand .t2{font-size:10.5px;color:#7dd3fc;letter-spacing:2.5px;font-weight:600;opacity:.85;white-space:nowrap;font-family:ui-monospace,Menlo,monospace}
+header .sync{color:var(--mut)}header .sync b{color:#cffafe}
+.iconbtn{background:rgba(15,25,55,.7);border-color:rgba(56,189,248,.3)}
+#btnManual{min-height:44px;padding:0 12px;font-size:14px;font-weight:700;color:#04121f;border:0;background:linear-gradient(135deg,#22d3ee,#3b82f6 60%,#8b5cf6);box-shadow:0 0 16px rgba(34,211,238,.45);white-space:nowrap}
+#btnManual.busy{filter:saturate(.6) brightness(.9)}
+.mr-st{display:inline-block;margin-left:2px}
+.usage-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(139,92,246,.45);border-radius:999px;padding:0 8px;color:#e9d5ff;background:rgba(139,92,246,.12);font-weight:600;cursor:pointer}
+button,.actions a,.card .acts a{background:rgba(18,30,64,.75);border:1px solid rgba(56,189,248,.24);color:var(--tx);transition:transform .12s ease,filter .12s ease,box-shadow .2s ease,border-color .2s ease}
+@media (hover:hover){button:hover,.card .acts a:hover{border-color:rgba(34,211,238,.6);box-shadow:0 0 14px rgba(34,211,238,.22)}}
+button.pri,.actions a.pri{background:linear-gradient(135deg,#06b6d4,#3b82f6);border-color:#22d3ee;color:#fff;box-shadow:0 0 14px rgba(34,211,238,.3)}
+button.ok,.card .acts button.ok,.card.membera .acts button.ok,.card.due-urgent .acts button.ok,.card.rm-track .acts button.ok{background:linear-gradient(135deg,#f97316,#c2410c);border-color:#fdba74;color:#fff7ed;font-weight:700;box-shadow:0 0 14px rgba(249,115,22,.45)}
+button.danger{background:#7f1d1d;border-color:#ef4444}
+select,input[type=text],input[type=search],input[type=date],input[type=datetime-local],textarea{background:rgba(4,9,26,.82);border-color:rgba(56,189,248,.25);color:var(--tx)}
+select:focus,input:focus,textarea:focus{outline:none;border-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+nav.tabs{position:fixed;background:rgba(5,8,22,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(34,211,238,.28);z-index:30}
+nav.tabs button{color:#8ea3c7;background:none;border:0;box-shadow:none}
+nav.tabs button.on{color:#67e8f9;background:rgba(34,211,238,.13);text-shadow:0 0 10px rgba(34,211,238,.7)}
+nav.tabs button:hover{box-shadow:none}
+@media (min-width:900px){nav.tabs{position:sticky;background:rgba(5,8,22,.75);border-top:0;border-bottom:1px solid rgba(34,211,238,.22)}}
+.stat{background:linear-gradient(150deg,rgba(16,28,62,.8),rgba(10,15,38,.8));border:1px solid rgba(56,189,248,.22);border-radius:16px;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;inset:auto -30% -60% auto;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.18),transparent 70%)}
+.stat .n{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:28px;text-shadow:0 0 12px currentColor;color:#a5f3fc;font-variant-numeric:tabular-nums}
+.stat.p0 .n{color:var(--p0)}.stat.p1 .n{color:var(--p1)}.stat.p2 .n{color:var(--p2)}.stat.p3 .n{color:#a3b1c9}.stat.od .n{color:#ff6b81}.stat.dec .n{color:#7dd3fc}
+h2{color:#c7d7f5;letter-spacing:.3px}h2::before{content:"";display:inline-block;width:3px;height:14px;margin-right:8px;vertical-align:-1px;border-radius:2px;background:linear-gradient(#22d3ee,#8b5cf6);box-shadow:0 0 8px #22d3ee}
+.legend{background:rgba(10,16,38,.7);border:1px dashed rgba(56,189,248,.3)}
+.chip.on{background:linear-gradient(135deg,#06b6d4,#3b82f6);border-color:#22d3ee;color:#fff}
+.card{background:linear-gradient(150deg,rgba(15,26,58,.86),rgba(9,13,34,.86));border:1px solid rgba(56,189,248,.20);border-left:4px solid var(--p3);border-radius:14px;transition:transform .18s ease,box-shadow .25s ease,border-color .25s ease;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));isolation:isolate}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .25s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(34,211,238,.16),transparent 45%)}
+@media (hover:hover) and (pointer:fine){.card:hover{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 1px rgba(34,211,238,.25),0 14px 34px rgba(0,0,0,.45),0 0 26px rgba(34,211,238,.14)}.card:hover::before{opacity:1}}
+.card.P0{border-left-color:var(--p0);box-shadow:inset 3px 0 12px -6px var(--p0)}.card.P1{border-left-color:var(--p1)}.card.P2{border-left-color:var(--p2)}.card.P3{border-left-color:var(--p3)}
+.card.overdue{background:linear-gradient(150deg,rgba(80,16,28,.85),rgba(30,8,16,.85));box-shadow:inset 0 0 0 1px rgba(248,113,113,.55)}
+.card .top,.card .meta{color:var(--mut)}.card .ttl{color:#f1f7ff}
+.card-srcs a{background:rgba(14,24,52,.8);border-color:rgba(56,189,248,.24);color:#7dd3fc}
+.pb{box-shadow:0 0 10px -2px currentColor}.pb.P0{background:var(--p0);color:#fff}.pb.P1{background:var(--p1);color:#1a0d00}.pb.P2{background:var(--p2);color:#1a1400}.pb.P3{background:#94a3b8;color:#0b1220}
+.tag{border-color:rgba(125,211,252,.3);color:#c7d7f5;background:rgba(56,189,248,.06)}.tag.red{border-color:#f87171;color:#fecaca;background:rgba(239,68,68,.12)}.tag.blue{border-color:#60a5fa;color:#bfdbfe}.tag.green{border-color:#34d399;color:#a7f3d0}
+.rm-tags a{border-color:rgba(250,204,21,.6);background:rgba(250,204,21,.10);color:#fde68a}
+.rm-tags a.closed{border-color:#34d399;background:rgba(52,211,153,.12);color:#a7f3d0}
+.card.rm-track{border-left-color:#a855f7}
+/* MemberA：深色主題裡改成淡藍霓虹強調（仍置頂） */
+.card.membera,.card.membera.P0,.card.membera.P1,.card.membera.P2,.card.membera.P3,.card.rm-track.membera{background:linear-gradient(150deg,rgba(56,189,248,.26),rgba(14,48,92,.78));border-color:rgba(186,230,253,.75);border-left-color:#bae6fd;color:#e0f2fe;box-shadow:0 0 22px rgba(125,211,252,.22)}
+.card.membera.overdue{background:linear-gradient(150deg,rgba(56,189,248,.26),rgba(14,48,92,.78));box-shadow:inset 0 0 0 1px #f87171}
+.card.membera .top,.card.membera .meta{color:#bae6fd}.card.membera .ttl,.card.membera b{color:#f0f9ff}.card.membera .ttl a{color:#e0f2fe}
+.card.membera .tag,.card.membera .tag.blue{border-color:#7dd3fc;color:#e0f2fe;background:rgba(125,211,252,.12)}.card.membera .tag.red{border-color:#fca5a5;color:#fecaca}.card.membera .tag.green{border-color:#6ee7b7;color:#d1fae5}
+.card.membera .card-srcs a{background:rgba(125,211,252,.16);border-color:#7dd3fc;color:#e0f2fe}
+.card.membera .acts button,.card.membera .acts a{background:rgba(125,211,252,.16);border-color:#7dd3fc;color:#f0f9ff}
+.card.membera .rm-tags a{background:rgba(125,211,252,.16);border-color:#7dd3fc;color:#e0f2fe}.card.membera .rm-tags a.closed{background:rgba(52,211,153,.15);border-color:#34d399;color:#a7f3d0}
+h2.watch-grp.membera{color:#bae6fd}
+/* 逾期／三天內到期：整張紅色系（含 MemberA） */
+.card.due-urgent,.card.due-urgent.P0,.card.due-urgent.P1,.card.due-urgent.P2,.card.due-urgent.P3,.card.due-urgent.membera,.card.due-urgent.overdue,.card.rm-track.due-urgent,.card.rm-track.membera.due-urgent{background:linear-gradient(150deg,rgba(190,30,45,.62),rgba(70,8,18,.9));border-color:#f87171;border-left-color:#ff4d6d;color:#ffe4e6;box-shadow:0 0 0 1px rgba(248,113,113,.4),0 0 24px rgba(239,68,68,.32);animation:redpulse 2.8s ease-in-out infinite}
+@keyframes redpulse{50%{box-shadow:0 0 0 1px rgba(248,113,113,.65),0 0 34px rgba(239,68,68,.5)}}
+.card.due-urgent .top,.card.due-urgent .meta{color:#fecdd3}.card.due-urgent .ttl,.card.due-urgent b{color:#fff}
+.card.due-urgent .tag{border-color:#fda4af;color:#ffe4e6;background:rgba(255,255,255,.04)}.card.due-urgent .tag.red{border-color:#fecdd3;background:#be123c;color:#fff}
+.card.due-urgent .card-srcs a,.card.due-urgent .acts button,.card.due-urgent .acts a,.card.due-urgent .rm-tags a{background:rgba(127,29,29,.75);border-color:#fb7185;color:#ffe4e6}
+.card .acts .rem.on,.card.membera .acts .rem.on,.card.due-urgent .acts .rem.on{background:linear-gradient(135deg,#065f46,#047857);border-color:#34d399;color:#d1fae5;box-shadow:0 0 12px rgba(52,211,153,.35)}
+.card .acts .rem.pend{background:rgba(120,90,10,.55);border-color:#facc15;color:#fef08a}
+.dot{background:#34d399;box-shadow:0 0 8px #34d399}
+.col{background:rgba(6,10,28,.7);border-color:rgba(56,189,248,.2)}
+.ev{background:linear-gradient(150deg,rgba(30,20,70,.75),rgba(12,12,36,.8));border-color:rgba(167,139,250,.3);border-left-color:#a78bfa}
+.sheet,.gm{background:rgba(7,11,30,.97);border-top:1px solid rgba(34,211,238,.35);box-shadow:0 -10px 40px rgba(0,0,0,.6),0 0 30px rgba(34,211,238,.1)}
+@media (min-width:900px){.sheet{border-top:0;border-left:1px solid rgba(34,211,238,.35)}}
+.grab,.actions{background:rgba(7,11,30,.98)}
+.ro{background:rgba(4,9,26,.8);border-color:rgba(56,189,248,.2)}
+.toast{background:rgba(8,14,36,.95);border:1px solid #22d3ee;box-shadow:0 0 20px rgba(34,211,238,.35);color:#cffafe}
+.fab{background:linear-gradient(135deg,#22d3ee,#8b5cf6);box-shadow:0 0 22px rgba(34,211,238,.5),0 8px 20px #000a}
+.sheet-bg,.gm-bg{background:rgba(2,4,14,.7)}
+/* 附檔與圖片 */
+.att{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-width:0;max-width:100%}
+.att-imgs{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.att-img{position:relative;display:block;width:76px;height:58px;border-radius:9px;overflow:hidden;border:1px solid rgba(34,211,238,.45);box-shadow:0 0 10px rgba(34,211,238,.18);background:#020617;flex:0 0 auto}
+.att-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s ease}
+@media (hover:hover){.att-img:hover img{transform:scale(1.08)}}
+.att-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-height:30px;padding:3px 9px;border-radius:999px;border:1px solid rgba(167,139,250,.5);background:rgba(139,92,246,.12);color:#e9d5ff;font-size:12.5px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:keep-all}
+.att-chip .nm{overflow:hidden;text-overflow:ellipsis}.att-chip .sz{opacity:.7;font-size:11px}
+.att-more{display:inline-flex;align-items:center;min-height:30px;padding:3px 10px;border-radius:999px;border:1px dashed rgba(167,139,250,.6);color:#d8b4fe;font-size:12.5px;cursor:pointer}
+.card.membera .att-chip{border-color:#7dd3fc;background:rgba(125,211,252,.14);color:#e0f2fe}.card.due-urgent .att-chip{border-color:#fda4af;background:rgba(127,29,29,.6);color:#ffe4e6}
+.att-full .att-img{width:120px;height:90px}
+/* 用量面板 */
+.usage{position:relative;margin:4px 0 14px;padding:14px;border-radius:18px;border:1px solid rgba(139,92,246,.4);background:linear-gradient(150deg,rgba(30,18,72,.72),rgba(8,14,38,.82));box-shadow:0 0 30px rgba(139,92,246,.15);overflow:hidden}
+.usage::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(34,211,238,.08) 50%,transparent 60%);background-size:250% 100%;animation:sheen 6s linear infinite;pointer-events:none}
+@keyframes sheen{from{background-position:120% 0}to{background-position:-120% 0}}
+.usage .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.usage .hd b{font-size:15px;color:#e9d5ff}.usage .hd .sp{flex:1}
+.usage .nt{font-size:11.5px;color:#c4b5fd;border:1px solid rgba(196,181,253,.4);border-radius:999px;padding:1px 8px}
+.usage .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:700px){.usage .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.usage .kpi{background:rgba(4,8,24,.55);border:1px solid rgba(56,189,248,.2);border-radius:12px;padding:9px 10px;min-width:0}
+.usage .kpi .v{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:22px;font-weight:700;color:#67e8f9;text-shadow:0 0 12px rgba(34,211,238,.6);font-variant-numeric:tabular-nums}
+.usage .kpi .l{font-size:12px;color:var(--mut)}
+.usage .bar{height:8px;border-radius:6px;background:rgba(148,163,184,.15);overflow:hidden;margin:10px 0 4px}
+.usage .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#8b5cf6,#f472b6);box-shadow:0 0 12px #22d3ee;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.usage .charts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}@media (min-width:900px){.usage .charts{grid-template-columns:3fr 2fr}}
+.usage .ch{background:rgba(4,8,24,.5);border:1px solid rgba(56,189,248,.16);border-radius:12px;padding:8px}
+.usage .ch .t{font-size:12px;color:var(--mut);margin:0 2px 4px}
+.usage canvas{width:100%;height:86px;display:block}
+.usage .foot{font-size:11.5px;color:var(--mut);margin-top:8px;line-height:1.55}
+.mr-bar{font-size:12.5px;color:#a5f3fc;margin-top:4px}
+header h1 .brand{flex:0 1 auto;overflow:hidden}#btnLogout{white-space:nowrap}
+@media (max-width:480px){header h1{gap:6px}header h1 .logo{width:30px;height:30px;flex-basis:30px}header h1 .brand .t1{font-size:15px}header h1 .brand .t2{display:none}#btnManual{padding:0 10px;font-size:13.5px}#btnManual .lbl-l{display:none}.iconbtn{padding:0 8px;min-width:40px}}
+@media (prefers-reduced-motion:reduce){.fx-grid,.fx-scan::after,.usage::before,.card.due-urgent{animation:none!important}.card{transition:none;transform:none!important}*{scroll-behavior:auto}#fx{display:none}}
+
+/* 2026-11-27 預處理徽章與計時 */
+.tag.pre{font-weight:700;letter-spacing:.02em}
+.tag.pre.wait{border-color:#f0abfc;color:#fff;background:linear-gradient(135deg,rgba(217,70,239,.55),rgba(245,158,11,.55));box-shadow:0 0 10px rgba(232,121,249,.65);animation:prePulse 1.8s ease-in-out infinite}
+.tag.pre.doing{border-color:#67e8f9;color:#cffafe;background:rgba(6,182,212,.18)}
+.tag.pre.done{border-color:#86efac;color:#dcfce7;background:rgba(34,197,94,.14)}
+.tag.pre.none{border-color:rgba(148,163,184,.35);color:#94a3b8;background:transparent;font-weight:500}
+@keyframes prePulse{0%,100%{box-shadow:0 0 6px rgba(232,121,249,.45)}50%{box-shadow:0 0 16px rgba(232,121,249,.95)}}
+@media (prefers-reduced-motion:reduce){.tag.pre.wait{animation:none}}
+.card.pre-wait-card{box-shadow:inset 3px 0 0 #e879f9,0 0 0 1px rgba(232,121,249,.35)}
+.pre-line{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12px;color:#c4b5fd}
+.pre-line b{color:#f5d0fe;font-weight:600}
+.pre-line a{color:#f0abfc;text-decoration:underline}
+.pre-sum{margin-top:6px;font-size:13px;line-height:1.5;color:#e9d5ff;border-left:2px solid rgba(232,121,249,.6);padding-left:8px;white-space:pre-wrap}
+.pre-box{border:1px solid rgba(232,121,249,.45);border-radius:12px;padding:10px 12px;background:rgba(88,28,135,.18)}
+.pre-box details summary{cursor:pointer;color:#f0abfc;margin-top:6px}
+.review-wrap{overflow-x:auto;margin-top:8px}
+table.review{border-collapse:collapse;width:100%;font-size:12.5px;min-width:760px}
+table.review th,table.review td{border-bottom:1px solid rgba(125,211,252,.18);padding:6px 6px;text-align:left;vertical-align:top}
+table.review th{color:#7dd3fc;position:sticky;top:0;background:rgba(5,8,22,.92)}
+table.review td.n{text-align:right;white-space:nowrap}table.review .tag.pre{white-space:nowrap;display:inline-block}
+.card.due-urgent.pre-wait-card{box-shadow:inset 3px 0 0 #e879f9}
+
+/* 新聞分頁 */
+@media (max-width:480px){nav.tabs button .lbl{font-size:11px}nav.tabs button{padding:6px 0 8px}}
+.news-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.news-list{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:900px){.news-list{grid-template-columns:repeat(2,1fr)}}
+.news-card{padding:12px}
+.news-top{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:start}
+@media (max-width:520px){.news-top{grid-template-columns:1fr}.news-img,.news-ph{height:140px}}
+.news-img,.news-ph{display:block;width:100%;height:84px;border-radius:10px;overflow:hidden;background:rgba(8,16,40,.8);border:1px solid rgba(34,211,238,.25)}
+.news-img img{width:100%;height:100%;object-fit:cover;display:block}
+.news-ph{display:flex;align-items:center;justify-content:center;color:#67e8f9;font-weight:700;letter-spacing:.08em;text-shadow:0 0 10px rgba(34,211,238,.6)}
+.news-meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px;color:var(--mut);margin-bottom:4px}
+.news-meta .src{color:#67e8f9;font-weight:600}
+.news-meta .au{color:#c4b5fd}
+.news-card h3{margin:0 0 6px;font-size:16px;line-height:1.35;font-weight:650}
+.news-card h3 a{color:var(--tx);text-decoration:none}
+.news-card h3 a:hover{color:#67e8f9;text-decoration:underline}
+.news-sum{margin:0;font-size:13.5px;line-height:1.55;color:#d5def0;white-space:pre-wrap}
+.news-acts{grid-template-columns:1fr 1fr 1fr}
+.news-acts .nb{border:1px solid rgba(34,211,238,.28);background:rgba(8,16,40,.55);color:#dbeafe;border-radius:10px;padding:8px 6px;font-size:13px;cursor:pointer}
+.news-acts .nb.on{border-color:#f0abfc;color:#fce7f3;background:rgba(217,70,239,.2);box-shadow:0 0 10px rgba(232,121,249,.35)}
+.news-acts .nb.hide:hover{border-color:#f97316;color:#fed7aa}
+.news-card.saved{box-shadow:inset 3px 0 0 #fbbf24,0 0 0 1px rgba(251,191,36,.3)}
+.news-empty,.news-err{color:var(--mut);padding:24px 8px;text-align:center}
+.news-card.v2{display:flex;flex-direction:column;gap:10px}
+.news-sq{position:relative;display:block;width:100%;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#05070f;border:1px solid rgba(34,211,238,.25)}
+.news-track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.news-track::-webkit-scrollbar{display:none}
+.news-slide{position:relative;flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;display:block;padding:0;border:0;background:#05070f;cursor:zoom-in;color:inherit}
+.news-slide .bg{position:absolute;inset:-24px;background-size:cover;background-position:center;filter:blur(18px) brightness(.45) saturate(1.2)}
+.news-slide img.fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+.news-slide.fb img.fg{object-fit:cover}
+.news-slide.vid,.news-slide.fb{cursor:pointer}
+.news-sq .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px;color:#fff;text-shadow:0 0 18px rgba(34,211,238,.9);pointer-events:none}
+.news-sq .vtag,.news-sq .cnt{position:absolute;left:8px;bottom:8px;font-size:12px;color:#e0f2fe;background:rgba(2,6,23,.78);padding:2px 9px;border-radius:999px;border:1px solid rgba(34,211,238,.4);pointer-events:none}
+.news-sq .cnt{left:auto;right:8px;top:8px;bottom:auto;z-index:2}
+.news-sq .dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:5px;z-index:2;pointer-events:none}
+.news-sq .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}.news-sq .dots i.on{background:#67e8f9;box-shadow:0 0 6px #22d3ee}
+.news-tags{display:flex;flex-wrap:wrap;gap:6px}.news-tags span{font-size:12px;color:#a5f3fc;border:1px solid rgba(34,211,238,.3);border-radius:999px;padding:1px 8px}
+.news-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}.news-head h2{margin:0;font-size:17px}
+#nlb{touch-action:pan-y}
+@media (min-width:900px){.news-card.v2 .news-sq{max-width:100%}}
+#nlb .nav{position:absolute;top:50%;transform:translateY(-50%);font-size:34px;line-height:1;color:#e0f2fe;background:rgba(8,16,40,.7);border:1px solid rgba(34,211,238,.45);border-radius:999px;width:48px;height:48px;cursor:pointer}
+#nlb .nav.p{left:12px}#nlb .nav.n{right:12px}#nlb .nav[hidden]{display:none}
+.news-why{font-size:12px;color:var(--mut)}
+.news-why summary{cursor:pointer;list-style:none}.news-why summary::-webkit-details-marker{display:none}
+.news-why .wb{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}
+.news-pool{margin:0 2px 10px;font-size:13px;color:var(--mut)}
+.news-pool.low{color:#fed7aa;background:rgba(249,115,22,.12);border:1px solid rgba(249,115,22,.45);border-radius:10px;padding:8px 10px}
+.news-card.leaving{opacity:.25;transform:scale(.98);transition:opacity .25s,transform .25s}
+#nlb{position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.94);display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:16px;box-sizing:border-box}
+#nlb.on{display:flex}
+#nlb img{max-width:100%;max-height:calc(100vh - 90px);object-fit:contain;border-radius:8px;box-shadow:0 0 30px rgba(34,211,238,.35)}
+#nlb .bar{display:flex;gap:10px;align-items:center;color:#cbd5e1;font-size:13px}
+#nlb .bar a,#nlb .bar button{color:#67e8f9;background:rgba(8,16,40,.8);border:1px solid rgba(34,211,238,.4);border-radius:10px;padding:6px 12px;font-size:13px;text-decoration:none;cursor:pointer}
+
+/* ==== 2026-12-03 FX 改版：液態玻璃／長虹壓紋／貝塞爾流向／取色鏡／三層景深／磁力點陣 ==== */
+/* ==== 2026-12-03 fix1：分頁列真正 fixed，玻璃 canvas 放進 header／nav 內部 ==== */
+#fx,.fx-grid{display:none!important}
+#fxBg{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+/* 不再使用全頁 #fxLens；玻璃層改為元素內 .fx-lens */
+#fxLens{display:none!important}
+
+/* 手機底部分頁列：壓過稍後的 position:relative，並跟隨 --vv-bottom（iOS 動態工具列／visualViewport） */
+html.fx-on nav.tabs{
+  position:fixed!important;
+  left:0!important;
+  right:0!important;
+  top:auto!important;
+  bottom:var(--vv-bottom,0px)!important;
+  z-index:30!important;
+  transform:none!important;
+  margin:0!important;
+  padding-bottom:max(var(--sb),env(safe-area-inset-bottom,0px));
+  overflow:visible;
+  -webkit-backface-visibility:hidden;
+  backface-visibility:hidden;
+}
+@media (min-width:900px){
+  html.fx-on nav.tabs{
+    position:sticky!important;
+    top:0!important;
+    bottom:auto!important;
+    left:auto!important;
+    right:auto!important;
+  }
+  html.fx-on .fab{bottom:24px}
+}
+/* 主畫面捷徑／standalone：沒有 Safari 工具列，貼齊底部，只留安全區 */
+@media (display-mode:standalone),(display-mode:fullscreen){
+  html.fx-on nav.tabs{bottom:0!important}
+}
+html.fx-on body>header{
+  position:sticky!important;
+  top:0!important;
+  z-index:20!important;
+  overflow:visible;
+}
+/* 玻璃 canvas 與文字同容器，位置由 CSS 跟著走，不再用全頁對位 */
+html.fx-gl body>header,html.fx-gl nav.tabs{isolation:isolate}
+html.fx-gl .fx-lens{
+  position:absolute;
+  left:0;top:0;
+  width:100%;height:100%;
+  pointer-events:none;
+  z-index:0;
+  display:block;
+}
+html.fx-gl nav.tabs>.fx-lens,html.fx-gl body>header>.fx-lens{z-index:0}
+html.fx-gl nav.tabs>button{position:relative;z-index:1}
+html.fx-gl body>header>:not(.fx-lens){position:relative;z-index:1}
+
+/* 1 液態玻璃：WebGL 生效時移除平面 blur 與底色，由元素內透鏡 shader 負責 */
+html.fx-gl header{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-bottom-color:transparent!important}
+html.fx-gl nav.tabs{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-top-color:transparent!important;box-shadow:none!important}
+html.fx-gl nav.tabs button.on{background:transparent!important}
+html.fx-gl nav.tabs button{overflow:visible}
+
+/* 浮動鈕／提示跟著分頁列，避免 iOS 工具列縮放時被擋住 */
+html.fx-on .fab{bottom:calc(72px + var(--sb) + var(--vv-bottom,0px))}
+html.fx-on .toast{bottom:calc(76px + var(--sb) + var(--vv-bottom,0px))}
+@media (min-width:900px){html.fx-on .fab{bottom:24px}}
+
+/* 2 長虹壓紋玻璃：覆蓋 .stats／篩選列／週報標題列 */
+html.fx-on .stats{padding:10px;border-radius:18px}
+html.fx-on #tab-todo .filters{padding:8px;border-radius:14px}
+html.fx-on .donehd{padding:8px 10px;border-radius:14px}
+html.fx-on.fx-nogl .stats,html.fx-on.fx-nogl #tab-todo .filters,html.fx-on.fx-nogl .donehd{background:repeating-linear-gradient(90deg,rgba(148,197,255,.07) 0 2px,rgba(8,14,34,.5) 5px 11px,rgba(148,197,255,.05) 14px);border:1px solid rgba(125,211,252,.16)}
+/* 5 三層空間景深卡片 */
+html.fx-on .stat{position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .28s cubic-bezier(.2,.7,.2,1);background:transparent!important;border-color:transparent!important;overflow:visible;isolation:auto}
+html.fx-on .stat>.fx-plate{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(20,34,70,.58),rgba(7,11,28,.5));border:1px solid rgba(56,189,248,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transform:translateZ(0);pointer-events:none}
+html.fx-on .stat>.n,html.fx-on .stat>.l{position:relative;transform:translateZ(56px) scale(.9378);transform-origin:0 50%}
+.fx-geo{position:absolute;right:8px;top:8px;width:42px;height:42px;pointer-events:none;transform:translateZ(34px) scale(.9622);filter:drop-shadow(var(--sx,0px) var(--sy,6px) 5px rgba(0,0,0,.6));transition:filter .28s ease;opacity:.85;color:#38bdf8}
+.fx-geo svg{width:100%;height:100%;display:block}
+.stat.p0 .fx-geo{color:var(--p0)}.stat.p1 .fx-geo{color:var(--p1)}.stat.p2 .fx-geo{color:var(--p2)}.stat.od .fx-geo{color:#f87171}.stat.dec .fx-geo{color:#60a5fa}
+.card>.fx-geo{right:10px;top:auto;bottom:8px;width:34px;height:34px;opacity:.55}
+html.fx-on .card.fx3d-on{transform-style:preserve-3d;-webkit-transform-style:preserve-3d;overflow:visible;isolation:auto}
+html.fx-on .card.fx3d-on>*:not(.fx-geo){transform:translateZ(56px) scale(.9378)}
+html.fx-on .card>*{transition:transform .22s ease}
+/* 3 彈性節點貝塞爾線（卡片詳情：來源 → 卡片 → Redmine） */
+.fx-flow{margin:10px 0 4px;border:1px solid rgba(56,189,248,.22);border-radius:14px;background:linear-gradient(180deg,rgba(8,14,34,.7),rgba(5,8,22,.7));overflow:hidden}
+.fx-flow .h{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);padding:6px 10px 0}
+.fx-flow canvas{display:block;width:100%;height:170px;touch-action:none;cursor:grab}
+.fx-flow canvas.drag{cursor:grabbing}
+/* 4 7x7 光學取色放大鏡 */
+#btnLoupe[aria-pressed="true"]{border-color:#38bdf8;color:#e0f2fe;box-shadow:0 0 0 1px rgba(56,189,248,.5),0 0 12px rgba(56,189,248,.45)}
+#fxLoupe{position:fixed;left:0;top:0;z-index:95;pointer-events:none;display:none;flex-direction:column;align-items:center;gap:6px;will-change:transform}
+#fxLoupe.on{display:flex}
+#fxLoupe canvas{width:112px;height:112px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 3px rgba(0,0,0,.6),0 10px 24px rgba(0,0,0,.55);background:#000}
+#fxLoupe .hex{font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;padding:5px 10px;border-radius:999px;background:rgba(3,6,16,.88);color:#e2e8f0;border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;gap:6px;min-width:96px;justify-content:center}
+#fxLoupe .hex i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.6)}
+@media (prefers-reduced-motion:reduce){html.fx-on .stat,html.fx-on .card>*{transition:none}html.fx-on .stat{transform:none}}
+
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas><div class="fx-grid" aria-hidden="true"></div><div class="fx-scan" aria-hidden="true"></div>
+<header>
+  <h1><img class="logo" src="/icon.svg" alt="" width="34" height="34"><span class="brand"><span class="t1">個人與團隊待辦管控台</span><span class="t2">OPS · WIFI FW · PM CONSOLE</span></span><span class="sp"></span><button type="button" id="btnManual" title="叫 bot 立即掃描並更新卡片（會消耗用量）">⚡ <span class="lbl-l">立即</span>更新</button><button type="button" class="iconbtn" id="btnRefresh" title="重新抓取現有資料，不消耗用量（長按可重新載入頁面）" aria-label="立即同步">⟳</button><a href="/logout"><button class="iconbtn" id="btnLogout" title="登出">登出</button></a></h1>
+  <div class="sync">最後同步：<b id="lastSync">—</b>（網頁即時同步｜bot 每小時掃描）｜bot 最後掃描：<b id="lastScan">—</b> <span id="scanSum"></span>｜Redmine 最後掃描：<b id="rmScan">—</b>｜<span class="usage-chip" id="usageChip" title="Grok Super 週用量上限 %（無 token 數）">⚡ 本週用量 <b id="usageNow">—</b></span></div>
+  <div class="mr-bar" id="mrBar" hidden></div>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-tab="today" class="on"><span class="i">☀️</span><span class="lbl">今天</span></button>
+  <button data-tab="todo" title="待辦（含提醒）：徽章＝48 小時內的提醒與事件數"><span class="i">📋</span><span class="lbl">待辦<span class="badge" id="remBadge" hidden></span></span></button>
+  <button data-tab="done"><span class="i">📝</span><span class="lbl">週報</span></button>
+  <button data-tab="watch"><span class="i">👀</span><span class="lbl">追蹤<span class="badge" id="watchBadge" hidden></span></span></button>
+  <button data-tab="news"><span class="i">📰</span><span class="lbl">新聞</span></button>
+</nav>
+<main>
+  <section id="tab-today"></section>
+  <section id="tab-todo" hidden>
+    <div class="filters">
+      <input type="search" id="fq" placeholder="搜尋編號、標題、內容、負責人…">
+      <select id="fstatus"></select>
+      <select id="fproj"></select>
+      <select id="fsrc"></select>
+      <select id="fsort"><option value="prio">排序：緊急度</option><option value="deadline">排序：期限</option><option value="updated">排序：最後更新</option><option value="id">排序：編號</option><option value="remind">排序：提醒時間</option></select>
+    </div>
+    <div class="chips" id="fprio"></div>
+    <div class="chips" id="fpre" hidden></div>
+    <div class="chips" id="frmOld"></div>
+    <div class="chips" id="fremind"></div>
+    <div id="remPanelBox"></div>
+    <div class="chips"><div class="listn" id="listn">下面列表有 0 項待解決</div><span class="sp"></span>
+      <span class="viewtoggle"><button class="chip on" data-view="list">列表</button>&nbsp;<button class="chip" data-view="kanban">看板（可拖曳）</button></span></div>
+    <div class="list" id="list"></div>
+    <div class="kanban" id="kanban"></div>
+  </section>
+  <section id="tab-done" hidden></section>
+  <section id="tab-watch" hidden></section>
+  <section id="tab-news" hidden></section>
+</main>
+<button class="fab" id="fab" title="新增待辦">＋</button>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+<div class="gm-bg" id="gmBg"></div>
+<div class="gm" id="gm" role="dialog" aria-modal="true"></div>
+<script>
+const ASSET_VER="20261201-1145";
+const PREPROC_ENABLED=false;
+const RM_STALE_DAYS=30;
+const LEGACY_WEEKLY_CARDS=false;
+const STATUSES=["待處理","等負責人決策","等別人","進行中","觀察中","已關閉"];
+const PRIOS=["P0","P1","P2","P3"];
+const PRIO_TXT={P0:"今天",P1:"本週",P2:"本月",P3:"長期"};
+const STYPES=["email","gchat","teams","calendar","口頭交辦","wechat"];
+const STYPE_TXT={email:"Email",gchat:"Google Chat",teams:"Teams",calendar:"行事曆","口頭交辦":"口頭交辦",wechat:"微信"};
+
+// ---- 來源連結：手機開 App、桌面開新分頁 ----
+const isMobileMode=()=>matchMedia("(max-width: 1023px)").matches&&(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||matchMedia("(pointer: coarse)").matches);
+const isIOS=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const gmailAcct=()=>localStorage.getItem("gmailAcct")||"";
+function appUrlFor(u){let x;try{x=new URL(u)}catch{return null}const h=x.hostname;
+  if(h==="mail.google.com"){const seg=(x.hash||"").split("/").pop();const id=/^[0-9a-f]{12,20}$/i.test(seg)?seg:"";
+    if(!isIOS())return{app:"Gmail",url:"intent://"+x.host+x.pathname+x.search+x.hash+"#Intent;scheme=https;package=com.google.android.gm;end",deep:!!id};
+    return null}/* iOS：Gmail 改走手機瀏覽器 mu/mp 網址（App scheme 實測無法識別） */
+  if(isIOS()&&(h==="drive.google.com"||h==="docs.google.com"||((h==="www.google.com"||h==="google.com")&&x.pathname.startsWith("/calendar"))||h==="calendar.google.com"))return null;/* iOS：直接開 https，由 universal link 交給 Drive／文件／日曆 App（App 有裝就開到該檔案或活動） */
+  if(h==="drive.google.com")return{app:"Google Drive",url:intentFor(x,"com.google.android.apps.docs"),deep:true};
+  if(h==="docs.google.com"){const p=x.pathname;const [sch,pkg]=p.startsWith("/spreadsheets")?["googlesheets://","com.google.android.apps.docs.editors.sheets"]:p.startsWith("/presentation")?["googleslides://","com.google.android.apps.docs.editors.slides"]:p.startsWith("/document")?["googledocs://","com.google.android.apps.docs.editors.docs"]:["googledrive://","com.google.android.apps.docs"];
+    return{app:"Google 文件",url:isIOS()?sch+u:intentFor(x,pkg),deep:true}}
+  if((h==="www.google.com"||h==="google.com")&&x.pathname.startsWith("/calendar")||h==="calendar.google.com")return{app:"Google 日曆",url:isIOS()?"googlecalendar://":intentFor(x,"com.google.android.calendar"),deep:!isIOS()};
+  if(h==="chat.google.com"||(h==="mail.google.com"&&x.pathname.startsWith("/chat")))return{app:"Google Chat",url:isIOS()?"googlechat://":intentFor(x,"com.google.android.apps.dynamite"),deep:!isIOS()};
+  return null}
+function intentFor(x,pkg){return "intent://"+x.host+x.pathname+x.search+x.hash+"#Intent;scheme=https;package="+pkg+";S.browser_fallback_url="+encodeURIComponent(x.href)+";end"}
+function appIcon(u){try{const h=new URL(u).hostname;return h==="mail.google.com"?"✉️":/drive|docs/.test(h)?"📁":/calendar/.test(u)?"📅":h==="chat.google.com"?"💬":"🔗"}catch{return"🔗"}}
+function openBlank(u){if(!u||!/^https?:\/\//i.test(u))return{mode:"blank",url:u||"",opened:false};const w=window.open(u,"_blank","noopener");return{mode:"blank",url:u,opened:!!w}}
+window.__nav=openBlank;
+const GM_ACCT="user@example.com";
+function gmailIdFromUrl(u){try{const x=new URL(u);if(x.hostname!=="mail.google.com"||x.pathname.startsWith("/chat"))return null;const seg=(x.hash||"").split("/").pop();return /^[0-9a-f]{12,20}$/i.test(seg)?seg.toLowerCase():null}catch{return null}}
+function gmailMap(){const m=S.meta||{};const key=Object.keys(m).filter(k=>/^gmail_map(_\d+)?$/.test(k)).sort().map(k=>m[k]).join("|");if(S._gmKey===key)return S._gm||{};let o={};
+  Object.keys(m).filter(k=>/^gmail_map(_\d+)?$/.test(k)).forEach(k=>{try{Object.assign(o,JSON.parse(m[k]).m||{})}catch(e){}});S._gmKey=key;S._gm=o;return o}
+function gmailInfo(id){const r=(id&&gmailMap()[id])||null;return r?{thread:r[0]||"",rfc:r[1]||"",subject:r[2]||""}:{thread:"",rfc:"",subject:""}}
+function isGmailSrc(s){return!!gmailHex(s)}
+function isMailGoogleUrl(u){try{const x=new URL(u||"");return x.hostname==="mail.google.com"&&!x.pathname.startsWith("/chat")}catch{return false}}
+function isFakeGmailSrc(s){return!!(s&&isMailGoogleUrl(s.url)&&!gmailHex(s))}
+function gmailIdsFromText(t){const blob=[t&&t.title,t&&t.progress,t&&t.next_step,t&&t.deadline_note].map(x=>x||"").join("\n");const out=[],seen={};
+  const re=/#(?:all|cv\/Inbox)\/([0-9a-f]{12,20})\b/ig;let m;while((m=re.exec(blob))){const id=m[1].toLowerCase();if(!seen[id]){seen[id]=1;out.push(id)}}return out}
+function harvestedGmailSources(t){return gmailIdsFromText(t).map(id=>{const inf=gmailInfo(id);return{label:inf.subject?`Gmail｜${inf.subject}`:`Gmail｜${id}`,url:`https://mail.google.com/mail/u/?authuser=${GM_ACCT}#all/${id}`}})}
+function allGmailSources(t){const fromSrc=(t&&t.sources||[]).filter(isGmailSrc),have=new Set(fromSrc.map(s=>gmailHex(s)));
+  return fromSrc.concat(harvestedGmailSources(t).filter(s=>!have.has(gmailHex(s))))}
+function parseSrcDate(s){const m=/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec((s&&s.label)||"");return m?Date.UTC(+m[1],+m[2]-1,+m[3]):0}
+function gmailHex(s){const id=gmailIdFromUrl((s&&s.url)||"")||"";return /^[0-9a-f]{12,20}$/i.test(id)?id.toLowerCase():""}
+function cmpGmailSrc(a,b){const da=parseSrcDate(a),db=parseSrcDate(b);if(da&&db&&da!==db)return db-da;const xa=gmailHex(a),xb=gmailHex(b);if(xa&&xb){if(xa.length!==xb.length)return xb.length-xa.length;return xa<xb?1:xa>xb?-1:0}return 0}
+function latestGmailSource(t){const g=allGmailSources(t);return g.length?g.slice().sort(cmpGmailSrc)[0]:null}
+function rmSourceLinks(t){const a=rmIssues(t).filter(x=>x&&x.id);
+  a.sort((x,y)=>{const r=z=>z.status==="找不到"?2:z.is_closed?1:0;return r(x)-r(y)||x.id-y.id});
+  return a.slice(0,3).map(x=>{const due=dueText(x.due_date);return{label:`🔖 Redmine #${x.id}`+(due?" "+due:""),url:`https://redmine.example.com/issues/${x.id}`,_redmine:true}})}
+function displaySources(t){const list=t&&t.sources||[],latest=latestGmailSource(t);
+  const o=list.filter(s=>s&&s.url&&!isMailGoogleUrl(s.url)&&!isFakeGmailSrc(s));
+  const rm=rmSourceLinks(t);
+  if(rm.length)return rm.concat(o);
+  return (latest?[latest]:[]).concat(o)}
+function gmailNarrow(){return matchMedia("(max-width: 1023px)").matches}
+function gmailInfoByThread(tid){if(!tid)return null;const m=gmailMap();if(m[tid])return gmailInfo(tid);const k=Object.keys(m).find(x=>(m[x]||[])[0]===tid);return k?gmailInfo(k):null}
+function gmailOpenUrl(id,web){const i=gmailInfo(id).thread?gmailInfo(id):(gmailInfoByThread(id)||gmailInfo(id)),e=encodeURIComponent,acct=e(GM_ACCT);
+  const already=web&&/#cv\/Inbox\/[0-9a-f]{12,20}/i.test(web)&&/mail\/mu\/mp\//.test(web)?web:"";
+  if(!gmailNarrow()){if(web&&/#all\/[0-9a-f]{12,20}/i.test(web)&&!/mail\/mu\/mp\//.test(web))return web;return id?`https://mail.google.com/mail/u/?authuser=${acct}#all/${id}`:`https://mail.google.com/mail/u/?authuser=${acct}`}
+  if(already)return already;
+  if(i.thread)return `https://mail.google.com/mail/mu/mp/?authuser=${acct}#cv/Inbox/${i.thread}`;
+  if(i.rfc)return `https://mail.google.com/mail/u/?authuser=${acct}#search/${e("rfc822msgid:"+i.rfc)}`;
+  if(id)return `https://mail.google.com/mail/u/?authuser=${acct}#all/${id}`;
+  return `https://mail.google.com/mail/mu/mp/?authuser=${acct}`}
+function sourceHref(s){const gid=gmailIdFromUrl((s&&s.url)||"");return gid!==null?gmailOpenUrl(gid,s.url):(s&&s.url)||""}
+function cardSrcLabel(s){const u=(s&&s.url)||"",lab=(s&&s.label)||"";
+  if(s&&s._redmine||/redmine\.example\.com\/issues\/\d+/.test(u)){const id=(/issues\/(\d+)/.exec(u)||[])[1];return lab&&/Redmine/.test(lab)?lab:`🔖 Redmine #${id||""}`}
+  if(isGmailSrc(s)){const dm=/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(lab);
+    const date=dm?`${+dm[2]}/${String(+dm[3]).padStart(2,"0")}`:"";
+    let subj="";const parts=lab.split("｜");if(parts.length>=3)subj=parts.slice(2).join("｜").trim();
+    if(!subj){const inf=gmailInfo(gmailHex(s));subj=inf.subject||""}
+    return ["📧 原信",date,subj].filter(Boolean).join(" ")}
+  let kind="來源";try{const h=new URL(u).hostname;if(/drive|docs/.test(h))kind="文件";else if(/calendar/.test(u))kind="行事曆";else if(h==="chat.google.com")kind="Chat";else if(/teams\.microsoft|teams\.live/.test(h))kind="Teams"}catch(e){}
+  const extra=lab.replace(/^https?:\/\/\S+/i,"").trim();
+  return [appIcon(u),kind,extra&&extra!==kind?extra:""].filter(Boolean).join(" ")}
+function cardSrcsHtml(t){const list=displaySources(t).filter(s=>s&&/^https?:\/\//i.test(sourceHref(s)||s.url||""));
+  if(!list.length)return"";
+  return `<div class="card-srcs">${list.map(s=>`<a href="${esc(safeUrl(sourceHref(s)))}" target="_blank" rel="noopener noreferrer" data-src-link="1">${esc(cardSrcLabel(s))}</a>`).join("")}</div>`}
+window.__cardSrcsHtml=cardSrcsHtml;window.__cardSrcLabel=cardSrcLabel;window.__displaySources=displaySources;window.__isFakeGmailSrc=isFakeGmailSrc;
+function openGmail(id,web){const u=gmailOpenUrl(id,web);window.open(u,"_blank","noopener");return{mode:gmailNarrow()?"mobile-gmail-web":"desktop-gmail",url:u}}
+window.__gmailOpenUrl=gmailOpenUrl;
+function copyText(t){if(!t)return false;let ok=false;try{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);ok=document.execCommand("copy");a.remove()}catch(e){}
+  try{navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}return ok}
+function closeGmailMenu(){const g=$("#gm"),b=$("#gmBg");if(g)g.classList.remove("on");if(b)b.classList.remove("on")}
+function openSource(web){const gid=gmailIdFromUrl(web);const u=gid!==null?gmailOpenUrl(gid,web):web;window.open(u,"_blank","noopener");return{mode:"blank",url:u}}
+window.__appUrlFor=appUrlFor;window.__openSource=openSource;
+const S={att:new Map(),usage:null,mr:null,todos:new Map(),events:[],meta:{},serverTime:null,tab:"today",view:"list",prio:new Set(),pre:"",editWeekly:false,remF:"",remOpen:null,wkOff:0,wkOther:false,wkCl:{},legacyOpen:false,showOldRm:(()=>{try{return localStorage.getItem("showOldRm")==="1"}catch(e){return false}})(),openId:null,lastFull:0,version:null,_syncing:false,newsItems:[],newsSources:[],newsTopics:[],newsFilter:"daily",newsPool:null,newsSource:"",newsTopic:"",newsLoaded:false,newsError:"",newsLoading:false};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"#";
+const fmt=(iso,withDate=true)=>{if(!iso)return"";const d=new Date(iso);if(isNaN(d))return iso;return new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",...(withDate?{month:"2-digit",day:"2-digit"}:{}),hour:"2-digit",minute:"2-digit",hour12:false}).format(d)};
+const tpeDate=(d=new Date())=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei"}).format(d);
+const toLocalInput=iso=>{if(!iso)return"";const d=new Date(iso);if(isNaN(d))return"";const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(d);const g=t=>p.find(x=>x.type===t).value;return `${g("year")}-${g("month")}-${g("day")}T${g("hour")==="24"?"00":g("hour")}:${g("minute")}`};
+const fromLocalInput=v=>v?`${v}:00+08:00`:"";
+const isClosed=t=>t.status==="已關閉";
+const PRE_STATES=["未預處理","預處理中","已預處理・待決策","負責人已決策"];
+const preState=t=>(t&&t.pre_state)||"未預處理";
+const isPreWait=t=>preState(t)==="已預處理・待決策"&&!isClosed(t);
+const PRE_KEY={"已預處理・待決策":"wait","預處理中":"doing","負責人已決策":"done","未預處理":"none"};
+function fmtDur(ms){if(ms==null||isNaN(ms)||ms<0)return"—";const m=Math.round(ms/6e4);if(m<60)return m+" 分";const h=Math.floor(m/60),mm=m%60;if(h<48)return h+" 小時"+(mm?" "+mm+" 分":"");const d=Math.floor(h/24),hh=h%24;return d+" 天"+(hh?" "+hh+" 小時":"")}
+const _ms=(a,b)=>{const x=Date.parse(a),y=Date.parse(b);return isNaN(x)||isNaN(y)?null:y-x};
+function preTiming(t){const now=new Date().toISOString(),closed=isClosed(t)?(t.closed_at||t.resolved_at||""):"";
+  const dec=t.decided_at&&(!t.preprocessed_at||t.decided_at>=t.preprocessed_at)?t.decided_at:"";
+  return{pre:t.pre_started_at&&t.preprocessed_at?_ms(t.pre_started_at,t.preprocessed_at):null,
+    wait:t.preprocessed_at?_ms(t.preprocessed_at,dec||closed||now):null,waitOpen:!!(t.preprocessed_at&&!dec&&!closed),
+    total:t.created_at?_ms(t.created_at,closed||now):null,totalOpen:!closed,dec,closed}}
+function preBadge(t){if(!PREPROC_ENABLED)return "";const st=preState(t),k=PRE_KEY[st]||"none";if(k==="wait"&&isClosed(t))return "";
+  const txt=k==="wait"?"🧠 已預處理｜待決策":k==="doing"?"⏳ 預處理中":k==="done"?"✔ 負責人已決策":"未預處理";
+  return `<span class="tag pre ${k}" title="Antigravity 預處理狀態：${esc(st)}${t.pre_verdict?"（"+esc(t.pre_verdict)+"）":""}">${txt}${k==="wait"&&t.pre_verdict==="ISSUES"?"・資料不足":""}</span>`}
+function preLine(t,full){if(!PREPROC_ENABLED)return "";const x=preTiming(t);if(!t.preprocessed_at&&!t.pre_doc_url&&!full)return "";
+  const parts=[];if(t.preprocessed_at)parts.push(`預處理耗時 <b>${fmtDur(x.pre)}</b>`);if(t.preprocessed_at)parts.push(`${x.waitOpen?"已等決策":"等待決策"} <b>${fmtDur(x.wait)}</b>`);
+  parts.push(`${x.totalOpen?"至今總處理":"總處理"} <b>${fmtDur(x.total)}</b>`);
+  if(t.pre_doc_url)parts.push(`<a href="${esc(safeUrl(t.pre_doc_url))}" target="_blank" rel="noopener noreferrer" data-src-link="1">📄 分析全文</a>`);
+  return `<div class="pre-line">⏱ ${parts.join("｜")}</div>`}
+function isLeadOwned(t){const o=String(t&&t.owner||"").trim();if(!o)return true;if(/owner|lead/i.test(o))return true;if(/待定|知識庫|迭代更新|mail_PM/i.test(o))return true;return false}
+function isWatchOther(t){const s=String((t&&t.owner)||"")+" "+String((t&&t.waiting_for)||"");return /memberb|membera|成員甲|成員乙/i.test(s)}
+function isMemberAName(s){return /membera|成員甲/i.test(String(s||""))}
+function isMemberBName(s){return /memberb|成員乙/i.test(String(s||""))}
+function isWbAssignee(it){const n=(it&&it.assigned_to)||"";return isMemberAName(n)||isMemberBName(n)}
+function rmAssignedOnMs(it){const ts=Date.parse((it&&(it.assigned_on||it.created_on))||"");return isNaN(ts)?null:ts}
+function isRmAssignFresh(it){const ts=rmAssignedOnMs(it);return ts!=null&&(Date.now()-ts)<=RM_STALE_DAYS*864e5}
+function isRmAssignStaleWb(it){return isWbAssignee(it)&&!isRmAssignFresh(it)}
+function isMemberAWatch(t){return isMemberAName(String((t&&t.owner)||"")+" "+String((t&&t.waiting_for)||""))}
+function isMemberARm(it){if(isMemberAName((it&&it.assigned_to)||""))return true;return isMemberAName(((it&&it.who)||[]).join(" ")+" "+((it&&it.reasons)||[]).join(" "))}
+function tpeTodayYmd(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+function parseDue(s){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||"").trim());return m?m[0]:""}
+function dueDiffDays(due){const d=parseDue(due);if(!d)return null;const t=tpeTodayYmd();return Math.round((Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))-Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10)))/864e5)}
+function dueInfo(due){const d=parseDue(due);if(!d)return null;const n=dueDiffDays(d);if(n===null)return null;if(n<0)return{due:d,diff:n,urgent:true,overdue:true,label:"⚠️ 已逾期 "+(-n)+" 天"};if(n<=3)return{due:d,diff:n,urgent:true,overdue:false,label:n===0?"⏳ 今天到期":"⏳ 剩 "+n+" 天"};return{due:d,diff:n,urgent:false,overdue:false,label:""}}
+function mostUrgentDue(issues){const a=(issues||[]).filter(x=>x&&!x.is_closed&&x.status!=="找不到").map(x=>dueInfo(x.due_date)).filter(x=>x&&x.urgent);if(!a.length)return null;a.sort((x,y)=>x.diff-y.diff);return a[0]}
+function dueText(due){const d=parseDue(due);return d?"到期 "+d:""}
+function rmTrackMeta(){const m=S.meta||{},keys=Object.keys(m).filter(k=>/^redmine_tracking(_\d+)?$/.test(k)).sort();const sig=keys.map(k=>m[k]).join("|");if(S._rtKey===sig)return S._rt||{scanned_at:"",items:[],users:{}};
+  const o={scanned_at:"",items:[],users:{}};
+  keys.forEach(k=>{try{const p=JSON.parse(m[k]||"{}");if(p.scanned_at)o.scanned_at=p.scanned_at;if(p.users)Object.assign(o.users,p.users);(p.items||[]).forEach(it=>o.items.push(it))}catch(e){}});
+  const seen={};o.items=o.items.filter(it=>{if(!it||!it.id||seen[it.id])return false;seen[it.id]=1;return true});
+  S._rtKey=sig;S._rt=o;return o}
+function wfIdsForIssue(id){id=+id;const out=[];for(const t of S.todos.values()){if((rmIssues(t)||[]).some(x=>+x.id===id))out.push(t.id)}return out}
+function rmTrackItems(){return (rmTrackMeta().items||[]).filter(it=>it&&it.id&&isWbAssignee(it)&&(S.showOldRm||isRmAssignFresh(it)))}
+function rmTrackReason(it){const map={assigned:"負責人",author:"作者",watcher:"追蹤者",latest_journal:"最新留言"};
+  const extra=(it.reasons||[]).map(r=>{const p=String(r).split(":" ),k=p[0]||"",w=p[1]||"";return k==="assigned"?"":(map[k]||k)+(w?" "+w:"")}).filter(Boolean);
+  return extra.filter((x,i,a)=>a.indexOf(x)===i).join("、")}
+function rmTrackCard(it){const href=`https://redmine.example.com/issues/${it.id}`,why=rmTrackReason(it),info=dueInfo(it.due_date),due=dueText(it.due_date);
+  const wc=(isMemberARm(it)?" membera":"")+(info&&info.urgent?" due-urgent":"");
+  return `<div class="card rm-track${wc}"><div class="top"><span class="tag blue">Redmine</span><b>#${esc(String(it.id))}</b><span class="tag">${esc(it.status||"")}</span>${info&&info.urgent?`<span class="tag red">${esc(info.label)}</span>`:""}</div>
+  <div class="ttl"><a href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer" data-src-link="1">${esc(it.subject||("Redmine #"+it.id))}</a></div>
+  <div class="meta">${it.assigned_to?`負責人：${esc(it.assigned_to)}<br>`:""}${why?`牽涉：${esc(why)}<br>`:""}${due?`${esc(due)}<br>`:""}${it.assigned_on||it.created_on?`指派 ${esc(fmt(it.assigned_on||it.created_on))}${(it.assigned_on_src==="created_on")?"（建單）":""}<br>`:""}${it.updated_on?`更新 ${esc(fmt(it.updated_on))}`:""}</div>
+  <div class="card-srcs"><a href="${esc(safeUrl(href))}" target="_blank" rel="noopener noreferrer" data-src-link="1">🔖 Redmine #${esc(String(it.id))}${due?" "+esc(due):""}</a></div></div>`}
+function rmMeta(){const m=S.meta||{},keys=Object.keys(m).filter(k=>/^redmine_status(_\d+)?$/.test(k)).sort();const key=keys.map(k=>m[k]).join("|");if(S._rmKey===key)return S._rm||{scanned_at:"",cards:{}};const o={scanned_at:m.redmine_scanned_at||"",cards:{}};
+  keys.forEach(k=>{try{const p=typeof m[k]==="string"?JSON.parse(m[k]):m[k];if(p&&p.scanned_at)o.scanned_at=p.scanned_at;Object.assign(o.cards,p&&p.cards||{})}catch(e){}});S._rmKey=key;S._rm=o;return o}
+function rmIssues(t){return((rmMeta().cards[(t&&t.id)||""])||[]).map(x=>({id:+x.id,status:x.status||"",is_closed:!!x.is_closed,assigned_to:x.assigned_to||"",assigned_to_id:x.assigned_to_id,updated_on:x.updated_on||"",due_date:x.due_date||""}))}
+function isRedmineAllClosed(t){const a=rmIssues(t);return!!a.length&&a.every(x=>x.is_closed&&x.status!=="找不到")}
+function isRedmineCard(t){if(!t)return false;if(String(t.source_type||"").toLowerCase()==="redmine")return true;if((rmIssues(t)||[]).length)return true;const srcs=t.sources||[];if(srcs.some(s=>s&&(/redmine\.example\.com\/issues\/\d+/i.test(s.url||"")||/redmine/i.test(s.label||""))))return true;return /redmine\.example\.com\/issues\/\d+/i.test([t.progress,t.next_step,t.title].map(x=>x||"").join("\n"))}
+function rmLastUpdatedMs(t){const times=(rmIssues(t)||[]).map(x=>Date.parse(x.updated_on)).filter(x=>!isNaN(x));if(times.length)return Math.max(...times);const u=Date.parse(t&&t.updated_at||"");return isNaN(u)?null:u}
+function isRedmineStale(t){if(!isRedmineCard(t))return false;const ts=rmLastUpdatedMs(t);return ts!=null&&(Date.now()-ts)>RM_STALE_DAYS*864e5}
+function isRmTrackStale(it){const ts=Date.parse(it&&it.updated_on||"");return!isNaN(ts)&&(Date.now()-ts)>RM_STALE_DAYS*864e5}
+function hiddenOldRmTodos(){return[...S.todos.values()].filter(t=>isRedmineStale(t)&&!isRedmineAllClosed(t))}
+function hiddenOldRmTracks(){return(rmTrackMeta().items||[]).filter(it=>it&&it.id&&isRmAssignStaleWb(it))}
+function hiddenOldRmCount(){return hiddenOldRmTodos().length+hiddenOldRmTracks().length}
+function oldRmToggleHtml(){const n=hiddenOldRmCount();return`<button type="button" class="chip ${S.showOldRm?"on":""}" data-show-old-rm="1">${S.showOldRm?"正在顯示已隱藏的舊 Redmine":"顯示已隱藏的舊 Redmine"}${n?`（${n}）`:""}</button>`}
+function fillOldRmToggle(){const html=oldRmToggleHtml();const a=$("#frmOld");if(a)a.innerHTML=html;const w=$("#frmOldWatch");if(w)w.innerHTML=html}
+function rmTagsHtml(t){const a=rmIssues(t);if(!a.length)return"";return `<div class="rm-tags">${a.map(x=>{const due=dueText(x.due_date);return `<a class="${x.is_closed?"closed":"open"}" href="https://redmine.example.com/issues/${x.id}" target="_blank" rel="noopener noreferrer" data-src-link="1">#${x.id} ${esc(x.status||"?")}${due?" · "+esc(due):""}</a>`}).join("")}</div>`}
+window.__rmIssues=rmIssues;window.__isRedmineAllClosed=isRedmineAllClosed;window.__isRedmineCard=isRedmineCard;window.__isRedmineStale=isRedmineStale;window.__hiddenOldRmCount=hiddenOldRmCount;
+function leadTodos(){return[...S.todos.values()].filter(t=>isLeadOwned(t)&&!isWatchOther(t)&&!isRedmineAllClosed(t)&&(S.showOldRm||!isRedmineStale(t)))}
+function watchOthers(){return[...S.todos.values()].filter(t=>isWatchOther(t)&&!isClosed(t)&&!isRedmineAllClosed(t)&&(S.showOldRm||!isRedmineStale(t))).sort((a,b)=>(a.id||"").localeCompare(b.id||"",undefined,{numeric:true}))}
+window.__isLeadOwned=isLeadOwned;window.__isWatchOther=isWatchOther;window.__rmTrackItems=rmTrackItems;window.__rmTrackMeta=rmTrackMeta;window.__isMemberAWatch=isMemberAWatch;window.__isMemberARm=isMemberARm;window.__dueInfo=dueInfo;window.__mostUrgentDue=mostUrgentDue;
+function weekRange(d=new Date()){const ymd=tpeDate(d),noon=new Date(ymd+"T12:00:00+08:00"),dow=noon.getUTCDay(),mon=new Date(noon.getTime()-(dow===0?6:dow-1)*864e5),sun=new Date(mon.getTime()+6*864e5);
+  const md=x=>{const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",month:"2-digit",day:"2-digit"}).formatToParts(x),g=t=>p.find(z=>z.type===t).value;return g("month")+"/"+g("day")};
+  return{start:new Date(tpeDate(mon)+"T00:00:00+08:00"),end:new Date(tpeDate(sun)+"T23:59:59.999+08:00"),label:md(mon)+"–"+md(sun)}}
+function closedThisWeek(){const w=weekRange();return leadTodos().filter(t=>{if(!isClosed(t)||!t.resolved_at)return false;const x=Date.parse(t.resolved_at);return!isNaN(x)&&x>=w.start.getTime()&&x<=w.end.getTime()}).sort((x,y)=>(y.resolved_at||"").localeCompare(x.resolved_at||""))}
+function weeklyReportText(){const v=(S.meta||{}).weekly_report;return v==null||v===""?"":String(v)}
+async function copyWeekly(){const t=weeklyReportText();if(!t)return toast("沒有週報");
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);return toast("已複製")}}catch(e){}
+  toast(copyText(t)?"已複製":"複製失敗")}
+async function saveWeekly(){const el=$("#weeklyEdit");if(!el)return;const body=el.value;try{await api("/meta",{method:"PUT",body:JSON.stringify({weekly_report:body})});if(!S.meta)S.meta={};S.meta.weekly_report=body;S.editWeekly=false;toast("已儲存週報");render();bumpVersion()}catch(e){toast("儲存失敗："+e.message)}}
+function weekReportText(){const w=weekRange(),a=closedThisWeek(),lines=[`週報 ${w.label}  本週完成 ${a.length} 項`,""];
+  a.forEach(t=>{const urls=(t.sources||[]).map(s=>s.url).filter(Boolean);lines.push(`${t.id}  ${t.priority||""}  ${t.title||""}  關閉於 ${fmt(t.resolved_at)||"—"}`);if(urls.length)urls.forEach(u=>lines.push(u));else lines.push("（無連結）");lines.push("")});
+  return lines.join("\n").trim()}
+const overdue=t=>!isClosed(t)&&t.deadline&&t.deadline<tpeDate();
+function toast(m){const e=$("#toast");e.textContent=m;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2600)}
+async function api(path,opt={}){const {bust,cache,...rest}=opt;const url="/api"+path+(bust?(path.includes("?")?"&":"?")+"_="+Date.now():"");
+  const r=await fetch(url,{credentials:"same-origin",cache:(bust||cache==="no-store")?"no-store":(cache||"default"),...rest,headers:{"content-type":"application/json",...(rest.headers||{})}});if(r.status===401){location.href="/login";throw new Error("未登入")}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j}
+async function bumpVersion(opt={}){try{const v=await api("/version",opt);if(v&&v.version)S.version=v.version;return v}catch(e){return null}}
+async function checkVersion(){if(S._syncing||S._refreshing||document.hidden)return;try{const v=await api("/version");if(v&&v.version&&v.version!==S.version){S.version=v.version;await sync(true)}}catch(e){}}
+async function sync(full,opt={}){
+  if(S._syncing){if(opt.force)S._syncAgain={full:true,opt};return S._syncP}
+  S._syncing=true;
+  const run=async()=>{const force=!!opt.force;try{
+    const now=Date.now(),apiOpt=force?{bust:true}:{};
+    full=full||force||!S.serverTime||now-S.lastFull>300000;
+    const [td,ev,mt,at,us,mr]=await Promise.all([api("/todos"+(full?"":"?since="+encodeURIComponent(S.serverTime)),apiOpt),api("/events?from="+encodeURIComponent(new Date(now-864e5).toISOString()),apiOpt),api("/meta",apiOpt),api("/attachments",apiOpt).catch(()=>null),api("/usage?days=8",apiOpt).catch(()=>null),api("/refresh",apiOpt).catch(()=>null)]);
+    if(at){const m=new Map();(at.attachments||[]).forEach(a=>{if(!m.has(a.todo_id))m.set(a.todo_id,[]);m.get(a.todo_id).push(a)});S.att=m}if(us)S.usage=us;if(mr)S.mr=mr.last;usageChip();renderMr();
+    if(full){S.todos=new Map();S.lastFull=now}
+    td.todos.forEach(t=>S.todos.set(t.id,t));S.serverTime=td.server_time;S.events=ev.events;S.meta=mt.meta||{};
+    $("#lastSync").textContent=fmt(td.server_time);
+    $("#lastScan").textContent=S.meta.last_scan_at?fmt(S.meta.last_scan_at):"尚無紀錄";
+    $("#scanSum").textContent=S.meta.last_scan_summary?("— "+S.meta.last_scan_summary.slice(0,80)):"";
+    const rmEl=$("#rmScan");if(rmEl)rmEl.textContent=(rmMeta().scanned_at||S.meta.redmine_scanned_at)?fmt(rmMeta().scanned_at||S.meta.redmine_scanned_at):"尚無紀錄";
+    if(S.tab==="news"||S.newsLoaded)await loadNews(force);
+    if(full||td.todos.length||!S._rendered||force){render();S._rendered=true}else renderBadges();
+    await bumpVersion(apiOpt);
+  }catch(e){$("#lastSync").textContent="同步失敗："+e.message;if(force)throw e}finally{S._syncing=false}};
+  S._syncP=run().finally(async()=>{if(S._syncAgain){const n=S._syncAgain;S._syncAgain=null;await sync(n.full,n.opt)}});
+  return S._syncP}
+async function frontendChanged(){try{const r=await fetch("/?_="+Date.now(),{cache:"no-store",credentials:"same-origin"});const t=await r.text();const m=/const ASSET_VER="([^"]+)"/.exec(t);return!!(m&&m[1]!==ASSET_VER)}catch(e){return false}}
+async function refreshNow(){if(S._refreshing)return;S._refreshing=true;const btn=$("#btnRefresh");if(btn){btn.disabled=true;btn.classList.add("spin");btn.setAttribute("aria-busy","true")}
+  try{const [changed]=await Promise.all([frontendChanged(),sync(true,{force:true})]);if(changed){toast("發現新版本，重新載入頁面");location.reload();return}
+    render();const hm=new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(S.serverTime||Date.now()));toast("已更新 "+hm)}
+  catch(e){toast("更新失敗："+e.message)}
+  finally{S._refreshing=false;if(btn){btn.disabled=false;btn.classList.remove("spin");btn.removeAttribute("aria-busy")}}}
+function bindRefresh(){const btn=$("#btnRefresh");if(!btn)return;let tmr=0,long=false;
+  const start=e=>{if(e.pointerType==="mouse"&&e.button!==0)return;long=false;clearTimeout(tmr);tmr=setTimeout(()=>{long=true;toast("重新載入頁面");location.reload()},650)};
+  const cancel=()=>clearTimeout(tmr);
+  btn.addEventListener("pointerdown",start);btn.addEventListener("pointerup",cancel);btn.addEventListener("pointercancel",cancel);
+  btn.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();if(!long)refreshNow()});
+  btn.addEventListener("touchend",e=>{if(long)return;e.preventDefault();cancel();refreshNow()},{passive:false})}
+function stats(){const a=leadTodos(),open=a.filter(t=>!isClosed(t));const c={};PRIOS.forEach(p=>c[p]=open.filter(t=>t.priority===p).length);
+  const today=tpeDate();const evToday=S.events.filter(e=>tpeDate(new Date(e.start_at))===today);
+  return{c,dec:open.filter(t=>t.status==="等負責人決策").length,od:open.filter(overdue).length,evToday,open:open.length,closed:a.length-open.length}}
+function card(t, cls){const od=overdue(t),dl=!isClosed(t)?dueInfo(t.deadline):null,urgent=mostUrgentDue(rmIssues(t))||(dl&&dl.urgent?dl:null);
+  return `<div class="card ${esc(t.priority)} ${od?"overdue":""} ${cls||""} ${urgent?"due-urgent":""} ${PREPROC_ENABLED&&isPreWait(t)?"pre-wait-card":""}" data-id="${esc(t.id)}" draggable="true">
+  <div class="top"><span class="pb ${esc(t.priority)}">${esc(t.priority)}</span><b>${esc(t.id)}</b><span class="tag">${esc(t.status)}</span>${t.project?`<span class="tag">${esc(t.project)}</span>`:""}<span class="tag">${esc(STYPE_TXT[t.source_type]||t.source_type)}</span>${t.bastion?'<span class="tag blue">交辦堡壘機</span>':""}${isNonWork(t)?'<span class="tag" title="非工作，不列入週報">非工作</span>':""}${t.lead_decision?'<span class="tag green">已決定</span>':""}${urgent?`<span class="tag red">${esc(urgent.label)}</span>`:""}${preBadge(t)}</div>
+  <div class="ttl">${esc(t.title)}</div>
+  ${rmTagsHtml(t)}
+  <div class="meta">${t.waiting_for?`等：${esc(t.waiting_for.slice(0,70))}<br>`:""}${t.deadline?`<span class="${od?"tag red":""}">期限 ${esc(t.deadline)}${od?"（逾期）":""}</span> `:""}${t.remind_at?`⏰ ${esc(fmt(t.remind_at))} `:""}更新 ${esc(fmt(t.updated_at))}</div>
+  ${preLine(t)}
+  ${cardSrcsHtml(t)}${attHtml(t)}${actsHtml(t)}</div>`}
+function gmailIdOf(t){const s=latestGmailSource(t);return gmailHex(s)||t.reply_msg_id||""}
+const hasGmail=t=>!!gmailIdOf(t);
+function remState(t){if(!t.remind_at)return"none";if(t.gcal_event_id&&(!t.gcal_remind_at||Date.parse(t.gcal_remind_at)===Date.parse(t.remind_at)))return"on";if(Date.parse(t.remind_at)<Date.now())return"past";return"pend"}
+function remBtn(t){const st=remState(t),tm=esc(fmt(t.remind_at)),id=esc(t.id);
+  if(st==="none")return `<button class="rem" data-remind="${id}" aria-label="設定提醒">⏰ 提醒</button>`;
+  if(st==="on")return t.gcal_link?`<a class="rem on" data-remgo="${id}" href="${esc(safeUrl(t.gcal_link))}" target="_blank" rel="noopener noreferrer" title="已加入公司行事曆，不能取消"><span><span class="dot"></span>已加入行事曆</span><small>⏰ ${tm}</small></a>`:`<button class="rem on" data-remgo="${id}" title="已加入公司行事曆，不能取消"><span><span class="dot"></span>已加入行事曆</span><small>⏰ ${tm}</small></button>`;
+  if(st==="past")return `<button class="rem past" data-remgo="${id}" title="提醒時間已過"><span><span class="dot g"></span>提醒已過</span><small>⏰ ${tm}</small></button>`;
+  return `<button class="rem pend" data-remgo="${id}" title="下一輪排程（平日 09:00–18:00 每小時一次）會建立行事曆活動"><span><span class="dot y"></span>行事曆建立中</span><small>⏰ ${tm}（下輪排程）</small></button>`}
+function actsHtml(t){const id=esc(t.id);return `<div class="acts">${remBtn(t)}<button data-reply="${id}">↩️ 回覆</button>${isClosed(t)?`<button data-reopen="${id}">重新開啟</button>`:`<button class="ok" data-close="${id}">✓ 關閉</button>`}</div>`}
+function sortFn(k){return(a,b)=>{const pr=PRIOS.indexOf(a.priority)-PRIOS.indexOf(b.priority);
+  if(k==="deadline")return(a.deadline||"9999").localeCompare(b.deadline||"9999")||pr;if(k==="updated")return(b.updated_at||"").localeCompare(a.updated_at||"");if(k==="id")return a.id.localeCompare(b.id,undefined,{numeric:true});if(k==="remind"){const ra=Date.parse(a.remind_at||""),rb=Date.parse(b.remind_at||"");return((isNaN(ra)?Infinity:ra)-(isNaN(rb)?Infinity:rb))||pr||(a.deadline||"9999").localeCompare(b.deadline||"9999")}return pr||(a.deadline||"9999").localeCompare(b.deadline||"9999")||a.id.localeCompare(b.id,undefined,{numeric:true})}}
+function filtered(){const q=$("#fq").value.trim().toLowerCase(),st=$("#fstatus").value,pj=$("#fproj").value,sr=$("#fsrc").value;
+  return leadTodos().filter(t=>!isClosed(t)&&(!S.pre||PRE_KEY[preState(t)]===S.pre)&&(!S.remF||(S.remF==="has"?!!t.remind_at:isSoon(t)))&&(!st||(st==="__od"?overdue(t):t.status===st))&&(!pj||t.project===pj)&&(!sr||t.source_type===sr)&&(!S.prio.size||S.prio.has(t.priority))&&(!q||[t.id,t.title,t.project,t.category,t.owner,t.waiting_for,t.progress,t.next_step,t.lead_decision].join(" ").toLowerCase().includes(q))).sort(sortFn($("#fsort").value))}
+function renderToday(){const s=stats();const a=leadTodos().filter(t=>!isClosed(t));
+  const p0=a.filter(t=>t.priority==="P0"),dec=a.filter(t=>t.status==="等負責人決策"),od=a.filter(overdue);
+  $("#tab-today").innerHTML=`${usageHtml()}<div class="stats">
+   ${PRIOS.map(p=>`<button class="stat ${p.toLowerCase()}" data-jump="prio:${p}"><div class="n">${s.c[p]}</div><div class="l">${p}（${PRIO_TXT[p]}）</div></button>`).join("")}
+   ${PREPROC_ENABLED?`<button class="stat dec" data-jump="pre:wait"><div class="n">${a.filter(isPreWait).length}</div><div class="l">🧠 已預處理待決策</div></button>`:""}
+   <button class="stat dec" data-jump="status:等負責人決策"><div class="n">${s.dec}</div><div class="l">等我決策</div></button>
+   <button class="stat od" data-jump="status:__od"><div class="n">${s.od}</div><div class="l">逾期</div></button>
+   <button class="stat" data-jump="rem:open"><div class="n">${s.evToday.length}</div><div class="l">今天的事件</div></button>
+   <button class="stat" data-jump="tab:done"><div class="n">${s.closed}</div><div class="l">已關閉</div></button></div>
+   ${s.evToday.length?`<h2>📅 今天的事件</h2>${s.evToday.map(evHtml).join("")}`:""}
+   ${PREPROC_ENABLED?`<h2>🧠 已預處理｜等我決策（${a.filter(isPreWait).length}）</h2><div class="list">${a.filter(isPreWait).sort(sortFn("prio")).map(card).join("")||'<div class="empty">目前沒有等你決策的預處理卡</div>'}</div>`:""}
+   <h2>🔴 P0（今天要處理）</h2><div class="list">${p0.sort(sortFn("prio")).map(card).join("")||'<div class="empty">沒有 P0</div>'}</div>
+   <h2>🟦 等我決策（${dec.length}）</h2><div class="list">${dec.sort(sortFn("prio")).map(card).join("")||'<div class="empty">沒有待決策</div>'}</div>
+   ${od.length?`<h2>⚠️ 逾期（${od.length}）</h2><div class="list">${od.sort(sortFn("deadline")).map(card).join("")}</div>`:""}
+   <h2>說明</h2><div class="legend">緊急度：<span class="pb P0">P0</span> 今天要處理、<span class="pb P1">P1</span> 本週、<span class="pb P2">P2</span> 本月、<span class="pb P3">P3</span> 長期／觀察。<br>WF-xxx 是待辦追蹤流水號（WF＝Wi-Fi）。期限過了、還沒關閉的會標紅。<br>「交辦堡壘機」勾了只代表授權<b>唯讀掃描</b>；build／Gerrit／Jenkins／燒錄仍會先問 負責人。<br>網頁即時同步與 bot 掃描是兩件事：網頁每 4 秒檢查一次資料庫，有變化才重抓並重繪（不消耗用量）；切回這個分頁會立刻檢查，右上角「⟳」也只是立刻重抓現有資料，不消耗用量。bot 排程是平日 09:00–18:00 每小時一次，掃描 Gmail、Teams、Google Chat 後寫入資料庫。上班時間以外、或等不及下一輪時，再按上方「⚡ 立即更新」（會透過對 bot 指令 webhook 叫 bot 掃描，消耗一次用量）。卡片上的 🖼️ 縮圖與 📎 附檔是從來源信件、Drive、Redmine 匯入的，點了另開新分頁。用量面板只有百分比（Grok 不提供 token 數）。你在網頁上的操作會立即反映。bot 的指令／行事曆輪詢也會更新「最後掃描」。<br>手機上點 Gmail 來源、回覆或開原信，會用瀏覽器直接打開手機版網頁（有 threadId 時為 /mail/mu/mp/?authuser=公司帳號#cv/Inbox/&lt;threadId&gt;）；電腦則開桌面版 #all/id。卡片與詳情「來源」有 Redmine 單號時優先顯示單號連結（未關在前，最多 3 個、另開新分頁）；沒有單號才放原信。回覆／開原信仍開最新一封 Gmail。Drive／文件／日曆連結在 iPhone 直接開 https，有裝 App 會由 App 開到該檔案或活動。桌面一律開新分頁。</div>`}
+function evHtml(e){return `<div class="ev"><div class="w">${esc(fmt(e.start_at))}${e.end_at?"–"+esc(fmt(e.end_at,false)):""}${e.remind_at?`｜⏰ 提醒 ${esc(fmt(e.remind_at))}`:""}${e.reminded?"｜✅ 已提醒":""}${e.related?`｜相關 <a href="#" data-open="${esc(e.related)}">${esc(e.related)}</a>`:""}</div><div class="t">📅 ${esc(e.title)}</div>${e.note?`<div class="meta" style="font-size:13px;color:var(--mut)">${esc(e.note)}</div>`:""}<div class="srcs">${(e.sources||[]).map(x=>`<a href="${esc(safeUrl(sourceHref(x)))}" target="_blank" rel="noopener noreferrer" data-src-link="1">${esc(cardSrcLabel(x))}</a>`).join("")}</div></div>`}
+function remindItems(){const now=Date.now(),lim=now+48*36e5,from=now-6*36e5;const out=[];
+  S.events.forEach(e=>{const t=Date.parse(e.remind_at||e.start_at),st=Date.parse(e.start_at);if((t>=from&&t<=lim)||(st>=from&&st<=lim))out.push({k:"ev",at:Math.min(isNaN(t)?st:t,st),e})});
+  S.todos.forEach(t=>{if(!isLeadOwned(t)||isWatchOther(t)||isRedmineAllClosed(t)||(!S.showOldRm&&isRedmineStale(t))||isClosed(t)||!t.remind_at)return;const x=Date.parse(t.remind_at);if(x>=from&&x<=lim)out.push({k:"td",at:x,t})});
+  return out.sort((a,b)=>a.at-b.at)}
+function remStateTxt(t){return{on:"🟢 已加入行事曆",pend:"🟡 行事曆建立中",past:"⚪ 提醒已過",none:""}[remState(t)]||""}
+function remPanelHtml(){const it=remindItems();const open=S.remOpen==null?it.length<=4:S.remOpen;
+  return `<details class="rem-panel" id="remPanel"${open?" open":""}><summary>⏰ 未來 48 小時的提醒與事件（含 6 小時內剛過的）<b>${it.length}</b></summary>${it.map(x=>x.k==="ev"?evHtml(x.e):`<div class="ev rem-td"><div class="w">⏰ ${esc(fmt(x.t.remind_at))}｜<a href="#" data-open="${esc(x.t.id)}">${esc(x.t.id)}</a>｜${esc(remStateTxt(x.t))}</div><div class="t">${esc(x.t.title)}</div></div>`).join("")||'<div class="empty">48 小時內沒有提醒或事件</div>'}<div class="note" style="color:var(--mut);font-size:12.5px;margin-top:6px">提醒時間直接在下方每張卡的「⏰ 提醒」按鈕設定（綠燈＝已加入公司行事曆、黃燈＝下一輪排程建立中）；要改時間請開卡片詳情。行事曆事件（📅）的「✅ 已提醒」表示 bot 已發過提醒。</div></details>`}
+function isSoon(t){if(isClosed(t))return false;const now=Date.now();if(t.remind_at){const x=Date.parse(t.remind_at);if(!isNaN(x)&&x>=now-6*36e5&&x<=now+48*36e5)return true}const d=dueDiffDays(t.deadline);if(d!==null&&d<=3)return true;return!!mostUrgentDue(rmIssues(t))}
+// ---- 2026-12-01 11:09 負責人：週報自動列出「上一個週一 00:00 到下週一 00:00（台北）」完成的項目，一句簡述＋來源 Email／Redmine ----
+function mdTpe(x){const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",month:"2-digit",day:"2-digit"}).formatToParts(x),g=k=>p.find(z=>z.type===k).value;return g("month")+"/"+g("day")}
+function wkRange(off){const ymd=tpeDate(),noon=new Date(ymd+"T12:00:00+08:00"),dow=noon.getUTCDay(),mon=new Date(noon.getTime()-(dow===0?6:dow-1)*864e5+(off||0)*7*864e5);
+  const start=new Date(tpeDate(mon)+"T00:00:00+08:00"),end=new Date(start.getTime()+7*864e5);return{start,end,label:mdTpe(start)+"–"+mdTpe(new Date(end.getTime()-1)),endLabel:mdTpe(end)}}
+async function loadWeekCl(r){const k=r.start.toISOString();const c=S.wkCl[k];if(c&&(c.loading||c.ver===S.version))return;S.wkCl[k]={loading:true,map:(c&&c.map)||null};
+  let out;try{const j=await api("/changelog?since="+encodeURIComponent(k)+"&limit=5000",{bust:true});const m={};(j.changelog||[]).forEach(x=>{if(x.field==="status"&&x.new_value==="已關閉"){const ts=Date.parse(x.ts);if(!isNaN(ts)&&ts<r.end.getTime()&&(!(x.todo_id in m)||ts>m[x.todo_id]))m[x.todo_id]=ts}});out={map:m,ver:S.version}}catch(e){out={map:{},err:e.message||String(e),ver:S.version}}
+  S.wkCl[k]=out;if(S.tab==="done")renderDone()}
+function rmIdsOfCard(t){const ids=(rmIssues(t)||[]).filter(x=>x.status!=="找不到").map(x=>+x.id).filter(Boolean);(t.sources||[]).forEach(s=>{const m=/redmine\.example\.com\/issues\/(\d+)/.exec((s&&s.url)||"");if(m)ids.push(+m[1])});const ti=String(t.title||"");return[...new Set(ids)].sort((a,b)=>(ti.includes("#"+b)?1:0)-(ti.includes("#"+a)?1:0))}
+function nonWorkMap(){const v=(S.meta||{}).weekly_nonwork||"";if(S._nwK===v)return S._nw||{};let o={};try{o=(JSON.parse(v||"{}").ids)||{}}catch(e){o={}}S._nwK=v;S._nw=o;return o}
+function isNonWork(t){return!!(t&&nonWorkMap()[t.id])}
+async function setNonWork(id,on){const m=Object.assign({},nonWorkMap());if(on)m[id]={why:"負責人 在網頁標記",by:"owner",at:new Date().toISOString()};else delete m[id];const v=JSON.stringify({v:1,ids:m});
+  try{await api("/meta",{method:"PUT",body:JSON.stringify({weekly_nonwork:v})});if(!S.meta)S.meta={};S.meta.weekly_nonwork=v;toast(on?`${id} 已標為非工作，不列入週報`:`${id} 已改回工作項目`);render();bumpVersion()}catch(e){toast("儲存失敗："+e.message)}}
+function wkSrc(t){const ids=rmIdsOfCard(t),st=String(t.source_type||"").toLowerCase();if(ids.length||st==="redmine")return{k:"rm",txt:ids.length?"Redmine "+ids.slice(0,3).map(i=>"#"+i).join("、"):"Redmine"};if(st==="email")return{k:"email",txt:"Email"};return{k:"other",txt:"其他（"+(STYPE_TXT[t.source_type]||t.source_type||"未標來源")+"）"}}
+function wkBrief(t){let s=String(t.title||"").replace(/\s+/g," ").trim().replace(/^[（(][^）)]{0,20}[）)]\s*/,"");const L=48;if(s.length<=L)return s;const cut=s.slice(0,L);const i=Math.max(...["，","；","：","（","—"].map(c=>cut.lastIndexOf(c)));return(i>=14?cut.slice(0,i):cut)+"…"}
+function weekData(off){const r=wkRange(off),s0=r.start.getTime(),e0=r.end.getTime(),c=S.wkCl[r.start.toISOString()]||{},cl=c.map||{};
+  const openIds=new Set(leadTodos().map(t=>t.id));
+  const closeAt=t=>{if(!isClosed(t))return null;if(cl[t.id]!=null)return cl[t.id];const x=Date.parse(t.resolved_at||"");return isNaN(x)?null:x};
+  const acc=[],done=[];
+  for(const t of S.todos.values()){if(!isLeadOwned(t)||isNonWork(t))continue;const cr=Date.parse(t.created_at||"");if(!isNaN(cr)&&cr>=e0)continue;
+    if(isClosed(t)){const ca=closeAt(t);if(ca==null||ca<s0)continue;acc.push(t);if(ca<e0)done.push({t,at:ca,src:wkSrc(t)})}
+    else if(openIds.has(t.id))acc.push(t)}
+  done.sort((a,b)=>a.at-b.at);return{r,acc,done,main:done.filter(x=>x.src.k!=="other"),other:done.filter(x=>x.src.k==="other"),loading:!!c.loading&&!c.map,err:c.err||""}}
+function weekAutoText(off,withOther){const d=weekData(off),L=[];
+  L.push(`週報 ${d.r.label}（統計到下週一 ${d.r.endLabel} 00:00 前）`);
+  L.push(`${off?"該週":"本週"}累積 ${d.acc.length} 項工作，已完成 ${d.done.length} 項，未完成 ${d.acc.length-d.done.length} 項。`);
+  L.push(`可寫進週報（Email／Redmine 來源）完成 ${d.main.length} 項：`);
+  d.main.forEach((x,i)=>L.push(`${i+1}. ${wkBrief(x.t)}｜${x.src.txt}`));if(!d.main.length)L.push("（無）");
+  if(withOther&&d.other.length){L.push("");L.push(`其他來源完成 ${d.other.length} 項：`);d.other.forEach((x,i)=>L.push(`${i+1}. ${wkBrief(x.t)}｜${x.src.txt}`))}
+  else if(d.other.length)L.push(`（另有其他來源 ${d.other.length} 項完成，未列入）`);
+  return L.join("\n")}
+async function copyAutoWeek(){const t=weekAutoText(S.wkOff||0,S.wkOther);try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);return toast("已複製週報")}}catch(e){}toast(copyText(t)?"已複製週報":"複製失敗")}
+function renderDone(){if(!LEGACY_WEEKLY_CARDS){const off=S.wkOff||0,r=wkRange(off);loadWeekCl(r);const d=weekData(off),txt=weekAutoText(off,S.wkOther),old=weeklyReportText();
+  const row=x=>`<div class="wk-it${x.src.k==="other"?" other":""}"><a href="#" data-open="${esc(x.t.id)}">${esc(x.t.id)}</a><span style="flex:1">${esc(wkBrief(x.t))}</span><span class="src${x.src.k==="other"?" other":""}">${esc(x.src.txt)}</span><span class="src other">${esc(fmt(new Date(x.at).toISOString()))}</span></div>`;
+  $("#tab-done").innerHTML=`<div class="donehd"><h2>📝 週報 ${esc(r.label)}${off===0?"（本週）":off===-1?"（上週）":""}</h2><button type="button" id="btnCopyWeek" data-copy-week="1">複製週報</button></div>
+  <div class="wk-bar"><button type="button" data-wk-off="-1">◀ 上一週</button>${off<0?`<button type="button" data-wk-off="1">下一週 ▶</button><button type="button" data-wk-off="0">回本週</button>`:""}<label><input type="checkbox" id="wkOther"${S.wkOther?" checked":""}> 顯示其他來源（Google Chat／Teams／口頭交辦…）</label>${d.loading?"<span>讀取關閉紀錄中…</span>":""}${d.err?`<span style="color:#fca5a5">關閉紀錄讀取失敗，改用卡片的關閉時間</span>`:""}</div>
+  <pre class="weekly-report" id="weeklyReport">${esc(txt)}</pre>
+  <div class="wk-list">${d.main.map(row).join("")}${S.wkOther?d.other.map(row).join(""):""}</div>
+  <div class="note" style="color:var(--mut);font-size:12.5px;margin:0 2px">區間：${esc(r.label)} 週一 00:00 到下週一 ${esc(r.endLabel)} 00:00（台北）。完成時間以變更紀錄（changelog）最後一次改成「已關閉」為準，沒有紀錄才用卡片的關閉時間。累積＝這週任何時間點還沒關的 負責人 待辦（含本週新建、本週關閉的）；MemberB／MemberA 追蹤項目、隱藏的舊 Redmine、標為「非工作」的卡（私事、對 bot 的交辦）不列也不算。來源：有 Redmine 單號寫「Redmine #單號」，Email 來源寫「Email」，其他來源預設不列入、可勾選顯示。簡述取自標題前 48 字。</div>`;
+  return}
+  const w=weekRange(),a=closedThisWeek();
+  $("#tab-done").innerHTML=`<div class="donehd"><h2>📝 週報 ${esc(w.label)}　本週完成 ${a.length} 項</h2><button type="button" data-copy-week="1"${a.length?"":" disabled"}>📋 複製週報</button></div><div class="list">${a.map(t=>`<div class="card ${esc(t.priority)}" data-id="${esc(t.id)}"><div class="top"><span class="pb ${esc(t.priority)}">${esc(t.priority)}</span><b>${esc(t.id)}</b><span class="tag green">關閉於 ${esc(fmt(t.resolved_at)||"—")}</span></div><div class="ttl">${esc(t.title)}</div>${rmTagsHtml(t)}${t.lead_decision?`<div class="meta">決定：${esc(t.lead_decision.slice(0,120))}</div>`:""}${cardSrcsHtml(t)}<div class="row"><button data-reopen="${esc(t.id)}">重新開啟</button></div></div>`).join("")||'<div class="empty">本週還沒有關閉的項目</div>'}</div>${reviewHtml()}`}
+function reviewHtml(){const a=leadTodos().slice().sort((x,y)=>{const cx=isClosed(x)?1:0,cy=isClosed(y)?1:0;if(cx!==cy)return cx-cy;return(y.id||"").localeCompare(x.id||"",undefined,{numeric:true})});
+  const row=t=>{const x=preTiming(t);return PREPROC_ENABLED?`<tr><td><a href="#" data-open="${esc(t.id)}">${esc(t.id)}</a></td><td>${esc((t.title||"").slice(0,48))}</td><td>${esc(t.status)}</td><td>${preBadge(t)||esc(preState(t))}</td><td class="n">${esc(fmt(t.created_at))||"—"}</td><td class="n">${t.preprocessed_at?fmtDur(x.pre):"—"}</td><td class="n">${t.preprocessed_at?fmtDur(x.wait)+(x.waitOpen?"（等待中）":""):"—"}</td><td class="n">${fmtDur(x.total)}${x.totalOpen?"（進行中）":""}</td><td>${t.time_note?`<span title="${esc(t.time_note)}">⚠️</span>`:""}${t.pre_doc_url?` <a href="${esc(safeUrl(t.pre_doc_url))}" target="_blank" rel="noopener noreferrer" data-src-link="1">📄</a>`:""}</td></tr>`:`<tr><td><a href="#" data-open="${esc(t.id)}">${esc(t.id)}</a></td><td>${esc((t.title||"").slice(0,48))}</td><td>${esc(t.status)}</td><td class="n">${esc(fmt(t.created_at))||"—"}</td><td class="n">${fmtDur(x.total)}${x.totalOpen?"（進行中）":""}</td></tr>`};
+  return PREPROC_ENABLED?`<div class="donehd" style="margin-top:18px"><h2>⏱ 處理時長回顧（${a.length}）</h2><a class="chip" href="/api/review?format=csv" target="_blank" rel="noopener noreferrer" data-src-link="1" style="display:inline-flex;align-items:center">⬇ 匯出 CSV</a></div><div class="note" style="color:var(--mut);font-size:12.5px">總處理＝建卡到關閉（未關閉算到現在）；等待決策＝預處理完成到你決策。⚠️ 表示時間有回填備註（滑鼠移上去看），例如 11/17 匯入的卡建卡時間不是議題實際起始。</div><div class="review-wrap"><table class="review"><thead><tr><th>編號</th><th>標題</th><th>狀態</th><th>預處理</th><th>建卡</th><th>預處理耗時</th><th>等待決策</th><th>總處理</th><th></th></tr></thead><tbody>${a.map(row).join("")}</tbody></table></div>`:`<div class="donehd" style="margin-top:18px"><h2>⏱ 處理時長回顧（${a.length}）</h2></div><div class="note" style="color:var(--mut);font-size:12.5px">總處理＝建卡到關閉（未關閉算到現在）。Antigravity 預處理已停用。</div><div class="review-wrap"><table class="review"><thead><tr><th>編號</th><th>標題</th><th>狀態</th><th>建卡</th><th>總處理</th></tr></thead><tbody>${a.map(row).join("")}</tbody></table></div>`}
+function renderTodo(){const rb=$("#remPanelBox");if(rb)rb.innerHTML=remPanelHtml();const f=filtered();const n=$("#listn");if(n)n.textContent=`下面列表有 ${f.length} 項待解決`;$("#list").innerHTML=f.map(card).join("")||'<div class="empty">沒有符合條件的待辦</div>';
+  const kb=$("#kanban");kb.classList.toggle("show",S.view==="kanban");$("#list").classList.toggle("hide",S.view==="kanban");
+  if(S.view==="kanban"){kb.innerHTML=STATUSES.filter(s=>s!=="已關閉").map(s=>{const c=f.filter(t=>t.status===s);return `<div class="col" data-col="${s}"><h3><span>${s}</span><span>${c.length}</span></h3>${c.map(card).join("")}</div>`}).join("")}}
+function fillFilters(){const keep=id=>$(id).value;const st=keep("#fstatus"),pj=keep("#fproj"),sr=keep("#fsrc");
+  $("#fstatus").innerHTML=`<option value="">狀態：全部</option>${STATUSES.filter(s=>s!=="已關閉").map(s=>`<option>${s}</option>`).join("")}<option value="__od">只看逾期</option>`;$("#fstatus").value=st==="已關閉"?"":st;
+  const projs=[...new Set(leadTodos().map(t=>t.project).filter(Boolean))].sort();$("#fproj").innerHTML=`<option value="">專案：全部</option>${projs.map(p=>`<option>${esc(p)}</option>`).join("")}`;$("#fproj").value=pj;
+  $("#fsrc").innerHTML=`<option value="">來源：全部</option>${STYPES.map(s=>`<option value="${s}">${STYPE_TXT[s]}</option>`).join("")}`;$("#fsrc").value=sr;
+  {const op0=leadTodos().filter(t=>!isClosed(t)),fr=$("#fremind");if(fr)fr.innerHTML=`<span class="listn" style="margin-right:4px">提醒／期限：</span>`+[["","全部"],["has","⏰ 有提醒",op0.filter(t=>!!t.remind_at).length],["soon","⌛ 快到期",op0.filter(isSoon).length]].map(([k,l,n])=>`<button class="chip ${(S.remF||"")===k?"on":""}" data-remf="${k}" title="${k==="soon"?"48 小時內要提醒、3 天內到期或已逾期、或 Redmine 到期日快到":""}">${l}${k?` ${n}`:""}</button>`).join("")}
+  $("#fprio").innerHTML=PRIOS.map(p=>`<button class="chip ${S.prio.has(p)?"on":""}" data-prio="${p}">${p} ${PRIO_TXT[p]}</button>`).join("")+`<button class="chip" data-prio="">全部</button>`;
+  const op=leadTodos().filter(t=>!isClosed(t)),cnt=k=>op.filter(t=>PRE_KEY[preState(t)]===k).length;const fp=$("#fpre");
+  if(fp){fp.hidden=!PREPROC_ENABLED;fp.innerHTML=PREPROC_ENABLED?(`<span class="listn" style="margin-right:4px">預處理：</span>`+[["","全部"],["wait","🧠 待我決策"],["doing","⏳ 預處理中"],["none","未預處理"],["done","✔ 已決策"]].map(([k,l])=>`<button class="chip ${S.pre===k?"on":""}" data-pre="${k}">${l}${k?` ${cnt(k)}`:""}</button>`).join("")):""}
+  fillOldRmToggle()}
+function watchGroupHtml(title, cls, openWf, rms){
+  const open=openWf.filter(t=>!isClosed(t)), n=open.length+rms.length;
+  if(!n)return"";
+  const membera=cls==="membera";
+  const wfHtml=open.map(t=>card(t,membera?"membera":"")).join("");
+  const rmHtml=rms.map(rmTrackCard).join("");
+  return `<h2 class="watch-grp ${cls}">${esc(title)}（${n}）</h2><div class="list">${wfHtml}${rmHtml||(!open.length?'<div class="empty">目前沒有進行中的項目</div>':"")}</div>`}
+function renderWatch(){const rm=rmTrackItems();
+  const rmW=rm.filter(it=>isMemberAName((it&&it.assigned_to)||"")),rmB=rm.filter(it=>!isMemberAName((it&&it.assigned_to)||""));
+  const n=rm.length;
+  $("#tab-watch").innerHTML=`<div class="donehd"><h2>👀 追蹤他人進度（MemberB／MemberA）（${n}）</h2></div><div class="chips" id="frmOldWatch" style="margin:0 2px 8px"></div><div class="note" style="margin:0 2px 12px;color:var(--mut);font-size:13px">只列出 Redmine 負責人是 MemberB 或 MemberA、且指派時間在 30 天內的單。指派時間以 journals 最後一次改成該人為準，沒有 journal 則用建單日。其他人的單或指派超過 30 天的預設不顯示（資料仍保留，可用上方開關查看超過 30 天的 MemberB／MemberA 單）。不再列出 WF 待辦卡。這些都不列入待辦清單與週報完成數。</div>${watchGroupHtml("MemberA","membera",[],rmW)}${watchGroupHtml("MemberB","",[],rmB)}`;fillOldRmToggle()}
+function renderBadges(){const n=remindItems().length;const b=$("#remBadge");if(b){b.hidden=!n;b.textContent=n}
+  const w=rmTrackItems().length;const wb=$("#watchBadge");if(wb){wb.hidden=!w;wb.textContent=w}}
+
+async function loadNews(force){
+  S.newsLoading=true;S.newsError="";
+  try{
+    const j=await api("/news?view=daily",force?{bust:true}:{});
+    S.newsItems=(j.items||[]).slice(0,10);if(j.pool)S.newsPool=j.pool;S.newsLoaded=true;
+  }catch(e){S.newsError=e.message||String(e)}
+  finally{S.newsLoading=false;if(S.tab==="news")renderNews()}
+}
+function twImg(u,size){u=String(u||"");if(!/^https:\/\//i.test(u))return"";if(/^https:\/\/pbs\.twimg\.com\/media\//i.test(u)){u=u.replace(/[?&]name=[^&]*/,"").replace(/\?$/,"");return u+(u.includes("?")?"&":"?")+"name="+size}return u}
+const NEWS_FB="/news-fallback.jpg?v=3";
+function newsGallery(n,href){
+  let ms=Array.isArray(n.media)?n.media.filter(m=>m&&/^https:\/\//i.test(m.url||"")):[];
+  if(!ms.length&&n.image&&/^https:\/\//i.test(n.image))ms=[{type:"photo",url:n.image}];
+  if(!ms.length)return `<div class="news-sq"><div class="news-track"><a class="news-slide fb" href="${href}" target="_blank" rel="noopener noreferrer" data-src-link="1" data-nopen="${n.id}" title="這則沒有圖片，點了看 X 原文"><img class="fg" loading="lazy" decoding="async" src="${NEWS_FB}" alt="X"></a></div></div>`;
+  const photos=ms.filter(x=>x.type==="photo");
+  const big=photos.map(x=>twImg(x.url,"orig")).join("|"),fall=photos.map(x=>twImg(x.url,"large")).join("|");
+  let pi=0;
+  const slides=ms.slice(0,4).map(m=>{
+    const bg=`<span class="bg" style="background-image:url('${esc(m.type==="photo"?twImg(m.url,"small"):m.url)}')"></span>`;
+    if(m.type==="video"||m.type==="animated_gif")return `<a class="news-slide vid" href="${href}" target="_blank" rel="noopener noreferrer" data-src-link="1" data-nopen="${n.id}" title="影片：點了到 X 原文播放">${bg}<img class="fg" loading="lazy" decoding="async" src="${esc(m.url)}" alt="${esc(m.alt||"影片封面")}"><span class="play">▶</span><span class="vtag">${m.type==="video"?"影片":"GIF"}・到原文播放</span></a>`;
+    const i=pi++;
+    return `<button type="button" class="news-slide" data-nzoom="${esc(big)}" data-nfall="${esc(fall)}" data-nidx="${i}" data-nhref="${href}" data-nid="${n.id}" title="點一下全螢幕看原圖">${bg}<img class="fg" loading="lazy" decoding="async" src="${esc(twImg(m.url,"medium"))}" alt="${esc(m.alt||"")}"></button>`});
+  const k=slides.length;
+  return `<div class="news-sq" data-nn="${k}"><div class="news-track">${slides.join("")}</div>${k>1?`<span class="cnt">1/${k}</span><span class="dots">${slides.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</span>`:""}</div>`}
+function newsTrackSync(tr){const sq=tr.closest(".news-sq");const k=+sq.dataset.nn||1;if(k<2)return;const i=Math.min(k-1,Math.max(0,Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth))));const c=sq.querySelector(".cnt");if(c)c.textContent=`${i+1}/${k}`;sq.querySelectorAll(".dots i").forEach((d,j)=>d.classList.toggle("on",j===i))}
+document.addEventListener("scroll",e=>{const tr=e.target;if(tr&&tr.classList&&tr.classList.contains("news-track"))newsTrackSync(tr)},true);
+function newsWhy(n){const w=n.why;if(!w)return"";const L=[["新鮮",w.fresh],["偏好",w.pref],["相似",w.sim],["探索",w.explore],["熱度",w.pop],["有圖",w.media]];
+  return `<details class="news-why"><summary>🧭 為什麼推薦（${esc(String(n.score))} 分）</summary><div class="wb">${L.map(([k,v])=>`<span>${k} ${v>0?"+":""}${esc(String(v))}</span>`).join("")}</div></details>`}
+function newsCard(n){
+  const href=esc(safeUrl(n.url));
+  const au=n.author?`<span class="au">${esc(n.author.startsWith("@")||n.author==="X 新聞"?n.author:"@"+n.author)}</span>`:"";
+  const tags=(n.topics||topicsOfNews(n.topic)).map(t=>`<span>${esc(t)}</span>`).join("");
+  return `<article class="card news-card v2${n.saved?" saved":""}${n.liked?" liked":""}" data-nid="${n.id}">
+    <div class="news-meta"><span class="src">${esc(n.source||"")}</span>${au}<span class="tm">${esc(fmt(n.published_at||n.fetched_at))}</span></div>
+    <h3><a href="${href}" target="_blank" rel="noopener noreferrer" data-src-link="1" data-nopen="${n.id}">${esc(n.title||"（無標題）")}</a></h3>
+    ${newsGallery(n,href)}
+    <p class="news-sum" title="點一下展開／收合">${esc(n.summary||"")}</p>
+    ${tags?`<div class="news-tags">${tags}</div>`:""}
+    ${newsWhy(n)}
+    <div class="acts news-acts">
+      <button type="button" class="nb like${n.liked?" on":""}" data-nfb="${n.liked?"unlike":"like"}:${n.id}" aria-pressed="${n.liked?"true":"false"}">❤️ ${n.liked?"已感興趣":"感興趣"}</button>
+      <button type="button" class="nb save${n.saved?" on":""}" data-nfb="${n.saved?"unsave":"save"}:${n.id}" aria-pressed="${n.saved?"true":"false"}">⭐ ${n.saved?"已收藏":"收藏"}</button>
+      <button type="button" class="nb hide" data-nfb="${n.hidden?"unhide":"hide"}:${n.id}">${n.hidden?"↩ 取消不感興趣":"🚫 不感興趣"}</button>
+    </div>
+  </article>`;
+}
+function newsZoom(src,fall,href){let lb=$("#nlb");if(!lb){lb=document.createElement("div");lb.id="nlb";lb.innerHTML=`<button type="button" class="nav p" data-nlbp="1" aria-label="上一張">‹</button><img alt=""><button type="button" class="nav n" data-nlbn="1" aria-label="下一張">›</button><div class="bar"><span class="ix"></span><span>點背景或按 Esc 關閉</span><a target="_blank" rel="noopener noreferrer" data-src-link="1">原文 ↗</a><button type="button" data-nlbx="1">✕ 關閉</button></div>`;document.body.appendChild(lb);lb.addEventListener("touchstart",e=>{const t=e.changedTouches[0];lb._tx=t.clientX;lb._ty=t.clientY},{passive:true});lb.addEventListener("touchend",e=>{const t=e.changedTouches[0];const dx=t.clientX-(lb._tx||0),dy=t.clientY-(lb._ty||0);if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2){lb._swiped=Date.now();newsZoomGo(dx<0?1:-1)}},{passive:true});lb.addEventListener("click",e=>{if(e.target.closest("[data-nlbp]"))return newsZoomGo(-1);if(e.target.closest("[data-nlbn]"))return newsZoomGo(1);if(lb._swiped&&Date.now()-lb._swiped<400)return;if(e.target===lb||e.target.closest("[data-nlbx]"))newsZoomClose()})}
+  lb._list=String(src).split("|");lb._fall=String(fall||"").split("|");lb._i=Math.max(0,Math.min(lb._list.length-1,+(arguments[3]||0)));lb.querySelector("a").href=href||"#";newsZoomGo(0);lb.classList.add("on")}
+function newsZoomGo(d){const lb=$("#nlb");if(!lb||!lb._list)return;const n=lb._list.length;lb._i=(lb._i+d+n)%n;const im=lb.querySelector("img"),fb=lb._fall[lb._i];im.onerror=()=>{if(fb&&im.src!==fb)im.src=fb;else{im.onerror=null;im.src=NEWS_FB}};im.src=lb._list[lb._i];lb.querySelector(".ix").textContent=n>1?`第 ${lb._i+1}/${n} 張（左右滑動切換）`:"";lb.querySelectorAll(".nav").forEach(b=>b.hidden=n<2)}
+function newsZoomClose(){const lb=$("#nlb");if(lb){lb.classList.remove("on");lb.querySelector("img").removeAttribute("src")}}
+function topicsOfNews(s){return String(s||"").split(/[,，;；|／/]+/).map(x=>x.trim()).filter(Boolean)}
+function renderNews(){
+  const el=$("#tab-news");if(!el)return;
+  const P=S.newsPool;
+  const pool=P?`<div class="news-pool${P.low?" low":""}">${P.low?`⚠️ 候選快用完（剩 ${P.unseen} 則），排程會提早補池。`:""}按「感興趣／收藏／不感興趣」後會馬上補回 10 篇，並依你的選擇調整之後的排序。</div>`:"";
+  let body="";
+  if(S.newsLoading&&!S.newsItems.length)body=`<div class="news-empty">載入新聞中…</div>`;
+  else if(S.newsError)body=`<div class="news-err">讀取失敗：${esc(S.newsError)}</div>`;
+  else if(!S.newsItems.length)body=`<div class="news-empty">候選池已用完，等排程補池。</div>`;
+  else body=`<div class="news-list">${S.newsItems.slice(0,10).map(newsCard).join("")}</div>`;
+  el.innerHTML=`<div class="news-head"><h2>🗞 今日精選 10 篇</h2><span class="sp"></span><div class="listn">${Math.min(10,S.newsItems.length)} 則${S.newsLoading?"（更新中）":""}</div></div>${pool}${body}`;
+}
+async function newsFeedback(id,action){
+  const daily=["like","save","hide"].includes(action);
+  const card=document.querySelector(`.news-card[data-nid="${CSS.escape(String(id))}"]`);if(daily&&card)card.classList.add("leaving");
+  try{
+    const r=await api("/news/"+encodeURIComponent(id)+"/feedback",{method:"POST",body:JSON.stringify({action,refill:daily}),bust:true});
+    if(daily&&r.daily){S.newsItems=r.daily.items||[];S.newsPool=r.daily.pool||S.newsPool;toast(action==="hide"?"已移除，之後少推類似內容；已補上新的一篇":action==="like"?"已記下你感興趣；已補上新的一篇":"已收藏；已補上新的一篇")}
+    else if((action==="hide"&&S.newsFilter!=="all")||(action==="unlike"&&S.newsFilter==="liked")||(action==="unsave"&&S.newsFilter==="saved")){S.newsItems=S.newsItems.filter(x=>String(x.id)!==String(id));toast("已更新")}
+    else if(r.item){const i=S.newsItems.findIndex(x=>String(x.id)===String(id));if(i>=0)S.newsItems[i]={...S.newsItems[i],...r.item,why:S.newsItems[i].why,score:S.newsItems[i].score}}
+    if(S.tab==="news")renderNews();
+  }catch(e){if(card)card.classList.remove("leaving");toast("更新失敗："+e.message)}
+}
+function render(){fillFilters();renderBadges();if(S.tab==="today"){renderToday();drawUsage();countUp($("#tab-today"))}if(S.tab==="todo")renderTodo();if(S.tab==="done")renderDone();if(S.tab==="watch")renderWatch();if(S.tab==="news"){if(!S.newsLoaded&&!S.newsLoading)loadNews();renderNews()};if(S.openId&&$("#sheet").classList.contains("on")&&!$("#sheet").dataset.dirty)openDetail(S.openId,true)}
+function setTab(t){if(t==="remind")t="todo";S.tab=t;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));["today","todo","done","watch","news"].forEach(x=>$("#tab-"+x).hidden=x!==t);const fab=$("#fab");if(fab)fab.hidden=t==="news";if(t==="news"&&!S.newsLoaded&&!S.newsLoading)loadNews();render();window.scrollTo(0,0)}
+async function patch(id,body,msg){try{const r=await api("/todos/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify(body)});if(r.todo)S.todos.set(id,r.todo);toast(msg||(r.changed.length?`已更新 ${id}`:"沒有變更"));render();bumpVersion();return r}catch(e){toast("更新失敗："+e.message)}}
+// ---- 卡片按鈕：提醒／回覆 ----
+function panelOpen(html){S.openId=null;const sh=$("#sheet");sh.innerHTML=html;sh.scrollTop=0;sh.classList.add("on");$("#sheetBg").classList.add("on");delete sh.dataset.dirty;const x=$("#xClose");if(x)x.onclick=closeSheet}
+const panelHead=(t,ti)=>`<div class="grab"><div class="h"></div><span class="pb ${esc(t.priority)}">${esc(t.priority)}</span><div class="ti">${esc(t.id)}｜${ti}</div><button class="iconbtn" id="xClose">✕</button></div><div style="font-size:15.5px;font-weight:600;line-height:1.45;margin-bottom:6px">${esc(t.title)}</div>`;
+function quickTimes(){const out=[],now=new Date(),d=tpeDate(now),tm=tpeDate(new Date(now.getTime()+864e5));const h=x=>new Date(Date.now()+x*36e5);
+  out.push(["1 小時後",toLocalInput(h(1).toISOString())]);out.push(["今天 16:00",d+"T16:00"]);out.push(["明天 09:30",tm+"T09:30"]);out.push(["明天 14:00",tm+"T14:00"]);
+  return out.filter(([,v])=>Date.parse(v+":00+08:00")>Date.now())}
+function openRemind(id){const t=S.todos.get(id);if(!t)return;
+  panelOpen(`${panelHead(t,"設定提醒")}<div class="fld"><label>提醒時間（台北）</label><input type="datetime-local" id="rAt" value="${esc(toLocalInput(new Date(Date.now()+36e5).toISOString()))}"></div>
+  <div class="quick">${quickTimes().map(([l,v])=>`<button data-qt="${esc(v)}">${esc(l)}</button>`).join("")}</div>
+  <div class="note">送出後，下一輪排程（平日 09:00–18:00 每小時一次）會把「${esc(t.id)} ${esc(t.title.slice(0,30))}」加入公司行事曆（user@example.com，15 分鐘、跳出通知、不邀請任何人）。<b>加入後不能取消</b>，之後只能在詳細頁改時間。</div>
+  <div class="actions"><button id="rCancel">取消</button><button class="pri" id="rOk">設定提醒</button></div>`);
+  $("#sheet").querySelectorAll("[data-qt]").forEach(b=>b.onclick=()=>{$("#rAt").value=b.dataset.qt});
+  $("#rCancel").onclick=closeSheet;
+  $("#rOk").onclick=async()=>{const v=$("#rAt").value;if(!v)return toast("請選日期時間");if(Date.parse(v+":00+08:00")<Date.now()-6e4)return toast("時間已經過了");
+    const r=await patch(id,{remind_at:fromLocalInput(v)},`${id} 已設提醒 ${v.replace("T"," ")}，行事曆建立中`);if(r)closeSheet()}}
+function remGo(id){const t=S.todos.get(id);if(!t)return;const st=remState(t);
+  if(st==="on"&&t.gcal_link){window.__lastOpen=openSource(t.gcal_link);return}
+  toast(st==="on"?"已加入行事曆（不能取消）":st==="past"?`提醒時間 ${fmt(t.remind_at)} 已過`:`已設 ${fmt(t.remind_at)}，下一輪排程（平日 09:00–18:00 每小時一次）會加入行事曆（不能取消）`)}
+function gmailCompose(to,su,body){const q=new URLSearchParams({authuser:"user@example.com",view:"cm",fs:"1",tf:"1",to,su,body});return "https://mail.google.com/mail/u/?"+q.toString().replace(/\+/g,"%20")}
+function gmailAppCompose(to,su,body){return gmailCompose(to,su,body)}
+window.__gmailCompose=gmailCompose;window.__gmailAppCompose=gmailAppCompose;
+function openCompose(to,su,body){const web=gmailCompose(to,su,body);window.open(web,"_blank","noopener");return{mode:"blank",url:web}}
+function histHtml(list){return list.length?list.map(x=>`<div class="it"><span class="st ${esc(x.status)}">${esc({pending:"待處理",in_progress:"處理中",done:"完成",failed:"失敗",opened_in_gmail:"已開 Gmail"}[x.status]||x.status)}</span> ${esc(fmt(x.created_at))}${x.kind==="gmail_reply"?"｜✉️ 回信 → "+esc((x.meta&&x.meta.to)||""):"｜🤖 指令 #"+x.id}<div style="white-space:pre-wrap;color:var(--tx)">${esc(x.text.slice(0,500))}</div>${x.result?`<div style="white-space:pre-wrap">↳ ${esc(x.result.slice(0,800))}</div>`:""}</div>`).join(""):"（還沒有紀錄）"}
+async function openReply(id,mode){const t=S.todos.get(id);if(!t)return;const gm=hasGmail(t);mode=mode||(gm?"mail":"bot");if(!gm)mode="bot";
+  const su=t.reply_subject||"",to=t.reply_to||"",mid=gmailIdOf(t);
+  panelOpen(`${panelHead(t,"回覆")}${gm?`<div class="seg"><button data-rmode="mail" class="${mode==="mail"?"on":""}">✉️ 回信</button><button data-rmode="bot" class="${mode==="bot"?"on":""}">🤖 對 bot 下指令</button></div>`:`<div class="note" style="color:var(--mut)">這張卡不是 Gmail 來源，只能對 bot 下指令。</div>`}
+  ${mode==="mail"?`<div class="fld"><label>收件人（原信寄件人，可改）</label><input type="text" id="mTo" value="${esc(to)}" placeholder="name@example.com" inputmode="email" autocomplete="off"></div>
+   <div class="fld"><label>主旨</label><input type="text" id="mSu" value="${esc(su||"Re: "+t.title.slice(0,80))}"></div>
+   <div class="fld"><label>回信內容</label><textarea id="mBody" style="min-height:140px" placeholder="打好內容，按下面的按鈕會在 Gmail 開好一封回信，由你自己按送出"></textarea></div>
+   <div class="note">網頁和 bot 都不會自己寄信，只會幫你在 Gmail 開好草稿畫面；寄不寄由你在 Gmail 按送出。內容會存進這項的變更紀錄。</div>
+   <div class="actions">${mid?`<a id="mOrig" href="${esc(safeUrl(gmailOpenUrl(mid,`https://mail.google.com/mail/u/?authuser=${GM_ACCT}#all/${mid}`)))}" target="_blank" rel="noopener noreferrer">開原信</a>`:""}<a class="pri" id="mGo" href="#" target="_blank" rel="noopener noreferrer">開啟 Gmail 回覆</a></div>`
+  :`<div class="fld"><label>給 bot 的指令</label><textarea id="bText" style="min-height:120px" placeholder="例如：幫我整理這封信的重點，下一輪回報；或：把等待誰改成 LabA"></textarea></div>
+   <div class="note">送出後會存進待辦資料庫並通知 bot；需要寄信、build、燒錄等動作，bot 仍會先問你。</div>
+   <div class="actions"><button class="pri" id="bGo">送出指令</button></div>`}
+  <div class="fld"><label>這項的回信／指令紀錄</label><div class="hist" id="rHist">載入中…</div></div>`);
+  $("#sheet").querySelectorAll("[data-rmode]").forEach(b=>b.onclick=()=>openReply(id,b.dataset.rmode));
+  $("#sheet").querySelectorAll("input,textarea").forEach(e=>e.addEventListener("input",()=>$("#sheet").dataset.dirty="1"));
+  const og=$("#mOrig");if(og)og.onclick=e=>{e.stopPropagation();window.__lastOpen={mode:"orig-blank",url:og.href}};
+  const mg=$("#mGo");if(mg)mg.onclick=e=>{e.stopPropagation();const to=$("#mTo").value.trim(),su=$("#mSu").value.trim(),body=$("#mBody").value;if(!body.trim()){e.preventDefault();return toast("請先打回信內容")}
+    mg.href=gmailCompose(to,su,body);window.__lastOpen={mode:"compose-blank",url:mg.href};
+    fetch("/api/todos/"+encodeURIComponent(id)+"/reply_log",{method:"POST",credentials:"same-origin",keepalive:true,headers:{"content-type":"application/json"},body:JSON.stringify({to,subject:su,body,via:"blank"})}).then(r=>r.ok&&loadHist(id)).catch(()=>{});
+    delete $("#sheet").dataset.dirty};
+  const bg=$("#bGo");if(bg)bg.onclick=async()=>{const text=$("#bText").value.trim();if(!text)return toast("請先輸入指令");bg.disabled=true;
+    try{const r=await api("/instructions",{method:"POST",body:JSON.stringify({todo_id:id,text})});toast(`已送出指令 #${r.id} 給 bot`);$("#bText").value="";delete $("#sheet").dataset.dirty;loadHist(id);bumpVersion()}catch(e){toast("送出失敗："+e.message)}finally{bg.disabled=false}};
+  loadHist(id)}
+async function loadHist(id){try{const l=await api("/instructions?kind=all&todo_id="+encodeURIComponent(id)+"&limit=30");const h=$("#rHist");if(h)h.innerHTML=histHtml(l.instructions)}catch(e){const h=$("#rHist");if(h)h.textContent="讀取失敗"}}
+window.__openReply=openReply;window.__openRemind=openRemind;
+function closeSheet(){$("#sheet").classList.remove("on");$("#sheetBg").classList.remove("on");S.openId=null;delete $("#sheet").dataset.dirty}
+async function openDetail(id,refresh){const t=S.todos.get(id);if(!t)return;S.openId=id;const sh=$("#sheet");
+  sh.innerHTML=`<div class="grab"><div class="h"></div><span class="pb ${esc(t.priority)}">${esc(t.priority)}</span><div class="ti">${esc(t.id)}</div><button class="iconbtn" id="xClose">✕</button></div>
+  <div style="font-size:17px;font-weight:700;line-height:1.45">${esc(t.title)}</div>
+  <div class="meta" style="font-size:13px;color:var(--mut);margin-top:4px">${esc(t.project)}｜${esc(t.category)}｜來源：${esc(STYPE_TXT[t.source_type]||t.source_type)}｜最後更新 ${esc(fmt(t.updated_at))}（${esc(t.updated_by)}）</div>
+  <div class="grid2"><div class="fld"><label>狀態</label><select id="dStatus">${STATUSES.map(s=>`<option ${s===t.status?"selected":""}>${s}</option>`).join("")}</select></div>
+  <div class="fld"><label>緊急度</label><select id="dPrio">${PRIOS.map(p=>`<option value="${p}" ${p===t.priority?"selected":""}>${p} ${PRIO_TXT[p]}</option>`).join("")}</select></div>
+  <div class="fld"><label>期限</label><input type="date" id="dDeadline" value="${esc(t.deadline)}">${t.deadline_note&&t.deadline_note!==t.deadline?`<div class="note" style="color:var(--mut)">原始：${esc(t.deadline_note)}</div>`:""}</div>
+  <div class="fld"><label>提醒時間（台北）</label><input type="datetime-local" id="dRemind" value="${esc(toLocalInput(t.remind_at))}">${t.remind_at?`<div class="note" style="color:${remState(t)==="on"?"#86efac":"#fde68a"}">${remState(t)==="on"?"✅ 已加入行事曆，不能清除":"⏳ 行事曆建立中（下一輪排程，平日 09:00–18:00 每小時一次），不能清除"}</div>`:""}</div></div>
+  <div class="fld"><label>我的決定</label><textarea id="dDecision" placeholder="寫下你的決定，bot 下一輪同步會照做（需要 build／燒錄等仍會再確認）">${esc(t.lead_decision)}</textarea></div>
+  <div class="fld"><label class="chk"><input type="checkbox" id="dBastion" ${t.bastion?"checked":""}>交辦堡壘機</label><div class="note">勾了只代表授權<b>唯讀掃描</b>；build／Gerrit／Jenkins／燒錄仍會先問 負責人。</div></div>
+  <div class="fld"><label class="chk"><input type="checkbox" id="dNonWork" data-nw="${esc(t.id)}" ${isNonWork(t)?"checked":""}>非工作（不列週報）</label><div class="note">勾了立即儲存：這張卡不列入週報，也不算進週報的累積／完成件數。私事、對 bot 的交辦（網頁、工具、帳號設定）都算非工作。${isNonWork(t)&&nonWorkMap()[t.id].why?`<br>標記原因：${esc(nonWorkMap()[t.id].why)}`:""}</div></div>
+  <div class="grid2"><div class="fld"><label>Owner</label><input type="text" id="dOwner" value="${esc(t.owner)}"></div><div class="fld"><label>等待誰</label><input type="text" id="dWait" value="${esc(t.waiting_for)}"></div></div>
+  ${PREPROC_ENABLED?`<div class="fld"><label>Antigravity 預處理</label><div class="pre-box"><div>${preBadge(t)||esc(preState(t))} ${t.pre_verdict?`<span class="tag">${esc(t.pre_verdict==="ISSUES"?"ISSUES（資料不足）":t.pre_verdict)}</span>`:""}</div>
+    <div class="note" style="color:var(--mut);margin-top:6px">建卡 ${esc(fmt(t.created_at))||"—"}｜開始預處理 ${esc(fmt(t.pre_started_at))||"—"}｜完成 ${esc(fmt(t.preprocessed_at))||"—"}｜決策 ${esc(fmt(preTiming(t).dec))||"—"}｜關閉 ${esc(fmt(preTiming(t).closed))||"—"}</div>
+    ${preLine(t,true)}${t.time_note?`<div class="note" style="color:#fde68a;margin-top:4px">時間備註：${esc(t.time_note)}</div>`:""}
+    ${t.pre_summary?`<details ${isPreWait(t)?"open":""}><summary>展開精簡分析（我的推論，非來源原文）</summary><div class="pre-sum">${esc(t.pre_summary)}</div></details>`:""}
+    ${isPreWait(t)?`<div class="row" style="margin-top:8px"><button class="ok" id="dDecide">✔ 標記已決策</button></div>`:""}</div></div>`:""}
+  <div class="fld"><label>最新進展</label><div class="ro">${esc(t.progress)||"—"}</div></div>
+  <div class="fld"><label>下一步（建議）</label><div class="ro">${esc(t.next_step)||"—"}</div></div>
+  <div class="fld"><label>Redmine</label>${rmTagsHtml(t)||"<div class=\"note\">（沒有對應單號）</div>"}</div>
+  <div class="fld"><label>附檔與圖片（${attList(t).length}）</label>${attHtml(t,true)||"<div class=\"note\" style=\"color:var(--mut)\">（沒有附檔）</div>"}</div>
+  <div class="fld"><label>來源</label><div class="srcs">${displaySources(t).map(x=>`<a href="${esc(safeUrl(sourceHref(x)))}" target="_blank" rel="noopener noreferrer" data-src-link="1">${esc(cardSrcLabel(x))}</a>`).join("")||"（無連結）"}</div></div>
+  ${t.lead_locked&&t.lead_locked.length?`<div class="note" style="color:var(--mut)">你改過的欄位（bot 不會覆蓋）：${esc(t.lead_locked.join("、"))}</div>`:""}
+  <div class="fld"><label>變更紀錄</label><div class="log" id="dLog">載入中…</div></div>
+  <div class="actions">${isClosed(t)?`<button id="dReopen">重新開啟</button>`:`<button class="ok" id="dCloseItem">✓ 一鍵關閉</button>`}<button class="pri" id="dSave">儲存</button></div>`;
+  if(!refresh){sh.scrollTop=0}sh.classList.add("on");$("#sheetBg").classList.add("on");delete sh.dataset.dirty;
+  sh.querySelectorAll("input,select,textarea").forEach(e=>e.addEventListener("input",()=>sh.dataset.dirty="1"));
+  $("#xClose").onclick=closeSheet;
+  $("#dSave").onclick=async()=>{if(t.remind_at&&!$("#dRemind").value){$("#dRemind").value=toLocalInput(t.remind_at);return toast("已加入行事曆提醒，不能清除（可以改時間）")}const b={status:$("#dStatus").value,priority:$("#dPrio").value,deadline:$("#dDeadline").value,remind_at:fromLocalInput($("#dRemind").value),lead_decision:$("#dDecision").value,bastion:$("#dBastion").checked,owner:$("#dOwner").value,waiting_for:$("#dWait").value};
+    if(toLocalInput(t.remind_at)===$("#dRemind").value)delete b.remind_at;delete sh.dataset.dirty;const r=await patch(id,b);if(r)openDetail(id,true)};
+  const dd=$("#dDecide");if(dd)dd.onclick=async()=>{try{const r=await api("/todos/"+encodeURIComponent(id)+"/decide",{method:"POST",body:JSON.stringify({})});if(r.todo)S.todos.set(id,r.todo);toast(`已標記 ${id} 為 負責人已決策`);render();bumpVersion()}catch(e){toast("更新失敗："+e.message)}};
+  const c=$("#dCloseItem");if(c)c.onclick=async()=>{const b={status:"已關閉"};if($("#dDecision").value!==t.lead_decision)b.lead_decision=$("#dDecision").value;delete sh.dataset.dirty;await patch(id,b,`已關閉 ${id}`);closeSheet()};
+  const ro=$("#dReopen");if(ro)ro.onclick=async()=>{delete sh.dataset.dirty;await patch(id,{status:"待處理"},`已重新開啟 ${id}`);openDetail(id,true)};
+  try{const l=await api("/changelog?id="+encodeURIComponent(id)+"&limit=50");$("#dLog").innerHTML=l.changelog.map(e=>`${esc(fmt(e.ts))}｜${esc(e.field)}：${esc((e.old_value||"").slice(0,40))} → ${esc((e.new_value||"").slice(0,60))}（${esc(e.changed_by)}）`).join("<br>")||"（無）"}catch(e){$("#dLog").textContent="讀取失敗"}}
+function openNew(){S.openId=null;const sh=$("#sheet");
+  sh.innerHTML=`<div class="grab"><div class="h"></div><div class="ti">新增待辦</div><button class="iconbtn" id="xClose">✕</button></div>
+  <div class="fld"><label>標題 *</label><input type="text" id="nTitle"></div>
+  <div class="grid2"><div class="fld"><label>緊急度</label><select id="nPrio">${PRIOS.map(p=>`<option value="${p}" ${p==="P1"?"selected":""}>${p} ${PRIO_TXT[p]}</option>`).join("")}</select></div>
+  <div class="fld"><label>狀態</label><select id="nStatus">${STATUSES.filter(s=>s!=="已關閉").map(s=>`<option>${s}</option>`).join("")}</select></div>
+  <div class="fld"><label>專案</label><input type="text" id="nProj" list="projList"><datalist id="projList">${[...new Set([...S.todos.values()].map(t=>t.project))].map(p=>`<option value="${esc(p)}">`).join("")}</datalist></div>
+  <div class="fld"><label>來源類型</label><select id="nSrc">${STYPES.map(s=>`<option value="${s}" ${s==="口頭交辦"?"selected":""}>${STYPE_TXT[s]}</option>`).join("")}</select></div>
+  <div class="fld"><label>期限</label><input type="date" id="nDeadline"></div><div class="fld"><label>提醒時間（台北）</label><input type="datetime-local" id="nRemind"></div></div>
+  <div class="grid2"><div class="fld"><label>Owner</label><input type="text" id="nOwner" value="Lead"></div><div class="fld"><label>等待誰</label><input type="text" id="nWait"></div></div>
+  <div class="fld"><label>內容／下一步</label><textarea id="nNext"></textarea></div>
+  <div class="fld"><label>來源連結（選填）</label><input type="text" id="nUrl" placeholder="https://…"></div>
+  <div class="actions"><button id="nCancel">取消</button><button class="pri" id="nSave">新增</button></div>`;
+  sh.classList.add("on");$("#sheetBg").classList.add("on");$("#xClose").onclick=closeSheet;$("#nCancel").onclick=closeSheet;
+  $("#nSave").onclick=async()=>{const title=$("#nTitle").value.trim();if(!title)return toast("請填標題");const u=$("#nUrl").value.trim();
+    const b={title,priority:$("#nPrio").value,status:$("#nStatus").value,project:$("#nProj").value,source_type:$("#nSrc").value,deadline:$("#nDeadline").value,remind_at:fromLocalInput($("#nRemind").value),owner:$("#nOwner").value,waiting_for:$("#nWait").value,next_step:$("#nNext").value,sources:u?[{label:"來源",url:u}]:[]};
+    try{const r=await api("/todos",{method:"POST",body:JSON.stringify(b)});toast("已新增 "+r.created.join(","));closeSheet();await sync(true)}catch(e){toast("新增失敗："+e.message)}}}
+document.addEventListener("click",e=>{const t=e.target;
+  const ns=t.closest(".news-card.v2 .news-sum");if(ns){ns.classList.toggle("full");return}
+  const nz=t.closest("[data-nzoom]");if(nz){e.preventDefault();e.stopPropagation();const id=nz.dataset.nid;if(id&&!nz.dataset.done){nz.dataset.done="1";api("/news/"+encodeURIComponent(id)+"/feedback",{method:"POST",body:JSON.stringify({action:"open"}),bust:true}).catch(()=>{})}return newsZoom(nz.dataset.nzoom,nz.dataset.nfall,nz.dataset.nhref,nz.dataset.nidx)}
+  const no=t.closest("a[data-nopen]");if(no&&!no.dataset.done){no.dataset.done="1";api("/news/"+encodeURIComponent(no.dataset.nopen)+"/feedback",{method:"POST",body:JSON.stringify({action:"open"}),bust:true}).catch(()=>{})}
+  const sl=t.closest("a[data-src-link]");if(sl){e.stopPropagation();window.__lastOpen={mode:"src-blank",url:sl.href};return}
+  const tab=t.closest("#tabs button");if(tab)return setTab(tab.dataset.tab);
+  const j=t.closest("[data-jump]");if(j){const[k,v]=j.dataset.jump.split(":");if(k==="rem"){S.remOpen=true;setTab("todo");const rp=$("#remPanel");if(rp)rp.scrollIntoView({behavior:"auto",block:"start"});return}if(k==="tab")return setTab(v);S.prio.clear();S.pre="";$("#fstatus").value="";if(k==="prio")S.prio.add(v);if(k==="pre")S.pre=v;setTab("todo");if(k==="status")$("#fstatus").value=v;return renderTodo()}
+  const op=t.closest("[data-open]");if(op){e.preventDefault();return openDetail(op.dataset.open)}
+  const rmd=t.closest("[data-remind]");if(rmd){e.stopPropagation();return openRemind(rmd.dataset.remind)}
+  const rmg=t.closest("[data-remgo]");if(rmg){e.stopPropagation();if(rmg.tagName==="A"&&rmg.target==="_blank"&&/^https?:/i.test(rmg.href)){window.__lastOpen={mode:"gcal-blank",url:rmg.href};return}return remGo(rmg.dataset.remgo)}
+  const rpl=t.closest("[data-reply]");if(rpl){e.stopPropagation();return openReply(rpl.dataset.reply)}
+  const cl=t.closest("[data-close]");if(cl){e.stopPropagation();return patch(cl.dataset.close,{status:"已關閉"},`已關閉 ${cl.dataset.close}`)}
+  const rp=t.closest("[data-reopen]");if(rp){e.stopPropagation();return patch(rp.dataset.reopen,{status:"待處理"},`已重新開啟 ${rp.dataset.reopen}`)}
+  const rf=t.closest("[data-remf]");if(rf){S.remF=rf.dataset.remf||"";fillFilters();return renderTodo()}
+  const wo=t.closest("[data-wk-off]");if(wo){e.stopPropagation();S.wkOff=Math.min(0,(S.wkOff||0)+(+wo.dataset.wkOff||0));if(wo.dataset.wkOff==="0")S.wkOff=0;return renderDone()}
+  const cl2=t.closest("[data-copy-legacy]");if(cl2){e.stopPropagation();e.preventDefault();return copyWeekly()}
+  const cw=t.closest("[data-copy-week]");if(cw){e.stopPropagation();e.preventDefault();if(!LEGACY_WEEKLY_CARDS)return copyAutoWeek();if(LEGACY_WEEKLY_CARDS){const a=closedThisWeek();if(!a.length)return toast("本週還沒有關閉的項目");return toast(copyText(weekReportText())?"已複製本週週報，可貼到本地 AI":"複製失敗，請手動選取")}return copyWeekly()}
+  const ew=t.closest("[data-edit-week]");if(ew){e.stopPropagation();S.editWeekly=!S.editWeekly;S.legacyOpen=true;return renderDone()}
+  const sw=t.closest("[data-save-week]");if(sw){e.stopPropagation();return saveWeekly()}
+  const so=t.closest("[data-show-old-rm]");if(so){S.showOldRm=!S.showOldRm;try{localStorage.setItem("showOldRm",S.showOldRm?"1":"0")}catch(e){}return render()}
+  const pf=t.closest("[data-pre]");if(pf){S.pre=pf.dataset.pre||"";fillFilters();return renderTodo()}
+  const pc=t.closest("[data-prio]");if(pc){const p=pc.dataset.prio;if(!p)S.prio.clear();else S.prio.has(p)?S.prio.delete(p):S.prio.add(p);fillFilters();return renderTodo()}
+  const vw=t.closest("[data-view]");if(vw){S.view=vw.dataset.view;document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b===vw));return renderTodo()}
+  const nf=t.closest("[data-nfilter]");if(nf){S.newsFilter=nf.dataset.nfilter||"daily";S.newsSource="";S.newsTopic="";S.newsItems=[];return loadNews(true)}
+  const nsrc=t.closest("[data-nsrc]");if(nsrc){S.newsFilter="all";S.newsSource=nsrc.dataset.nsrc||"";S.newsTopic="";return loadNews(true)}
+  const nt=t.closest("[data-ntopic]");if(nt){S.newsTopic=S.newsTopic===nt.dataset.ntopic?"":nt.dataset.ntopic;S.newsFilter="all";return loadNews(true)}
+  const nfb=t.closest("[data-nfb]");if(nfb){e.stopPropagation();const [act,...rest]=nfb.dataset.nfb.split(":");return newsFeedback(rest.join(":"),act)}
+  if(t.closest("select,a,input,textarea"))return;
+  const c=t.closest(".card[data-id]");if(c)openDetail(c.dataset.id)});
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.id==="remPanel")S.remOpen=d.open;if(d&&d.id==="legacyWeekly")S.legacyOpen=d.open},true);
+document.addEventListener("change",e=>{if(e.target.id==="dNonWork"){return setNonWork(e.target.dataset.nw,e.target.checked)}if(e.target.id==="wkOther"){S.wkOther=e.target.checked;return renderDone()}if(e.target.id==="gmailAcctSel"){localStorage.setItem("gmailAcct",e.target.value);toast("已儲存 Gmail App 帳號順位");return}const s=e.target.closest("select[data-qs]");if(s)patch(s.dataset.qs,{status:s.value},`${s.dataset.qs} → ${s.value}`)});
+["#fq","#fstatus","#fproj","#fsrc","#fsort"].forEach(id=>$(id).addEventListener("input",renderTodo));
+$("#sheetBg").onclick=closeSheet;$("#gmBg").onclick=closeGmailMenu;$("#fab").onclick=openNew;bindRefresh();
+document.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName==="IMG"&&im.closest(".news-sq")&&!im.dataset.fb){im.dataset.fb="1";im.src=NEWS_FB;const sl=im.closest(".news-slide");if(sl){sl.classList.add("fb");const bg=sl.querySelector(".bg");if(bg)bg.remove()}}},true);
+document.addEventListener("keydown",e=>{if($("#nlb")&&$("#nlb").classList.contains("on")&&(e.key==="ArrowLeft"||e.key==="ArrowRight"))return newsZoomGo(e.key==="ArrowLeft"?-1:1);if(e.key==="Escape"){if($("#nlb")&&$("#nlb").classList.contains("on"))return newsZoomClose();if($("#gm").classList.contains("on"))return closeGmailMenu();closeSheet()}});
+document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".card[data-id]");if(c){e.dataTransfer.setData("text/plain",c.dataset.id);e.dataTransfer.effectAllowed="move"}});
+document.addEventListener("dragover",e=>{const col=e.target.closest&&e.target.closest(".col");if(col){e.preventDefault();document.querySelectorAll(".col").forEach(x=>x.classList.toggle("drag",x===col))}});
+document.addEventListener("drop",e=>{const col=e.target.closest&&e.target.closest(".col");document.querySelectorAll(".col").forEach(x=>x.classList.remove("drag"));if(!col)return;e.preventDefault();const id=e.dataTransfer.getData("text/plain");const t=S.todos.get(id);if(t&&t.status!==col.dataset.col)patch(id,{status:col.dataset.col},`${id} → ${col.dataset.col}`)});
+document.addEventListener("touchstart",()=>{},{passive:true});
+document.addEventListener("gesturestart",e=>{e.preventDefault()},{passive:false});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVersion()});
+// ===== 2026-11-26 改版：附檔、用量面板、立即更新、粒子背景、卡片 tilt／glow、數字滾動 =====
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+const FINE=matchMedia("(hover: hover) and (pointer: fine)");
+// ---- 附檔 ----
+function attList(t){return(S.att&&S.att.get(t&&t.id))||[]}
+function fmtSize(n){n=+n||0;if(!n)return"";return n>=1048576?(n/1048576).toFixed(1)+"MB":n>=1024?Math.round(n/1024)+"KB":n+"B"}
+function attIcon(a){const n=(a.name||"").toLowerCase(),m=a.mime||"";if(a.kind==="image"||/^image\//.test(m))return"🖼️";if(/pdf/.test(m)||/\.pdf$/.test(n))return"📕";if(/sheet|excel|csv/.test(m)||/\.(xlsx?|csv)$/.test(n))return"📊";if(/zip|tar|gzip|7z|rar/.test(m)||/\.(zip|7z|rar|tgz|gz|tar)$/.test(n))return"📦";if(/word|document/.test(m)||/\.docx?$/.test(n))return"📄";if(/presentation|powerpoint/.test(m)||/\.pptx?$/.test(n))return"📽️";if(/\.(log|txt|pcap|cap)$/.test(n)||/text\//.test(m))return"📝";if(/video/.test(m))return"🎞️";return"📎"}
+const ATT_SRC_TXT={gmail:"Gmail",drive:"Drive",redmine:"Redmine",url:"連結"};
+function attHtml(t,full){const a=attList(t);if(!a.length)return"";
+  const imgs=a.filter(x=>x.thumb_url&&x.thumb_url.startsWith("/api/att/")),files=a.filter(x=>!imgs.includes(x));
+  const mi=full?999:3,mf=full?999:3,more=Math.max(0,imgs.length-mi)+Math.max(0,files.length-mf);
+  const ih=imgs.slice(0,mi).map(x=>`<a class="att-img" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer" data-src-link="1" title="${esc(x.name)}（${esc(ATT_SRC_TXT[x.source]||x.source)}）"><img loading="lazy" decoding="async" src="${esc(x.thumb_url)}" alt="${esc(x.name)}"></a>`).join("");
+  const fh=files.slice(0,mf).map(x=>`<a class="att-chip" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer" data-src-link="1" title="${esc(x.name)}（${esc(ATT_SRC_TXT[x.source]||x.source)}${x.note?"｜"+esc(x.note):""}）"><span>${attIcon(x)}</span><span class="nm">${esc(x.name)}</span>${x.size?`<span class="sz">${fmtSize(x.size)}</span>`:""}</a>`).join("");
+  return `<div class="att${full?" att-full":""}">${ih?`<div class="att-imgs">${ih}</div>`:""}${fh}${more?`<span class="att-more" data-open="${esc(t.id)}">＋${more} 個附檔</span>`:""}</div>`}
+window.__attHtml=attHtml;
+// ---- 用量（Grok 只提供週用量上限 %，沒有 token 數）----
+function usageCalc(){const sn=(S.usage&&S.usage.snapshots)||[],last=(S.usage&&S.usage.latest)||sn[sn.length-1]||null;const deltas=[];
+  for(let i=1;i<sn.length;i++){let d=sn[i].pct-sn[i-1].pct;if(d<0)d=sn[i].pct;deltas.push({ts:Date.parse(sn[i].ts),d})}
+  const now=Date.now(),hourKey=ms=>Math.floor(ms/36e5),todayY=tpeDate();
+  const h1=deltas.filter(x=>x.ts>now-36e5).reduce((s,x)=>s+x.d,0),today=deltas.filter(x=>tpeDate(new Date(x.ts))===todayY).reduce((s,x)=>s+x.d,0);
+  const hours=[];for(let k=hourKey(now)-23;k<=hourKey(now);k++)hours.push({k,v:deltas.filter(x=>hourKey(x.ts)===k).reduce((s,x)=>s+x.d,0),lbl:new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",hour:"2-digit",hour12:false}).format(new Date(k*36e5))});
+  const days=[];for(let i=6;i>=0;i--){const y=tpeDate(new Date(now-i*864e5));days.push({y,v:deltas.filter(x=>tpeDate(new Date(x.ts))===y).reduce((s,x)=>s+x.d,0),lbl:y.slice(5).replace("-","/")})}
+  let pace=null;if(last&&last.reset_at){const rs=Date.parse(last.reset_at),start=rs-7*864e5,el=(Date.parse(last.ts)-start)/864e5;if(el>.25&&el<7)pace=Math.min(999,last.pct/el*7)}
+  return{sn,last,h1,today,hours,days,pace,enough:sn.length>=2}}
+const pctTxt=v=>(v==null||isNaN(v))?"—":(Math.abs(v)<10?v.toFixed(2):v.toFixed(1))+"%";
+function usageHtml(){const u=usageCalc(),l=u.last;const rs=l&&l.reset_at?Date.parse(l.reset_at):0;const left=rs?Math.max(0,rs-Date.now()):0;
+  const cd=rs?`${Math.floor(left/864e5)} 天 ${Math.floor(left%864e5/36e5)} 小時`:"—";
+  return `<div class="usage" id="usagePanel"><div class="hd"><b>⚡ Grok 用量監控</b><span class="nt">單位：Grok Super 週用量上限 %｜無 token 數</span><span class="sp"></span><span style="font-size:12px;color:var(--mut)">最後快照 ${l?esc(fmt(l.ts)):"—"}</span></div>
+   <div class="kpis"><div class="kpi"><div class="v" data-count="${l?l.pct:""}" data-suffix="%">${l?pctTxt(l.pct):"—"}</div><div class="l">本週已用（佔 Super 週上限）</div></div>
+   <div class="kpi"><div class="v">${u.enough?pctTxt(u.h1):"—"}</div><div class="l">最近 1 小時用掉</div></div>
+   <div class="kpi"><div class="v">${u.enough?pctTxt(u.today):"—"}</div><div class="l">今天用掉（台北）</div></div>
+   <div class="kpi"><div class="v">${l?pctTxt(Math.max(0,100-l.pct)):"—"}</div><div class="l">剩餘額度</div></div>
+   <div class="kpi"><div class="v" style="font-size:17px">${esc(cd)}</div><div class="l">距重置（${l&&l.reset_at?esc(fmt(l.reset_at)):"—"}）</div></div></div>
+   <div class="bar"><i style="width:${l?Math.min(100,l.pct):0}%"></i></div>
+   <div class="charts"><div class="ch"><div class="t">每小時用量（近 24 小時，%）</div><canvas id="usageH" aria-label="每小時用量"></canvas></div><div class="ch"><div class="t">每天用量（近 7 天，%）</div><canvas id="usageD" aria-label="每天用量"></canvas></div></div>
+   <div class="foot">${u.enough?"":"目前只有 "+u.sn.length+" 筆快照，至少要 2 筆才算得出每小時／每天的差值；之後每次排程執行都會自動寫入一筆。<br>"}每小時／每天用量＝相鄰兩筆快照的百分比差（遇到週重置以重置後的值計）。${u.pace!=null?`以本週目前速度推估，重置前約用到 <b>${pctTxt(u.pace)}</b>（我的推論／估算）。`:""}Grok 只提供「週用量上限的百分比」，看不到 token 數。</div></div>`}
+function drawBars(cv,items,color){if(!cv)return;const dpr=Math.min(window.devicePixelRatio||1,2),w=cv.clientWidth||300,h=cv.clientHeight||86;cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);g.clearRect(0,0,w,h);
+  const max=Math.max(.05,...items.map(x=>x.v)),n=items.length,bw=w/n,pad=Math.max(1,bw*.18),base=h-14;
+  g.strokeStyle="rgba(56,189,248,.12)";g.lineWidth=1;for(let i=1;i<=3;i++){const y=base-(base-6)*i/3;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+  items.forEach((x,i)=>{const bh=x.v>0?Math.max(2,(base-6)*x.v/max):1,X=i*bw+pad,W=bw-pad*2;const gr=g.createLinearGradient(0,base-bh,0,base);gr.addColorStop(0,color[0]);gr.addColorStop(1,color[1]);g.fillStyle=x.v>0?gr:"rgba(148,163,184,.25)";g.shadowColor=color[0];g.shadowBlur=x.v>0?8:0;g.fillRect(X,base-bh,W,bh);g.shadowBlur=0;
+    if(n<=8||i%4===0||i===n-1){g.fillStyle="rgba(143,166,204,.85)";g.font="10px ui-monospace,Menlo,monospace";g.textAlign="center";g.fillText(x.lbl,X+W/2,h-2)}
+    if(x.v>0&&(n<=8||x.v===max)){g.fillStyle="#e0f2fe";g.font="10px ui-monospace,Menlo,monospace";g.textAlign="center";g.fillText(x.v.toFixed(2),X+W/2,Math.max(10,base-bh-3))}})}
+function drawUsage(){const u=usageCalc();drawBars($("#usageH"),u.hours,["#22d3ee","rgba(59,130,246,.35)"]);drawBars($("#usageD"),u.days,["#c084fc","rgba(139,92,246,.35)"])}
+function usageChip(){const l=S.usage&&S.usage.latest;const e=$("#usageNow");if(e)e.textContent=l?pctTxt(l.pct):"—"}
+// ---- 立即更新（透過既有對 bot 指令 webhook）----
+function mrText(r){if(!r)return"";const st={pending:"⏳ 等 bot 接手",in_progress:"🔄 bot 處理中",done:"✅ 完成",failed:"⚠️ 失敗"}[r.status]||r.status;return `手動更新 #${r.id}：${st}（送出 ${fmt(r.created_at)}${r.done_at?"，完成 "+fmt(r.done_at):""}${r.webhook_status?"，webhook "+r.webhook_status:""}）`}
+function renderMr(){const e=$("#mrBar");if(!e)return;const r=S.mr;e.textContent=r?mrText(r):"";e.hidden=!r}
+async function manualRefresh(){const b=$("#btnManual");if(!b||b.classList.contains("busy"))return;
+  if(!confirm("要叫 bot 立刻掃描並更新卡片嗎？\n這會消耗一次 Grok 用量（完成後面板會記錄用了多少 %）。"))return;
+  b.classList.add("busy");b.disabled=true;
+  try{const r=await api("/refresh",{method:"POST",body:JSON.stringify({updated_by:"owner"})});toast(r.deduped?`10 分鐘內已有一則更新指令 #${r.id} 在排隊，不重複送出`:`已送出更新指令 #${r.id}（webhook ${r.webhook}）`);await sync(true,{force:true})}
+  catch(e){toast("送出失敗："+e.message)}finally{b.classList.remove("busy");b.disabled=false}}
+// ---- 數字滾動 ----
+function countUp(root){if(RM.matches)return;(root||document).querySelectorAll(".stat .n").forEach(el=>{const to=parseFloat(el.textContent);if(isNaN(to))return;const key=el.closest("[data-jump]")?.dataset.jump||"";S._cnt=S._cnt||{};const from=S._cnt[key]??0;S._cnt[key]=to;if(from===to)return;const t0=performance.now(),dur=650;
+  const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+// ---- 卡片 tilt／粒子網背景：2026-12-03 起改由 FX 模組（#fx2026）負責 ----
+$("#btnManual").addEventListener("click",e=>{e.preventDefault();manualRefresh()});$("#usageChip").addEventListener("click",()=>{setTab("today");const u=$("#usagePanel");if(u)u.scrollIntoView({behavior:RM.matches?"auto":"smooth"})});
+let _ur=0;addEventListener("resize",()=>{clearTimeout(_ur);_ur=setTimeout(()=>{if(S.tab==="today")drawUsage()},200)},{passive:true});
+sync(true);setInterval(()=>{if(!document.hidden)checkVersion()},4000);
+</script>
+<script>fetch("/api/me").then(r=>r.json()).then(j=>{const b=document.getElementById("btnLogout");if(b&&j){const who=j.email||(j.login_method==="password"?"密碼登入":"");if(who){b.title="登出（"+who+"）";b.setAttribute("aria-label",b.title);}}}).catch(()=>{});</script>
+<script id="fx2026">
+/* ==== 2026-12-03 FX 改版（只改前端視覺／互動；任何錯誤都不影響原功能） ==== */
+/* ==== 2026-12-03 fix1：玻璃 canvas 放進 header／nav；visualViewport 釘住底部分頁列 ==== */
+(function(){"use strict";try{
+const D=document,H=D.documentElement,RMQ=matchMedia("(prefers-reduced-motion: reduce)"),FINEQ=matchMedia("(hover: hover) and (pointer: fine)");
+const COARSE=matchMedia("(pointer: coarse)").matches;
+const MOBILE=matchMedia("(max-width: 899.98px)");
+const rm=()=>RMQ.matches;
+H.classList.add("fx-on");
+const DPR=()=>Math.min(window.devicePixelRatio||1,COARSE?1.5:2);
+const P={x:-9999,y:-9999,tx:-9999,ty:-9999,s:0,ts:0};
+let raf=0,needLoupe=false,holdUntil=0,dpr=1,W=0,Hh=0,wm=null,ctx2=null;
+function req(){if(!raf&&!D.hidden)raf=requestAnimationFrame(frame)}
+function kick(ms){holdUntil=Math.max(holdUntil,performance.now()+(ms||320));req()}
+function standalone(){return !!(navigator.standalone||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches)}
+function vvBox(){const vv=window.visualViewport;if(vv&&Math.abs((vv.scale||1)-1)<0.02)return{l:vv.offsetLeft,t:vv.offsetTop,w:vv.width,h:vv.height,scale:vv.scale||1};return{l:0,t:0,w:innerWidth,h:innerHeight,scale:1}}
+function toBg(x,y){const v=vvBox();return[x-v.l,y-v.t]}
+function pinNav(){const v=vvBox();let gap=0;if(!standalone()&&MOBILE.matches)gap=Math.max(0,innerHeight-(v.h+v.t));H.style.setProperty("--vv-bottom",gap.toFixed(2)+"px");return v}
+// ---------- 浮水印貼圖（讓壓紋玻璃的折射切片看得出來） ----------
+function makeWatermark(w,h){const c=D.createElement("canvas");c.width=Math.max(2,Math.round(w));c.height=Math.max(2,Math.round(h));const g=c.getContext("2d");
+  g.fillStyle="#000";g.fillRect(0,0,c.width,c.height);g.save();g.translate(c.width/2,c.height/2);g.rotate(-0.21);g.fillStyle="#fff";g.textBaseline="middle";
+  const rows=["OPS · Wi-Fi · DEV","PM CONSOLE · 待辦","OPS · 802.11 · FW"];g.font="800 54px -apple-system,system-ui,sans-serif";
+  for(let i=-8;i<=8;i++){g.globalAlpha=i%2?0.55:0.8;const t=rows[(i+24)%3];const tw=g.measureText(t).width+90;for(let x=-c.width*1.2-(i*137%tw);x<c.width*1.2;x+=tw)g.fillText(t,x,i*92)}
+  g.restore();return c}
+// ---------- GLSL ----------
+const COMMON=`#version 300 es
+precision highp float;
+uniform vec2 uRes;uniform float uDpr;uniform vec3 uPtr;uniform sampler2D uWm;
+float sdRB(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+vec3 BG(vec2 p){
+  vec2 q=p/uRes;vec3 c=vec3(.020,.031,.086);
+  vec2 a=(q-vec2(.0,.08))*vec2(1.3,1.7);c+=vec3(.13,.83,.93)*.11*exp(-dot(a,a)*2.6);
+  vec2 b=(q-vec2(1.,.85))*vec2(1.3,1.5);c+=vec3(.55,.36,.97)*.11*exp(-dot(b,b)*2.6);
+  c+=vec3(.42,.72,1.)*texture(uWm,clamp(q,0.,1.)).r*.05;
+  float G=26.;vec2 cell=floor(p/G);
+  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+    vec2 cc=(cell+vec2(float(i),float(j))+.5)*G;vec2 v=cc-uPtr.xy;float d2=dot(v,v);
+    float w=exp(-d2/(2.*105.*105.))*uPtr.z;
+    vec2 dir=d2>1e-3?v*inversesqrt(d2):vec2(0.);
+    vec2 ctr=cc+dir*w*15.;float r=1.1+w*2.3;
+    float al=smoothstep(r+.75,r-.75,length(p-ctr));float k=smoothstep(0.,.55,w);
+    c=mix(c,mix(vec3(.38,.45,.58),vec3(.22,.74,.97),k),al*mix(.34,1.,k));
+  }
+  return c;}
+`;
+const VS_FULL=`#version 300 es
+in vec2 aPos;void main(){gl_Position=vec4(aPos*2.-1.,0.,1.);}`;
+const FS_BG=COMMON+`
+uniform vec4 uRib[6];uniform int uRibN;out vec4 o;
+void main(){vec2 p=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;vec3 c=BG(p);
+  for(int k=0;k<6;k++){if(k>=uRibN)break;vec4 R=uRib[k];vec2 hb=R.zw*.5,ct=R.xy+hb;float rad=min(16.,min(hb.x,hb.y));float d=sdRB(p-ct,hb,rad);
+    if(d<1.){float ph=(p.x-R.x)/14.;float cs=cos(ph*6.2831853);
+      vec2 sp=p+vec2(cs*6.,0.);
+      vec3 s=BG(sp+vec2(0.,-3.2))*.14+BG(sp+vec2(0.,-1.6))*.2+BG(sp)*.32+BG(sp+vec2(0.,1.6))*.2+BG(sp+vec2(0.,3.2))*.14;
+      float ridge=pow(max(cs,0.),16.)*.13+pow(max(-sin(ph*6.2831853),0.),24.)*.05;
+      s=s*.9+vec3(.62,.86,1.)*ridge+vec3(.015,.03,.06);
+      s+=vec3(.5,.85,1.)*(1.-smoothstep(0.,1.4,abs(d+.7)))*.22;
+      c=mix(c,s,smoothstep(.8,-.8,d));}}
+  o=vec4(c,1.);}`;
+const FS_LENS=COMMON+`
+uniform vec2 uCvRes;uniform vec2 uOrigin;uniform vec4 uRect;uniform float uRad;uniform float uBend;out vec4 o;
+void main(){vec2 p=vec2(gl_FragCoord.x,uCvRes.y*uDpr-gl_FragCoord.y)/uDpr;vec2 hb=uRect.zw*.5,ct=uRect.xy+hb;float r=min(uRad,min(hb.x,hb.y));vec2 lp=p-ct;
+  float d=sdRB(lp,hb,r);float e=.75;
+  vec2 g=vec2(sdRB(lp+vec2(e,0.),hb,r)-sdRB(lp-vec2(e,0.),hb,r),sdRB(lp+vec2(0.,e),hb,r)-sdRB(lp-vec2(0.,e),hb,r));
+  vec2 n=g/max(length(g),1e-5);
+  float a=smoothstep(.75,-.75,d);
+  float ds=sdRB(lp-vec2(0.,8.),hb,r);float sh=(1.-smoothstep(-8.,26.,ds))*.42;
+  vec4 oc=vec4(0.,0.,0.,sh);
+  if(a>0.){float W=min(min(hb.x,hb.y),26.);float t=clamp(1.+d/W,0.,1.);
+    float bend=uBend*t*t;vec2 base=ct+lp*.965;vec2 off=-n*bend;
+    vec2 wr=uOrigin+base;
+    vec3 col=vec3(BG(wr+off*1.12).r,BG(wr+off).g,BG(wr+off*.88).b);
+    col=mix(col,vec3(.03,.06,.15),.30);
+    vec2 L=normalize(vec2(-.55,-1.));float f=pow(t,3.);
+    col+=vec3(.8,.95,1.)*f*(max(dot(n,L),0.)*.6+max(dot(n,-L),0.)*.32);
+    col+=.035*smoothstep(0.,1.,1.-(p.y-uRect.y)/max(uRect.w,1.));
+    oc=vec4(col*a,a)+oc*(1.-a);}
+  o=oc;}`;
+function prog(gl,vs,fs){const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));return sh};
+  const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,vs));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,"aPos");gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+  const U={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const nm=gl.getActiveUniform(p,i).name.replace(/\[0\]$/,"");U[nm]=gl.getUniformLocation(p,nm)}return{p,U}}
+function setupGL(cv,vs,fs,alpha){const gl=cv.getContext("webgl2",{alpha,antialias:false,premultipliedAlpha:true,depth:false,stencil:false,powerPreference:"low-power"});if(!gl)return null;
+  const pr=prog(gl,vs,fs);const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+  const va=gl.createVertexArray();gl.bindVertexArray(va);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  return{gl,cv,...pr,tex,va}}
+const PAD=28;
+const bg=D.createElement("canvas");bg.id="fxBg";bg.setAttribute("aria-hidden","true");
+D.body.insertBefore(bg,D.body.firstChild);
+let A=null,Lenses=[];
+const fb={cv:bg};
+function attachLens(host,id){if(!host)return null;
+  let cv=host.querySelector(":scope>.fx-lens");
+  if(!cv){cv=D.createElement("canvas");cv.className="fx-lens";cv.id=id;cv.setAttribute("aria-hidden","true");host.insertBefore(cv,host.firstChild)}
+  const o=setupGL(cv,VS_FULL,FS_LENS,true);if(!o){cv.remove();return null}
+  o.host=host;cv.addEventListener("webglcontextlost",e=>{e.preventDefault();toFallback()},{once:true});return o}
+function toFallback(){if(!A&&!Lenses.length)return;A=null;Lenses.forEach(o=>{if(o.cv&&o.cv.parentNode)o.cv.remove()});Lenses=[];H.classList.remove("fx-gl");H.classList.add("fx-nogl");const nb=D.createElement("canvas");nb.id="fxBg";nb.setAttribute("aria-hidden","true");if(bg.parentNode)bg.replaceWith(nb);else D.body.insertBefore(nb,D.body.firstChild);fb.cv=nb;ctx2=nb.getContext("2d");resize()}
+try{A=setupGL(bg,VS_FULL,FS_BG,false);
+  if(A){const hd=D.querySelector("body>header"),nv=D.getElementById("tabs");
+    const Bh=attachLens(hd,"fxLensHeader"),Bn=attachLens(nv,"fxLensNav");
+    if(Bh)Lenses.push(Bh);if(Bn)Lenses.push(Bn);
+    if(!Bh&&!Bn){A=null}}
+}catch(e){console.warn("[fx] WebGL2 shader 失敗，改用降級版",e);A=null;Lenses.forEach(o=>{if(o.cv)o.cv.remove()});Lenses=[]}
+if(A){H.classList.add("fx-gl");bg.addEventListener("webglcontextlost",e=>{e.preventDefault();toFallback()},{once:true})}
+else{H.classList.add("fx-nogl");ctx2=bg.getContext("2d")}
+function bindWm(o){if(!o||!wm)return;o.gl.bindTexture(o.gl.TEXTURE_2D,o.tex);o.gl.texImage2D(o.gl.TEXTURE_2D,0,o.gl.RGBA,o.gl.RGBA,o.gl.UNSIGNED_BYTE,wm)}
+function hostBox(host){const st=getComputedStyle(host);return{w:host.offsetWidth,h:host.offsetHeight,bt:parseFloat(st.borderTopWidth)||0,bl:parseFloat(st.borderLeftWidth)||0,br:parseFloat(st.borderRightWidth)||0,bb:parseFloat(st.borderBottomWidth)||0}}
+function sizeLens(o){if(!o||!o.host)return;const b=hostBox(o.host),w=b.w,h=b.h,cw=Math.max(2,w+2*PAD),ch=Math.max(2,h+2*PAD);
+  o.cssW=cw;o.cssH=ch;o.bl=b.bl;o.bt=b.bt;o.cv.style.left=-(PAD+b.bl)+"px";o.cv.style.top=-(PAD+b.bt)+"px";o.cv.style.width=cw+"px";o.cv.style.height=ch+"px";
+  const bw=Math.round(cw*dpr),bh=Math.round(ch*dpr);if(o.cv.width!==bw||o.cv.height!==bh){o.cv.width=bw;o.cv.height=bh}}
+function resize(){const v=pinNav();dpr=DPR();W=v.w;Hh=v.h;
+  const canvas=A?bg:fb.cv;canvas.style.left=v.l+"px";canvas.style.top=v.t+"px";canvas.style.width=W+"px";canvas.style.height=Hh+"px";
+  const bw=Math.round(W*dpr),bh=Math.round(Hh*dpr);if(canvas.width!==bw||canvas.height!==bh){canvas.width=bw;canvas.height=bh}
+  if(A){wm=makeWatermark(W,Hh);bindWm(A);Lenses.forEach(o=>{sizeLens(o);bindWm(o)})}
+  kick(200)}
+function visRib(el){if(!el)return null;const r=el.getBoundingClientRect();const[x,y]=toBg(r.left,r.top);if(r.width<2||r.height<2||y+r.height<-60||y>Hh+60)return null;return[x,y,r.width,r.height]}
+function ribShapes(){const out=[];D.querySelectorAll("main .stats, #tab-todo .filters, main .donehd").forEach(el=>{if(out.length>=6)return;const r=visRib(el);if(r)out.push(r)});return out}
+function barShape(host){const v=vvBox(),r=host.getBoundingClientRect(),b=hostBox(host);const[l,t]=toBg(r.left,r.top);const w=b.w,h=b.h;let x=PAD,y=PAD,bw=w,bh=h;
+  if(l<=1){x-=60;bw+=60}if(v.w-(l+r.width)<=1)bw+=60;if(t<=1){y-=60;bh+=60}if(v.h-(t+r.height)<=1)bh+=60;
+  return{x,y,w:bw,h:bh,rad:24,bend:host.id==="tabs"?14:16}}
+function pillShape(host,btn){const b=hostBox(host),ins=Math.min(5,btn.offsetHeight*.1);return{x:PAD+b.bl+btn.offsetLeft+ins,y:PAD+b.bt+btn.offsetTop+ins,w:btn.offsetWidth-2*ins,h:btn.offsetHeight-2*ins,rad:999,bend:10}}
+function hostShapes(o){const out=[barShape(o.host)];if(o.host.id==="tabs"){const on=o.host.querySelector("button.on");if(on)out.push(pillShape(o.host,on))}return out}
+function drawLenses(){const ps=[P.x,P.y,P.s];
+  for(const o of Lenses){if(!o.host||!o.host.isConnected)continue;sizeLens(o);
+    const {gl,U,cv}=o,origin=toBg(cv.getBoundingClientRect().left,cv.getBoundingClientRect().top);
+    gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(o.p);gl.bindVertexArray(o.va);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,o.tex);
+    gl.uniform1i(U.uWm,0);gl.uniform2f(U.uRes,W,Hh);gl.uniform1f(U.uDpr,dpr);gl.uniform3f(U.uPtr,...ps);
+    gl.uniform2f(U.uCvRes,o.cssW,o.cssH);gl.uniform2f(U.uOrigin,origin[0],origin[1]);
+    for(const s of hostShapes(o)){gl.uniform4f(U.uRect,s.x,s.y,s.w,s.h);gl.uniform1f(U.uRad,s.rad);gl.uniform1f(U.uBend,s.bend);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}}
+function drawGL(){const v=pinNav();if(Math.abs(v.w-W)>0.5||Math.abs(v.h-Hh)>0.5)resize();
+  const ps=[P.x,P.y,P.s];const {gl,U}=A;gl.viewport(0,0,bg.width,bg.height);gl.useProgram(A.p);gl.bindVertexArray(A.va);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,A.tex);
+  gl.uniform1i(U.uWm,0);gl.uniform2f(U.uRes,W,Hh);gl.uniform1f(U.uDpr,dpr);gl.uniform3f(U.uPtr,...ps);
+  const rb=ribShapes(),arr=new Float32Array(24);rb.forEach((r,i)=>arr.set(r,i*4));gl.uniform4fv(U.uRib,arr);gl.uniform1i(U.uRibN,rb.length);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  drawLenses()}
+function draw2D(){pinNav();const g=ctx2;if(!g)return;g.setTransform(dpr,0,0,dpr,0,0);const gr=g.createRadialGradient(0,Hh*.08,0,0,Hh*.08,Math.max(W,Hh)*.7);gr.addColorStop(0,"#0b2a3e");gr.addColorStop(1,"#050816");g.fillStyle=gr;g.fillRect(0,0,W,Hh);
+  const G=26,sg=2*105*105;for(let y=G/2;y<Hh+G;y+=G)for(let x=G/2;x<W+G;x+=G){const vx=x-P.x,vy=y-P.y,d2=vx*vx+vy*vy,w=Math.exp(-d2/sg)*P.s,d=Math.sqrt(d2)||1,k=Math.min(1,w/.55);
+    const cx=x+vx/d*w*15,cy=y+vy/d*w*15,r=1.1+w*2.3;const R=Math.round(97+(56-97)*k),Gc=Math.round(115+(189-115)*k),Bc=Math.round(148+(248-148)*k);
+    g.fillStyle=`rgba(${R},${Gc},${Bc},${.34+.66*k})`;g.beginPath();g.arc(cx,cy,r,0,6.2832);g.fill()}}
+// ---------- 5 三層景深：stats＋（滑鼠）卡片 ----------
+const GEO=`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M24 4 41 14v20L24 44 7 34V14z" opacity=".55"/><path d="M14 22a14 14 0 0 1 20 0M18 27a8 8 0 0 1 12 0"/><circle cx="24" cy="32" r="2.4" fill="currentColor" stroke="none"/></svg>`;
+function layers(el,isStat){if(el.querySelector(":scope>.fx-geo"))return;if(isStat){const pl=D.createElement("i");pl.className="fx-plate";el.insertBefore(pl,el.firstChild)}const g=D.createElement("i");g.className="fx-geo";g.setAttribute("aria-hidden","true");g.innerHTML=GEO;el.appendChild(g)}
+function setTilt(el,rx,ry){el.style.setProperty("--rx",rx.toFixed(2)+"deg");el.style.setProperty("--ry",ry.toFixed(2)+"deg");el.style.setProperty("--sx",(-ry*1.3).toFixed(1)+"px");el.style.setProperty("--sy",(6+rx*1.3).toFixed(1)+"px")}
+function clearTilt(el){["--rx","--ry","--sx","--sy"].forEach(k=>el.style.removeProperty(k))}
+let hov=null,hovEv=null;
+function tiltPass(){const stats=D.querySelectorAll("main .stat");stats.forEach(s=>layers(s,true));if(rm()){stats.forEach(clearTilt);return}
+  if(!FINEQ.matches){stats.forEach(s=>{const r=s.getBoundingClientRect();if(r.bottom<0||r.top>Hh)return;const cy=(r.top+r.height/2)/Hh,cx=(r.left+r.width/2)/W;setTilt(s,Math.max(-7,Math.min(7,(.5-cy)*12)),(cx-.5)*-9)})}
+  if(hov&&hovEv){const r=hov.getBoundingClientRect(),x=(hovEv.clientX-r.left)/r.width,y=(hovEv.clientY-r.top)/r.height,m=hov.classList.contains("stat")?9:5;setTilt(hov,(.5-y)*m,(x-.5)*m);hov.style.setProperty("--mx",(x*100).toFixed(1)+"%");hov.style.setProperty("--my",(y*100).toFixed(1)+"%")}}
+D.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||rm())return;const t=e.target.closest&&e.target.closest("main .stat, main .card");
+  if(t!==hov){if(hov){clearTilt(hov);hov.classList.remove("fx3d-on")}hov=t;if(t&&t.classList.contains("card")&&!t.closest(".col")){layers(t,false);t.classList.add("fx3d-on")}else if(t&&t.classList.contains("card"))hov=null}
+  hovEv=e},{passive:true});
+D.addEventListener("pointerleave",()=>{if(hov){clearTilt(hov);hov.classList.remove("fx3d-on")}hov=null},{passive:true});
+// ---------- 主迴圈 ----------
+function ptrFromEvent(e){const[x,y]=toBg(e.clientX,e.clientY);P.tx=x;P.ty=y;P.ts=1;if(loupeOn){lp.x=e.clientX;lp.y=e.clientY;lp.touch=e.pointerType!=="mouse";needLoupe=true}kick(160)}
+function frame(now){raf=0;const k=rm()?1:.2;
+  if(P.x<-9000&&P.tx>-9000){P.x=P.tx;P.y=P.ty}P.x+=(P.tx-P.x)*k;P.y+=(P.ty-P.y)*k;P.s+=((rm()?0:P.ts)-P.s)*.12;
+  const moving=Math.abs(P.tx-P.x)>.3||Math.abs(P.ty-P.y)>.3||Math.abs((rm()?0:P.ts)-P.s)>.004;
+  try{if(A)drawGL();else draw2D()}catch(e){console.warn("[fx] draw",e)}
+  tiltPass();if(needLoupe){needLoupe=false;loupeSample()}
+  if(moving||now<holdUntil)req()}
+addEventListener("pointermove",ptrFromEvent,{passive:true});
+addEventListener("pointerdown",ptrFromEvent,{passive:true});
+addEventListener("touchmove",e=>{const t=e.touches[0];if(!t)return;const[x,y]=toBg(t.clientX,t.clientY);P.tx=x;P.ty=y;P.ts=1;if(loupeOn){lp.x=t.clientX;lp.y=t.clientY;lp.touch=true;needLoupe=true}kick(160)},{passive:true});
+addEventListener("touchend",()=>{P.ts=0;kick(200)},{passive:true});
+D.addEventListener("pointerleave",()=>{P.ts=0;kick(200)},{passive:true});
+H.addEventListener("mouseleave",()=>{P.ts=0;kick(200)},{passive:true});
+addEventListener("scroll",()=>kick(400),{passive:true,capture:true});
+let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(resize,80)},{passive:true});
+if(window.visualViewport){visualViewport.addEventListener("resize",()=>kick(400),{passive:true});visualViewport.addEventListener("scroll",()=>kick(400),{passive:true})}
+D.addEventListener("visibilitychange",()=>{if(!D.hidden)kick(200)});
+RMQ.addEventListener&&RMQ.addEventListener("change",()=>kick(200));
+MOBILE.addEventListener&&MOBILE.addEventListener("change",resize);
+new MutationObserver(()=>kick(200)).observe(D.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class"]});
+addEventListener("transitionend",()=>kick(80),{passive:true});
+const ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>kick(80)):null;
+if(ro){const hd=D.querySelector("body>header"),nv=D.getElementById("tabs");if(hd)ro.observe(hd);if(nv)ro.observe(nv)}
+resize();
+// ---------- 4 7×7 光學取色放大鏡（預設關閉） ----------
+let loupeOn=false;const lp={x:0,y:0,touch:false};
+const lw=D.createElement("div");lw.id="fxLoupe";lw.setAttribute("aria-hidden","true");lw.innerHTML='<canvas width="224" height="224"></canvas><div class="hex"><i></i><span>#000000</span></div>';D.body.appendChild(lw);
+const lc=lw.querySelector("canvas"),lg=lc.getContext("2d"),lhex=lw.querySelector(".hex span"),ldot=lw.querySelector(".hex i");
+const btnL=D.createElement("button");btnL.type="button";btnL.className="iconbtn";btnL.id="btnLoupe";btnL.title="7×7 取色放大鏡（開／關）";btnL.setAttribute("aria-label","取色放大鏡");btnL.setAttribute("aria-pressed","false");btnL.textContent="◎";
+const ref=D.getElementById("btnRefresh");if(ref&&ref.parentNode)ref.parentNode.insertBefore(btnL,ref);
+btnL.addEventListener("click",e=>{e.preventDefault();loupeOn=!loupeOn;btnL.setAttribute("aria-pressed",String(loupeOn));lw.classList.toggle("on",loupeOn);if(loupeOn){const r=btnL.getBoundingClientRect();lp.x=r.left+r.width/2;lp.y=r.bottom+40;lp.touch=!FINEQ.matches;needLoupe=true;kick(80)}});
+const parseC=s=>{const m=/rgba?\(([^)]+)\)/.exec(s||"");if(!m)return null;const v=m[1].split(/[ ,/]+/).filter(Boolean).map(Number);return[v[0],v[1],v[2],v.length>3?v[3]:1]};
+function readBlock(o,cv,x0,y0,n){const gl=o.gl,px=new Uint8Array(n*n*4);const sx=Math.max(0,Math.min(cv.width-n,x0)),sy=Math.max(0,Math.min(cv.height-n,cv.height-y0-n));gl.readPixels(sx,sy,n,n,gl.RGBA,gl.UNSIGNED_BYTE,px);return{px,sx,sy,n,cvH:cv.height}}
+function lensUnder(x,y){for(const o of Lenses){const r=o.cv.getBoundingClientRect();if(x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom)return{o,r}}return null}
+function loupeSample(){const cx=Math.round(lp.x),cy=Math.round(lp.y),N=7,cols=[];let blkA=null,blkB=null,lensInfo=null;
+  const base=[5,8,22];
+  if(A){const dn=Math.ceil(N*dpr)+2;const[bx,by]=toBg(cx-3,cy-3);const x0=Math.round(bx*dpr)-1,y0=Math.round(by*dpr)-1;try{blkA=readBlock(A,bg,x0,y0,dn)}catch(e){}
+    lensInfo=lensUnder(cx,cy);if(lensInfo){const r=lensInfo.r,lx=Math.round((cx-3-r.left)*dpr)-1,ly=Math.round((cy-3-r.top)*dpr)-1;try{blkB=readBlock(lensInfo.o,lensInfo.o.cv,lx,ly,dn);blkB.local=true;blkB.originX=cx-3-r.left;blkB.originY=cy-3-r.top}catch(e){}}}
+  else if(ctx2){try{const[bx,by]=toBg(cx-3,cy-3);const id=ctx2.getImageData(Math.round(bx*dpr),Math.round(by*dpr),Math.ceil(7*dpr),Math.ceil(7*dpr));blkA={img:id}}catch(e){}}
+  const cache=new Map();const cs=el=>{let v=cache.get(el);if(!v){v=parseC(getComputedStyle(el).backgroundColor);cache.set(el,v)}return v};
+  const pick=(blk,x,y)=>{if(!blk)return null;if(blk.img){const[bx,by]=toBg(cx-3,cy-3);const[wx,wy]=toBg(x,y);const ix=Math.floor((wx-bx)*dpr),iy=Math.floor((wy-by)*dpr),i=(iy*blk.img.width+ix)*4,d=blk.img.data;return i>=0&&i<d.length?[d[i],d[i+1],d[i+2],d[i+3]/255]:null}
+    let dx,dy;if(blk.local){const r=lensInfo.r;dx=Math.floor((x-r.left)*dpr)-blk.sx;const dyTop=Math.floor((y-r.top)*dpr);dy=(blk.cvH-1-dyTop)-blk.sy}
+    else{const[wx,wy]=toBg(x,y);dx=Math.floor((wx+.5)*dpr)-blk.sx;const dyTop=Math.floor((wy+.5)*dpr);dy=(blk.cvH?blk.cvH-1-dyTop:bg.height-1-dyTop)-blk.sy}
+    if(dx<0||dy<0||dx>=blk.n||dy>=blk.n)return null;const i=(dy*blk.n+dx)*4,p=blk.px;return[p[i],p[i+1],p[i+2],p[i+3]/255]};
+  for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const x=cx+i,y=cy+j;let c=(pick(blkA,x,y)||base.concat(1)).slice(0,3);
+    const b=pick(blkB,x,y);if(b&&b[3]>0){c=c.map((v,k)=>b[k]+v*(1-b[3]))}
+    const el=D.elementFromPoint(x,y);if(el){const chain=[];for(let e=el;e&&e!==D.body&&e!==H;e=e.parentElement)chain.push(e);
+      for(let k=chain.length-1;k>=0;k--){const bc=cs(chain[k]);if(bc&&bc[3]>0.01)c=c.map((v,q)=>bc[q]*bc[3]+v*(1-bc[3]))}}
+    cols.push(c.map(v=>Math.max(0,Math.min(255,Math.round(v)))))}
+  const S2=lc.width,cell=S2/N;lg.clearRect(0,0,S2,S2);lg.save();lg.beginPath();lg.arc(S2/2,S2/2,S2/2,0,6.2832);lg.clip();
+  cols.forEach((c,k)=>{lg.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;lg.fillRect((k%N)*cell,Math.floor(k/N)*cell,cell+.5,cell+.5)});
+  lg.strokeStyle="rgba(255,255,255,.16)";lg.lineWidth=1;for(let q=1;q<N;q++){lg.beginPath();lg.moveTo(q*cell,0);lg.lineTo(q*cell,S2);lg.moveTo(0,q*cell);lg.lineTo(S2,q*cell);lg.stroke()}
+  const c0=3*cell;lg.lineWidth=4;lg.strokeStyle="#000";lg.strokeRect(c0+1,c0+1,cell-2,cell-2);lg.lineWidth=2;lg.strokeStyle="#fff";lg.strokeRect(c0+1,c0+1,cell-2,cell-2);lg.restore();
+  const m=cols[24],hx="#"+m.map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();lhex.textContent=hx;ldot.style.background=hx;
+  const bw=120,bh=150;let X=cx+(lp.touch?-bw/2:22),Y=cy+(lp.touch?-bh-34:22);if(X+bw>innerWidth)X=cx-bw-22;if(Y+bh>innerHeight)Y=cy-bh-22;X=Math.max(4,Math.min(innerWidth-bw-4,X));Y=Math.max(4,Y);lw.style.transform=`translate(${X}px,${Y}px)`}
+// ---------- 3 彈性節點貝塞爾線（卡片詳情） ----------
+const SPAN=72;
+function bez(a,b){return[a,{x:a.x+SPAN,y:a.y},{x:b.x-SPAN,y:b.y},b]}
+function bpt(c,t){const u=1-t;return{x:u*u*u*c[0].x+3*u*u*t*c[1].x+3*u*t*t*c[2].x+t*t*t*c[3].x,y:u*u*u*c[0].y+3*u*u*t*c[1].y+3*u*t*t*c[2].y+t*t*t*c[3].y}}
+function lut(c){const L=[0];let p=bpt(c,0);for(let i=1;i<=64;i++){const q=bpt(c,i/64);L.push(L[i-1]+Math.hypot(q.x-p.x,q.y-p.y));p=q}return L}
+function tAt(L,s){const tot=L[64];s=Math.max(0,Math.min(tot,s));let lo=0,hi=64;while(hi-lo>1){const m=(lo+hi)>>1;if(L[m]<s)lo=m;else hi=m}const seg=L[hi]-L[lo]||1;return(lo+(s-L[lo])/seg)/64}
+let flow=null;
+function srcKind(s){const u=(s&&s.url)||"",l=(s&&s.label)||"";if(/mail\.google|gmail/i.test(u)||/^📧|Gmail|mail/i.test(l))return"📧 Gmail";if(/teams/i.test(u+l))return"💬 Teams";if(/chat\.google/i.test(u))return"💬 GChat";if(/calendar/i.test(u+l))return"📅 行事曆";if(/rm\.acmetech/i.test(u))return null;if(/docs\.google|drive\.google/i.test(u))return"📄 Drive";return"🔗 連結"}
+function buildFlow(sh,id){const t=(typeof S!=="undefined"&&S.todos)?S.todos.get(id):null;if(!t)return;
+  const kinds=[...new Set((t.sources||[]).map(srcKind).filter(Boolean))];const stx={email:"📧 Email",gchat:"💬 GChat",teams:"💬 Teams",calendar:"📅 行事曆","口頭交辦":"🗣 口頭交辦",wechat:"💬 WeChat"};
+  if(!kinds.length)kinds.push(stx[t.source_type]||("📥 "+(t.source_type||"來源")));
+  let rms=[];try{rms=typeof rmIdsOfCard==="function"?rmIdsOfCard(t):[]}catch(e){}
+  const right=rms.length?rms.slice(0,4).map(n=>"🔖 #"+n):["⏱ "+(t.status||"狀態")];
+  const box=D.createElement("div");box.className="fx-flow";box.innerHTML=`<div class="h"><span>關聯流向：來源 → 卡片 → ${rms.length?"Redmine":"狀態"}</span><span>可拖拽節點</span></div><canvas aria-label="關聯流向圖"></canvas>`;
+  const meta=sh.querySelector(".meta");(meta||sh.firstChild).after(box);
+  const cv=box.querySelector("canvas"),g=cv.getContext("2d");const nodes=[],edges=[];
+  const mk=(label,col,row,rows,hue)=>{const n={label,col,row,rows,hue,x:0,y:0,w:0,h:28,user:false};nodes.push(n);return n};
+  const c=mk(t.id,1,0,1,"#38bdf8");kinds.slice(0,4).forEach((k,i,a)=>edges.push([mk(k,0,i,a.length,"#a78bfa"),c]));right.forEach((k,i,a)=>edges.push([c,mk(k,2,i,a.length,rms.length?"#f59e0b":"#34d399")]));
+  edges.forEach(e=>e.ph=Math.random());
+  let w=0,h=170,cd=1;
+  function layout(){w=cv.clientWidth;cd=Math.min(devicePixelRatio||1,2);cv.width=w*cd;cv.height=h*cd;g.font="600 12px -apple-system,system-ui,sans-serif";
+    nodes.forEach(n=>{n.w=Math.min(w*.3,g.measureText(n.label).width+24);if(!n.user){const xs=[n.w/2+10,w/2,w-n.w/2-10];n.x=xs[n.col];n.y=h*(n.row+1)/(n.rows+1)}})}
+  const port=(n,side)=>({x:n.x+(side>0?n.w/2:-n.w/2),y:n.y});
+  let drag=null,last=performance.now(),run=true;
+  function hit(x,y){for(let i=nodes.length-1;i>=0;i--){const n=nodes[i];if(Math.abs(x-n.x)<=n.w/2&&Math.abs(y-n.y)<=n.h/2)return n}return null}
+  const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  cv.addEventListener("pointerdown",e=>{const p=pos(e),n=hit(p.x,p.y);if(!n)return;drag={n,dx:n.x-p.x,dy:n.y-p.y};cv.setPointerCapture(e.pointerId);cv.classList.add("drag");e.preventDefault()});
+  cv.addEventListener("pointermove",e=>{if(!drag)return;const p=pos(e);drag.n.x=Math.max(drag.n.w/2,Math.min(w-drag.n.w/2,p.x+drag.dx));drag.n.y=Math.max(14,Math.min(h-14,p.y+drag.dy));drag.n.user=true;if(rm())draw(0)});
+  const end=()=>{drag=null;cv.classList.remove("drag")};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+  cv.addEventListener("dblclick",()=>{nodes.forEach(n=>n.user=false);layout();if(rm())draw(0)});
+  function rr(x,y,ww,hh,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+ww,y,x+ww,y+hh,r);g.arcTo(x+ww,y+hh,x,y+hh,r);g.arcTo(x,y+hh,x,y,r);g.arcTo(x,y,x+ww,y,r);g.closePath()}
+  function draw(dt){g.setTransform(cd,0,0,cd,0,0);g.clearRect(0,0,w,h);
+    edges.forEach(e=>{const a=port(e[0],1),b=port(e[1],-1),C=bez(a,b);
+      const grd=g.createLinearGradient(a.x,a.y,b.x,b.y);grd.addColorStop(0,e[0].hue);grd.addColorStop(1,e[1].hue);
+      g.strokeStyle=grd;g.globalAlpha=.55;g.lineWidth=2;g.beginPath();g.moveTo(a.x,a.y);g.bezierCurveTo(C[1].x,C[1].y,C[2].x,C[2].y,b.x,b.y);g.stroke();g.globalAlpha=1;
+      if(rm())return;const L=lut(C),tot=L[64]||1;e.ph=(e.ph+dt*70/tot)%1;
+      for(let k=0;k<3;k++){const u=(e.ph+k/3)%1,tt=tAt(L,u*tot),p=bpt(C,tt),al=Math.min(1,u/.14)*Math.min(1,(1-u)/.14);
+        g.globalAlpha=al;g.fillStyle="#e0f2fe";g.shadowColor="#38bdf8";g.shadowBlur=10;g.beginPath();g.arc(p.x,p.y,2.6,0,6.2832);g.fill();g.shadowBlur=0}g.globalAlpha=1});
+    nodes.forEach(n=>{rr(n.x-n.w/2,n.y-n.h/2,n.w,n.h,14);g.fillStyle="rgba(8,14,34,.92)";g.fill();g.strokeStyle=n.hue;g.lineWidth=1.4;g.stroke();
+      [-1,1].forEach(s=>{const p=port(n,s);g.fillStyle=n.hue;g.beginPath();g.arc(p.x,p.y,3.2,0,6.2832);g.fill()});
+      g.fillStyle="#e2e8f0";g.textAlign="center";g.textBaseline="middle";let lb=n.label;while(g.measureText(lb).width>n.w-16&&lb.length>2)lb=lb.slice(0,-2)+"…";g.fillText(lb,n.x,n.y+.5)})}
+  function loop(now){if(!run)return;if(!box.isConnected){run=false;return}const dt=Math.min(.05,(now-last)/1000);last=now;if(!D.hidden)draw(dt);requestAnimationFrame(loop)}
+  layout();if(rm())draw(0);else requestAnimationFrame(loop);
+  const ro2=new ResizeObserver(()=>{layout();if(rm())draw(0)});ro2.observe(cv);flow={box,stop(){run=false;ro2.disconnect()}}}
+const sheet=D.getElementById("sheet");
+if(sheet)new MutationObserver(()=>{const nw=sheet.querySelector("#dNonWork");if(!nw){if(flow){flow.stop();flow=null}return}if(sheet.querySelector(".fx-flow"))return;if(flow){flow.stop();flow=null}try{buildFlow(sheet,nw.getAttribute("data-nw"))}catch(e){console.warn("[fx] flow",e)}}).observe(sheet,{childList:true});
+window.__fx={version:"20261203-fix1",gl:!!A,lenses:Lenses.length,pin(){const nv=D.getElementById("tabs"),hd=D.querySelector("body>header"),cv=nv&&nv.querySelector(".fx-lens"),on=nv&&nv.querySelector("button.on");
+  const nr=nv?nv.getBoundingClientRect():null,cr=cv?cv.getBoundingClientRect():null,hr=hd?hd.getBoundingClientRect():null,or_=on?on.getBoundingClientRect():null;
+  return{position:nv?getComputedStyle(nv).position:"",nav:nr,lens:cr,header:hr,pill:or_,lensInNav:!!(cv&&cv.parentElement===nv),headerLensIn:!!(hd&&hd.querySelector(":scope>.fx-lens")),vv:vvBox(),vvBottom:H.style.getPropertyValue("--vv-bottom"),innerHeight,gapNav:nr?Math.round((innerHeight-nr.bottom)*10)/10:null}}};
+}catch(e){console.warn("[fx] 停用",e)}})();
+
+</script>
+</body>
+</html>

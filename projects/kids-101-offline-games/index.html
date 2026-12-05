@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="百款兒童遊戲島" />
+  <title>歡樂百款兒童離線遊戲島 v3.3 人流同步＆數據觀測・護眼大字體旗艦版（101 款含 3D 霓虹跑酷｜1920×1080 與 iPad 全系列高畫質版）</title>
+  <meta name="description" content="101款完全離線可玩的兒童益智與3D跑酷網頁小遊戲，v3.3 新增跨裝置同步人流數、家長數據觀測、新增玩家即時同步與護眼大字體全面升級，各裝置進度各自獨立不互擾。" />
+  <meta name="theme-color" content="#38bdf8" />
+  <link rel="manifest" href="manifest.json?v=13" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=13" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="assets/apple-touch-icon.png?v=13" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=13" />
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=13" />
+  <link rel="shortcut icon" href="assets/favicon-64.png?v=13" />
+  <link rel="stylesheet" href="css/style.css?v=13" />
+  <link rel="stylesheet" href="css/telemetry.css?v=13" />
+</head>
+<body>
+  <!-- 漂浮白雲與柔和日落晨光裝飾層 -->
+  <div class="sky-decor" aria-hidden="true">
+    <div class="decor-sunbeam"></div>
+    <div class="decor-cloud c1">☁️</div>
+    <div class="decor-cloud c2">⛅</div>
+    <div class="decor-cloud c3">☁️</div>
+  </div>
+
+  <div class="app-shell">
+    <!-- 頂部玩具風導覽列（大廳顯示） -->
+    <header class="top-navbar">
+      <div class="brand-box" id="brandHomeBox" data-speak="歡樂百款兒童遊戲島三點三旗艦版，免登入打開直接玩，自動記住關卡！">
+        <div class="brand-logo"><img class="brand-logo-img" src="assets/icon-192.png?v=13" alt="歡樂百款兒童遊戲島圖示" /></div>
+        <div>
+          <h1 class="brand-title">歡樂百款兒童遊戲島</h1>
+          <p class="brand-sub">v3.3 跨裝置人流同步＆數據觀測・護眼大字體・雙玩家小樂＆小晴・12 台電台離線版</p>
+        </div>
+      </div>
+
+      <div class="nav-stats-and-tools">
+        <button type="button" class="toy-btn btn-player" id="playerSwitchBtn" data-speak="目前玩家是小樂，點這裡可以切換或新增玩家名稱">👧 玩家：小樂 ▾</button>
+        <span class="stat-pill traffic-pill" id="trafficPill" data-speak="目前網站同步總人流數">👀 人流：讀取中</span>
+        <span class="stat-pill" id="totalStarsBadge" data-speak="目前收集的星星數">🌟 0 顆星</span>
+        <span class="stat-pill" id="playedCountBadge" data-speak="已玩過的遊戲數量">🎮 已玩 0 / 101 款</span>
+        <button type="button" class="toy-btn btn-pink" id="ttsToggleBtn" data-speak="開關繁體中文語音導讀">🗣️ 語音：開</button>
+        <button type="button" class="toy-btn btn-green" id="bgmToggleBtn" data-speak="開關歡樂背景音樂">🎵 音樂：開</button>
+        <button type="button" class="radio-hud-btn" id="radioHudBtn" data-speak="兒童交響與霓虹電台切換器，點這裡可以打開十二台電台轉盤自由選台">
+          <span class="radio-hud-badge" id="radioHudIcon" aria-hidden="true">📻</span>
+          <span class="radio-hud-meta">
+            <span class="radio-hud-name" id="radioHudName">陽光遊樂園</span>
+            <span class="radio-hud-sub" id="radioHudSub">FM 01/12・木琴交響</span>
+          </span>
+          <span class="radio-eq" id="radioHudEq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="radio-hud-caret" aria-hidden="true">▾</span>
+        </button>
+        <button type="button" class="toy-btn btn-purple" id="nextTrackBtn" data-speak="換一首好聽的兒童電台背景音樂">🎶 換首歌</button>
+        <button type="button" class="toy-btn btn-purple" id="monitorBtn" data-speak="打開數據觀測，查看各裝置、IP、玩家與遊玩小時數">📊 數據觀測</button>
+        <button type="button" class="toy-btn btn-gold" id="backupBtn" data-speak="遊戲關卡記憶與備份">💾 進度備份</button>
+      </div>
+    </header>
+
+    <!-- ==================== 遊戲大廳檢視 (Lobby View) ==================== -->
+    <main id="lobbyView">
+      <section class="player-dashboard" id="playerDashboardSection"></section>
+
+      <section class="mascot-quest-section" id="mascotQuestSection"></section>
+
+      <section id="featured3dSection"></section>
+
+      <section class="popular-top-section" id="popularTopSection"></section>
+
+      <section class="recent-section hidden" id="recentSection">
+        <div class="section-heading">
+          <span data-speak="接著玩上次的關卡，點一下直接繼續！">🕹️ 接著玩上次的關卡（自動記憶進度）</span>
+        </div>
+        <div class="recent-strip" id="recentStrip"></div>
+      </section>
+
+      <section class="filter-panel">
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="search" id="searchInput" class="search-input" placeholder="搜尋遊戲名稱或編號（例如：西瓜、注音、2048、恐龍、釣魚…）"
+              data-speak="在這裡可以輸入關鍵字找遊戲" />
+          </div>
+          <button type="button" class="toy-btn btn-pink btn-big" id="randomGameBtn" data-speak="幫我隨機挑一款超好玩的遊戲！">
+            🎲 隨機挑一款玩！
+          </button>
+        </div>
+
+        <div class="age-tabs" id="ageTabs"></div>
+        <div class="cat-tabs" id="catTabs"></div>
+      </section>
+
+      <section class="games-grid" id="gamesGrid"></section>
+    </main>
+
+    <!-- ==================== 單款遊戲舞台檢視 (1920x1080 & iPad 劇院模式) ==================== -->
+    <section id="gameView" class="game-view hidden">
+      <div class="stage-topbar">
+        <div class="stage-title-group">
+          <button type="button" class="toy-btn btn-home" id="backLobbyBtn" data-speak="回到遊戲大廳">🏠 回大廳</button>
+          <h2 class="stage-game-title" id="stageGameTitle">🎮 遊戲載入中</h2>
+        </div>
+
+        <div class="stage-controls-right">
+          <span class="stat-pill" id="stageScorePill" data-speak="目前本關分數與目標">⭐ 0</span>
+          <button type="button" class="toy-btn btn-gold" id="stageLevelBtn" data-speak="點這裡可以選擇關卡">第 1/10 關</button>
+          <button type="button" class="toy-btn btn-secondary" id="stageReplayBtn" data-speak="重新開始這一關">🔄 重玩</button>
+          <button type="button" class="toy-btn btn-reset-sm" id="stageResetGameBtn" data-speak="重置這款遊戲的進度，回到第一關重新玩過">🧹 重置</button>
+          <button type="button" class="toy-btn btn-pink" id="stageTtsBtn" data-speak="開關語音">🗣️ 語音</button>
+          <button type="button" class="toy-btn btn-green" id="stageBgmBtn" data-speak="開關音樂">🎵 音樂</button>
+          <button type="button" class="toy-btn btn-purple" id="fullscreenBtn" data-speak="切換全螢幕遊玩">⛶ 全螢幕</button>
+        </div>
+      </div>
+
+      <div class="prompt-banner" id="promptBanner" data-speak="點這裡可以再聽一次玩法與題目">
+        <span class="prompt-speaker">🔊</span>
+        <span class="prompt-text" id="promptText">準備開始遊戲囉！</span>
+      </div>
+
+      <div class="stage-canvas-host">
+        <div class="stage-frame" id="stageFrame">
+          <canvas id="gameCanvas" width="1920" height="1080"></canvas>
+          <div id="domOverlay" class="dom-overlay-layer"></div>
+          <div id="stageModalWrap" class="stage-modal-backdrop hidden"></div>
+        </div>
+      </div>
+
+      <div id="dpadBar" class="dpad-bar hidden"></div>
+    </section>
+  </div>
+
+  <!-- 全站選關卡、數據觀測與備份彈窗 -->
+  <div id="globalDialogWrap" class="global-dialog-backdrop hidden"></div>
+
+  <!-- 核心引擎與精緻卡通插畫腳本 -->
+  <script src="js/core/storage.js?v=13"></script>
+  <script src="js/core/tts.js?v=13"></script>
+  <script src="js/core/audio.js?v=13"></script>
+  <script src="js/core/sprites.js?v=13"></script>
+  <script src="js/core/card_art.js?v=13"></script>
+  <script src="js/core/engine.js?v=13"></script>
+  <script src="js/core/cheer.js?v=13"></script>
+
+  <!-- 11 大主題遊戲包（含 100 款經典＋#101 旗艦電影級 3D 霓虹跑酷王，共 101 款） -->
+  <script src="js/packs/pack_01_preschool.js?v=13"></script>
+  <script src="js/packs/pack_02_mobile_hits.js?v=13"></script>
+  <script src="js/packs/pack_03_github_classics.js?v=13"></script>
+  <script src="js/packs/pack_04_web_poki.js?v=13"></script>
+  <script src="js/packs/pack_05_language_tw.js?v=13"></script>
+  <script src="js/packs/pack_06_math_fun.js?v=13"></script>
+  <script src="js/packs/pack_07_memory_logic.js?v=13"></script>
+  <script src="js/packs/pack_08_music_art.js?v=13"></script>
+  <script src="js/packs/pack_09_arcade_sports.js?v=13"></script>
+  <script src="js/packs/pack_10_board_science.js?v=13"></script>
+  <script src="js/packs/pack_11_neon_3d.js?v=13"></script>
+
+  <!-- 大廳主程式與跨裝置人流／數據觀測模組 -->
+  <script src="js/app.js?v=13"></script>
+  <script src="js/core/telemetry.js?v=13"></script>
+
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+          if (reg && reg.update) reg.update().catch(function () {});
+        }).catch(function () {});
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (!sessionStorage.getItem('kids_sw_reloaded_v13')) {
+            sessionStorage.setItem('kids_sw_reloaded_v13', '1');
+            window.location.reload();
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>

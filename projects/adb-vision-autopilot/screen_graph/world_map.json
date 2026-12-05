@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "screen_id": "world_map",
+  "name": "野外世界地圖畫面（右下角顯示「城鎮」入口）",
+  "feature_path": "templates/720x1280/anchor_main_nav_explore.png",
+  "roi": [
+    0,
+    1168,
+    122,
+    112
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "back",
+      "to_screen": "world_map",
+      "intent": "daily_missions",
+      "success_count": 230,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T20:29:40",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 97,
+          "fail_count": 0
+        },
+        "WORKSTATION_A": {
+          "success_count": 133,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:btn_world_search",
+      "to_screen": "world_search_panel",
+      "intent": "hunt_beasts",
+      "success_count": 625,
+      "fail_count": 2007,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-29T09:38:24",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 346,
+          "fail_count": 588
+        },
+        "WORKSTATION_A": {
+          "success_count": 279,
+          "fail_count": 1419
+        }
+      }
+    },
+    {
+      "target_spec": "tpl:btn_world_to_city",
+      "to_screen": "main_city",
+      "intent": "red_dot_cleaner",
+      "success_count": 1052,
+      "fail_count": 1097,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T10:10:33",
+      "by_host": {
+        "WORKSTATION_B": {
+          "success_count": 291,
+          "fail_count": 159
+        },
+        "WORKSTATION_A": {
+          "success_count": 761,
+          "fail_count": 938
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,434",
+      "to_screen": "world_map",
+      "intent": "world_intel",
+      "success_count": 13,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:26:50",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 13,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,560",
+      "to_screen": "world_map",
+      "intent": "world_intel",
+      "success_count": 102,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:26:59",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 102,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:360,629",
+      "to_screen": "world_map",
+      "intent": "world_intel",
+      "success_count": 31,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:31:52",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 31,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:48,40",
+      "to_screen": "unknown",
+      "intent": "snowfield_travel",
+      "success_count": 8,
+      "fail_count": 0,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-21T00:08:36",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 8,
+          "fail_count": 0
+        }
+      }
+    },
+    {
+      "target_spec": "xy:668,862",
+      "to_screen": "intel_map_screen",
+      "intent": "world_intel",
+      "success_count": 751,
+      "fail_count": 188,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-30T09:27:01",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 751,
+          "fail_count": 188
+        }
+      }
+    }
+  ]
+}

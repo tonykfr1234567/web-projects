@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-12-05T00:00:00+08:00",
+  "note": "100% synthetic sample dataset for public demonstration only.",
+  "todos": [
+    {
+      "id": "DEMO-001",
+      "priority": "P1",
+      "status": "待處理",
+      "title": "完成本週系統監控指標對齊與壓力測試",
+      "project": "Core-Platform",
+      "owner": "Alex Chen",
+      "deadline": "2026-12-12",
+      "progress": "已完成基準量測，待確認自動化報表格式。",
+      "next_step": "跑完最終驗收腳本並更新文件。"
+    },
+    {
+      "id": "DEMO-002",
+      "priority": "P2",
+      "status": "進行中",
+      "title": "整理 Cloudflare Workers D1 快取策略",
+      "project": "Ops-Dashboard",
+      "owner": "Maya Lin",
+      "deadline": "2026-12-18",
+      "progress": "已套用靜態資源 ETag 與 no-store API 標頭。",
+      "next_step": "壓測併發寫入與自動重試流程。"
+    },
+    {
+      "id": "DEMO-003",
+      "priority": "P3",
+      "status": "已關閉",
+      "title": "建置公開版敏感資訊自動化紅隊稽核閘門",
+      "project": "Security-Ops",
+      "owner": "Alex Chen",
+      "deadline": "2026-12-05",
+      "progress": "所有公開檔案皆通過零洩漏掃描。",
+      "next_step": "維持每日午夜自動回歸驗證。"
+    }
+  ]
+}

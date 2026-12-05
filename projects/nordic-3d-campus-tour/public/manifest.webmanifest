@@ -1,0 +1,18 @@
+{
+  "name": "NordicTech 北歐示範園區 B 棟 5F 3D 導覽",
+  "short_name": "北歐示範園區 3D",
+  "description": "NordicTech北歐智慧科技園區 B 棟 5 樓（分區 2A～2H）北歐簡約風 3D 互動漫遊與園區鳥瞰",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071D40",
+  "theme_color": "#004688",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

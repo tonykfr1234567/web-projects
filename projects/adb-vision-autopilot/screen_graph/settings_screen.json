@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "screen_id": "settings_screen",
+  "name": "「設定」頁面（誤入時點右上 X (680,36) 或左上返回箭頭 (46,36) 秒離）",
+  "feature_path": "templates/720x1280/anchor_settings_header.png",
+  "roi": [
+    70,
+    0,
+    140,
+    76
+  ],
+  "learned_source": "template",
+  "actions": [
+    {
+      "target_spec": "xy:680,36",
+      "to_screen": "main_city",
+      "intent": "world_intel",
+      "success_count": 2,
+      "fail_count": 1,
+      "consecutive_failures": 0,
+      "expired": false,
+      "last_used_at": "2026-11-27T22:13:05",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 2,
+          "fail_count": 1
+        }
+      }
+    },
+    {
+      "target_spec": "xy:680,42",
+      "to_screen": "main_city",
+      "intent": "world_intel",
+      "success_count": 10,
+      "fail_count": 9,
+      "consecutive_failures": 2,
+      "expired": false,
+      "last_used_at": "2026-11-30T00:32:15",
+      "by_host": {
+        "WORKSTATION_A": {
+          "success_count": 10,
+          "fail_count": 9
+        }
+      }
+    }
+  ]
+}

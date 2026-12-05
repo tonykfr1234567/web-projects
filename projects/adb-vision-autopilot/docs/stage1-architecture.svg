@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+  <rect width="960" height="320" rx="16" fill="url(#g1)"/>
+  <text x="480" y="36" text-anchor="middle" fill="#f8fafc" font-family="Microsoft JhengHei, sans-serif" font-size="19" font-weight="bold">無盡冬日 Python 3.11 + scrcpy 無視窗高速架構（第 1 階段實測通過）</text>
+
+  <rect x="24" y="64" width="205" height="176" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="126" y="94" text-anchor="middle" fill="#bae6fd" font-family="Microsoft JhengHei, sans-serif" font-size="15" font-weight="bold">1. 逍遙模擬器 MEmu</text>
+  <text x="40" y="124" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 支援多開獨立 ADB 埠</text>
+  <text x="40" y="148" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 目標 720x1280 / DPI 320</text>
+  <text x="40" y="172" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="12">• scrcpy-server H.264 編碼</text>
+  <text x="40" y="196" fill="#7dd3fc" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 靜止每 100ms 自動補幀</text>
+
+  <line x1="229" y1="152" x2="254" y2="152" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#ar)"/>
+
+  <rect x="258" y="64" width="215" height="176" rx="12" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+  <text x="365" y="94" text-anchor="middle" fill="#bbf7d0" font-family="Microsoft JhengHei, sans-serif" font-size="15" font-weight="bold">2. PyAV 最新影格快取</text>
+  <text x="274" y="124" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 背景執行緒持續解碼</text>
+  <text x="274" y="148" fill="#86efac" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 實測 55.1 FPS 零積壓</text>
+  <text x="274" y="172" fill="#86efac" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 取最新影格僅 0.02 ms</text>
+  <text x="274" y="196" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="12">• &gt;500ms 自動備援並重連</text>
+
+  <line x1="473" y1="152" x2="498" y2="152" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#ar)"/>
+
+  <rect x="502" y="64" width="205" height="176" rx="12" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+  <text x="604" y="94" text-anchor="middle" fill="#fde68a" font-family="Microsoft JhengHei, sans-serif" font-size="15" font-weight="bold">3. 三級 ROI 辨識層</text>
+  <text x="518" y="124" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 第1級：OpenCV ROI 比對</text>
+  <text x="518" y="148" fill="#fcd34d" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 取圖+辨識僅 18.0 ms</text>
+  <text x="518" y="172" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 第2級：PaddleOCR 讀數字</text>
+  <text x="518" y="196" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 第3級：VLM 視覺模型備援</text>
+
+  <line x1="707" y1="152" x2="732" y2="152" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#ar)"/>
+
+  <rect x="736" y="64" width="200" height="176" rx="12" fill="#1e293b" stroke="#c084fc" stroke-width="2"/>
+  <text x="836" y="94" text-anchor="middle" fill="#e9d5ff" font-family="Microsoft JhengHei, sans-serif" font-size="15" font-weight="bold">4. 常駐 ADB 與輪詢</text>
+  <text x="752" y="124" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 常駐 adb shell 送點擊</text>
+  <text x="752" y="148" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 輪詢新影格不固定 sleep</text>
+  <text x="752" y="172" fill="#d8b4fe" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 單步實測 165 ms (&lt;0.3s)</text>
+  <text x="752" y="196" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="12">• ±5px 偏移 + 0.3~1.2s 延遲</text>
+
+  <rect x="24" y="256" width="912" height="44" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+  <text x="480" y="283" text-anchor="middle" fill="#94a3b8" font-family="Microsoft JhengHei, sans-serif" font-size="13">全程 CREATE_NO_WINDOW 背景執行不跳視窗 ｜ 較傳統 adb screencap 快 17.4 倍 ｜ 日誌與截圖自動存 logs/</text>
+</svg>

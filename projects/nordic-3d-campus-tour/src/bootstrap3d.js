@@ -1,0 +1,760 @@
+import * as THREE from 'three';
+import {
+  AUTO_TOUR_4K_STOPS,
+  CHARACTER_STYLES,
+  OFFICE_ACTIVITY_MODES,
+  VIEW_MODES,
+  detectTouchDevice,
+} from './engine/constants.js';
+import { SceneManager } from './engine/SceneManager.js';
+import { ModelLoader } from './engine/ModelLoader.js';
+import { CollisionSystem } from './engine/CollisionSystem.js';
+import { CameraRig } from './engine/CameraRig.js';
+import { RoomLabels } from './engine/RoomLabels.js';
+import { Minimap } from './engine/Minimap.js';
+import { VirtualJoystick } from './engine/VirtualJoystick.js';
+import { HudController } from './engine/HudController.js';
+import { PeopleSystem } from './engine/PeopleSystem.js';
+import { StreetViewSystem, getOutdoorGroundY } from './engine/StreetViewSystem.js';
+import { WaterAnimator } from './engine/WaterShader.js';
+import { AudioController } from './engine/AudioController.js';
+
+function get1FNodeDefaultYaw(node) {
+  if (!node) return 0;
+  if (node.id === '1f_b_door') return 0.0;
+  if (node.id === '1f_clubhouse_711' || node.id === '1f_sculpture' || node.id === '1f_west_arcade') return 0.12;
+  if (node.id === '1f_west_100m') return -0.65;
+  if (node.id === '1f_boardwalk_s') return 0.62;
+  if (node.id === '1f_boardwalk_e') return 1.15;
+  if (
+    node.id === '1f_south_park' ||
+    node.id === '1f_south_west_park' ||
+    node.id === '1f_south_plaza_100m' ||
+    node.id === '1f_south_edge_100m' ||
+    node.id === '1f_south_east_park'
+  ) {
+    return 0.0;
+  }
+  if (
+    node.id === '1f_north_road_e' ||
+    node.id === '1f_north_scooters' ||
+    node.id === '1f_north_road_w' ||
+    node.id === '1f_north_northpark_100m'
+  ) {
+    return Math.PI;
+  }
+  if (node.id === '1f_c_front' || node.id === '1f_innovation_east_bend') return 0.28;
+  if (node.id === '1f_parking_bc') return 0.0;
+  return Math.atan2(-(0 - node.x), -(0 - node.z));
+}
+
+function defaultYieldToPaint() {
+  return new Promise((resolve) => {
+    window.requestAnimationFrame(() => window.setTimeout(resolve, 16));
+  });
+}
+
+/**
+ * 第二階段 3D 總部引擎核心啟動程序（僅於第一階段開場背景動畫 100% 順暢播畢後才動態載入執行！）
+ * 每個重度初始化階段之間皆主動讓出繪製幀，確保星芒背景絲滑不卡頓，下方進度條平穩走滿 0% → 100%。
+ */
+export async function bootstrap3D({
+  introAnimator = null,
+  setBootProgress = () => {},
+  yieldToPaint = defaultYieldToPaint,
+  initialProgress = 8,
+} = {}) {
+  const isTouch = detectTouchDevice();
+  const canvasContainer = document.getElementById('canvas-container');
+  const roomLabelsLayer = document.getElementById('room-labels-layer');
+  const peopleBubblesLayer = document.getElementById('people-bubbles-layer');
+  const portalsLayer = document.getElementById('portals-layer');
+  const minimapCanvas = document.getElementById('minimap-canvas');
+  const joystickZone = document.getElementById('joystick-zone');
+  const joystickKnob = document.getElementById('joystick-knob');
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialCharStyle =
+    urlParams.get('char') === CHARACTER_STYLES.ACNH
+      ? CHARACTER_STYLES.ACNH
+      : CHARACTER_STYLES.HEART_ISLAND;
+  const initialActivityMode =
+    urlParams.get('activity') === OFFICE_ACTIVITY_MODES.WORK_SEATED
+      ? OFFICE_ACTIVITY_MODES.WORK_SEATED
+      : OFFICE_ACTIVITY_MODES.FREE_ROAM;
+  const initialNight = urlParams.get('time') === 'night';
+  const isCinemaMode = urlParams.get('cinema') === '1';
+  if (isCinemaMode) {
+    document.body.classList.add('is-cinema-mode');
+  }
+
+  setBootProgress(Math.max(initialProgress, 10), '正在初始化 4K WebGL 光影引擎…');
+  await yieldToPaint();
+
+  const sceneManager = new SceneManager(canvasContainer);
+  await yieldToPaint();
+
+  setBootProgress(13, '正在準備街景相機、碰撞與互動系統…');
+  await yieldToPaint();
+
+  const collisionSystem = new CollisionSystem();
+  const cameraRig = new CameraRig(
+    sceneManager.camera,
+    sceneManager.renderer.domElement,
+    sceneManager,
+    collisionSystem
+  );
+  const modelLoader = new ModelLoader();
+  const waterAnimator = new WaterAnimator();
+  const peopleSystem = new PeopleSystem(
+    sceneManager.officeGroup,
+    collisionSystem,
+    peopleBubblesLayer,
+    initialCharStyle,
+    initialActivityMode
+  );
+  const streetView = new StreetViewSystem(sceneManager.streetOverlayGroup, collisionSystem, portalsLayer);
+  if (isCinemaMode) {
+    sceneManager.streetOverlayGroup.visible = false;
+  }
+  let audioController = null;
+
+  cameraRig.onResolveOutdoorPoint = (x, z) => streetView.resolveOutdoorPoint(x, z);
+
+  const activatePortal = (portal) => {
+    if (!portal || portal.fromMode !== cameraRig.mode) return;
+    stopGuidedTour();
+    cameraRig.stopAutoTour();
+    hud.hidePersonDialog();
+    peopleSystem.closeChat();
+    hud.setPortalPrompt(null);
+    cameraRig.setMode(portal.toMode, {
+      immediate: false,
+      customSpawn: portal.targetSpawn || null,
+    });
+  };
+
+  streetView.onPortalClick = (portal) => activatePortal(portal);
+  cameraRig.onPortalInteract = () => {
+    if (streetView.nearbyPortal) {
+      activatePortal(streetView.nearbyPortal);
+    }
+  };
+
+  let manifest = null;
+  let mobileOverlayBlocksJoystick = false;
+
+  const syncJoystickVisibility = () => {
+    joystick.setVisible(false);
+  };
+
+  const stopGuidedTour = () => {
+    peopleSystem.stopFollow();
+    cameraRig.setFollowProvider(null);
+    hud.setFollowTourUI(false);
+  };
+
+  const setOfficeActivityMode = (nextMode, showToast = true) => {
+    if (nextMode === OFFICE_ACTIVITY_MODES.WORK_SEATED) {
+      stopGuidedTour();
+      hud.hidePersonDialog();
+      peopleSystem.closeChat();
+    }
+    const res = peopleSystem.setOfficeActivityMode(nextMode);
+    const meta = peopleSystem.getAllAgentsMeta();
+    minimap.setPeoplePoints(meta);
+    hud.updateOfficeActivityUI(res, meta, showToast && res.changed);
+    return res;
+  };
+
+  const startGuidedTour = (personId = null) => {
+    cameraRig.stopAutoTour();
+    if (peopleSystem.getOfficeActivityMode() !== OFFICE_ACTIVITY_MODES.FREE_ROAM) {
+      setOfficeActivityMode(OFFICE_ACTIVITY_MODES.FREE_ROAM, true);
+    }
+    if (!peopleSystem.visible) {
+      peopleSystem.setVisible(true);
+      hud.peopleEnabled = true;
+      if (hud.el.chkTogglePeople) hud.el.chkTogglePeople.checked = true;
+    }
+    const spec = peopleSystem.startFollow(personId);
+    if (!spec) return;
+
+    if (cameraRig.mode !== VIEW_MODES.WALK) {
+      cameraRig.setMode(VIEW_MODES.WALK, { immediate: false });
+    }
+    const eyeH = manifest?.meta?.eyeHeight || 1.65;
+    cameraRig.setFollowProvider(() => peopleSystem.getFollowCameraPose(eyeH));
+    hud.setFollowTourUI(true, `${spec.name}（${spec.englishName}）`);
+  };
+
+  const focusEmployee = (empId) => {
+    stopGuidedTour();
+    cameraRig.stopAutoTour();
+    if (!peopleSystem.visible) {
+      peopleSystem.setVisible(true);
+      hud.peopleEnabled = true;
+      if (hud.el.chkTogglePeople) hud.el.chkTogglePeople.checked = true;
+    }
+    const eyeH = manifest?.meta?.eyeHeight || 1.62;
+    const pose = peopleSystem.getFocusCameraPose(empId, eyeH);
+    if (!pose) return;
+
+    cameraRig.flyToCustomPose(VIEW_MODES.WALK, pose.pos, pose.yaw, pose.pitch);
+    const info = peopleSystem.interactWithAgent(pose.agent, new THREE.Vector3(...pose.pos));
+    hud.showPersonDialog(info);
+  };
+
+  const toggleAutoTour4K = () => {
+    if (cameraRig.autoTour) {
+      cameraRig.stopAutoTour();
+      return;
+    }
+    stopGuidedTour();
+    hud.hidePersonDialog();
+    peopleSystem.closeChat();
+    hud.setDrawerOpen(false);
+
+    if (sceneManager.qualityMode !== '4k_ultra') {
+      sceneManager.applyQuality('4k_ultra');
+      waterAnimator.enabled = true;
+      hud.updateQualityUI('4k_ultra', sceneManager.getRenderResolution());
+    }
+    cameraRig.startAutoTour(AUTO_TOUR_4K_STOPS);
+  };
+
+  const roomLabels = new RoomLabels(roomLabelsLayer, (room) => {
+    stopGuidedTour();
+    cameraRig.flyToRoom(room);
+  });
+
+  const minimap = new Minimap(minimapCanvas, (worldX, worldZ, layerMode) => {
+    stopGuidedTour();
+    cameraRig.stopAutoTour();
+    if (layerMode === '1f') {
+      const safe1f = streetView.resolveOutdoorPoint(worldX, worldZ);
+      cameraRig.teleportTo2DPoint(safe1f.x, safe1f.z, VIEW_MODES.STREET_1F);
+    } else {
+      cameraRig.teleportTo2DPoint(worldX, worldZ, VIEW_MODES.WALK);
+    }
+  });
+
+  const joystick = new VirtualJoystick(joystickZone, joystickKnob, (x, y) => {
+    cameraRig.setJoystickInput(x, y);
+  });
+
+  const setCharacterStyle = (nextStyle) => {
+    const res = peopleSystem.setCharacterStyle(nextStyle);
+    const activeOutfit = hud.activePersonInfo
+      ? (() => {
+          const ag = peopleSystem.getAgentById(hud.activePersonInfo.id);
+          return ag ? peopleSystem.formatOutfitLabel(ag.spec) : null;
+        })()
+      : null;
+    hud.updateCharacterStyleUI(res.style, peopleSystem.getAllAgentsMeta(), activeOutfit);
+    return res;
+  };
+
+  const setDayNightMode = (mode, showToast = true) => {
+    const prevNight = sceneManager.isNightMode;
+    const res = sceneManager.setDayNightMode(mode);
+    hud.updateDayNightUI(res.isNight, res.lightingMode, res.sunTimeHour, showToast && res.isNight !== prevNight);
+    hud.updateRayTracingUI(sceneManager.getRayTracingStatus());
+    return res;
+  };
+
+  const hud = new HudController(
+    {
+      onModeSelect: (mode) => {
+        cameraRig.stopAutoTour();
+        if (mode !== VIEW_MODES.WALK) stopGuidedTour();
+        cameraRig.setMode(mode);
+      },
+      onCharacterStyleChange: (style) => {
+        setCharacterStyle(style);
+      },
+      onOfficeActivityChange: (mode) => {
+        setOfficeActivityMode(mode, true);
+      },
+      onDayNightChange: (mode) => {
+        setDayNightMode(mode, true);
+      },
+      onFocusEmployee: (empId) => {
+        focusEmployee(empId);
+      },
+      onTriggerPeerChat: (agentId) => {
+        peopleSystem.triggerPeerInteraction(agentId);
+      },
+      onSelectStreetNode1F: (node) => {
+        if (!node) return;
+        stopGuidedTour();
+        cameraRig.stopAutoTour();
+        const yaw = get1FNodeDefaultYaw(node);
+        cameraRig.flyToCustomPose(
+          VIEW_MODES.STREET_1F,
+          [node.x, getOutdoorGroundY(node.x, node.z) + 1.58, node.z],
+          yaw,
+          0.08
+        );
+      },
+      onToggleAutoTour4K: () => {
+        toggleAutoTour4K();
+      },
+      onAutoTourNext: () => {
+        cameraRig.nextAutoTourStop();
+      },
+      onAutoTourStop: () => {
+        cameraRig.stopAutoTour();
+      },
+      onToggleRayTracing: (enabled) => {
+        sceneManager.setRayTracingEnabled(enabled);
+        hud.updateQualityUI(sceneManager.qualityMode, sceneManager.getRenderResolution());
+      },
+      onToggleMusic: async () => {
+        if (!audioController) return false;
+        const playing = await audioController.toggle();
+        hud.updateMusicUI(audioController.getState(), true);
+        return playing;
+      },
+      onSunTimeChange: (hour) => {
+        sceneManager.setSunTimeHour(hour);
+        hud.updateDayNightUI(sceneManager.isNightMode, sceneManager.lightingMode, sceneManager.sunTimeHour, false);
+      },
+      onAlignNorth: () => {
+        cameraRig.alignNorth();
+      },
+      onZoomIn: () => {
+        cameraRig.zoomIn(8);
+      },
+      onZoomOut: () => {
+        cameraRig.zoomOut(8);
+      },
+      onTogglePeople: (enabled) => {
+        peopleSystem.setVisible(enabled);
+        if (!enabled) {
+          stopGuidedTour();
+          hud.hidePersonDialog();
+        }
+      },
+      onToggleGuidedTour: () => {
+        if (peopleSystem.followingAgent) {
+          stopGuidedTour();
+        } else {
+          startGuidedTour(null);
+        }
+      },
+      onStopFollowTour: () => {
+        stopGuidedTour();
+      },
+      onFollowPerson: (personId) => {
+        startGuidedTour(personId);
+      },
+      onClosePersonDialog: () => {
+        peopleSystem.closeChat();
+      },
+      onJumpToRoomId: (roomId) => {
+        if (!manifest) return;
+        const room = manifest.rooms.find((r) => r.id === roomId);
+        if (room) {
+          stopGuidedTour();
+          cameraRig.flyToRoom(room);
+        }
+      },
+      onJumpFromGallery: (item) => {
+        if (!manifest || !item) return;
+        stopGuidedTour();
+        cameraRig.stopAutoTour();
+        if (item.targetMode === VIEW_MODES.CAMPUS) {
+          const preset =
+            manifest.aerialPresets.find((p) => p.id === item.targetPresetId) ||
+            manifest.campusPresets[0];
+          cameraRig.flyToAerialPreset(preset);
+        } else if (item.targetMode === VIEW_MODES.STREET_1F) {
+          cameraRig.setMode(VIEW_MODES.STREET_1F);
+        } else if (item.targetRoomId) {
+          const room = manifest.rooms.find((r) => r.id === item.targetRoomId);
+          if (room) cameraRig.flyToRoom(room);
+          else cameraRig.setMode(VIEW_MODES.WALK);
+        } else {
+          cameraRig.setMode(item.targetMode || VIEW_MODES.WALK);
+        }
+      },
+      onToggleLabels: (enabled) => {
+        roomLabels.setEnabled(enabled);
+      },
+      onLightingChange: (presetId) => {
+        sceneManager.applyLighting(presetId);
+        hud.updateDayNightUI(sceneManager.isNightMode, sceneManager.lightingMode, sceneManager.sunTimeHour, false);
+        hud.updateRayTracingUI(sceneManager.getRayTracingStatus());
+      },
+      onQualityChange: (qualityId) => {
+        sceneManager.applyQuality(qualityId);
+        waterAnimator.enabled = qualityId !== 'performance';
+        hud.updateQualityUI(sceneManager.qualityMode, sceneManager.getRenderResolution());
+      },
+      onAutoPointerLockChange: (enabled) => {
+        cameraRig.setAutoPointerLock(enabled);
+      },
+      onSelectRoom: (room) => {
+        stopGuidedTour();
+        cameraRig.flyToRoom(room);
+      },
+      onSelectAerialPreset: (preset) => {
+        stopGuidedTour();
+        cameraRig.flyToAerialPreset(preset);
+      },
+      onFlyToLobby: () => {
+        if (!manifest) return;
+        stopGuidedTour();
+        cameraRig.stopAutoTour();
+        const lobbyRoom =
+          manifest.rooms.find((r) => r.id === manifest.defaultSpawn.roomId) ||
+          manifest.rooms[0];
+        if (lobbyRoom) {
+          cameraRig.flyToRoom(lobbyRoom);
+        } else {
+          cameraRig.setMode(VIEW_MODES.WALK);
+        }
+      },
+      onExitToOutdoor: () => {
+        stopGuidedTour();
+        cameraRig.stopAutoTour();
+        hud.hidePersonDialog();
+        peopleSystem.closeChat();
+        cameraRig.setMode(VIEW_MODES.STREET_1F, {
+          immediate: false,
+          customSpawn: { pos: [0.0, 1.72, 31.5], yaw: 2.68, pitch: 0.04 },
+        });
+      },
+      onActivatePortal: (portal) => {
+        activatePortal(portal);
+      },
+      onMinimapShown: () => {
+        requestAnimationFrame(() => minimap.resize());
+      },
+      onOverlayChange: ({ drawerOpen, minimapOpen, dialogOpen }) => {
+        mobileOverlayBlocksJoystick = Boolean(drawerOpen || minimapOpen || dialogOpen);
+        syncJoystickVisibility();
+      },
+    },
+    {
+      existingIntroAnimator: introAnimator,
+      introAlreadyCompleted: true,
+      initialProgress: Math.max(initialProgress, 14),
+    }
+  );
+
+  audioController = new AudioController('./audio/nordic_flow_music_bgm.mp3?v=61', {
+    cinemaMode: isCinemaMode,
+    onStateChange: (state) => hud.updateMusicUI(state, false),
+  });
+  hud.updateMusicUI(audioController.getState(), false);
+
+  peopleSystem.onBubblePersonClick = (agent) => {
+    if (!agent) return;
+    const info = peopleSystem.interactWithAgent(agent, sceneManager.camera.position);
+    hud.showPersonDialog(info);
+  };
+
+  sceneManager.onFpsUpdate = (fps) => hud.updateFps(fps, sceneManager.getRenderResolution());
+  sceneManager.onContextStatusChange = (isLost) => hud.setContextLostUI(isLost);
+  sceneManager.onRayTracingStatusChange = (status) => hud.updateRayTracingUI(status);
+
+  cameraRig.onModeChange = (mode) => {
+    hud.updateModeUI(mode);
+    hud.setPortalPrompt(null);
+    roomLabels.setMode(mode);
+    streetView.setMode(mode);
+    minimap.setViewMode(mode);
+    peopleSystem.setViewOutdoorHidden(mode === VIEW_MODES.STREET_1F || mode === VIEW_MODES.CAMPUS);
+    if (mode !== VIEW_MODES.WALK && mode !== VIEW_MODES.STREET_1F) {
+      peopleSystem.hoveredAgent = null;
+      peopleSystem.closeChat();
+    }
+    sceneManager.renderer.domElement.classList.remove('is-pointer');
+    syncJoystickVisibility();
+  };
+
+  cameraRig.onAutoTourUpdate = (state) => {
+    hud.updateAutoTourUI(state);
+  };
+
+  cameraRig.onPointerLockChange = (locked) => {
+    hud.setPointerLockUI(locked);
+  };
+
+  cameraRig.onManualTakeover = () => {
+    peopleSystem.stopFollow();
+    hud.setFollowTourUI(false);
+  };
+
+  cameraRig.onPointerHover = (clientX, clientY) => {
+    const domEl = sceneManager.renderer.domElement;
+    let hitAgent = null;
+    if (cameraRig.mode === VIEW_MODES.WALK || cameraRig.mode === VIEW_MODES.STREET_1F) {
+      const occludeDist = streetView.getSceneOccludeDistance(clientX, clientY, sceneManager.camera, domEl);
+      hitAgent = peopleSystem.raycastAtClientPoint(
+        clientX,
+        clientY,
+        sceneManager.camera,
+        domEl,
+        cameraRig.mode === VIEW_MODES.STREET_1F,
+        occludeDist
+      );
+    }
+    peopleSystem.hoveredAgent = hitAgent;
+
+    const hoverRes = streetView.updatePointerHover(
+      clientX,
+      clientY,
+      sceneManager.camera,
+      domEl,
+      Boolean(hitAgent)
+    );
+
+    const clickable = Boolean(hitAgent || hoverRes.portal || hoverRes.chevron || hoverRes.groundPoint);
+    domEl.classList.toggle('is-pointer', clickable);
+    hud.setChevronTooltip(hoverRes.portal?.label || hoverRes.chevron?.targetNode?.label || '');
+  };
+
+  cameraRig.onCanvasTap = (clientX, clientY) => {
+    const domEl = sceneManager.renderer.domElement;
+
+    if (cameraRig.mode === VIEW_MODES.WALK || cameraRig.mode === VIEW_MODES.STREET_1F) {
+      const occludeDist = streetView.getSceneOccludeDistance(clientX, clientY, sceneManager.camera, domEl);
+      const hitAgent = peopleSystem.raycastAtClientPoint(
+        clientX,
+        clientY,
+        sceneManager.camera,
+        domEl,
+        cameraRig.mode === VIEW_MODES.STREET_1F,
+        occludeDist
+      );
+      if (hitAgent) {
+        const info = peopleSystem.interactWithAgent(hitAgent, sceneManager.camera.position);
+        hud.showPersonDialog(info);
+        return;
+      }
+
+      const action = streetView.resolveTapAction(clientX, clientY, sceneManager.camera, domEl);
+      if (action) {
+        if (action.type === 'portal') {
+          activatePortal(action.portal);
+          return;
+        }
+        hud.hidePersonDialog();
+        peopleSystem.closeChat();
+        cameraRig.glideToStreetPoint(action.x, action.z, {
+          lookTowardMove: false,
+          keepYaw: true,
+          waypoints: action.waypoints || null,
+        });
+      }
+    }
+  };
+
+  try {
+    const loaded = await modelLoader.loadAll(
+      sceneManager,
+      (pct, msg) => hud.setLoadingProgress(pct, msg),
+      waterAnimator
+    );
+    manifest = loaded.manifest;
+
+    hud.setLoadingProgress(95, '正在配置全公司 69 位實名同仁與 1F 園區行人…');
+    await yieldToPaint();
+    collisionSystem.updateFromManifest(manifest);
+    peopleSystem.configureFromManifest(manifest);
+    await yieldToPaint();
+
+    hud.setLoadingProgress(98, '正在建立 3D 防遮擋街景索引與小地圖…');
+    await yieldToPaint();
+    streetView.configureFromManifest(manifest);
+    streetView.setSceneRoots(sceneManager.officeGroup, sceneManager.campusGroup, [
+      peopleSystem.root,
+      peopleSystem.outdoorRoot,
+    ]);
+    await yieldToPaint();
+
+    cameraRig.configureFromManifest(manifest);
+    roomLabels.configureFromManifest(manifest);
+    minimap.configureFromManifest(manifest);
+    if (initialNight) {
+      sceneManager.setDayNightMode('night');
+    }
+    hud.configureFromManifest(manifest, loaded.usedFallback, peopleSystem.getAllAgentsMeta());
+    hud.updateCharacterStyleUI(peopleSystem.getCharacterStyle());
+    hud.updateOfficeActivityUI(peopleSystem.getOfficeActivitySummary(), null, false);
+    hud.updateDayNightUI(sceneManager.isNightMode, sceneManager.lightingMode, sceneManager.sunTimeHour, false);
+    hud.updateRayTracingUI(sceneManager.getRayTracingStatus());
+    hud.updateQualityUI(sceneManager.qualityMode, sceneManager.getRenderResolution());
+
+    window.__NORDIC_3D__ = {
+      sceneManager,
+      cameraRig,
+      peopleSystem,
+      streetView,
+      minimap,
+      hud,
+      focusEmployee,
+      toggleAutoTour4K,
+      setCharacterStyle,
+      setOfficeActivityMode,
+      setDayNightMode,
+      replayIntro: (ms = 0) => hud.replayIntro(ms),
+      getStats: () => ({
+        peopleCount: peopleSystem.agents.length,
+        outdoorPeopleCount: peopleSystem.outdoorAgents.length,
+        characterStyle: peopleSystem.getCharacterStyle(),
+        officeActivity: peopleSystem.getOfficeActivitySummary(),
+        dayNightMode: sceneManager.getDayNightMode(),
+        lightingMode: sceneManager.lightingMode,
+        mode: cameraRig.mode,
+        fov: Number(sceneManager.camera.fov.toFixed(1)),
+        pos: [
+          Number(sceneManager.camera.position.x.toFixed(2)),
+          Number(sceneManager.camera.position.y.toFixed(2)),
+          Number(sceneManager.camera.position.z.toFixed(2)),
+        ],
+        compassDeg: Math.round(cameraRig.getCompassBearingDeg()),
+        rayTracing: sceneManager.getRayTracingStatus(),
+        quality: sceneManager.qualityMode,
+        renderRes: sceneManager.getRenderResolution(),
+        activeBubbles: peopleSystem._proxBubbles.size,
+        isMobile: sceneManager.isMobile,
+        mobileAssetMode: Boolean(loaded.mobileAssetMode),
+        useComposer: Boolean(sceneManager.useComposer),
+        webglMemory: {
+          textures: sceneManager.renderer.info.memory.textures,
+          geometries: sceneManager.renderer.info.memory.geometries,
+        },
+      }),
+    };
+
+    window.addEventListener('resize', () => {
+      minimap.resize();
+      hud.syncResponsiveLayout();
+      hud.updateQualityUI(sceneManager.qualityMode, sceneManager.getRenderResolution());
+    });
+
+    if (window.__NORDIC_BOOT__) {
+      window.__NORDIC_BOOT__.stage = 'ready';
+      window.__NORDIC_BOOT__.readyAtMs = Math.round(performance.now());
+    }
+    hud.hideLoading();
+    audioController?.initAfterReady();
+  } catch (err) {
+    console.error('[3D 引擎初始化異常]', err);
+    hud.setLoadingProgress(100, '載入時遇到異常，請重新整理頁面重試');
+  }
+
+  const clock = new THREE.Clock();
+  let uiFrameTick = 0;
+  let cinemaManualMode = false;
+  let cinemaElapsed = 0;
+
+  function stepFrame(dt, elapsed, skipUi = false) {
+    const isIndoor5F = cameraRig.mode === VIEW_MODES.WALK;
+    const isOutdoor1F = cameraRig.mode === VIEW_MODES.STREET_1F;
+
+    peopleSystem.update(dt, elapsed, {
+      isIndoor5F,
+      isOutdoor1F,
+      cameraPos: sceneManager.camera.position,
+      cameraForward: cameraRig.getForwardVector(),
+    });
+    waterAnimator.update(elapsed);
+    if (!cinemaManualMode) {
+      cameraRig.update(dt);
+    }
+    if (!isCinemaMode && !cinemaManualMode) {
+      streetView.updateChevrons(sceneManager.camera, elapsed);
+    }
+    sceneManager.update(dt, elapsed);
+    sceneManager.render();
+
+    if (skipUi || isCinemaMode) return;
+
+    const vw = canvasContainer.clientWidth;
+    const vh = canvasContainer.clientHeight;
+    roomLabels.update(sceneManager.camera, vw, vh);
+    peopleSystem.renderBubbles(sceneManager.camera, vw, vh, isIndoor5F || isOutdoor1F);
+    streetView.renderPortalBadges(sceneManager.camera, vw, vh);
+
+    uiFrameTick += 1;
+    if (uiFrameTick % 2 === 0 && manifest) {
+      const pose = cameraRig.getPlayerPose2D();
+      if (uiFrameTick % 6 === 0) {
+        if (isIndoor5F) {
+          minimap.setPeoplePoints(peopleSystem.getAllAgentsMeta());
+        } else {
+          minimap.setOutdoorPeoplePoints(peopleSystem.getOutdoorAgentsMeta());
+        }
+      }
+      minimap.render(pose);
+      hud.updateCompass(pose.compassDeg);
+      hud.setPortalPrompt(streetView.nearbyPortal);
+      const nearest1F =
+        pose.mode === VIEW_MODES.STREET_1F
+          ? streetView.getNearestNodeLabel(pose.x, pose.z, VIEW_MODES.STREET_1F)
+          : '';
+      hud.updateCurrentLocation(pose.x, pose.z, nearest1F);
+    }
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (document.hidden || cinemaManualMode) return;
+
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const elapsed = clock.elapsedTime;
+    stepFrame(dt, elapsed, false);
+  }
+
+  if (window.__NORDIC_3D__) {
+    window.__NORDIC_3D__.audioController = audioController;
+    window.__NORDIC_3D__.cinemaSetManual = (enabled) => {
+      cinemaManualMode = Boolean(enabled);
+      if (cinemaManualMode) {
+        sceneManager.streetOverlayGroup.visible = false;
+        cameraRig.transition = null;
+        cameraRig.orbit.enabled = false;
+      }
+    };
+    window.__NORDIC_3D__.cinemaSetPose = ({ mode = null, pos = null, lookAt = null, yaw = null, pitch = null, fov = null } = {}) => {
+      if (mode && cameraRig.mode !== mode) {
+        cameraRig.setMode(mode, { immediate: true });
+      }
+      cameraRig.transition = null;
+      cameraRig.orbit.enabled = false;
+      sceneManager.streetOverlayGroup.visible = false;
+      if (Array.isArray(pos) && pos.length === 3) {
+        sceneManager.camera.position.set(pos[0], pos[1], pos[2]);
+      }
+      if (Number.isFinite(fov)) {
+        sceneManager.camera.fov = fov;
+        sceneManager.camera.updateProjectionMatrix();
+      }
+      if (Array.isArray(lookAt) && lookAt.length === 3) {
+        sceneManager.camera.up.set(0, 1, 0);
+        sceneManager.camera.lookAt(lookAt[0], lookAt[1], lookAt[2]);
+      } else if (Number.isFinite(yaw) && Number.isFinite(pitch)) {
+        cameraRig.yaw = yaw;
+        cameraRig.pitch = pitch;
+        sceneManager.camera.rotation.set(pitch, yaw, 0, 'YXZ');
+      }
+      sceneManager.camera.updateMatrixWorld(true);
+    };
+    window.__NORDIC_3D__.cinemaStep = (dt = 1 / 30) => {
+      cinemaElapsed += dt;
+      stepFrame(dt, cinemaElapsed, true);
+    };
+    const origGetStats = window.__NORDIC_3D__.getStats;
+    window.__NORDIC_3D__.getStats = () => ({
+      ...origGetStats(),
+      audio: audioController ? audioController.getState() : null,
+    });
+  }
+
+  animate();
+}

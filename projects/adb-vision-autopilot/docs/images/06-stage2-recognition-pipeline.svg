@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" rx="16" fill="url(#bgGrad)"/>
+
+  <text x="480" y="42" text-anchor="middle" fill="#f8fafc" font-family="Microsoft JhengHei, sans-serif" font-size="22" font-weight="bold">
+    第 2 階段：三級視覺辨識與防呆狀態機運作流程（固定 720×1280 / DPI 320）
+  </text>
+  <text x="480" y="68" text-anchor="middle" fill="#94a3b8" font-family="Microsoft JhengHei, sans-serif" font-size="13">
+    嚴格局部感興趣區域（ROI）裁切、零盲點、零全圖掃描、黑名單關鍵字強制攔截
+  </text>
+
+  <!-- Step 1: scrcpy latest frame -->
+  <rect x="30" y="100" width="185" height="115" rx="12" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/>
+  <text x="122" y="128" text-anchor="middle" fill="#38bdf8" font-family="Microsoft JhengHei, sans-serif" font-size="15" font-weight="bold">1. 高速取最新影格</text>
+  <text x="122" y="153" text-anchor="middle" fill="#e2e8f0" font-family="Microsoft JhengHei, sans-serif" font-size="12">scrcpy H.264 記憶體緩衝</text>
+  <text x="122" y="174" text-anchor="middle" fill="#7dd3fc" font-family="Microsoft JhengHei, sans-serif" font-size="12">耗時 0.02 ms（~55 FPS）</text>
+  <text x="122" y="196" text-anchor="middle" fill="#94a3b8" font-family="Microsoft JhengHei, sans-serif" font-size="11">&gt;500ms 自動切 ADB 備援重連</text>
+
+  <line x1="215" y1="157" x2="255" y2="157" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 2: 3-Tier Recognition -->
+  <rect x="260" y="92" width="290" height="230" rx="12" fill="#172554" stroke="#818cf8" stroke-width="2"/>
+  <text x="405" y="118" text-anchor="middle" fill="#a5b4fc" font-family="Microsoft JhengHei, sans-serif" font-size="15" font-weight="bold">2. 三級畫面與數值辨識（先認畫面再動作）</text>
+
+  <rect x="278" y="132" width="254" height="52" rx="8" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
+  <text x="405" y="153" text-anchor="middle" fill="#34d399" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="bold">第 1 級：OpenCV 錨點小圖比對（門檻 0.85）</text>
+  <text x="405" y="173" text-anchor="middle" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="11">只比對 1~2 個特徵 ROI 小區塊（~1 ms 內命中）</text>
+
+  <rect x="278" y="194" width="254" height="52" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="405" y="215" text-anchor="middle" fill="#fbbf24" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="bold">第 2 級：PaddleOCR 局部數值與頂號檢查</text>
+  <text x="405" y="235" text-anchor="middle" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="11">讀資源／體力／倒數計時 ROI（單行快速通道）</text>
+
+  <rect x="278" y="256" width="254" height="52" rx="8" fill="#1e293b" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="405" y="277" text-anchor="middle" fill="#f472b6" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="bold">第 3 級：VLM 視覺模型備援（可切換廠商）</text>
+  <text x="405" y="297" text-anchor="middle" fill="#cbd5e1" font-family="Microsoft JhengHei, sans-serif" font-size="11">前兩級未知才呼叫；offline_mode 時存圖按返回</text>
+
+  <line x1="550" y1="157" x2="592" y2="157" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 3: Blacklist Safety Gate -->
+  <rect x="598" y="100" width="330" height="115" rx="12" fill="#3f1d2e" stroke="#fb7185" stroke-width="2"/>
+  <text x="763" y="128" text-anchor="middle" fill="#fda4af" font-family="Microsoft JhengHei, sans-serif" font-size="15" font-weight="bold">3. 黑名單 OCR 安全閘門（blacklist.yaml）</text>
+  <text x="763" y="153" text-anchor="middle" fill="#ffe4e6" font-family="Microsoft JhengHei, sans-serif" font-size="12">點擊前檢查按鈕文字：購買／儲值／鑽石／¥</text>
+  <text x="763" y="174" text-anchor="middle" fill="#ffe4e6" font-family="Microsoft JhengHei, sans-serif" font-size="12">確認消耗／解散／退出聯盟／刪除</text>
+  <text x="763" y="196" text-anchor="middle" fill="#fb7185" font-family="Microsoft JhengHei, sans-serif" font-size="12" font-weight="bold">命中任一字樣 → 嚴禁點擊，立即改按返回鍵！</text>
+
+  <line x1="763" y1="215" x2="763" y2="252" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 4: Humanized Tap + Poll ROI Change -->
+  <rect x="598" y="258" width="330" height="110" rx="12" fill="#14332b" stroke="#4ade80" stroke-width="2"/>
+  <text x="763" y="285" text-anchor="middle" fill="#4ade80" font-family="Microsoft JhengHei, sans-serif" font-size="15" font-weight="bold">4. 擬人點擊 ＋ 輪詢畫面變化確認</text>
+  <text x="763" y="309" text-anchor="middle" fill="#dcfce7" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 點擊加 ±5px 隨機偏移，獨立加 0.3~1.2 秒隨機延遲</text>
+  <text x="763" y="330" text-anchor="middle" fill="#dcfce7" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 輪詢目標 ROI 變化（逾時 5 秒，禁止固定 sleep）</text>
+  <text x="763" y="351" text-anchor="middle" fill="#86efac" font-family="Microsoft JhengHei, sans-serif" font-size="12">• 寫入 logs/日期.log 並留存成功／失敗截圖</text>
+
+  <!-- Step 5: Foolproofing bottom bar -->
+  <rect x="30" y="388" width="898" height="58" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="480" y="413" text-anchor="middle" fill="#fbbf24" font-family="Microsoft JhengHei, sans-serif" font-size="14" font-weight="bold">
+    多重防呆保護機制
+  </text>
+  <text x="480" y="435" text-anchor="middle" fill="#e2e8f0" font-family="Microsoft JhengHei, sans-serif" font-size="12">
+    ① 連續失敗 3 次自動按返回鍵回主城（遇「確認退出遊戲」自動點取消）　｜　② 偵測斷線或「其他裝置登入」立即暫停並發送 LINE 通知
+  </text>
+</svg>
