@@ -3035,8 +3035,33 @@
           "text": "使用"
         }
       ]
+    },
+    "4a2001527fd5": {
+      "id": "4a2001527fd5",
+      "top_title": "",
+      "banner_title": "铸匠的珍藏",
+      "ui_phash": "c2e67693371928ce",
+      "first_seen": "2026-12-06 14:30:00",
+      "last_seen": "2026-12-06 14:30:00",
+      "seen_count": 1,
+      "task_hint": "collect_resources",
+      "buttons": [
+        {
+          "xy": [
+            424,
+            348
+          ],
+          "bbox": [
+            382,
+            322,
+            84,
+            52
+          ],
+          "text": ""
+        }
+      ]
     }
   },
-  "updated_at": "2026-12-05 04:34:51",
-  "total_designs": 81
+  "updated_at": "2026-12-06 14:30:00",
+  "total_designs": 82
 }
