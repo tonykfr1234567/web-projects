@@ -41,10 +41,12 @@ export class CameraRig {
     this.camera.rotation.order = 'YXZ';
     this.yaw = 0;
     this.pitch = -0.03;
-    this.baseFov = this.isTouch ? 64 : 56;
+    this.baseFov = this.isTouch ? 76 : 70;
     this.targetFov = this.baseFov;
-    this.minFov = 24;
-    this.maxFov = 78;
+    this.minFov = 28;
+    this.maxFov = 92;
+    this._walkBobPhase = 0;
+    this._walkBobAmp = 0;
 
     // 抓曳慣性速度（rad/sec）
     this.yawVel = 0;
@@ -416,9 +418,12 @@ export class CameraRig {
       pathPoints = null;
     }
 
+    // v6.4 真實 1:1 比例寫實人體步速平滑滑移：點擊地板依距離自然前行（~2.2~3.1 m/s，上限 3.2s），告別瞬移感與魚眼拉扯！
     const duration =
       customDuration ??
-      THREE.MathUtils.clamp(zoomRush ? 0.42 + totalPathLen * 0.022 : 0.62 + totalPathLen * 0.009, 0.36, 1.35);
+      (zoomRush
+        ? THREE.MathUtils.clamp(0.45 + totalPathLen * 0.28, 0.45, 3.2)
+        : THREE.MathUtils.clamp(0.68 + totalPathLen * 0.012, 0.65, 1.60));
 
     this.orbit.enabled = false;
     this.yawVel = 0;
@@ -436,7 +441,8 @@ export class CameraRig {
       deltaYaw: normalizeAngleDelta(startYaw, endYaw),
       startPitch,
       endPitch,
-      zoomRush: Boolean(zoomRush && totalPathLen > 1.2),
+      isStepWalk: Boolean(zoomRush && totalPathLen > 0.45),
+      zoomRush: false,
       rushBaseFov: this.targetFov,
     };
   }
@@ -518,11 +524,15 @@ export class CameraRig {
         this.pitch = THREE.MathUtils.lerp(this.transition.startPitch, this.transition.endPitch, t);
         this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
 
-        if (this.transition.zoomRush) {
-          // 經典 Google Street View 前進時的微妙鏡頭推進縮放感
-          const rushDelta = Math.sin(rawT * Math.PI) * 3.8;
-          this.camera.fov = Math.max(this.minFov, this.transition.rushBaseFov - rushDelta);
-          this.camera.updateProjectionMatrix();
+        // 步行點擊滑移加入極柔和 1.1cm 自然步伐微幅起伏（電影錄影模式自動關閉，零暈眩！）
+        if (
+          this.transition.isStepWalk &&
+          typeof document !== 'undefined' &&
+          !document.body.classList.contains('is-cinema-mode')
+        ) {
+          const walkedM = t * this.transition.totalPathLen;
+          const env = Math.sin(rawT * Math.PI);
+          this.camera.position.y += Math.sin(walkedM * Math.PI * 1.15) * 0.011 * env;
         }
       } else {
         const tempTarget = new THREE.Vector3().lerpVectors(
@@ -643,7 +653,8 @@ export class CameraRig {
 
     const is1F = this.mode === VIEW_MODES.STREET_1F;
     const isSprint = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
-    const maxSpeed = is1F ? (isSprint ? 12.5 : 6.4) : (isSprint ? 7.0 : 3.9);
+    // v6.4 真實 1:1 比例寫實人體步速：5F 室內自然漫步 1.55 m/s（約 5.6 km/h，Shift 快走 3.4 m/s）；1F 戶外 2.6 m/s（Shift 6.0 m/s）
+    const maxSpeed = is1F ? (isSprint ? 6.0 : 2.6) : (isSprint ? 3.4 : 1.55);
 
     const forwardX = -Math.sin(this.yaw);
     const forwardZ = -Math.cos(this.yaw);
@@ -679,11 +690,22 @@ export class CameraRig {
       }
     }
 
+    const curSpeed = Math.hypot(this.walkVelocity.x, this.walkVelocity.z);
+    const allowBob =
+      typeof document === 'undefined' || !document.body.classList.contains('is-cinema-mode');
+    if (allowBob && curSpeed > 0.15) {
+      this._walkBobPhase += curSpeed * dt * Math.PI * 1.2;
+      this._walkBobAmp += (Math.min(1, curSpeed / 2.2) - this._walkBobAmp) * Math.min(1, dt * 8.0);
+    } else {
+      this._walkBobAmp *= Math.exp(-10.0 * dt);
+    }
+    const bobOffset = Math.sin(this._walkBobPhase) * 0.011 * this._walkBobAmp;
+
     if (is1F) {
-      const targetEyeY = getOutdoorGroundY(this.camera.position.x, this.camera.position.z) + 1.58;
+      const targetEyeY = getOutdoorGroundY(this.camera.position.x, this.camera.position.z) + 1.58 + bobOffset;
       this.camera.position.y += (targetEyeY - this.camera.position.y) * Math.min(1, dt * 10.0);
     } else {
-      this.camera.position.y = this.manifest.meta.floorElevationY + this.manifest.meta.eyeHeight;
+      this.camera.position.y = this.manifest.meta.floorElevationY + this.manifest.meta.eyeHeight + bobOffset;
     }
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
   }

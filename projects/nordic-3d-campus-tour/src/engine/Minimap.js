@@ -1,7 +1,13 @@
 import { DEFAULT_ZONE_COLORS, VIEW_MODES } from './constants.js';
 import { STREET_NODES_1F, STREET_NODES_5F } from './StreetViewSystem.js';
 
-const CAMPUS_MAP_BOUNDS = { minX: -138, maxX: 128, minZ: -68, maxZ: 127 };
+const WORLD_SCALE_1F = 1.0;
+const CAMPUS_MAP_BOUNDS = {
+  minX: -138 * WORLD_SCALE_1F,
+  maxX: 128 * WORLD_SCALE_1F,
+  minZ: -68 * WORLD_SCALE_1F,
+  maxZ: 127 * WORLD_SCALE_1F,
+};
 
 /**
  * Google Maps 街景風格雙模式互動小地圖（v4）：
@@ -137,9 +143,10 @@ export class Minimap {
     ctx.fillStyle = '#E5EFE1';
     ctx.fillRect(0, 0, w, h);
 
+    const S = WORLD_SCALE_1F;
     const drawRect = (x0, z0, x1, z1, fill, stroke = null, radius = 2) => {
-      const p1 = this.worldToCanvas(x0, z0);
-      const p2 = this.worldToCanvas(x1, z1);
+      const p1 = this.worldToCanvas(x0 * S, z0 * S);
+      const p2 = this.worldToCanvas(x1 * S, z1 * S);
       ctx.fillStyle = fill;
       ctx.beginPath();
       ctx.roundRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y, radius);
@@ -168,10 +175,10 @@ export class Minimap {
     drawRect(-88, 102, 76, 106, '#DDDAD2');
     drawRect(-12, 62, -8, 122, '#DDDAD2');
     drawRect(-17, 119.5, -3, 124, '#DDDAD2');
-    const cPlaza = this.worldToCanvas(-10, 104);
+    const cPlaza = this.worldToCanvas(-10 * S, 104 * S);
     ctx.fillStyle = '#DDDAD2';
     ctx.beginPath();
-    ctx.arc(cPlaza.x, cPlaza.y, Math.max(4, 9.4 * this.scale), 0, Math.PI * 2);
+    ctx.arc(cPlaza.x, cPlaza.y, Math.max(4, 9.4 * S * this.scale), 0, Math.PI * 2);
     ctx.fill();
 
     // 生態景觀大水池、會館噴泉池與雕塑水池
@@ -190,14 +197,14 @@ export class Minimap {
     // 北側電子示範廠房
     drawRect(-90, -68, 85, -60, '#CFD4DA', '#8A94A0', 2);
 
-    // 100 公尺探索範圍青色虛線圓環（以 B 棟正門為核心）
-    const doorCenter = this.worldToCanvas(0, 22.8);
+    // 100 公尺探索範圍青色虛線圓環（以 B 棟正門為核心，對齊 1.5× 園區座標）
+    const doorCenter = this.worldToCanvas(0, 22.8 * S);
     ctx.save();
     ctx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
     ctx.lineWidth = 1.25;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
-    ctx.arc(doorCenter.x, doorCenter.y, 100 * this.scale, 0, Math.PI * 2);
+    ctx.arc(doorCenter.x, doorCenter.y, 100 * S * this.scale, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 
@@ -215,7 +222,7 @@ export class Minimap {
 
     // 地標簡稱
     const putLabel = (wx, wz, text, color = '#2C3034', size = 7.2) => {
-      const p = this.worldToCanvas(wx, wz);
+      const p = this.worldToCanvas(wx * S, wz * S);
       ctx.fillStyle = color;
       ctx.font = `700 ${size}px -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif`;
       ctx.textAlign = 'center';

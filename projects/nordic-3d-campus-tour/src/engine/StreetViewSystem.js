@@ -1,8 +1,19 @@
 import * as THREE from 'three';
 import { VIEW_MODES } from './constants.js';
 
+export const WORLD_SCALE_XY = 1.0;
+const _sc = (v) => Math.round(v * WORLD_SCALE_XY * 1000) / 1000;
+const _scaleNode = (n) => ({ ...n, x: _sc(n.x), z: _sc(n.z) });
+const _scaleBox = (b) => ({
+  ...b,
+  minX: _sc(b.minX),
+  maxX: _sc(b.maxX),
+  minZ: _sc(b.minZ),
+  maxZ: _sc(b.maxZ),
+});
+
 /**
- * 5F 室內與 1F 北歐示範園區方圓 100 公尺 Google Maps 實景街景節點圖（Panorama / Waypoint Graph）
+ * 5F 室內與 1F 北歐示範園區方圓 100 公尺 Google Maps 實景街景節點圖（Panorama / Waypoint Graph，v6.3 等比 1.5×）
  * 每個節點與相鄰節點形成真實可通行街景網路，自動在鏡頭前方地板投影經典白色大箭頭（Chevrons）。
  */
 export const STREET_NODES_5F = [
@@ -52,7 +63,7 @@ export const STREET_NODES_5F = [
   { id: '5f_2h_wh', label: '2H 倉庫 A 倉（240cm 防火門）', x: 38.0, z: -9.9, next: ['5f_2g_line'] },
   { id: '5f_2b_res', label: '2B 未來擴充預留區', x: 22.8, z: 9.8, next: ['5f_corr_e1'] },
   { id: '5f_2a_res', label: '2A 東南落地窗預留區', x: 35.8, z: 9.8, next: ['5f_corr_e2'] },
-];
+].map(_scaleNode);
 
 export const STREET_NODES_1F = [
   { id: '1f_b_entrance', label: 'B 棟正門廣場（創新大道 100 號）', x: 0.0, z: 32.0, next: ['1f_b_door', '1f_innovation_mid', '1f_monolith', '1f_shuttle'] },
@@ -84,7 +95,7 @@ export const STREET_NODES_1F = [
   { id: '1f_north_scooters', label: 'B 棟北側員工機車遮雨棚（中央直通步道）', x: -8.0, z: -29.5, next: ['1f_north_road_e', '1f_north_road_w', '1f_north_northpark_100m'] },
   { id: '1f_north_road_w', label: 'B 棟西北綠帶轉角', x: -46.0, z: -29.5, next: ['1f_north_scooters', '1f_nw_corner'] },
   { id: '1f_north_northpark_100m', label: '北側北園路科技廠辦步道（往北側科技園區）', x: -8.0, z: -54.0, next: ['1f_north_scooters'] },
-];
+].map(_scaleNode);
 
 /**
  * 5F 室內 ↔ 1F 戶外 3D 實景互動傳送門（點擊地上發光圈、點擊浮動門牌，或走近按 F／Enter 即可進出戶外！）
@@ -132,26 +143,34 @@ export const FLOOR_PORTALS = [
     label: '🏢 進入 B 棟大廳 → 搭電梯回 5F 北歐示範辦公室',
     shortLabel: '進 B 棟回 5F',
     color: 0x2563eb,
-    targetSpawn: { pos: [-17.2, 20.85, 14.0], yaw: -0.58, pitch: -0.04 },
+    targetSpawn: { pos: [-17.2, 20.68, 14.0], yaw: -0.58, pitch: -0.04 },
   },
-];
+].map((p) => ({
+  ...p,
+  x: _sc(p.x),
+  z: _sc(p.z),
+  targetSpawn: {
+    ...p.targetSpawn,
+    pos: [_sc(p.targetSpawn.pos[0]), p.targetSpawn.pos[1], _sc(p.targetSpawn.pos[2])],
+  },
+}));
 
-// 1F 戶外主障礙矩形（嚴格維持 4 大核心障礙：B/C/D 棟與中央生態水池，南緣 z=27.0 木棧橋暢通！）
+// 1F 戶外主障礙矩形（嚴格維持 4 大核心障礙：B/C/D 棟與中央生態水池，南緣木棧橋暢通！）
 export const OUTDOOR_OBSTACLES = [
   { minX: -52.8, maxX: 52.8, minZ: -21.8, maxZ: 22.8 },   // B 棟主體
   { minX: 70.5, maxX: 163.0, minZ: -25.5, maxZ: 22.2 },   // C 棟主體
   { minX: -174.0, maxX: -71.5, minZ: -30.5, maxZ: 15.2 }, // D 棟會館主體
   { minX: -70.8, maxX: -55.4, minZ: -17.6, maxZ: 25.0 },  // 中央生態水池水域
-];
+].map(_scaleBox);
 
 // 1F 戶外次級實體障礙（防止玩家自由步行踩入會館噴泉池、雕塑池、D 棟西南延伸翼或撞進機車停放排）
 export const OUTDOOR_SECONDARY_OBSTACLES = [
   { minX: -174.0, maxX: -130.8, minZ: 14.5, maxZ: 30.2 }, // D 棟會館西南延伸翼
-  { minX: -129.6, maxX: -83.8, minZ: 30.0, maxZ: 38.8 },  // 會館前 44m 長條噴泉水池（含花崗岩岸緣）
+  { minX: -129.6, maxX: -83.8, minZ: 30.0, maxZ: 38.8 },  // 會館前長條噴泉水池（含花崗岩岸緣）
   { minX: -131.9, maxX: -112.3, minZ: 16.0, maxZ: 27.2 }, // 會館東南《水流雕塑》水池（含花崗岩岸緣）
   { minX: -41.5, maxX: -12.6, minZ: -38.1, maxZ: -33.5 }, // 北側員工機車遮雨棚西翼停車排
   { minX: -3.4, maxX: 25.5, minZ: -38.1, maxZ: -33.5 },   // 北側員工機車遮雨棚東翼停車排
-];
+].map(_scaleBox);
 
 const ALL_OUTDOOR_OBSTACLES = [...OUTDOOR_OBSTACLES, ...OUTDOOR_SECONDARY_OBSTACLES];
 
@@ -170,45 +189,49 @@ const WALKABLE_1F_MATERIALS = new Set([
   'Campus_Boardwalk_Timber',
 ]);
 
-// 1F 戶外完整 100 公尺探索邊界（從 B 棟正門四面外擴實足 100 公尺！）
-export const OUTDOOR_WALK_BOUNDS = {
+// 1F 戶外完整探索邊界（對齊 v6.3 1.5× 等比例園區！）
+export const OUTDOOR_WALK_BOUNDS = _scaleBox({
   minX: -134,
   maxX: 124,
   minZ: -64,
   maxZ: 123,
-};
+});
 
 /**
  * 依北歐示範園區 1F 實景地形查詢該點實際可行走地坪高程（公尺），讓玩家鏡頭、街景箭頭與動森行人在高架木棧道／涼亭上 100% 貼地不穿模！
  */
 export function getOutdoorGroundY(x, z) {
+  const ux = x / WORLD_SCALE_XY;
+  const uz = z / WORLD_SCALE_XY;
   // 1. 中央生態池南側木棧道（0.44m）與東側觀景木甲板（0.44m）
   if (
-    (x >= -75.4 && x <= -53.0 && z >= 25.2 && z <= 29.2) ||
-    (x >= -57.2 && x <= -53.6 && z >= -8.4 && z <= 16.0)
+    (ux >= -75.4 && ux <= -53.0 && uz >= 25.2 && uz <= 29.2) ||
+    (ux >= -57.2 && ux <= -53.6 && uz >= -8.4 && uz <= 16.0)
   ) {
     return 0.44;
   }
   // 2. 南側生態公園木質景觀涼亭平台（0.28m）
-  if (x >= -14.0 && x <= -6.0 && z >= 79.2 && z <= 84.8) {
+  if (ux >= -14.0 && ux <= -6.0 && uz >= 79.2 && uz <= 84.8) {
     return 0.28;
   }
   // 3. B 棟與 C 棟正門深炭灰石材迎賓廣場（0.16m）
-  if (z >= 19.6 && z <= 32.0 && ((x >= -55.2 && x <= 55.2) || (x >= 70.8 && x <= 145.2))) {
+  if (uz >= 19.6 && uz <= 32.0 && ((ux >= -55.2 && ux <= 55.2) || (ux >= 70.8 && ux <= 145.2))) {
     return 0.16;
   }
   return 0.14;
 }
 
 /**
- * 計算距離 B 棟正門廣場（0, 22.8）與 B 棟本體外緣之實際距離（公尺）。
+ * 計算距離 B 棟正門廣場與 B 棟本體外緣之實際距離（換算為原始 1:1 園區公尺口徑，方便顯示 100m 探索半徑）。
  */
 export function getDistanceFromBuildingB(x, z) {
-  const clampedX = Math.max(-52.0, Math.min(52.0, x));
-  const clampedZ = Math.max(-21.8, Math.min(22.8, z));
+  const ux = x / WORLD_SCALE_XY;
+  const uz = z / WORLD_SCALE_XY;
+  const clampedX = Math.max(-52.0, Math.min(52.0, ux));
+  const clampedZ = Math.max(-21.8, Math.min(22.8, uz));
   return {
-    fromDoor: Math.hypot(x - 0.0, z - 22.8),
-    fromWall: Math.hypot(x - clampedX, z - clampedZ),
+    fromDoor: Math.hypot(ux - 0.0, uz - 22.8),
+    fromWall: Math.hypot(ux - clampedX, uz - clampedZ),
   };
 }
 
@@ -477,7 +500,7 @@ export class StreetViewSystem {
         const box = obj.geometry.boundingBox.clone().applyMatrix4(obj.matrixWorld);
         if (!Number.isFinite(box.min.x) || !Number.isFinite(box.max.y)) return;
 
-        // 過濾高空天花板／樓頂，加速日常地板點擊偵測
+        // 過濾高空天花板／樓頂，加速日常地板點擊偵測（真實 1:1 層淨高 3.40m）
         if (is5F && box.min.y > this.floorY5F + 2.45) return;
         if (!is5F && box.min.y > 14.0) return;
 
@@ -977,7 +1000,7 @@ export class StreetViewSystem {
           }
         }
       }
-      return { x: 0.0, z: 32.0 };
+      return { x: 0.0, z: _sc(32.0) };
     }
     return { x: rx, z: rz };
   }

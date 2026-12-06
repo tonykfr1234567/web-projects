@@ -37,9 +37,9 @@ export class SceneManager {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(
-      this.isTouch ? 64 : 56,
+      this.isTouch ? 76 : 70,
       Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
-      0.15,
+      0.08,
       1650
     );
 
@@ -117,7 +117,7 @@ export class SceneManager {
     this.indoorFollowLight.castShadow = false;
     this.scene.add(this.indoorFollowLight);
 
-    // 夜晚專屬暖光群組（白天完全關閉零耗能；黑夜模式點亮 5F 北歐 3200K 溫馨燈海與 1F 園區路燈／7-11／水池棧道！）
+    // 夜晚專屬暖光群組（真實 1:1 比例 5F 北歐 3200K 溫馨燈海與 1F 園區路燈／7-11／水池棧道！）
     this.nightIndoorLights = new THREE.Group();
     this.nightIndoorLights.name = 'NightIndoorWarmLights_5F';
     this.nightIndoorLights.visible = false;

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { EMPLOYEE_ROSTER, EMPLOYEE_STATS } from '../data/employeeRoster.js';
 import { CHARACTER_STYLES, OFFICE_ACTIVITY_MODES, detectMobileDevice, detectTouchDevice } from './constants.js';
-import { getOutdoorGroundY } from './StreetViewSystem.js';
+import { WORLD_SCALE_XY, getOutdoorGroundY } from './StreetViewSystem.js';
 import {
   buildHeartIslandSharedGeometries,
   buildHeartIslandRig,
@@ -495,7 +495,16 @@ export const OUTDOOR_VILLAGERS_1F = [
     pos: [-11.5, -31.8],
     yaw: 0.3,
   },
-];
+].map((v) => {
+  const sc = (n) => Math.round(n * WORLD_SCALE_XY * 1000) / 1000;
+  return {
+    ...v,
+    ...(Array.isArray(v.pos) ? { pos: [sc(v.pos[0]), sc(v.pos[1])] } : {}),
+    ...(Array.isArray(v.waypoints)
+      ? { waypoints: v.waypoints.map((wp) => ({ ...wp, x: sc(wp.x), z: sc(wp.z) })) }
+      : {}),
+  };
+});
 
 function normalizeAngleDelta(from, to) {
   let d = to - from;

@@ -74,14 +74,15 @@ function testPortalsAndTransitions() {
 function testOutdoor100mWalkability() {
   const resolveOutdoor = StreetViewSystem.prototype.resolveOutdoorPoint.bind({});
 
-  // 驗證四面皆涵蓋近 100 公尺探索半徑（含南側 100m 公園觀景台、西側會館雕塑池、東側 C 棟彎道、北側北園路廊帶）
+  const S = 1.0;
+  // 驗證四面皆涵蓋近 100 公尺探索半徑（v6.3 座標等比 1.5×）
   const cardinalTargets = [
-    { name: '西側 100m 廣場', x: -124, z: 44.2, minDoorDist: 100 },
-    { name: '東側 100m 創新大道彎道', x: 112, z: 54, minDoorDist: 100 },
-    { name: '南側 圓形羅盤廣場', x: -10, z: 104, minDoorDist: 80 },
-    { name: '南側 100m 觀景平台', x: -10, z: 121.5, minDoorDist: 98 },
-    { name: '正南 100m 探索極限點', x: 0, z: 123, minDoorDist: 100 },
-    { name: '北側 北園路廊帶步道', x: -8, z: -54, minDoorDist: 75 },
+    { name: '西側 100m 廣場', x: -124 * S, z: 44.2 * S, minDoorDist: 100 },
+    { name: '東側 100m 創新大道彎道', x: 112 * S, z: 54 * S, minDoorDist: 100 },
+    { name: '南側 圓形羅盤廣場', x: -10 * S, z: 104 * S, minDoorDist: 80 },
+    { name: '南側 100m 觀景平台', x: -10 * S, z: 121.5 * S, minDoorDist: 98 },
+    { name: '正南 100m 探索極限點', x: 0, z: 123 * S, minDoorDist: 100 },
+    { name: '北側 北園路廊帶步道', x: -8 * S, z: -54 * S, minDoorDist: 75 },
   ];
 
   for (const t of cardinalTargets) {
@@ -90,44 +91,44 @@ function testOutdoor100mWalkability() {
     assert.ok(d.fromDoor >= t.minDoorDist, `${t.name} 距 B 棟正門應達 ${t.minDoorDist}m 以上，實得 ${d.fromDoor.toFixed(1)}m`);
   }
 
-  // 驗證北側機車遮雨棚中央 X=-8 行人直通通道全程無阻擋（Z=-29.5 .. -54）
-  for (let z = -29.5; z >= -54.0; z -= 1.5) {
-    assert.equal(isPointBlockedOutdoor(-8.0, z, 0.55), false, `北側中央直通通道 (-8, ${z}) 不可被阻擋`);
+  // 驗證北側機車遮雨棚中央行人直通通道全程無阻擋
+  for (let z = -29.5 * S; z >= -54.0 * S; z -= 2.0) {
+    assert.equal(isPointBlockedOutdoor(-8.0 * S, z, 0.55), false, `北側中央直通通道 (${-8 * S}, ${z}) 不可被阻擋`);
   }
 
   // 驗證次級障礙物確實擋住會館噴泉池、雕塑池、D 棟西南翼與機車停車排（同時維持 OUTDOOR_OBSTACLES.length === 4）
   assert.equal(OUTDOOR_OBSTACLES.length, 4, '主障礙陣列維持 4 項向後相容契約');
   assert.ok(OUTDOOR_SECONDARY_OBSTACLES.length >= 5, '次級障礙應涵蓋噴泉池、雕塑池、D棟西南翼與機車兩翼');
   const blockedSpots = [
-    ['D 棟西南延伸翼內部', -133, 22],
-    ['會館前 44m 噴泉池中央', -106.7, 34.4],
-    ['會館雕塑水池中央', -122.1, 21.6],
-    ['北側西翼機車排', -24.0, -35.8],
-    ['北側東翼機車排', 8.0, -35.8],
+    ['D 棟西南延伸翼內部', -133 * S, 22 * S],
+    ['會館前長條噴泉池中央', -106.7 * S, 34.4 * S],
+    ['會館雕塑水池中央', -122.1 * S, 21.6 * S],
+    ['北側西翼機車排', -24.0 * S, -35.8 * S],
+    ['北側東翼機車排', 8.0 * S, -35.8 * S],
   ];
   for (const [label, bx, bz] of blockedSpots) {
     assert.equal(isPointBlockedOutdoor(bx, bz, 0.45), true, `${label} (${bx}, ${bz}) 應被阻擋不可穿入`);
   }
 
   // 驗證地形高程查詢（木棧道 0.44m、南公園木涼亭 0.28m、B/C 石材廣場 0.16m、一般人行道 0.14m）
-  assert.equal(getOutdoorGroundY(-64.0, 27.0), 0.44, '南側木棧道高程應為 0.44m');
-  assert.equal(getOutdoorGroundY(-55.4, 6.0), 0.44, '東側木棧觀景台高程應為 0.44m');
-  assert.equal(getOutdoorGroundY(-10.0, 82.0), 0.28, '南側公園木涼亭高程應為 0.28m');
-  assert.equal(getOutdoorGroundY(0.0, 26.0), 0.16, 'B 棟正門石材廣場高程應為 0.16m');
-  assert.equal(getOutdoorGroundY(-10.0, 44.2), 0.14, '創新大道路面高程應為 0.14m');
+  assert.equal(getOutdoorGroundY(-64.0 * S, 27.0 * S), 0.44, '南側木棧道高程應為 0.44m');
+  assert.equal(getOutdoorGroundY(-55.4 * S, 6.0 * S), 0.44, '東側木棧觀景台高程應為 0.44m');
+  assert.equal(getOutdoorGroundY(-10.0 * S, 82.0 * S), 0.28, '南側公園木涼亭高程應為 0.28m');
+  assert.equal(getOutdoorGroundY(0.0, 26.0 * S), 0.16, 'B 棟正門石材廣場高程應為 0.16m');
+  assert.equal(getOutdoorGroundY(-10.0 * S, 44.2 * S), 0.14, '創新大道路面高程應為 0.14m');
 
-  // 邊界夾緊與障礙物彈離測試（從建築／水池／機車排內部或超出 100m 邊界拉回安全可走座標）
+  // 邊界夾緊與障礙物彈離測試（從建築／水池／機車排內部或超出邊界拉回安全可走座標）
   const edgeCases = [
-    [0, 0],          // B 棟中心
-    [100, 0],        // C 棟中心
-    [-100, 0],       // D 棟中心
-    [-63, 4],        // 中央生態水池中心
-    [-106.7, 34.4],  // 會館前 44m 噴泉池中心
-    [-122.1, 21.6],  // 雕塑水池中心
-    [-133, 22],      // D 棟西南延伸翼
-    [-24, -35.8],    // 北側西翼機車排
-    [-500, 500],     // 遠超西南邊界
-    [500, -500],     // 遠超東北邊界
+    [0, 0],                // B 棟中心
+    [100 * S, 0],          // C 棟中心
+    [-100 * S, 0],         // D 棟中心
+    [-63 * S, 4 * S],      // 中央生態水池中心
+    [-106.7 * S, 34.4 * S],// 會館前噴泉池中心
+    [-122.1 * S, 21.6 * S],// 雕塑水池中心
+    [-133 * S, 22 * S],    // D 棟西南延伸翼
+    [-24 * S, -35.8 * S],  // 北側西翼機車排
+    [-600, 600],           // 遠超西南邊界
+    [600, -600],           // 遠超東北邊界
   ];
   for (const [ex, ez] of edgeCases) {
     const safe = resolveOutdoor(ex, ez);

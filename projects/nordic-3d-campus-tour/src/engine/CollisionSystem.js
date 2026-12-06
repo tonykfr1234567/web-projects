@@ -8,7 +8,7 @@ export class CollisionSystem {
     this.colliders = [];
     this.bounds = { minX: -52, maxX: 52, minZ: -20.72, maxZ: 20.72 };
     this.floorElevationY = 19.2;
-    this.eyeHeight = 1.65;
+    this.eyeHeight = 1.48;
     if (manifest) {
       this.updateFromManifest(manifest);
     }
