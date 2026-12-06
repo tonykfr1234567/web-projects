@@ -1078,13 +1078,13 @@ export const EMPLOYEE_ROSTER = [
     ],
     "isDefaultGuide": false,
     "pos": [
-      -24.23,
+      -24.935,
       -6.32
     ],
     "yaw": 1.571,
     "workSeat": {
       "pos": [
-        -24.23,
+        -24.935,
         -6.32
       ],
       "yaw": 1.571,
@@ -1658,7 +1658,7 @@ export const EMPLOYEE_ROSTER = [
     "speed": 1.18,
     "workSeat": {
       "pos": [
-        -45.94,
+        -45.785,
         -8.27
       ],
       "yaw": 1.571,
@@ -1809,13 +1809,13 @@ export const EMPLOYEE_ROSTER = [
     "isDefaultGuide": false,
     "pos": [
       -38.61,
-      17.16
+      16.74
     ],
     "yaw": -3.142,
     "workSeat": {
       "pos": [
         -38.61,
-        17.16
+        16.74
       ],
       "yaw": -3.142,
       "roomId": "2D_ADMIN_OPEN",
@@ -2306,7 +2306,7 @@ export const EMPLOYEE_ROSTER = [
     "yaw": 0.35,
     "workSeat": {
       "pos": [
-        -44.23,
+        -44.275,
         -8.27
       ],
       "yaw": 1.571,
@@ -2739,7 +2739,7 @@ export const EMPLOYEE_ROSTER = [
     "speed": 1.15,
     "workSeat": {
       "pos": [
-        -42.53,
+        -42.775,
         -8.27
       ],
       "yaw": 1.571,
@@ -3251,13 +3251,13 @@ export const EMPLOYEE_ROSTER = [
     "isDefaultGuide": false,
     "pos": [
       -35.2,
-      17.16
+      16.74
     ],
     "yaw": -3.142,
     "workSeat": {
       "pos": [
         -35.2,
-        17.16
+        16.74
       ],
       "yaw": -3.142,
       "roomId": "2D_FINANCE_OPEN",
@@ -3517,7 +3517,7 @@ export const EMPLOYEE_ROSTER = [
     "workSeat": {
       "pos": [
         -33.2,
-        17.16
+        16.74
       ],
       "yaw": -3.142,
       "roomId": "2D_ADMIN_OPEN",

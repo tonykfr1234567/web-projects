@@ -215,7 +215,7 @@ def main():
     fixed_sales = 0
     fixed_pm = 0
     fixed_lab = 0
-    lab_y_map = {"2E_SWLab_W_0": 1.85, "2E_SWLab_W_1": 3.55, "2E_SWLab_W_2": 5.25}
+    lab_y_map = {"2E_SWLab_W_0": 1.50, "2E_SWLab_W_1": 3.16, "2E_SWLab_W_2": 4.82}
 
     for n in nodes:
         name = n.get("name", "")

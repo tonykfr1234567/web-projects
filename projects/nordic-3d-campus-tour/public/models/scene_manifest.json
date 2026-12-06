@@ -9,7 +9,7 @@
     "floorHeight": 4.2,
     "widthMeters": 104.01,
     "depthMeters": 41.44,
-    "edition": "v6.4 真實 1:1 比例 × 建築廣角鏡頭（70°/76°）× 寫實人體步速 × 北歐自然白橡原木風 × Google Flow Music 配樂"
+    "edition": "v6.5 真實 1:1 比例 × 全層 0 穿牆吃柱工位 × 建築廣角（70°/76°）× 寫實步速 × 北歐自然白橡原木風"
   },
   "models": {
     "interior": "./models/office_5f.glb",
