@@ -1434,14 +1434,15 @@
           session.shake = Math.max(session.shake, 2.0);
           this.flash('#FEF9C3', 0.12);
         }
-        if (name === 'pop' || name === 'slice' || name === 'coin' || name === 'star' || name === 'correct' || name === 'magic' || name === 'boom') {
+        if (name === 'pop' || name === 'slice' || name === 'coin' || name === 'star' || name === 'correct' || name === 'magic' || name === 'boom' || name === 'slap' || name === 'crit' || name === 'cash' || name === 'upgrade' || name === 'fever') {
           const c = (window.KidsAudio && KidsAudio.getComboCount) ? KidsAudio.getComboCount() : 0;
-          if (c >= 3 && (name === 'pop' || name === 'slice' || name === 'coin' || name === 'star' || name === 'correct')) {
+          if (c >= 3 && gameDef.id !== 'g102' && (name === 'pop' || name === 'slice' || name === 'coin' || name === 'star' || name === 'correct')) {
             session.comboBanner.count = c;
             session.comboBanner.life = session.comboBanner.maxLife;
           }
           // 依連擊數自動平滑提升背景音樂動態分軌熱血層次
-          const nextIntensity = Math.min(1, 0.22 + Math.max(0, c - 1) * 0.13 + (name === 'magic' || name === 'boom' ? 0.14 : 0));
+          const boostExtra = (name === 'magic' || name === 'boom' || name === 'crit' || name === 'fever') ? 0.16 : 0;
+          const nextIntensity = Math.min(1, 0.22 + Math.max(0, c - 1) * 0.12 + boostExtra);
           session.audioIntensity = Math.max(session.audioIntensity, nextIntensity);
           session.lastComboTs = performance.now();
           syncAudioIntensity(session.audioIntensity);

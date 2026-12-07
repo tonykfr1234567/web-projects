@@ -17,7 +17,8 @@ const PACK_FILES = [
   'js/packs/pack_08_music_art.js',
   'js/packs/pack_09_arcade_sports.js',
   'js/packs/pack_10_board_science.js',
-  'js/packs/pack_11_neon_3d.js'
+  'js/packs/pack_11_neon_3d.js',
+  'js/packs/pack_12_slap_chicken.js'
 ];
 
 // 嚴格簡體專用字偵測表（排除繁簡同形字，精準抓出誤用的簡體字）
@@ -170,8 +171,8 @@ for (const g of games) {
   if (seenNums.has(g.num)) errors.push(`重複編號: ${g.num} (${g.id})`);
   seenNums.add(g.num);
 
-  // 驗證每款遊戲皆具備有效背景音樂曲目與互動音效
-  if (typeof g.bgmTrack !== 'number' || g.bgmTrack < 0 || g.bgmTrack > 10) {
+  // 驗證每款遊戲皆具備有效背景音樂曲目（13 台電台：index 0～12）與互動音效
+  if (typeof g.bgmTrack !== 'number' || g.bgmTrack < 0 || g.bgmTrack > 12) {
     audioWarnings.push(`[${g.id} ${g.title}] 缺少有效 bgmTrack（目前：${g.bgmTrack}）`);
   }
   const setupSrc = g.setup.toString();

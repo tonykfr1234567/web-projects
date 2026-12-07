@@ -758,6 +758,52 @@
         <line x1="-3" y1="13" x2="-8" y2="23" stroke="#FACC15" stroke-width="4.5" stroke-linecap="round"/>
         <line x1="3" y1="13" x2="9" y2="21" stroke="#FACC15" stroke-width="4.5" stroke-linecap="round"/>
       </g>
+    </g>`,
+
+    // #102 拍拍魔法烤雞王（陽光木樑廚房＋金黃 3D 烤雞＋綠色轉換箭頭＋閃亮金幣＋拍拍手）
+    g102: `<g>
+      <rect x="0" y="0" width="200" height="118" fill="#FEF3C7"/>
+      <!-- 斜頂木樑與暖陽背景 -->
+      <polygon points="0,0 200,0 200,72 0,72" fill="#FDE68A" opacity="0.55"/>
+      <line x1="28" y1="0" x2="72" y2="42" stroke="#78350F" stroke-width="4" opacity="0.55"/>
+      <line x1="92" y1="0" x2="128" y2="34" stroke="#78350F" stroke-width="4" opacity="0.55"/>
+      <line x1="150" y1="0" x2="180" y2="28" stroke="#78350F" stroke-width="4" opacity="0.55"/>
+      <!-- 遠景珊瑚紅門框與薄荷綠轉換櫃＋黃色倒三角 -->
+      <rect x="114" y="22" width="32" height="48" rx="3" fill="#EA580C" opacity="0.82"/>
+      <rect x="120" y="34" width="20" height="36" rx="2" fill="#6EE7B7"/>
+      <polygon points="122,12 138,12 130,24" fill="#FACC15" stroke="#92400E" stroke-width="1.8"/>
+      <!-- 溫暖反光原木中島桌 -->
+      <polygon points="36,68 164,68 200,118 0,118" fill="#D97706"/>
+      <polygon points="48,68 152,68 178,118 22,118" fill="#F59E0B" opacity="0.65"/>
+      <!-- 烤雞柔和底影 -->
+      <ellipse cx="94" cy="92" rx="44" ry="11" fill="rgba(92,34,14,0.36)"/>
+      <!-- 超立體金黃酥脆烤雞 -->
+      <g transform="translate(92,72)">
+        <!-- 遠端雞腿 -->
+        <ellipse cx="-16" cy="-10" rx="18" ry="11" fill="#B45309" transform="rotate(-18,-16,-10)"/>
+        <!-- 飽滿烤雞主體 -->
+        <ellipse cx="2" cy="0" rx="34" ry="22" fill="#EA580C" stroke="#FFFFFF" stroke-width="2.6"/>
+        <ellipse cx="-4" cy="-5" rx="26" ry="15" fill="#F59E0B"/>
+        <ellipse cx="-10" cy="-10" rx="14" ry="6" fill="rgba(255,250,224,0.68)" transform="rotate(-14,-10,-10)"/>
+        <!-- 近端大雞腿＋白色法式紙褲腳 -->
+        <g transform="translate(-16,10) rotate(10)">
+          <rect x="-26" y="-4" width="16" height="8" rx="4" fill="#FFFBEB" stroke="#B45309" stroke-width="1.2"/>
+          <polygon points="-24,-7 -32,-10 -29,0 -32,10 -24,7" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+          <ellipse cx="2" cy="0" rx="18" ry="11" fill="#F97316" stroke="#FFFFFF" stroke-width="2"/>
+          <ellipse cx="0" cy="-4" rx="9" ry="3.5" fill="rgba(255,250,224,0.55)"/>
+        </g>
+        <!-- 近端雞翅 -->
+        <ellipse cx="20" cy="6" rx="13" ry="7" fill="#D97706" stroke="#FFFFFF" stroke-width="1.6" transform="rotate(-12,20,6)"/>
+        <!-- 迷迭香與檸檬片點綴 -->
+        <ellipse cx="32" cy="15" rx="8" ry="4.5" fill="#FDE047" stroke="#FFFFFF" stroke-width="1.2"/>
+        <ellipse cx="-30" cy="18" rx="7" ry="3.5" fill="#22C55E"/>
+      </g>
+      <!-- 右側動感拍拍光波與閃亮金幣 -->
+      <circle cx="136" cy="58" r="14" fill="none" stroke="#FEF08A" stroke-width="2.8" stroke-dasharray="6 4"/>
+      <circle cx="52" cy="40" r="10" fill="#FACC15" stroke="#FFFFFF" stroke-width="2"/>
+      <circle cx="66" cy="28" r="7.5" fill="#FDE047" stroke="#FFFFFF" stroke-width="1.8"/>
+      <path d="M148,40 L151,46 L157,49 L151,52 L148,58 L145,52 L139,49 L145,46 Z" fill="#FFFFFF"/>
+      <text x="158" y="84" font-size="28" text-anchor="middle">🖐️</text>
     </g>`
   };
 
@@ -769,8 +815,9 @@
         ? '🌟'
         : (game.icon || '🎮');
 
-      const isG101 = game.id === 'g101';
-      const backdrop = isG101 ? '' : buildCategoryBackdrop(game.category);
+      const isFullScene = game.id === 'g101' || game.id === 'g102';
+      const isG101 = isFullScene;
+      const backdrop = isFullScene ? '' : buildCategoryBackdrop(game.category);
 
       const heroMarkup = customHero || `
         <g class="svg-hero-icon" transform="translate(100, 62)">

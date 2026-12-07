@@ -6,17 +6,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="百款兒童遊戲島" />
-  <title>歡樂百款兒童離線遊戲島 v3.3 人流同步＆數據觀測・護眼大字體旗艦版（101 款含 3D 霓虹跑酷｜1920×1080 與 iPad 全系列高畫質版）</title>
-  <meta name="description" content="101款完全離線可玩的兒童益智與3D跑酷網頁小遊戲，v3.3 新增跨裝置同步人流數、家長數據觀測、新增玩家即時同步與護眼大字體全面升級，各裝置進度各自獨立不互擾。" />
+  <title>歡樂百款兒童離線遊戲島 v3.4 拍拍魔法烤雞王＆Flow 音樂・護眼大字體旗艦版（102 款含雙 3D 旗艦｜1920×1080 與 iPad 全系列高畫質版）</title>
+  <meta name="description" content="102款完全離線可玩的兒童益智與高畫質3D網頁小遊戲，v3.4 全新推出 #102 拍拍魔法烤雞王、第 13 台 Google Flow 風格動態 DJ 電台與 6 種料理擬音，搭配跨裝置同步人流數、家長數據觀測與護眼大字體。" />
   <meta name="theme-color" content="#38bdf8" />
-  <link rel="manifest" href="manifest.json?v=13" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=13" />
-  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="assets/apple-touch-icon.png?v=13" />
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=13" />
-  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=13" />
-  <link rel="shortcut icon" href="assets/favicon-64.png?v=13" />
-  <link rel="stylesheet" href="css/style.css?v=13" />
-  <link rel="stylesheet" href="css/telemetry.css?v=13" />
+  <link rel="manifest" href="manifest.json?v=14" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=14" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="assets/apple-touch-icon.png?v=14" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=14" />
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=14" />
+  <link rel="shortcut icon" href="assets/favicon-64.png?v=14" />
+  <link rel="stylesheet" href="css/style.css?v=14" />
+  <link rel="stylesheet" href="css/telemetry.css?v=14" />
 </head>
 <body>
   <!-- 漂浮白雲與柔和日落晨光裝飾層 -->
@@ -30,11 +30,11 @@
   <div class="app-shell">
     <!-- 頂部玩具風導覽列（大廳顯示） -->
     <header class="top-navbar">
-      <div class="brand-box" id="brandHomeBox" data-speak="歡樂百款兒童遊戲島三點三旗艦版，免登入打開直接玩，自動記住關卡！">
-        <div class="brand-logo"><img class="brand-logo-img" src="assets/icon-192.png?v=13" alt="歡樂百款兒童遊戲島圖示" /></div>
+      <div class="brand-box" id="brandHomeBox" data-speak="歡樂百款兒童遊戲島三點四旗艦版，免登入打開直接玩，自動記住關卡！">
+        <div class="brand-logo"><img class="brand-logo-img" src="assets/icon-192.png?v=14" alt="歡樂百款兒童遊戲島圖示" /></div>
         <div>
           <h1 class="brand-title">歡樂百款兒童遊戲島</h1>
-          <p class="brand-sub">v3.3 跨裝置人流同步＆數據觀測・護眼大字體・雙玩家小樂＆小晴・12 台電台離線版</p>
+          <p class="brand-sub">v3.4 拍拍魔法烤雞王＆Flow 音樂・人流同步＆護眼大字體・雙玩家小樂＆小晴・13 台電台離線版</p>
         </div>
       </div>
 
@@ -42,14 +42,14 @@
         <button type="button" class="toy-btn btn-player" id="playerSwitchBtn" data-speak="目前玩家是小樂，點這裡可以切換或新增玩家名稱">👧 玩家：小樂 ▾</button>
         <span class="stat-pill traffic-pill" id="trafficPill" data-speak="目前網站同步總人流數">👀 人流：讀取中</span>
         <span class="stat-pill" id="totalStarsBadge" data-speak="目前收集的星星數">🌟 0 顆星</span>
-        <span class="stat-pill" id="playedCountBadge" data-speak="已玩過的遊戲數量">🎮 已玩 0 / 101 款</span>
+        <span class="stat-pill" id="playedCountBadge" data-speak="已玩過的遊戲數量">🎮 已玩 0 / 102 款</span>
         <button type="button" class="toy-btn btn-pink" id="ttsToggleBtn" data-speak="開關繁體中文語音導讀">🗣️ 語音：開</button>
         <button type="button" class="toy-btn btn-green" id="bgmToggleBtn" data-speak="開關歡樂背景音樂">🎵 音樂：開</button>
-        <button type="button" class="radio-hud-btn" id="radioHudBtn" data-speak="兒童交響與霓虹電台切換器，點這裡可以打開十二台電台轉盤自由選台">
+        <button type="button" class="radio-hud-btn" id="radioHudBtn" data-speak="兒童交響與 Flow 律動電台切換器，點這裡可以打開十三台電台轉盤自由選台">
           <span class="radio-hud-badge" id="radioHudIcon" aria-hidden="true">📻</span>
           <span class="radio-hud-meta">
             <span class="radio-hud-name" id="radioHudName">陽光遊樂園</span>
-            <span class="radio-hud-sub" id="radioHudSub">FM 01/12・木琴交響</span>
+            <span class="radio-hud-sub" id="radioHudSub">FM 01/13・木琴交響</span>
           </span>
           <span class="radio-eq" id="radioHudEq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span class="radio-hud-caret" aria-hidden="true">▾</span>
@@ -136,30 +136,31 @@
   <div id="globalDialogWrap" class="global-dialog-backdrop hidden"></div>
 
   <!-- 核心引擎與精緻卡通插畫腳本 -->
-  <script src="js/core/storage.js?v=13"></script>
-  <script src="js/core/tts.js?v=13"></script>
-  <script src="js/core/audio.js?v=13"></script>
-  <script src="js/core/sprites.js?v=13"></script>
-  <script src="js/core/card_art.js?v=13"></script>
-  <script src="js/core/engine.js?v=13"></script>
-  <script src="js/core/cheer.js?v=13"></script>
+  <script src="js/core/storage.js?v=14"></script>
+  <script src="js/core/tts.js?v=14"></script>
+  <script src="js/core/audio.js?v=14"></script>
+  <script src="js/core/sprites.js?v=14"></script>
+  <script src="js/core/card_art.js?v=14"></script>
+  <script src="js/core/engine.js?v=14"></script>
+  <script src="js/core/cheer.js?v=14"></script>
 
-  <!-- 11 大主題遊戲包（含 100 款經典＋#101 旗艦電影級 3D 霓虹跑酷王，共 101 款） -->
-  <script src="js/packs/pack_01_preschool.js?v=13"></script>
-  <script src="js/packs/pack_02_mobile_hits.js?v=13"></script>
-  <script src="js/packs/pack_03_github_classics.js?v=13"></script>
-  <script src="js/packs/pack_04_web_poki.js?v=13"></script>
-  <script src="js/packs/pack_05_language_tw.js?v=13"></script>
-  <script src="js/packs/pack_06_math_fun.js?v=13"></script>
-  <script src="js/packs/pack_07_memory_logic.js?v=13"></script>
-  <script src="js/packs/pack_08_music_art.js?v=13"></script>
-  <script src="js/packs/pack_09_arcade_sports.js?v=13"></script>
-  <script src="js/packs/pack_10_board_science.js?v=13"></script>
-  <script src="js/packs/pack_11_neon_3d.js?v=13"></script>
+  <!-- 12 大主題遊戲包（含 100 款經典＋#101 霓虹 3D 跑酷王＋#102 拍拍魔法烤雞王，共 102 款） -->
+  <script src="js/packs/pack_01_preschool.js?v=14"></script>
+  <script src="js/packs/pack_02_mobile_hits.js?v=14"></script>
+  <script src="js/packs/pack_03_github_classics.js?v=14"></script>
+  <script src="js/packs/pack_04_web_poki.js?v=14"></script>
+  <script src="js/packs/pack_05_language_tw.js?v=14"></script>
+  <script src="js/packs/pack_06_math_fun.js?v=14"></script>
+  <script src="js/packs/pack_07_memory_logic.js?v=14"></script>
+  <script src="js/packs/pack_08_music_art.js?v=14"></script>
+  <script src="js/packs/pack_09_arcade_sports.js?v=14"></script>
+  <script src="js/packs/pack_10_board_science.js?v=14"></script>
+  <script src="js/packs/pack_11_neon_3d.js?v=14"></script>
+  <script src="js/packs/pack_12_slap_chicken.js?v=14"></script>
 
   <!-- 大廳主程式與跨裝置人流／數據觀測模組 -->
-  <script src="js/app.js?v=13"></script>
-  <script src="js/core/telemetry.js?v=13"></script>
+  <script src="js/app.js?v=14"></script>
+  <script src="js/core/telemetry.js?v=14"></script>
 
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
@@ -168,8 +169,8 @@
           if (reg && reg.update) reg.update().catch(function () {});
         }).catch(function () {});
         navigator.serviceWorker.addEventListener('controllerchange', function () {
-          if (!sessionStorage.getItem('kids_sw_reloaded_v13')) {
-            sessionStorage.setItem('kids_sw_reloaded_v13', '1');
+          if (!sessionStorage.getItem('kids_sw_reloaded_v14')) {
+            sessionStorage.setItem('kids_sw_reloaded_v14', '1');
             window.location.reload();
           }
         });

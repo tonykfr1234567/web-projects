@@ -1,9 +1,9 @@
 /**
- * 歡樂百款兒童離線遊戲島 — GTA 6 電影級混音與 12 台兒童交響＆霓虹電台引擎 (audio.js)
+ * 歡樂百款兒童離線遊戲島 — GTA 6 電影級混音與 13 台兒童交響＆Flow 律動電台引擎 (audio.js)
  * 100% 純離線 Web Audio API，零外部檔案依賴，全臺灣正體中文：
  * 1. 電影級混音母帶鏈：StereoPannerNode 立體聲定位 ＋ 演算法離線立體聲殘響 Reverb Bus ＋ 暖聲低頻增益 ＋ 柔和高切濾波 ＋ 雙段壓縮限幅保護
  * 2. 網頁隱藏／關閉（visibilitychange / pagehide / beforeunload）毫秒級柔順靜音切斷與自動恢復，絕無爆音
- * 3. GTA 風格 12 台兒童交響＆霓虹電台（Radio Stations）：8 小節起承轉合編曲、精準和聲進行、多層真實感合成樂器
+ * 3. GTA 風格 13 台兒童交響＆霓虹電台（Radio Stations）：8～16 小節起承轉合編曲、含專屬 Google Flow 風格動態 DJ 電台與自訂 MP3 匯入槽
  * 4. 動態分軌系統（Adaptive Stems）：KidsAudio.setIntensity(0~1) 與連擊自動平滑喚醒高潮打擊樂／立體聲琶音層
  * 5. 次世代 3A 擬音（Foley）多層互動音效：自然微失諧防呆板 ＋ 2.2 秒連擊五聲音階 ＋ 溫柔護耳設計
  * 6. 電影級語音音訊閃避（Frequency-Aware Audio Ducking）：與 tts.js 精準銜接，語音退讓與回升如配樂般自然
@@ -57,6 +57,90 @@
   let currentIntensity = 0.22;
   let lastComboBoostDecayTs = Date.now();
 
+  // Google Flow 風格專屬電台（index 12）即時 DJ 氛圍與自訂真實音軌狀態
+  const FLOW_TRACK_INDEX = 12;
+  const FLOW_MOODS = {
+    sunny: { id: 'sunny', label: '☀️ 陽光廚房', bpm: 122, leadStyle: 'flow_sunny', cutoff: 6800 },
+    lofi:  { id: 'lofi',  label: '🧈 奶油 Lo-Fi', bpm: 102, leadStyle: 'rhodes', cutoff: 2900 },
+    party: { id: 'party', label: '🔥 爆擊派對', bpm: 138, leadStyle: 'flow_party', cutoff: 7900 },
+    dream: { id: 'dream', label: '✨ 夢幻星光', bpm: 112, leadStyle: 'celesta', cutoff: 5800 }
+  };
+  let flowMood = 'sunny';
+  let customFlowAudioEl = null;
+  let customFlowSourceNode = null;
+  let customFlowGainNode = null;
+  let customFlowUrl = '';
+  let customFlowName = '';
+  const FLOW_IDB_NAME = 'Kids100FlowMusicDB';
+  const FLOW_IDB_STORE = 'tracks';
+
+  function openFlowDB(cb) {
+    if (typeof window === 'undefined' || !window.indexedDB) { cb(null); return; }
+    try {
+      const req = window.indexedDB.open(FLOW_IDB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(FLOW_IDB_STORE)) db.createObjectStore(FLOW_IDB_STORE);
+      };
+      req.onsuccess = (e) => cb(e.target.result);
+      req.onerror = () => cb(null);
+    } catch (_) { cb(null); }
+  }
+
+  function isUsingCustomFlow() {
+    return Boolean(customFlowAudioEl && customFlowUrl && (currentTrackIndex % TRACKS.length) === FLOW_TRACK_INDEX);
+  }
+
+  function syncCustomFlowPlayback() {
+    if (!customFlowAudioEl) return;
+    const settings = window.KidsStorage ? window.KidsStorage.getSettings() : { musicOn: true };
+    const shouldPlay = isPlayingBGM && !isPageHidden && settings.musicOn !== false && isUsingCustomFlow();
+    if (shouldPlay) {
+      if (ctx && !customFlowSourceNode && typeof ctx.createMediaElementSource === 'function') {
+        try {
+          customFlowSourceNode = ctx.createMediaElementSource(customFlowAudioEl);
+          customFlowGainNode = ctx.createGain();
+          customFlowGainNode.gain.value = 1.65;
+          customFlowSourceNode.connect(customFlowGainNode);
+          customFlowGainNode.connect(bgmGain);
+        } catch (_) {}
+      }
+      if (customFlowAudioEl.paused) {
+        try { customFlowAudioEl.play().catch(() => {}); } catch (_) {}
+      }
+    } else if (!customFlowAudioEl.paused) {
+      try { customFlowAudioEl.pause(); } catch (_) {}
+    }
+  }
+
+  function restoreSavedCustomFlow() {
+    openFlowDB((db) => {
+      if (!db) return;
+      try {
+        const tx = db.transaction(FLOW_IDB_STORE, 'readonly');
+        const req = tx.objectStore(FLOW_IDB_STORE).get('flow_kitchen');
+        req.onsuccess = () => {
+          const rec = req.result;
+          if (rec && rec.blob) {
+            if (customFlowUrl) { try { URL.revokeObjectURL(customFlowUrl); } catch (_) {} }
+            customFlowUrl = URL.createObjectURL(rec.blob);
+            customFlowName = rec.name || 'Google Flow Music 自訂音軌';
+            if (!customFlowAudioEl && typeof Audio !== 'undefined') {
+              customFlowAudioEl = new Audio();
+              customFlowAudioEl.loop = true;
+              customFlowAudioEl.preload = 'auto';
+            }
+            if (customFlowAudioEl) {
+              customFlowAudioEl.src = customFlowUrl;
+              syncCustomFlowPlayback();
+            }
+          }
+        };
+      } catch (_) {}
+    });
+  }
+  if (typeof window !== 'undefined') restoreSavedCustomFlow();
+
   // 音訊閃避狀態（支援狀態式精準銜接 + 計時式保底相容）
   const activeDuckTokens = new Set();
   let duckTimer = null;
@@ -82,7 +166,9 @@
     min7: [0, 3, 7, 10],
     dom7: [0, 4, 7, 10],
     sus4: [0, 5, 7],
-    add9: [0, 4, 7, 14]
+    add9: [0, 4, 7, 14],
+    maj9: [0, 4, 7, 11, 14],
+    min9: [0, 3, 7, 10, 14]
   };
 
   function mtof(midi) {
@@ -103,9 +189,9 @@
     return 1 + (Math.random() * 2 - 1) * r;
   }
 
-  // ==================== GTA 風格 12 台兒童交響＆霓虹電台 ====================
-  // 嚴格保留 index 0~10 與既有 101 款遊戲 bgmTrack 的完美對應（index 10 專屬 #101 霓虹 3D 跑酷王），
-  // 並擴充 index 11「寶島夜市歡樂鼓樂」組成完整 12 台電台！每首均為 64 步（8 小節）完整起承轉合編曲。
+  // ==================== GTA 風格 13 台兒童交響＆霓虹＆Flow 電台 ====================
+  // 嚴格保留 index 0~11 與既有 101 款遊戲 bgmTrack 的完美對應（index 10 專屬 #101 霓虹 3D 跑酷王），
+  // 並新增 index 12「Flow 魔法廚房（Google Flow 風格律動）」，128 步（16 小節）主歌／導歌／副歌／橋段完整編曲，專屬 #102 拍拍魔法烤雞王！
   const TRACKS = [
     {
       // 0: 陽光遊樂園（皮克斯木琴交響）— C 大調 128 BPM
@@ -502,6 +588,68 @@
         [48, 'add9'], [57, 'min'], [53, 'maj'], [55, 'sus4'],
         [50, 'min'], [55, 'maj'], [48, 'maj'], [48, 'maj']
       ]
+    },
+    {
+      // 12: Flow 魔法廚房（Google Flow 風格 16 小節動態律動）— F 大調 122 BPM（含即時 4 種 DJ 氛圍切換）
+      freq: 'FM 108.9',
+      name: 'Flow 魔法廚房（Google Flow 風格律動）',
+      genre: 'Flow 動態律動',
+      tempo: 122,
+      bpm: 122,
+      style: 'flow_kitchen',
+      drum: 'flow_groove',
+      padStyle: 'flow_rhodes',
+      // 128 步（16 小節）：Verse(0-31) -> Pre-Chorus(32-63) -> Chorus(64-95) -> Bridge(96-127)
+      melody: [
+        // A 段 Verse：陽光進廚房（Fmaj9 - Dm9 - Bbmaj9 - C9sus4）
+        77, 0, 81, 84, 0, 86, 84, 81,
+        79, 0, 77, 74, 0, 77, 79, 0,
+        82, 0, 81, 79, 77, 0, 79, 81,
+        79, 0, 0, 77, 79, 81, 79, 0,
+        // B 段 Pre-Chorus：烤雞升溫期待（Am7 - Dm9 - Gm9 - C7）
+        81, 0, 84, 86, 88, 0, 86, 84,
+        81, 0, 79, 77, 0, 81, 84, 0,
+        82, 84, 86, 0, 84, 82, 81, 79,
+        84, 0, 86, 0, 88, 0, 84, 0,
+        // C 段 Chorus：黃金酥脆高潮（Bbmaj9 - C - Am7 - Dm9 - Gm9 - C7 - Fmaj9）
+        89, 0, 86, 84, 0, 86, 89, 86,
+        88, 0, 84, 81, 0, 84, 86, 0,
+        84, 0, 81, 79, 77, 0, 81, 84,
+        86, 0, 88, 86, 84, 0, 81, 0,
+        // D 段 Bridge：星光香料轉折（Dm9 - Bbmaj9 - Gm9 - C7 - Am7 - Dm9 - Gm9 - C7）
+        81, 84, 86, 0, 84, 0, 81, 77,
+        82, 0, 86, 84, 0, 82, 81, 0,
+        79, 0, 81, 82, 84, 0, 81, 79,
+        77, 0, 79, 81, 84, 0, 79, 0
+      ],
+      bass: [
+        // A (16)
+        41, 41, 48, 41, 50, 50, 45, 50,
+        46, 46, 53, 46, 48, 48, 43, 48,
+        // B (16)
+        45, 45, 52, 45, 50, 50, 45, 50,
+        43, 43, 50, 43, 48, 50, 52, 48,
+        // C (16)
+        46, 46, 53, 46, 48, 48, 55, 48,
+        45, 45, 50, 50, 43, 48, 41, 48,
+        // D (16)
+        50, 50, 45, 50, 46, 46, 53, 46,
+        43, 43, 50, 43, 48, 48, 43, 48
+      ],
+      chords: [
+        // A (8)
+        [41, 'maj9'], [41, 'maj9'], [50, 'min9'], [50, 'min9'],
+        [46, 'maj9'], [46, 'maj9'], [48, 'sus4'], [48, 'dom7'],
+        // B (8)
+        [45, 'min7'], [45, 'min7'], [50, 'min9'], [50, 'min9'],
+        [43, 'min9'], [43, 'min9'], [48, 'add9'], [48, 'dom7'],
+        // C (8)
+        [46, 'maj9'], [46, 'maj9'], [48, 'add9'], [48, 'dom7'],
+        [45, 'min7'], [50, 'min9'], [43, 'min9'], [48, 'dom7'],
+        // D (8)
+        [50, 'min9'], [50, 'min9'], [46, 'maj9'], [46, 'maj9'],
+        [43, 'min9'], [45, 'min7'], [43, 'min9'], [48, 'dom7']
+      ]
     }
   ];
 
@@ -771,7 +919,9 @@
       if (stemArpGain) stemArpGain.gain.setTargetAtTime(Math.max(0.0001, arpLevel), now, tc);
       if (stemEnergyPercGain) stemEnergyPercGain.gain.setTargetAtTime(Math.max(0.0001, percLevel), now, tc);
       if (bgmToneFilter && !isDucked) {
-        const brightHz = 5400 + currentIntensity * 3400; // 5400Hz（溫柔） -> 8800Hz（璀璨熱血）
+        const isFlow = (currentTrackIndex % TRACKS.length) === FLOW_TRACK_INDEX;
+        const baseHz = isFlow ? ((FLOW_MOODS[flowMood] && FLOW_MOODS[flowMood].cutoff) || 6800) : 5400;
+        const brightHz = clamp(baseHz + currentIntensity * (isFlow ? 1800 : 3400), 1800, 9200);
         bgmToneFilter.frequency.setTargetAtTime(brightHz, now, tc);
       }
     } catch (_) {}
@@ -789,7 +939,9 @@
 
       // 人聲頻段禮讓濾波：說話時 BGM 柔和收暖至 2400Hz，讓國字朗讀超清晰！說完平滑回升！
       if (bgmToneFilter) {
-        const freqGoal = ducked ? 2400 : (5400 + currentIntensity * 3400);
+        const isFlow = (currentTrackIndex % TRACKS.length) === FLOW_TRACK_INDEX;
+        const baseHz = isFlow ? ((FLOW_MOODS[flowMood] && FLOW_MOODS[flowMood].cutoff) || 6800) : 5400;
+        const freqGoal = ducked ? 2200 : clamp(baseHz + currentIntensity * (isFlow ? 1800 : 3400), 1800, 9200);
         bgmToneFilter.frequency.cancelScheduledValues(now);
         bgmToneFilter.frequency.setTargetAtTime(freqGoal, now, tc);
       }
@@ -859,6 +1011,7 @@
       clearInterval(schedulerTimer);
       schedulerTimer = null;
     }
+    syncCustomFlowPlayback();
 
     if (ctx && pageVisibilityGain) {
       try {
@@ -903,6 +1056,7 @@
           nextNoteTime = ctx.currentTime + 0.06;
           clearInterval(schedulerTimer);
           schedulerTimer = setInterval(scheduleLoop, 75);
+          syncCustomFlowPlayback();
         }
       };
 
@@ -1119,6 +1273,27 @@
         }
         break;
 
+      case 'flow_sunny':
+      case 'flow_kitchen':
+        // Google Flow 風格陽光廚房：溫暖 Rhodes 電鋼琴音叉 ＋ 清亮紅木木琴 ＋ 立體聲微光泛音
+        playSynthTone(f, startTime, dur * 1.18, 'sine', 0.25 * v, dest, -3.5, naturalPan - 0.14, 0.34, 0.006);
+        playSynthTone(f, startTime, dur * 0.86, 'triangle', 0.21 * v, dest, 3.5, naturalPan + 0.14, 0.26, 0.005);
+        playSynthTone(f * 2, startTime, dur * 0.42, 'sine', 0.10 * v, dest, 2, -naturalPan * 0.5, 0.32, 0.004);
+        playSynthTone(f * 4, startTime, 0.036, 'sine', 0.055 * v, dest, 0, naturalPan, 0.16, 0.003);
+        playNoiseBurst(startTime, 0.011, 'bandpass', Math.min(3600, f * 3.0), f * 1.6, 2.1, 0.028 * v, dest, naturalPan, 0.08);
+        break;
+
+      case 'flow_party':
+        // Google Flow 風格爆擊派對：放克明亮電鋼琴 ＋ 陽光銅管濾波展開 ＋ 八度星光
+        playFilteredVoice({
+          freq: f, startTime, duration: dur * 0.96, type: 'sawtooth',
+          cutoffStart: 1400, cutoffEnd: 4200, cutoffTime: 0.048, q: 1.5, gain: 0.125 * v,
+          target: dest, detune: -6, pan: naturalPan - 0.18, reverb: 0.34, attack: 0.010
+        });
+        playSynthTone(f, startTime, dur * 1.04, 'triangle', 0.24 * v, dest, 5, naturalPan + 0.18, 0.28, 0.005);
+        playSynthTone(f * 2, startTime, dur * 0.50, 'sine', 0.105 * v, dest, 0, -naturalPan, 0.36, 0.004);
+        break;
+
       case 'festival':
         // 寶島夜市歡樂木琴＋喜慶玩具笛合奏
         playSynthTone(f, startTime, dur * 0.88, 'sine', 0.32 * v, dest, 0, naturalPan - 0.1, 0.22, 0.005);
@@ -1147,7 +1322,16 @@
   // 飽滿貝斯聲部（Synthwave 滾動低音 / 溫潤木貝斯）
   function playBassNote(midi, startTime, dur, trackStyle) {
     const f = mtof(midi);
-    if (trackStyle === 'synthwave' || trackStyle === 'space') {
+    if (trackStyle === 'flow_kitchen') {
+      // 放克彈性 Slap Bass（帶濾波撥弦瞬態 ＋ 圓潤子低音，超有律動感！）
+      playFilteredVoice({
+        freq: f, startTime, duration: dur * 0.82, type: 'sawtooth',
+        cutoffStart: 1650 + currentIntensity * 900, cutoffEnd: 290, q: 2.6,
+        gain: 0.19, target: bgmGain, detune: -3, pan: 0, reverb: 0.06, attack: 0.004
+      });
+      playSynthTone(f, startTime, dur * 0.94, 'sine', 0.24, bgmGain, 0, 0, 0.02, 0.005);
+      playNoiseBurst(startTime, 0.014, 'bandpass', 1900, 900, 1.8, 0.032, bgmGain, 0, 0.04);
+    } else if (trackStyle === 'synthwave' || trackStyle === 'space') {
       // 80s Synthwave 飽滿帶濾波彈跳貝斯
       playFilteredVoice({
         freq: f, startTime, duration: dur * 0.86, type: 'sawtooth',
@@ -1174,7 +1358,12 @@
       // 將和弦音左右均勻展開（創造電影級立體聲寬度）
       const pan = intervals.length > 1 ? -0.34 + (i / (intervals.length - 1)) * 0.68 : 0;
 
-      if (isSynthBrass) {
+      if (padStyle === 'flow_rhodes') {
+        // Neo-Soul 大九和弦電鋼琴輕柔滾奏（Strummed Rhodes Maj9/Min9）
+        const strumDelay = i * 0.015;
+        playSynthTone(f, startTime + strumDelay, dur * 1.12, 'sine', 0.056, bgmGain, (i % 2 === 0 ? -3 : 3), pan, 0.38, 0.014);
+        playSynthTone(f * 2, startTime + strumDelay, dur * 0.38, 'sine', 0.016, bgmGain, 0, pan, 0.34, 0.008);
+      } else if (isSynthBrass) {
         // 80s 溫暖合成銅管鋪底（Vice City 招牌寬廣 Pad）
         playFilteredVoice({
           freq: f, startTime, duration: dur * 1.05, type: 'sawtooth',
@@ -1273,8 +1462,19 @@
 
     applyIntensityParams(false);
 
+    // 若使用者匯入了真實 Google Flow Music（.mp3/.wav/.ogg），交由音軌元素播放並保留濾波與語音閃避
+    if (isUsingCustomFlow()) {
+      syncCustomFlowPlayback();
+      nextNoteTime = ctx.currentTime + 0.1;
+      return;
+    }
+
     const track = TRACKS[currentTrackIndex % TRACKS.length];
-    const secPerBeat = 60 / track.tempo / 2; // 八分音符時長
+    const isFlowTrack = track.style === 'flow_kitchen';
+    const activeFlowMood = isFlowTrack ? (FLOW_MOODS[flowMood] || FLOW_MOODS.sunny) : null;
+    const effectiveTempo = activeFlowMood ? activeFlowMood.bpm : track.tempo;
+    const effectiveLeadStyle = activeFlowMood ? activeFlowMood.leadStyle : track.style;
+    const secPerBeat = 60 / effectiveTempo / 2; // 八分音符時長
 
     // 防止頁面休眠喚醒後發生音符瞬間擠壓爆音
     if (nextNoteTime < ctx.currentTime - 0.12) {
@@ -1282,9 +1482,18 @@
     }
 
     while (nextNoteTime < ctx.currentTime + 0.22) {
+      // Google Flow 電台加入細膩 Neo-Soul 搖擺律動（奇數八分音符微延遲）
+      const swingOffset = (isFlowTrack && stepIndex % 2 === 1) ? secPerBeat * 0.08 : 0;
+      const noteTime = nextNoteTime + swingOffset;
+
       const mNote = track.melody[stepIndex % track.melody.length];
       if (mNote > 0) {
-        playInstrumentNote(mNote, nextNoteTime, secPerBeat * 0.94, track.style, bgmGain, 1.0);
+        const isChorus = isFlowTrack && (stepIndex % 128) >= 64 && (stepIndex % 128) < 96;
+        playInstrumentNote(mNote, noteTime, secPerBeat * (isFlowTrack ? 1.06 : 0.94), effectiveLeadStyle, bgmGain, isChorus ? 1.08 : 1.0);
+        if (isChorus && (stepIndex % 4 === 0)) {
+          // 副歌柔和雙音和聲微光
+          playSynthTone(mtof(mNote - 5), noteTime, secPerBeat * 0.82, 'sine', 0.085, bgmGain, 3, -0.28, 0.34, 0.008);
+        }
       }
 
       // 精準和弦索引（每 4 個八分音符 = 半小節換一次和弦）
@@ -1293,8 +1502,18 @@
       const chordRoot = chordEntry[0];
       const chordQual = chordEntry[1];
 
-      // 貝斯聲部（Synthwave 採滾動 8 分音符律動；其他曲風每 2 個八分音符沉穩推進）
-      if (track.style === 'synthwave') {
+      // 貝斯聲部（Flow 採放克切分、Synthwave 採滾動 8 分律動、其他每 2 步推進）
+      if (isFlowTrack) {
+        const bNote = track.bass[Math.floor(stepIndex / 2) % track.bass.length];
+        if (bNote > 0) {
+          const bStep = stepIndex % 8;
+          if (bStep === 0 || bStep === 3 || bStep === 4 || bStep === 6) {
+            playBassNote(bNote, noteTime, secPerBeat * (bStep === 3 ? 0.9 : 1.25), 'flow_kitchen');
+          } else if (bStep === 7 && currentIntensity > 0.32) {
+            playBassNote(bNote + 12, noteTime, secPerBeat * 0.65, 'flow_kitchen');
+          }
+        }
+      } else if (track.style === 'synthwave') {
         const bNote = track.bass[Math.floor(stepIndex / 2) % track.bass.length];
         if (bNote > 0) {
           // 平靜時 4 分推進，熱血時（intensity > 0.35）升級為經典 80s 8分滾動貝斯！
@@ -1317,12 +1536,32 @@
       }
 
       // 動態高潮分軌：和聲立體聲琶音層（Adaptive Arp Stem）
-      playAdaptiveArp(chordRoot, chordQual, stepIndex, nextNoteTime, secPerBeat, track.style);
+      playAdaptiveArp(chordRoot, chordQual, stepIndex, noteTime, secPerBeat, track.style);
 
       // 基礎立體聲鼓組 ＋ 動態高潮加花打擊樂（Adaptive Percussion Stem：強度 >= 0.16 才排程，省效能且徹底零漏音）
       const beatInBar = stepIndex % 8;
       const energyPercActive = currentIntensity >= 0.16;
-      if (track.drum === 'synthwave') {
+      if (track.drum === 'flow_groove') {
+        const isLofi = flowMood === 'lofi';
+        const isParty = flowMood === 'party';
+        if (beatInBar === 0 || beatInBar === 3 || (isParty && beatInBar === 4)) {
+          playToyDrum(isParty ? 'synth_kick' : 'kick', noteTime, bgmGain, beatInBar === 3 ? 0.74 : 0.96);
+        }
+        if (beatInBar === 2 || beatInBar === 6) {
+          playToyDrum(isLofi ? 'wood' : 'clap', noteTime, bgmGain, isLofi ? 0.72 : 0.78);
+          playToyDrum('wood', noteTime, bgmGain, 0.58);
+        }
+        if (beatInBar % 2 === 1) {
+          playToyDrum(isLofi ? 'shaker' : 'hihat', noteTime, bgmGain, isLofi ? 0.65 : 0.78);
+        } else if (isParty) {
+          playToyDrum('shaker', noteTime, bgmGain, 0.52);
+        }
+        if (energyPercActive) {
+          if (beatInBar === 2 || beatInBar === 6) playToyDrum('clap', noteTime, stemEnergyPercGain, 0.85);
+          if (beatInBar === 5 || beatInBar === 7) playToyDrum('hihat', noteTime, stemEnergyPercGain, 0.82);
+          if (stepIndex % 32 === 0) playToyDrum('cymbal_soft', noteTime, stemEnergyPercGain, 0.82);
+        }
+      } else if (track.drum === 'synthwave') {
         if (beatInBar === 0 || beatInBar === 4) playToyDrum('synth_kick', nextNoteTime, bgmGain, 1.0);
         if (beatInBar === 2 || beatInBar === 6) playToyDrum('snare80s', nextNoteTime, bgmGain, 0.95);
         if (beatInBar % 2 === 1) playToyDrum('hihat', nextNoteTime, bgmGain, 0.85);
@@ -1399,6 +1638,8 @@
       clearInterval(schedulerTimer);
       schedulerTimer = setInterval(scheduleLoop, 75);
     }
+    applyIntensityParams(false);
+    syncCustomFlowPlayback();
   }
 
   function stopBGM() {
@@ -1407,6 +1648,7 @@
     comboBoostIntensity = 0;
     clearInterval(schedulerTimer);
     schedulerTimer = null;
+    syncCustomFlowPlayback();
   }
 
   function unlockOnFirstGesture() {
@@ -1476,14 +1718,119 @@
     getStationInfo() {
       const idx = Math.abs(currentTrackIndex) % TRACKS.length;
       const tr = TRACKS[idx];
+      const isFlow = idx === FLOW_TRACK_INDEX;
+      const fm = FLOW_MOODS[flowMood] || FLOW_MOODS.sunny;
       return {
         index: idx,
         total: TRACKS.length,
-        name: tr.name,
+        name: (isFlow && customFlowName) ? `Flow 原聲：${customFlowName}` : tr.name,
         genre: tr.genre,
-        bpm: tr.bpm || tr.tempo,
-        intensity: Number(computeEffectiveIntensity().toFixed(2))
+        bpm: isFlow ? fm.bpm : (tr.bpm || tr.tempo),
+        intensity: Number(computeEffectiveIntensity().toFixed(2)),
+        isFlow,
+        flowMood: fm.id,
+        customFlowName: customFlowName || ''
       };
+    },
+
+    // 新增：Google Flow Music 專屬 DJ 氛圍切換與真實音軌匯入（IndexedDB 離線持久化）
+    FLOW_TRACK_INDEX,
+    FLOW_MOODS,
+
+    setFlowMood(moodId) {
+      if (moodId && FLOW_MOODS[moodId]) {
+        flowMood = moodId;
+        if (customFlowAudioEl) {
+          const rateMap = { sunny: 1.0, lofi: 0.94, party: 1.06, dream: 0.97 };
+          try { customFlowAudioEl.playbackRate = rateMap[moodId] || 1.0; } catch (_) {}
+        }
+        applyIntensityParams(false);
+      }
+      return FLOW_MOODS[flowMood] || FLOW_MOODS.sunny;
+    },
+
+    getFlowMood() {
+      return FLOW_MOODS[flowMood] || FLOW_MOODS.sunny;
+    },
+
+    getCustomFlowInfo() {
+      return {
+        hasCustom: Boolean(customFlowUrl),
+        active: isUsingCustomFlow(),
+        name: customFlowName || '',
+        mood: flowMood
+      };
+    },
+
+    importFlowAudioFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || typeof file.size !== 'number') {
+          reject(new Error('請選擇有效的音樂檔案（MP3、WAV 或 OGG）'));
+          return;
+        }
+        if (file.size > 25 * 1024 * 1024) {
+          reject(new Error('音樂檔案太大囉！請選擇 25 MB 以內的音訊檔'));
+          return;
+        }
+        const okType = (file.type && file.type.startsWith('audio/')) || /\.(mp3|wav|ogg|m4a|flac|aac|webm)$/i.test(file.name || '');
+        if (!okType) {
+          reject(new Error('這個檔案不是音樂格式，請選擇 MP3、WAV、OGG 或 M4A'));
+          return;
+        }
+        const cleanName = String(file.name || 'Google Flow Music').replace(/\.[^.]+$/, '').slice(0, 36);
+        if (customFlowUrl) { try { URL.revokeObjectURL(customFlowUrl); } catch (_) {} }
+        customFlowUrl = URL.createObjectURL(file);
+        customFlowName = cleanName;
+
+        if (!customFlowAudioEl && typeof Audio !== 'undefined') {
+          customFlowAudioEl = new Audio();
+          customFlowAudioEl.loop = true;
+          customFlowAudioEl.preload = 'auto';
+        }
+        if (customFlowAudioEl) {
+          customFlowAudioEl.src = customFlowUrl;
+        }
+
+        openFlowDB((db) => {
+          if (db) {
+            try {
+              const tx = db.transaction(FLOW_IDB_STORE, 'readwrite');
+              tx.objectStore(FLOW_IDB_STORE).put({ name: cleanName, blob: file, savedAt: Date.now() }, 'flow_kitchen');
+            } catch (_) {}
+          }
+          currentTrackIndex = FLOW_TRACK_INDEX;
+          startBGM(FLOW_TRACK_INDEX, true);
+          syncCustomFlowPlayback();
+          resolve({ name: cleanName, size: file.size });
+        });
+      });
+    },
+
+    clearCustomFlowAudio() {
+      return new Promise((resolve) => {
+        if (customFlowAudioEl && !customFlowAudioEl.paused) {
+          try { customFlowAudioEl.pause(); } catch (_) {}
+        }
+        if (customFlowUrl) { try { URL.revokeObjectURL(customFlowUrl); } catch (_) {} }
+        customFlowUrl = '';
+        customFlowName = '';
+        if (customFlowAudioEl) {
+          try { customFlowAudioEl.removeAttribute('src'); customFlowAudioEl.load(); } catch (_) {}
+        }
+        openFlowDB((db) => {
+          if (db) {
+            try {
+              const tx = db.transaction(FLOW_IDB_STORE, 'readwrite');
+              tx.objectStore(FLOW_IDB_STORE).delete('flow_kitchen');
+            } catch (_) {}
+          }
+          if (isPlayingBGM && ctx) {
+            nextNoteTime = ctx.currentTime + 0.05;
+          }
+          syncCustomFlowPlayback();
+          resolve(true);
+        });
+      });
     },
 
     startBGM(trackIdx) {
@@ -1511,6 +1858,8 @@
           } catch (_) {}
         }
         nextNoteTime = ctx.currentTime + 0.07;
+        applyIntensityParams(false);
+        syncCustomFlowPlayback();
       } else {
         startBGM(currentTrackIndex, true);
       }
@@ -1771,6 +2120,101 @@
           ];
           finaleChord.forEach((c, idx) => {
             playSynthTone(c.f, t + 0.39 + idx * 0.015, 0.68, 'sine', 0.21, sfxGain, idx % 2 ? 3 : -3, c.p, 0.48, 0.018);
+          });
+          break;
+        }
+
+        case 'slap': {
+          // 拍拍烤雞超有手感 Q 彈三層擬音（軟彈低頻肉感 ＋ 手掌拍擊脆響 ＋ 連擊微升調啵音）
+          const mul = Math.min(1.55, nextComboPitchRatio());
+          const pan = (Math.random() - 0.5) * 0.24;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(215 * microMul, t);
+          osc.frequency.exponentialRampToValueAtTime(78, t + 0.072);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.46, t + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0008, t + 0.088);
+          osc.connect(g);
+          connectWithPan(g, sfxGain, pan, 0.08);
+          osc.start(t);
+          osc.stop(t + 0.095);
+
+          // 手掌清脆拍打瞬態
+          playNoiseBurst(t, 0.042, 'bandpass', 1550 * microMul, 620, 1.35, 0.30, sfxGain, pan, 0.14);
+          // 可愛果凍回彈音
+          playSynthTone(360 * mul * microMul, t + 0.014, 0.062, 'triangle', 0.19, sfxGain, microDetune, -pan * 0.5, 0.16, 0.004);
+          break;
+        }
+
+        case 'sizzle': {
+          // 滋滋烤雞熱油冒泡聲（立體聲柔和帶通油泡 ＋ 細碎高頻熱油聲，護耳不刺耳）
+          playNoiseBurst(t, 0.22, 'bandpass', 3600 * microMul, 2400, 1.2, 0.11, sfxGain, -0.22, 0.20);
+          playNoiseBurst(t + 0.03, 0.20, 'bandpass', 4100 * microMul, 2700, 1.3, 0.10, sfxGain, 0.22, 0.20);
+          for (let i = 0; i < 3; i++) {
+            playSynthTone((1200 + i * 320) * microMul, t + 0.02 + i * 0.045, 0.024, 'sine', 0.055, sfxGain, organicDetune(40), (i - 1) * 0.25, 0.14, 0.003);
+          }
+          break;
+        }
+
+        case 'cash': {
+          // 收銀機轉換現金「刷鈔＋叮咚」爽快音效！
+          playNoiseBurst(t, 0.065, 'bandpass', 2400, 3800, 1.4, 0.13, sfxGain, -0.18, 0.12);
+          playSynthTone(987.77 * microMul, t + 0.03, 0.09, 'sine', 0.38, sfxGain, -2, -0.16, 0.28, 0.004);
+          playSynthTone(1318.51 * microMul, t + 0.095, 0.22, 'sine', 0.44, sfxGain, 2, 0.16, 0.38, 0.004);
+          playSynthTone(1661.22 * microMul, t + 0.145, 0.28, 'sine', 0.32, sfxGain, 0, 0, 0.44, 0.004);
+          playSynthTone(2637.02 * microMul, t + 0.10, 0.16, 'triangle', 0.11, sfxGain, 4, 0.22, 0.42, 0.004);
+          break;
+        }
+
+        case 'upgrade': {
+          // 廚具／倍率升級亮晶晶音效（Fmaj9 上行四連音）
+          const notes = [349.23, 440, 523.25, 659.25, 783.99];
+          notes.forEach((f, i) => {
+            const pan = -0.32 + i * 0.16;
+            playSynthTone(f * microMul, t + i * 0.042, 0.18, 'triangle', 0.30, sfxGain, i % 2 ? 3 : -3, pan, 0.30, 0.005);
+            playSynthTone(f * 2, t + i * 0.042, 0.08, 'sine', 0.09, sfxGain, 0, -pan * 0.4, 0.34, 0.004);
+          });
+          break;
+        }
+
+        case 'crit': {
+          // 黃金大爆擊！（厚實重拍 ＋ 亮金鐘聲 ＋ 星芒雙高音）
+          nextComboPitchRatio();
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(260 * microMul, t);
+          osc.frequency.exponentialRampToValueAtTime(62, t + 0.12);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.52, t + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0008, t + 0.14);
+          osc.connect(g);
+          connectWithPan(g, sfxGain, 0, 0.12);
+          osc.start(t);
+          osc.stop(t + 0.15);
+
+          playNoiseBurst(t, 0.055, 'bandpass', 1900, 750, 1.1, 0.34, sfxGain, 0, 0.18);
+          [783.99, 1046.5, 1318.51, 1567.98].forEach((f, i) => {
+            playSynthTone(f * microMul, t + 0.015 + i * 0.032, 0.22, 'sine', 0.28, sfxGain, i % 2 ? 4 : -4, -0.3 + i * 0.2, 0.42, 0.004);
+          });
+          break;
+        }
+
+        case 'fever': {
+          // 黃金 FEVER 時刻啟動號角！
+          playToyDrum('taiko', t, sfxGain, 0.78);
+          const climb = [523.25, 587.33, 659.25, 783.99, 1046.5, 1318.51];
+          climb.forEach((f, i) => {
+            const dt = t + i * 0.05;
+            const pan = -0.38 + (i / (climb.length - 1)) * 0.76;
+            playFilteredVoice({
+              freq: f, startTime: dt, duration: 0.22, type: 'sawtooth',
+              cutoffStart: 1300, cutoffEnd: 3800, cutoffTime: 0.05, q: 1.3,
+              gain: 0.11, target: sfxGain, detune: i % 2 ? 4 : -4, pan, reverb: 0.38, attack: 0.008
+            });
+            playSynthTone(f * 2, dt, 0.16, 'sine', 0.08, sfxGain, 0, -pan * 0.5, 0.42, 0.004);
           });
           break;
         }

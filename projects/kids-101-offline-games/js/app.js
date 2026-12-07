@@ -4,7 +4,7 @@
  */
 (function () {
   const CATEGORIES = [
-    { id: 'all', label: '🌈 全部 101 款', speak: '顯示全部一百零一款遊戲' },
+    { id: 'all', label: '🌈 全部 102 款', speak: '顯示全部一百零二款遊戲' },
     { id: 'preschool', label: '🎈 幼兒啟蒙', speak: '幼兒啟蒙遊戲，適合三到六歲' },
     { id: 'mobile', label: '🍉 手機爆款', speak: '蘋果與安卓手機爆款遊戲' },
     { id: 'github', label: '🕹️ 開源經典', speak: '經典開源人氣遊戲' },
@@ -41,25 +41,25 @@
 
   // 參考全球 App Store / Switch / Poki / CrazyGames 最高分人氣榜精選 Top 8
   const POPULAR_TOP_LIST = [
-    { id: 'g101', rank: '🥇 TOP 1', badge: '3D 電影旗艦' },
-    { id: 'g011', rank: '🥈 TOP 2', badge: 'Switch 冠軍' },
-    { id: 'g012', rank: '🥉 TOP 3', badge: '體感切果王' },
-    { id: 'g013', rank: '⭐ TOP 4', badge: 'Apple 年度獎' },
-    { id: 'g037', rank: '🔥 TOP 5', badge: '雙榜霸榜' },
-    { id: 'g038', rank: '🔥 TOP 6', badge: '億次人氣王' },
-    { id: 'g041', rank: '🇹🇼 TOP 7', badge: '臺灣必玩' },
-    { id: 'g095', rank: '💎 TOP 8', badge: '舒壓高分王' }
+    { id: 'g102', rank: '🥇 TOP 1', badge: '爆紅新作' },
+    { id: 'g101', rank: '🥈 TOP 2', badge: '3D 電影旗艦' },
+    { id: 'g011', rank: '🥉 TOP 3', badge: 'Switch 冠軍' },
+    { id: 'g012', rank: '⭐ TOP 4', badge: '體感切果王' },
+    { id: 'g013', rank: '🔥 TOP 5', badge: 'Apple 年度獎' },
+    { id: 'g037', rank: '🔥 TOP 6', badge: '雙榜霸榜' },
+    { id: 'g038', rank: '🔥 TOP 7', badge: '億次人氣王' },
+    { id: 'g041', rank: '🇹🇼 TOP 8', badge: '臺灣必玩' }
   ];
 
   const MASCOT_CHEERS = [
-    '哇！你的反應越來越快了，今天想挑戰哪一款人氣遊戲呢？',
+    '哇！全新 #102 拍拍魔法烤雞王登場囉，快來拍打烤雞聽 Flow 專屬音樂吧！',
     '點一下卡片就能直接玩，關卡和星星布丁熊都會幫你乖乖記住喔！',
-    '連擊越高、音樂會越熱鬧喔！點右上角電台還能切換十二台交響和霓虹頻道呢！',
+    '連擊越高、音樂會越熱鬧喔！點右上角電台還能切換十三台交響與 Flow 律動頻道呢！',
     '別忘了點網頁上的任何國字或按鈕，布丁熊都會用標準國語唸給你聽喔！',
     '每玩一款新遊戲就會幫你蓋一個任務徽章，我們一起把印章集滿吧！'
   ];
 
-  // GTA Vice City 靈感 × 兒童繪本 12 台交響＆霓虹電台視覺設定（安全相容 11 或 12 首曲目）
+  // GTA Vice City 靈感 × 兒童繪本 13 台交響＆霓虹＆Google Flow 律動電台視覺設定
   const RADIO_STYLE_GENRE_MAP = {
     marimba: '木琴交響',
     ukulele: '森林撥弦',
@@ -71,7 +71,9 @@
     rhodes: '溫暖電鋼琴',
     harp: '海底豎琴',
     space: '太空電音',
+    festival: '夜市歡樂鼓樂',
     nightmarket: '夜市歡樂鼓樂',
+    flow_kitchen: 'Flow 動態律動',
     symphony: '皮克斯交響',
     piano: '瑪利歐鋼琴'
   };
@@ -88,7 +90,8 @@
     { icon: '🎠', freq: '102.1 FM', genre: '童話華爾滋', color: '#f472b6' },
     { icon: '🎺', freq: '103.9 FM', genre: '瑪利歐慶典', color: '#f97316' },
     { icon: '🌴', freq: '105.7 FM', genre: '80s 霓虹合成波', color: '#a855f7' },
-    { icon: '🏮', freq: '107.5 FM', genre: '夜市歡樂鼓樂', color: '#e11d48' }
+    { icon: '🏮', freq: '107.5 FM', genre: '夜市歡樂鼓樂', color: '#e11d48' },
+    { icon: '🍗', freq: '108.9 FM', genre: 'Flow 動態律動', color: '#f59e0b' }
   ];
 
   function extractShortStationName(fullName) {
@@ -436,7 +439,7 @@
       const needleDeg = (st.index / total) * 360;
       const intensityPct = Math.round((st.musicOn ? Math.max(0.22, st.intensity) : 0) * 100);
 
-      // 建立 12 台圓形互動電台轉盤 SVG 節點
+      // 建立 13 台圓形互動電台轉盤 SVG 節點
       const cx = 108;
       const cy = 108;
       const ringR = 82;
@@ -445,7 +448,7 @@
         const nx = (cx + Math.cos(rad) * ringR).toFixed(1);
         const ny = (cy + Math.sin(rad) * ringR).toFixed(1);
         const active = i === st.index;
-        const r = active ? 16 : 13.5;
+        const r = active ? 15.2 : 12.8;
         const fill = active ? '#facc15' : 'rgba(255,255,255,0.22)';
         const stroke = active ? '#ffffff' : item.color;
         return `
@@ -455,6 +458,35 @@
           </g>
         `;
       }).join('');
+
+      const flowInfo = (window.KidsAudio && typeof window.KidsAudio.getCustomFlowInfo === 'function')
+        ? window.KidsAudio.getCustomFlowInfo()
+        : { hasCustom: false, active: false, name: '', mood: 'sunny' };
+      const flowMoodList = [
+        { id: 'sunny', label: '☀️ 陽光廚房' },
+        { id: 'lofi',  label: '🧈 奶油 Lo-Fi' },
+        { id: 'party', label: '🔥 爆擊派對' },
+        { id: 'dream', label: '✨ 夢幻星光' }
+      ];
+      const flowMoodBtnsHtml = flowMoodList.map(m => `
+        <button type="button" class="radio-flow-mood-btn ${flowInfo.mood === m.id ? 'is-active' : ''}" data-fmood="${m.id}"
+          data-speak="切換 Flow 音樂氛圍：${m.label}">${m.label}</button>
+      `).join('');
+      const flowPanelHtml = `
+        <div class="radio-flow-panel">
+          <div class="radio-flow-head">
+            <span class="radio-flow-title">🍗 FM 108.9・Flow 魔法廚房（Google Flow 風格 16 小節動態 DJ）</span>
+            <span class="radio-flow-status">${flowInfo.hasCustom ? `🎶 已載入原聲：${escapeHtml(flowInfo.name)}` : '🎹 內建 16 小節離線律動'}</span>
+          </div>
+          <div class="radio-flow-controls">
+            <div class="radio-flow-moods">${flowMoodBtnsHtml}</div>
+            <div class="radio-flow-actions">
+              <button type="button" class="toy-btn btn-purple" id="radioFlowImportBtn" data-speak="從電腦或平板匯入 Google Flow Music 的 MP3 音樂檔案">📂 匯入 Google Flow 音樂 (.mp3)</button>
+              ${flowInfo.hasCustom ? '<button type="button" class="toy-btn btn-secondary" id="radioFlowResetBtn" data-speak="清除自訂音檔，改回內建十六小節律動">↩️ 改回內建律動</button>' : ''}
+            </div>
+          </div>
+        </div>
+      `;
 
       const cardsHtml = stations.map((item, i) => {
         const active = i === st.index;
@@ -538,6 +570,8 @@
             </div>
           </div>
 
+          ${flowPanelHtml}
+
           <div class="radio-stations-grid">${cardsHtml}</div>
         </div>
       `;
@@ -603,6 +637,66 @@
       dialogWrap.querySelectorAll('[data-ridx]').forEach(el => {
         el.onclick = () => selectStation(Number(el.getAttribute('data-ridx')));
       });
+
+      dialogWrap.querySelectorAll('[data-fmood]').forEach(btn => {
+        btn.onclick = () => {
+          const moodId = btn.getAttribute('data-fmood');
+          KidsStorage.updateSettings({ musicOn: true, bgmMode: '12' });
+          if (window.KidsAudio) {
+            if (typeof window.KidsAudio.setFlowMood === 'function') window.KidsAudio.setFlowMood(moodId);
+            if (typeof window.KidsAudio.switchTrack === 'function') window.KidsAudio.switchTrack(12);
+          }
+          KidsAudio.playSFX('click');
+          syncTopSettingsUI();
+          openRadioWheelDialog();
+        };
+      });
+
+      const flowImpBtn = dialogWrap.querySelector('#radioFlowImportBtn');
+      if (flowImpBtn) {
+        flowImpBtn.onclick = () => {
+          KidsAudio.playSFX('click');
+          let inp = document.getElementById('globalFlowAudioInput');
+          if (!inp) {
+            inp = document.createElement('input');
+            inp.type = 'file';
+            inp.id = 'globalFlowAudioInput';
+            inp.accept = 'audio/*,.mp3,.wav,.ogg,.m4a';
+            inp.style.display = 'none';
+            document.body.appendChild(inp);
+          }
+          inp.onchange = (ev) => {
+            const f = ev.target && ev.target.files && ev.target.files[0];
+            inp.value = '';
+            if (!f || !window.KidsAudio || !window.KidsAudio.importFlowAudioFile) return;
+            window.KidsAudio.importFlowAudioFile(f).then((res) => {
+              KidsStorage.updateSettings({ musicOn: true, bgmMode: '12' });
+              KidsAudio.playSFX('upgrade');
+              syncTopSettingsUI();
+              openRadioWheelDialog();
+              KidsTTS.speak(`已載入 Flow 音樂：${res.name}`, { force: true });
+            }).catch((err) => {
+              KidsAudio.playSFX('wrong');
+              alert((err && err.message) || '無法讀取這個音樂檔案');
+            });
+          };
+          inp.click();
+        };
+      }
+
+      const flowRstBtn = dialogWrap.querySelector('#radioFlowResetBtn');
+      if (flowRstBtn) {
+        flowRstBtn.onclick = () => {
+          if (window.KidsAudio && window.KidsAudio.clearCustomFlowAudio) {
+            window.KidsAudio.clearCustomFlowAudio().then(() => {
+              KidsAudio.playSFX('click');
+              syncTopSettingsUI();
+              openRadioWheelDialog();
+              KidsTTS.speak('已切回內建十六小節 Flow 魔法廚房律動！', { force: true });
+            });
+          }
+        };
+      }
     }
 
     function toggleTTS() {
@@ -1014,7 +1108,7 @@
               <span class="mascot-name-badge">🐻 布丁熊小嚮導</span>
               <span class="mascot-tip-chip">✨ 點布丁熊會互動說話喔</span>
               <button type="button" class="mascot-radio-pill" id="mascotRadioOpenBtn"
-                data-speak="點這裡展開十二台兒童交響與霓虹電台轉盤">📻 電台切換器</button>
+                data-speak="點這裡展開十三台兒童交響與 Flow 律動電台轉盤">📻 電台切換器</button>
             </div>
             <p class="mascot-bubble" id="mascotSpeechBubble" data-speak="${escapeHtml(greetingText)}">${escapeHtml(greetingText)}</p>
           </div>
@@ -1147,37 +1241,75 @@
 
     function renderFeatured3DBanner() {
       if (!featured3dSection) return;
-      const g = KidsGamesRegistry.getById('g101');
-      if (!g) {
+      const g102 = KidsGamesRegistry.getById('g102');
+      const g101 = KidsGamesRegistry.getById('g101');
+      if (!g101 && !g102) {
         featured3dSection.innerHTML = '';
         return;
       }
-      const sum = KidsStorage.getGameProgressSummary(g.id, g.totalLevels || 10);
-      const lvLabel = sum.played
-        ? `▶ 繼續第 ${sum.currentLevel} 關（剩 ${sum.remainingLevels} 關・${sum.percent}%）`
-        : '▶ 立即體驗 3D 跑酷！';
-      featured3dSection.innerHTML = `
-        <div class="featured-3d-banner" id="featured3dBannerBtn" data-speak="三點零旗艦 3D 遊戲！第一百零一號，霓虹城市 3D 跑酷王！高空俯衝、霓虹滑軌、飛簷走壁、加速光環與自動駕駛模式，點一下馬上玩！">
-          <div class="featured-3d-left">
-            <div style="font-size:44px; line-height:1;">⚡</div>
-            <div>
-              <span class="featured-3d-badge">🔥 v3.0 旗艦 3D 新作・#101</span>
-              <h2 class="featured-3d-title">${g.title}（NEON SCRAMBLE 3D）</h2>
-              <p class="featured-3d-desc">GTA 6 電影級霓虹雨夜 3D 都市・高空跳傘・霓虹滑軌 2x・飛簷走壁・加速光環・自動駕駛＆拍照模式</p>
+
+      let html = '<div class="featured-dual-grid">';
+      if (g102) {
+        const sum2 = KidsStorage.getGameProgressSummary(g102.id, g102.totalLevels || 10);
+        const lvLabel2 = sum2.played
+          ? `▶ 繼續第 ${sum2.currentLevel} 關（${sum2.percent}%）`
+          : '▶ 馬上拍打烤雞！';
+        html += `
+          <div class="featured-3d-banner featured-chicken-banner" id="featuredG102BannerBtn" data-speak="三點四最新爆紅新作！第一百零二號，拍拍魔法烤雞王！皮克斯高畫質陽光廚房、拍打升溫變彩虹火雞、六款神具與專屬 Flow 動態音樂，點一下馬上玩！">
+            <div class="featured-3d-left">
+              <div class="featured-chicken-thumb" aria-hidden="true">🍗</div>
+              <div>
+                <span class="featured-3d-badge featured-chicken-badge">✨ v3.4 全新爆紅新作・#102・Flow 音樂</span>
+                <h2 class="featured-3d-title">${escapeHtml(g102.title)}（SLAP COOK 3D）</h2>
+                <p class="featured-3d-desc">皮克斯 3D 陽光廚房・彈跳烤雞梅納反應 6 階進化・6 款拍打神具・FM 108.9 Flow DJ 音樂＆6 種料理音效</p>
+              </div>
             </div>
+            <button type="button" class="toy-btn btn-gold btn-big" id="featuredG102PlayBtn" data-speak="立刻開始玩拍拍魔法烤雞王">${lvLabel2}</button>
           </div>
-          <button type="button" class="toy-btn btn-gold btn-big" id="featured3dPlayBtn" data-speak="立刻開始玩霓虹城市 3D 跑酷王">${lvLabel}</button>
-        </div>
-      `;
-      const launch3D = () => openGame(g.id, sum.currentLevel || 1);
-      const bannerEl = document.getElementById('featured3dBannerBtn');
-      const playEl = document.getElementById('featured3dPlayBtn');
-      if (bannerEl) bannerEl.onclick = launch3D;
-      if (playEl) {
-        playEl.onclick = (ev) => {
-          ev.stopPropagation();
-          launch3D();
-        };
+        `;
+      }
+      if (g101) {
+        const sum = KidsStorage.getGameProgressSummary(g101.id, g101.totalLevels || 10);
+        const lvLabel = sum.played
+          ? `▶ 繼續第 ${sum.currentLevel} 關（${sum.percent}%）`
+          : '▶ 立即體驗 3D 跑酷！';
+        html += `
+          <div class="featured-3d-banner" id="featured3dBannerBtn" data-speak="三點零旗艦 3D 遊戲！第一百零一號，霓虹城市 3D 跑酷王！高空俯衝、霓虹滑軌、飛簷走壁、加速光環與自動駕駛模式，點一下馬上玩！">
+            <div class="featured-3d-left">
+              <div style="font-size:44px; line-height:1;">⚡</div>
+              <div>
+                <span class="featured-3d-badge">🔥 旗艦 3D 經典・#101</span>
+                <h2 class="featured-3d-title">${escapeHtml(g101.title)}（NEON SCRAMBLE 3D）</h2>
+                <p class="featured-3d-desc">電影級霓虹雨夜 3D 都市・高空跳傘・霓虹滑軌 2x・飛簷走壁・自動駕駛＆拍照模式</p>
+              </div>
+            </div>
+            <button type="button" class="toy-btn btn-gold btn-big" id="featured3dPlayBtn" data-speak="立刻開始玩霓虹城市 3D 跑酷王">${lvLabel}</button>
+          </div>
+        `;
+      }
+      html += '</div>';
+      featured3dSection.innerHTML = html;
+
+      if (g102) {
+        const sum2 = KidsStorage.getGameProgressSummary(g102.id, g102.totalLevels || 10);
+        const launch102 = () => openGame(g102.id, sum2.currentLevel || 1);
+        const b2 = document.getElementById('featuredG102BannerBtn');
+        const p2 = document.getElementById('featuredG102PlayBtn');
+        if (b2) b2.onclick = launch102;
+        if (p2) p2.onclick = (ev) => { ev.stopPropagation(); launch102(); };
+      }
+      if (g101) {
+        const sum = KidsStorage.getGameProgressSummary(g101.id, g101.totalLevels || 10);
+        const launch3D = () => openGame(g101.id, sum.currentLevel || 1);
+        const bannerEl = document.getElementById('featured3dBannerBtn');
+        const playEl = document.getElementById('featured3dPlayBtn');
+        if (bannerEl) bannerEl.onclick = launch3D;
+        if (playEl) {
+          playEl.onclick = (ev) => {
+            ev.stopPropagation();
+            launch3D();
+          };
+        }
       }
     }
 

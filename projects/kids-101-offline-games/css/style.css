@@ -3179,3 +3179,147 @@ body.in-game-mode .sky-decor {
   font-size: 14px;
   color: #db2777;
 }
+
+
+/* ==================== v3.4 雙旗艦橫幅（#102 拍拍魔法烤雞王）＆ Flow 音樂 DJ 面板 ==================== */
+.featured-dual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.featured-dual-grid .featured-3d-banner {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.featured-chicken-banner {
+  background:
+    linear-gradient(125deg, rgba(120, 40, 10, 0.88) 0%, rgba(180, 72, 14, 0.80) 52%, rgba(92, 34, 12, 0.90) 100%),
+    url('../assets/kitchen_bg_g102.jpg?v=14') center / cover no-repeat !important;
+  border: 3px solid #fde047 !important;
+  box-shadow: 0 12px 28px rgba(180, 83, 9, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+.featured-chicken-badge {
+  background: linear-gradient(135deg, #facc15, #fb923c) !important;
+  color: #451a03 !important;
+  font-size: 14px !important;
+}
+
+.featured-chicken-thumb {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  line-height: 1;
+  border-radius: 18px;
+  background: radial-gradient(circle at 30% 25%, #fef9c3, #f59e0b 75%, #b45309);
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 14px rgba(69, 26, 3, 0.35);
+}
+
+.radio-flow-panel {
+  margin: 12px 0 14px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.14), rgba(245, 158, 11, 0.14));
+  border: 2px solid rgba(168, 85, 247, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.radio-flow-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.radio-flow-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: #581c87;
+}
+
+.radio-flow-status {
+  font-size: 14px;
+  font-weight: 800;
+  color: #92400e;
+  background: rgba(254, 243, 199, 0.9);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #fcd34d;
+}
+
+.radio-flow-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.radio-flow-moods,
+.radio-flow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.radio-flow-mood-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.radio-flow-mood-btn:hover {
+  transform: translateY(-1px);
+  border-color: #a855f7;
+}
+
+.radio-flow-mood-btn.is-active {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  border-color: #fef08a;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(234, 88, 12, 0.35);
+}
+
+@media (max-width: 1120px) {
+  .featured-dual-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .featured-chicken-banner {
+    padding: 14px !important;
+  }
+  .featured-chicken-thumb {
+    width: 48px;
+    height: 48px;
+    font-size: 28px;
+  }
+  .radio-flow-panel {
+    padding: 10px 12px;
+  }
+  .radio-flow-actions .toy-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
