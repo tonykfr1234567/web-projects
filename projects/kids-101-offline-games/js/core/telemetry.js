@@ -291,37 +291,179 @@
     renderPinPad('');
   }
 
-  function renderPinPad(msg) {
+  function renderPinPad(msg, isErrorShake) {
     detachPinKeys();
     const w = dialogWrap();
     w.classList.remove('hidden');
     w.innerHTML = `
-      <div class="global-dialog tm-dialog tm-pin-dialog">
-        <div class="tm-head">
-          <h2 class="tm-title" data-speak="數據觀測，請家長輸入密碼">📊 數據觀測（家長專用）</h2>
+      <div class="global-dialog tm-dialog tm-pin-dialog tm-vault-card ${isErrorShake ? 'is-shake is-error' : ''}" id="tmVaultCard">
+        <div class="tm-vault-ambient" aria-hidden="true"></div>
+        <div class="tm-head tm-vault-head">
+          <h2 class="tm-title tm-vault-title" data-speak="數據觀測，請家長輸入密碼">📊 數據觀測（家長金鑰）</h2>
           <button type="button" class="toy-btn btn-pink" id="tmCloseBtn" data-speak="關閉">✖ 關閉</button>
         </div>
-        <p class="tm-note">這裡會顯示每台裝置的 IP、正在使用的玩家與遊戲進度小時數，請家長輸入密碼。</p>
-        <div class="tm-pin-display" id="tmPinDisplay">○ ○ ○ ○</div>
-        <p class="tm-pin-msg" id="tmPinMsg">${esc(msg || '')}</p>
-        <div class="tm-pin-grid">
-          ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" class="tm-pin-key" data-k="${n}">${n}</button>`).join('')}
-          <button type="button" class="tm-pin-key tm-pin-clear" data-k="C">清除</button>
-          <button type="button" class="tm-pin-key" data-k="0">0</button>
-          <button type="button" class="tm-pin-key tm-pin-ok" data-k="OK">確定</button>
+        <p class="tm-note tm-vault-note">查看各裝置 IP、使用玩家與遊玩小時數，請輸入家長密碼。</p>
+
+        <div class="tm-vault-meta-row">
+          <span class="tm-vault-kicker">VAULT MASTER KEY・安全驗證</span>
+          <span class="tm-vault-counter" id="tmPinCounter">00 / 08 碼</span>
+        </div>
+
+        <div class="tm-vault-capsule" id="tmVaultCapsule">
+          <span class="tm-vault-lock" id="tmVaultLock" aria-hidden="true">🔒</span>
+          <div class="tm-vault-dots" id="tmPinDisplay" aria-label="密碼輸入顯示區">
+            <span class="tm-vault-placeholder">請輸入家長密碼…</span>
+            <span class="tm-vault-cursor"></span>
+          </div>
+          <button type="button" class="tm-vault-eye" id="tmPinEyeBtn" title="顯示或隱藏密碼" data-speak="切換顯示或隱藏密碼">👁️</button>
+          <span class="tm-vault-status-pill" id="tmPinStatusPill">待輸入</span>
+        </div>
+
+        <div class="tm-vault-spectrum" id="tmPinSpectrum" aria-hidden="true">
+          <div class="tm-spec-seg"><div class="tm-spec-fill" id="tmSpec0"></div></div>
+          <div class="tm-spec-seg"><div class="tm-spec-fill" id="tmSpec1"></div></div>
+          <div class="tm-spec-seg"><div class="tm-spec-fill" id="tmSpec2"></div></div>
+          <div class="tm-spec-seg"><div class="tm-spec-fill" id="tmSpec3"></div></div>
+        </div>
+
+        <div class="tm-vault-foot-row">
+          <span class="tm-vault-entropy" id="tmPinEntropy">冷光譜驗證・等待輸入</span>
+          <div class="tm-vault-chips">
+            <span class="tm-vault-chip" id="tmChipLen">● 4+ 碼</span>
+            <span class="tm-vault-chip" id="tmChipNum">● 0–9 數字</span>
+          </div>
+        </div>
+
+        <p class="tm-pin-msg tm-vault-msg" id="tmPinMsg">${esc(msg || '')}</p>
+
+        <div class="tm-pin-grid tm-vault-grid">
+          ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" class="tm-pin-key tm-vault-key" data-k="${n}">${n}</button>`).join('')}
+          <button type="button" class="tm-pin-key tm-vault-key tm-pin-clear" data-k="C">清除</button>
+          <button type="button" class="tm-pin-key tm-vault-key" data-k="0">0</button>
+          <button type="button" class="tm-pin-key tm-vault-key tm-pin-ok" data-k="OK">🔓 解鎖</button>
         </div>
       </div>`;
+
     let pin = '';
+    let showPlain = false;
+    let loading = false;
+    const card = w.querySelector('#tmVaultCard');
     const disp = w.querySelector('#tmPinDisplay');
-    const draw = () => { disp.textContent = pin ? '● '.repeat(pin.length).trim() + (pin.length < 4 ? ' ' + '○ '.repeat(4 - pin.length).trim() : '') : '○ ○ ○ ○'; };
-    const handleKey = (k) => {
-      if (window.KidsAudio) KidsAudio.playSFX('click');
-      if (k === 'C') pin = '';
-      else if (k === 'BS') pin = pin.slice(0, -1);
-      else if (k === 'OK') { if (pin) { detachPinKeys(); loadMonitor(pin, false); } return; }
-      else if (/^\d$/.test(k) && pin.length < 8) pin += k;
-      draw();
+    const counterEl = w.querySelector('#tmPinCounter');
+    const lockEl = w.querySelector('#tmVaultLock');
+    const pillEl = w.querySelector('#tmPinStatusPill');
+    const entropyEl = w.querySelector('#tmPinEntropy');
+    const chipLen = w.querySelector('#tmChipLen');
+    const chipNum = w.querySelector('#tmChipNum');
+    const msgEl = w.querySelector('#tmPinMsg');
+    const eyeBtn = w.querySelector('#tmPinEyeBtn');
+    const segs = [0, 1, 2, 3].map(i => w.querySelector('#tmSpec' + i));
+
+    const draw = (justAdded) => {
+      const len = pin.length;
+      counterEl.textContent = `${String(len).padStart(2, '0')} / 08 碼`;
+
+      // 渲染冷光譜發光圓點／數字與脈衝游標
+      if (len === 0) {
+        disp.innerHTML = `<span class="tm-vault-placeholder">請輸入家長密碼…</span><span class="tm-vault-cursor"></span>`;
+      } else {
+        let html = '';
+        for (let i = 0; i < len; i++) {
+          const isNew = justAdded && i === len - 1;
+          if (showPlain) {
+            html += `<span class="tm-vault-char ${isNew ? 'is-pop' : ''}">${esc(pin[i])}</span>`;
+          } else {
+            html += `<span class="tm-vault-dot ${isNew ? 'is-pop' : ''}"></span>`;
+          }
+        }
+        html += `<span class="tm-vault-cursor"></span>`;
+        disp.innerHTML = html;
+      }
+
+      // 4 段冷光譜分段能量條動畫
+      const segFillPcts = [
+        len >= 1 ? Math.min(100, (len / 1) * 100) : 0,
+        len >= 2 ? 100 : 0,
+        len >= 3 ? (len === 3 ? 65 : 100) : 0,
+        len >= 4 ? Math.min(100, ((len - 3) / 3) * 100) : 0
+      ];
+      segs.forEach((el, idx) => {
+        if (!el) return;
+        el.style.width = `${segFillPcts[idx]}%`;
+        el.classList.toggle('is-lit', segFillPcts[idx] > 0);
+      });
+
+      // 狀態膠囊與冷光譜文字
+      card.classList.remove('lvl-1', 'lvl-2', 'lvl-3', 'lvl-4');
+      if (len === 0) {
+        pillEl.textContent = '待輸入';
+        entropyEl.textContent = '冷光譜驗證・等待輸入';
+        lockEl.textContent = '🔒';
+      } else if (len < 4) {
+        card.classList.add('lvl-1');
+        pillEl.textContent = `輸入中`;
+        entropyEl.textContent = `光譜強度・已輸入 ${len} 碼`;
+        lockEl.textContent = '🔐';
+      } else if (len < 6) {
+        card.classList.add('lvl-3');
+        pillEl.textContent = '就緒';
+        entropyEl.textContent = `光譜強度・${len} 碼就緒`;
+        lockEl.textContent = '🔓';
+      } else {
+        card.classList.add('lvl-4');
+        pillEl.textContent = '強健';
+        entropyEl.textContent = `光譜強度・${len} 碼強健`;
+        lockEl.textContent = '🔓';
+      }
+      if (chipLen) chipLen.classList.toggle('is-on', len >= 4);
+      if (chipNum) chipNum.classList.toggle('is-on', len >= 1);
     };
+
+    const submitPin = () => {
+      if (!pin || loading) return;
+      loading = true;
+      pillEl.textContent = '驗證中…';
+      card.classList.add('is-verifying');
+      detachPinKeys();
+      loadMonitor(pin, false);
+    };
+
+    const handleKey = (k) => {
+      if (loading) return;
+      if (window.KidsAudio) KidsAudio.playSFX('click');
+      card.classList.remove('is-error', 'is-shake');
+      if (msgEl && msgEl.textContent) msgEl.textContent = '';
+
+      if (k === 'C') {
+        pin = '';
+        draw(false);
+      } else if (k === 'BS') {
+        pin = pin.slice(0, -1);
+        draw(false);
+      } else if (k === 'OK') {
+        if (!pin) {
+          card.classList.add('is-error', 'is-shake');
+          if (msgEl) msgEl.textContent = '請先輸入家長密碼喔！';
+          return;
+        }
+        submitPin();
+      } else if (/^\d$/.test(k) && pin.length < 8) {
+        pin += k;
+        draw(true);
+      }
+    };
+
+    draw(false);
+
+    if (eyeBtn) {
+      eyeBtn.onclick = () => {
+        if (window.KidsAudio) KidsAudio.playSFX('click');
+        showPlain = !showPlain;
+        eyeBtn.textContent = showPlain ? '🙈' : '👁️';
+        draw(false);
+      };
+    }
+
     w.querySelector('#tmCloseBtn').onclick = closeMonitor;
     w.querySelectorAll('.tm-pin-key').forEach(b => {
       b.onclick = () => handleKey(b.getAttribute('data-k'));
@@ -331,6 +473,7 @@
       if (/^\d$/.test(ev.key)) { ev.preventDefault(); handleKey(ev.key); }
       else if (ev.key === 'Backspace') { ev.preventDefault(); handleKey('BS'); }
       else if (ev.key === 'Enter') { ev.preventDefault(); handleKey('OK'); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); closeMonitor(); }
     };
     window.addEventListener('keydown', pinKeyHandler);
   }
@@ -347,7 +490,7 @@
       clearInterval(monitorTimer);
       monitorTimer = null;
       const extra = data && typeof data.remaining === 'number' ? `（還可以再試 ${data.remaining} 次）` : '';
-      renderPinPad((data && data.error ? data.error : '讀取失敗') + extra);
+      renderPinPad((data && data.error ? data.error : '讀取失敗') + extra, !silent);
       return;
     }
     try { sessionStorage.setItem(PIN_KEY, pin); } catch (_) {}

@@ -16,7 +16,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png?v=14" />
   <link rel="shortcut icon" href="assets/favicon-64.png?v=14" />
   <link rel="stylesheet" href="css/style.css?v=14" />
-  <link rel="stylesheet" href="css/telemetry.css?v=14" />
+  <link rel="stylesheet" href="css/telemetry.css?v=15" />
 </head>
 <body>
   <!-- 漂浮白雲與柔和日落晨光裝飾層 -->
@@ -160,7 +160,7 @@
 
   <!-- 大廳主程式與跨裝置人流／數據觀測模組 -->
   <script src="js/app.js?v=14"></script>
-  <script src="js/core/telemetry.js?v=14"></script>
+  <script src="js/core/telemetry.js?v=15"></script>
 
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
@@ -169,8 +169,8 @@
           if (reg && reg.update) reg.update().catch(function () {});
         }).catch(function () {});
         navigator.serviceWorker.addEventListener('controllerchange', function () {
-          if (!sessionStorage.getItem('kids_sw_reloaded_v14')) {
-            sessionStorage.setItem('kids_sw_reloaded_v14', '1');
+          if (!sessionStorage.getItem('kids_sw_reloaded_v15')) {
+            sessionStorage.setItem('kids_sw_reloaded_v15', '1');
             window.location.reload();
           }
         });

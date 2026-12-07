@@ -16,7 +16,7 @@
  */
 
 const NO_CACHE_PATHS = new Set(['/', '/index.html', '/sw.js', '/manifest.json']);
-const VERSION_TAG = 'v3.4-slap-chicken-v14';
+const VERSION_TAG = 'v3.5-vault-pin-v15';
 const ONLINE_WINDOW_MS = 2 * 60 * 1000;
 const MAX_SNAPSHOT_BYTES = 120 * 1024;
 const MAX_AVATAR_CHARS = 48000;

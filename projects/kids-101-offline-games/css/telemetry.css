@@ -456,3 +456,347 @@
     margin-left: 0;
   }
 }
+
+
+/* ==========================================================================
+   v3.5 冷光譜密碼強度檢測條 × 深空玻璃保險箱（Vault Master Key）特效
+   全部文字嚴格維持 >= 14px 護眼標準
+   ========================================================================== */
+.tm-vault-card {
+  position: relative;
+  overflow: hidden;
+  max-width: 510px !important;
+  width: min(510px, 95vw) !important;
+  background: radial-gradient(circle at 50% 0%, rgba(30, 58, 138, 0.42) 0%, rgba(10, 15, 28, 0.96) 56%, #050811 100%) !important;
+  border: 2px solid rgba(56, 189, 248, 0.36) !important;
+  box-shadow:
+    0 24px 60px rgba(2, 6, 23, 0.72),
+    0 0 36px rgba(56, 189, 248, 0.16),
+    inset 0 1px 0 rgba(186, 230, 253, 0.22) !important;
+  color: #e2e8f0 !important;
+  padding: 20px 22px 22px !important;
+}
+
+.tm-vault-ambient {
+  position: absolute;
+  inset: -40% -20% auto -20%;
+  height: 220px;
+  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.20) 0%, rgba(59, 130, 246, 0.08) 45%, transparent 72%);
+  pointer-events: none;
+}
+
+.tm-vault-head,
+.tm-vault-note,
+.tm-vault-meta-row,
+.tm-vault-capsule,
+.tm-vault-spectrum,
+.tm-vault-foot-row,
+.tm-vault-msg,
+.tm-vault-grid {
+  position: relative;
+  z-index: 1;
+}
+
+.tm-vault-title {
+  color: #f8fafc !important;
+  text-shadow: 0 2px 12px rgba(56, 189, 248, 0.35);
+}
+
+.tm-vault-note {
+  color: #94a3b8 !important;
+  margin-bottom: 14px !important;
+}
+
+.tm-vault-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.tm-vault-kicker {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #7dd3fc;
+}
+
+.tm-vault-counter {
+  font-size: 14px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #bae6fd;
+}
+
+.tm-vault-capsule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(17, 29, 54, 0.82) 100%);
+  border: 2px solid rgba(56, 189, 248, 0.34);
+  box-shadow:
+    inset 0 0 24px rgba(56, 189, 248, 0.08),
+    0 0 18px rgba(14, 165, 233, 0.14);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tm-vault-card.lvl-3 .tm-vault-capsule,
+.tm-vault-card.lvl-4 .tm-vault-capsule {
+  border-color: rgba(56, 189, 248, 0.78);
+  box-shadow:
+    inset 0 0 28px rgba(56, 189, 248, 0.16),
+    0 0 24px rgba(56, 189, 248, 0.28);
+}
+
+.tm-vault-card.is-error .tm-vault-capsule {
+  border-color: rgba(248, 113, 113, 0.85) !important;
+  box-shadow:
+    inset 0 0 24px rgba(239, 68, 68, 0.20),
+    0 0 22px rgba(239, 68, 68, 0.32) !important;
+}
+
+.tm-vault-lock {
+  font-size: 20px;
+  line-height: 1;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tm-vault-card.lvl-3 .tm-vault-lock,
+.tm-vault-card.lvl-4 .tm-vault-lock {
+  transform: scale(1.12);
+}
+
+.tm-vault-dots {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  overflow: hidden;
+}
+
+.tm-vault-placeholder {
+  font-size: 15px;
+  font-weight: 700;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.tm-vault-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e0f2fe 55%, #38bdf8 100%);
+  box-shadow: 0 0 10px rgba(125, 211, 252, 0.9), 0 0 18px rgba(56, 189, 248, 0.55);
+}
+
+.tm-vault-char {
+  font-size: 22px;
+  font-weight: 900;
+  color: #e0f2fe;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+  line-height: 1;
+}
+
+.tm-vault-dot.is-pop,
+.tm-vault-char.is-pop {
+  animation: tmDotPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tm-vault-cursor {
+  width: 2.5px;
+  height: 22px;
+  border-radius: 2px;
+  background: #7dd3fc;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+  flex-shrink: 0;
+  animation: tmCursorBlink 1.05s steps(2, start) infinite;
+}
+
+.tm-vault-eye {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  border-radius: 10px;
+  color: #e2e8f0;
+  font-size: 16px;
+  min-width: 38px;
+  min-height: 36px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.tm-vault-eye:hover {
+  background: rgba(51, 65, 85, 0.95);
+  border-color: #7dd3fc;
+}
+
+.tm-vault-status-pill {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  color: #94a3b8;
+  transition: all 0.25s ease;
+}
+
+.tm-vault-card.lvl-1 .tm-vault-status-pill {
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+}
+
+.tm-vault-card.lvl-3 .tm-vault-status-pill,
+.tm-vault-card.lvl-4 .tm-vault-status-pill {
+  color: #e0f2fe;
+  background: rgba(14, 116, 144, 0.45);
+  border-color: #38bdf8;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.42);
+}
+
+.tm-vault-card.is-error .tm-vault-status-pill {
+  color: #fecaca !important;
+  background: rgba(153, 27, 27, 0.55) !important;
+  border-color: #f87171 !important;
+}
+
+/* 4 段式冷光譜分段光條 */
+.tm-vault-spectrum {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 10px;
+}
+
+.tm-spec-seg {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+  position: relative;
+}
+
+.tm-spec-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3b82f6 0%, #38bdf8 52%, #a5f3fc 100%);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  opacity: 0;
+}
+
+.tm-spec-fill.is-lit {
+  opacity: 1;
+}
+
+.tm-vault-card.is-error .tm-spec-fill.is-lit {
+  background: linear-gradient(90deg, #ef4444, #fb7185);
+  box-shadow: 0 0 12px rgba(248, 113, 113, 0.85);
+}
+
+.tm-vault-foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tm-vault-entropy {
+  font-size: 14px;
+  font-weight: 800;
+  color: #93c5fd;
+}
+
+.tm-vault-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tm-vault-chip {
+  font-size: 14px;
+  font-weight: 800;
+  color: #64748b;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.tm-vault-chip.is-on {
+  color: #bae6fd;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+}
+
+.tm-vault-msg {
+  color: #fca5a5 !important;
+  min-height: 22px;
+  margin: 4px 0 8px !important;
+}
+
+.tm-vault-grid {
+  gap: 10px;
+}
+
+.tm-vault-key {
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%) !important;
+  border: 1.8px solid rgba(56, 189, 248, 0.30) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 4px 0 rgba(2, 6, 23, 0.85), inset 0 1px 0 rgba(186, 230, 253, 0.14) !important;
+  transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.tm-vault-key:hover {
+  border-color: rgba(125, 211, 252, 0.80) !important;
+  box-shadow: 0 4px 0 rgba(2, 6, 23, 0.85), 0 0 14px rgba(56, 189, 248, 0.30) !important;
+}
+
+.tm-vault-key.tm-pin-clear {
+  background: linear-gradient(180deg, rgba(127, 29, 29, 0.72), rgba(69, 10, 10, 0.88)) !important;
+  border-color: rgba(248, 113, 113, 0.45) !important;
+  color: #fecaca !important;
+}
+
+.tm-vault-key.tm-pin-ok {
+  background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%) !important;
+  border-color: #7dd3fc !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 0 #0369a1, 0 0 18px rgba(56, 189, 248, 0.42) !important;
+}
+
+.tm-vault-card.is-shake {
+  animation: tmVaultShake 0.38s ease;
+}
+
+@keyframes tmDotPop {
+  0%   { transform: scale(0.25); opacity: 0.2; }
+  65%  { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes tmCursorBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+
+@keyframes tmVaultShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}

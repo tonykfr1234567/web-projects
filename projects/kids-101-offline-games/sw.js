@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kids-100-games-offline-v14';
+const CACHE_NAME = 'kids-100-games-offline-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,7 @@ const ASSETS = [
   './assets/icon-512.png',
   './assets/favicon-64.png?v=14',
   './css/style.css?v=14',
-  './css/telemetry.css?v=14',
+  './css/telemetry.css?v=15',
   './js/core/storage.js?v=14',
   './js/core/tts.js?v=14',
   './js/core/audio.js?v=14',
@@ -19,7 +19,7 @@ const ASSETS = [
   './js/core/card_art.js?v=14',
   './js/core/engine.js?v=14',
   './js/core/cheer.js?v=14',
-  './js/core/telemetry.js?v=14',
+  './js/core/telemetry.js?v=15',
   './js/packs/pack_01_preschool.js?v=14',
   './js/packs/pack_02_mobile_hits.js?v=14',
   './js/packs/pack_03_github_classics.js?v=14',
