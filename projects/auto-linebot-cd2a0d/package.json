@@ -1,0 +1,8 @@
+{
+  "name": "line-bot",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "wrangler": "^4.171.1"
+  }
+}

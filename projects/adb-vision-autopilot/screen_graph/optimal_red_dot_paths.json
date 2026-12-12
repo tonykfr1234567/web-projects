@@ -322,13 +322,13 @@
           "template_id": "nav_bag",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[最佳路徑吸附] 主城底部「背包」(#06) (nav_bag, 8.7ms)"
+          "reason": "[最佳路徑吸附] 主城底部「背包」(#06) (nav_bag, 11.6ms)"
         }
       ],
-      "clear_count": 572,
+      "clear_count": 609,
       "fail_count": 0,
-      "avg_steps": 2.7,
-      "updated_at": 1796656342.74
+      "avg_steps": 2.69,
+      "updated_at": 1796809990.39
     },
     "main_city:16:42": {
       "dot_key": "main_city:16:42",
@@ -423,10 +423,10 @@
           "reason": "[最佳路徑吸附] 主城左側「佇列總覽」(#09) (btn_left_sidebar_open, 20.2ms)"
         }
       ],
-      "clear_count": 409,
+      "clear_count": 410,
       "fail_count": 0,
       "avg_steps": 2.01,
-      "updated_at": 1796639280.89
+      "updated_at": 1796807689.11
     },
     "main_city:24:36": {
       "dot_key": "main_city:24:36",
@@ -442,10 +442,10 @@
           "reason": "[最佳路徑吸附] 主城右側「郵件」(#03) (btn_mail, 17.5ms)"
         }
       ],
-      "clear_count": 215,
+      "clear_count": 225,
       "fail_count": 0,
-      "avg_steps": 3.01,
-      "updated_at": 1796656214.39
+      "avg_steps": 3.31,
+      "updated_at": 1796807017.37
     },
     "main_city:20:19": {
       "dot_key": "main_city:20:19",
@@ -535,10 +535,10 @@
           "reason": "[最佳路徑 #14] 精準橫滑商城頂部分頁列 (560,138->80,138) 尋找「每日特惠」銀寶箱"
         }
       ],
-      "clear_count": 14,
+      "clear_count": 15,
       "fail_count": 0,
-      "avg_steps": 7.33,
-      "updated_at": 1796486443.12
+      "avg_steps": 7.83,
+      "updated_at": 1796745658.83
     },
     "main_city:3:42": {
       "dot_key": "main_city:3:42",
@@ -551,7 +551,7 @@
           "template_id": "anchor_main_nav_explore",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[最佳路徑吸附] 主城底部「探險」(#08) (anchor_main_nav_explore, 8.1ms)"
+          "reason": "[最佳路徑吸附] 主城底部「探險」(#08) (anchor_main_nav_explore, 9.5ms)"
         },
         {
           "screen": "explore_screen",
@@ -584,10 +584,10 @@
           "reason": "探險掛機寶箱已領取，點左上「←」(48,44) 返回主城（v6.24 杜絕 BACK 失效與退出彈窗）"
         }
       ],
-      "clear_count": 12,
+      "clear_count": 13,
       "fail_count": 0,
-      "avg_steps": 4.17,
-      "updated_at": 1796558419.18
+      "avg_steps": 4.12,
+      "updated_at": 1796729186.11
     },
     "main_city:24:14": {
       "dot_key": "main_city:24:14",
@@ -607,9 +607,9 @@
         }
       ],
       "clear_count": 14,
-      "fail_count": 1,
+      "fail_count": 2,
       "avg_steps": 1.76,
-      "updated_at": 1796400689.9
+      "updated_at": 1796745737.91
     },
     "main_city:2:6": {
       "dot_key": "main_city:2:6",
@@ -698,10 +698,10 @@
           "reason": "[最佳路徑 #13] 點擊統帥右上「連續登錄日曆」領取每日統帥點數"
         }
       ],
-      "clear_count": 10,
+      "clear_count": 12,
       "fail_count": 0,
-      "avg_steps": 4.08,
-      "updated_at": 1796573099.6
+      "avg_steps": 4.04,
+      "updated_at": 1796745645.0
     },
     "main_city:21:22": {
       "dot_key": "main_city:21:22",
@@ -839,10 +839,10 @@
           "reason": "[最佳路徑吸附] 主城左下「每日任務」 (btn_main_missions, 19.4ms)"
         }
       ],
-      "clear_count": 95,
+      "clear_count": 111,
       "fail_count": 0,
-      "avg_steps": 2.99,
-      "updated_at": 1796607339.47
+      "avg_steps": 3.01,
+      "updated_at": 1796815232.29
     },
     "main_city:19:32": {
       "dot_key": "main_city:19:32",
@@ -924,13 +924,13 @@
           "template_id": "",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[最佳路徑直達] 主城右上「夢境尋憶／活動首格」(#15) -> (558, 145) (11.4ms)"
+          "reason": "[最佳路徑直達] 主城右上「夢境尋憶／活動首格」(#15) -> (558, 145) (10.5ms)"
         }
       ],
-      "clear_count": 19,
+      "clear_count": 24,
       "fail_count": 0,
-      "avg_steps": 1.24,
-      "updated_at": 1796574835.88
+      "avg_steps": 1.22,
+      "updated_at": 1796807118.62
     },
     "main_city:25:12": {
       "dot_key": "main_city:25:12",
@@ -1051,10 +1051,10 @@
           "reason": "[深度 0/4] 試探點擊紅點 (65, 246) -> (49, 262)"
         }
       ],
-      "clear_count": 13,
+      "clear_count": 14,
       "fail_count": 0,
       "avg_steps": 1.0,
-      "updated_at": 1796067348.89
+      "updated_at": 1796713639.9
     },
     "main_city:20:7": {
       "dot_key": "main_city:20:7",
@@ -1108,19 +1108,19 @@
           "screen": "main_city",
           "kind": "tap_xy",
           "target_xy": [
-            100,
+            99,
             262
           ],
           "template_id": "",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[深度 0/4] 試探點擊紅點 (116, 246) -> (100, 262)"
+          "reason": "[深度 0/4] 試探點擊紅點 (115, 246) -> (99, 262)"
         }
       ],
-      "clear_count": 9,
+      "clear_count": 10,
       "fail_count": 0,
       "avg_steps": 1.0,
-      "updated_at": 1796638251.5
+      "updated_at": 1796811781.14
     },
     "main_city:0:12": {
       "dot_key": "main_city:0:12",
@@ -1197,18 +1197,18 @@
           "kind": "tap_xy",
           "target_xy": [
             16,
-            263
+            262
           ],
           "template_id": "",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[深度 0/4] 試探點擊紅點 (15, 247) -> (16, 263)"
+          "reason": "[深度 0/4] 試探點擊紅點 (15, 246) -> (16, 262)"
         }
       ],
-      "clear_count": 4,
+      "clear_count": 5,
       "fail_count": 0,
-      "avg_steps": 1.42,
-      "updated_at": 1796637683.82
+      "avg_steps": 1.29,
+      "updated_at": 1796818647.32
     },
     "main_city:21:11": {
       "dot_key": "main_city:21:11",
@@ -1552,27 +1552,12 @@
           "swipe_coords": null,
           "is_claim": false,
           "reason": "[v7.47 GP30d 3分鐘動態圖示探勘] 偵測到安全閃動活動圖示「右上活動內排首格」(554,154)，進入檢查免費獎勵（30分鐘冷卻）"
-        },
-        {
-          "screen": "unknown",
-          "kind": "swipe",
-          "target_xy": null,
-          "template_id": "",
-          "swipe_coords": [
-            360,
-            860,
-            360,
-            340,
-            420
-          ],
-          "is_claim": false,
-          "reason": "活動內容區向上捲動，試探下方隱藏免費領取按鈕"
         }
       ],
-      "clear_count": 11,
+      "clear_count": 31,
       "fail_count": 0,
-      "avg_steps": 2.0,
-      "updated_at": 1796659080.37
+      "avg_steps": 1.39,
+      "updated_at": 1796746131.9
     },
     "main_city:19:8": {
       "dot_key": "main_city:19:8",
@@ -1591,10 +1576,10 @@
           "reason": "[v7.47 GP30d 3分鐘動態圖示探勘] 偵測到安全閃動活動圖示「右上活動內排次格」(554,240)，進入檢查免費獎勵（30分鐘冷卻）"
         }
       ],
-      "clear_count": 11,
+      "clear_count": 22,
       "fail_count": 0,
       "avg_steps": 1.01,
-      "updated_at": 1796658170.64
+      "updated_at": 1796746175.0
     },
     "main_city:22:14": {
       "dot_key": "main_city:22:14",
@@ -1604,19 +1589,19 @@
           "screen": "main_city",
           "kind": "tap_xy",
           "target_xy": [
-            610,
-            427
+            612,
+            425
           ],
           "template_id": "",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[深度 0/4] 試探點擊紅點 (626, 411) -> (610, 427)"
+          "reason": "[深度 0/4] 試探點擊紅點 (628, 409) -> (612, 425)"
         }
       ],
-      "clear_count": 20,
+      "clear_count": 24,
       "fail_count": 0,
       "avg_steps": 1.0,
-      "updated_at": 1796658882.2
+      "updated_at": 1796713802.22
     },
     "main_city:1:8": {
       "dot_key": "main_city:1:8",
@@ -1626,19 +1611,157 @@
           "screen": "main_city",
           "kind": "tap_xy",
           "target_xy": [
-            25,
-            261
+            24,
+            262
           ],
           "template_id": "",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[深度 0/4] 試探點擊紅點 (41, 245) -> (25, 261)"
+          "reason": "[深度 0/4] 試探點擊紅點 (40, 246) -> (24, 262)"
         }
       ],
-      "clear_count": 2,
+      "clear_count": 4,
       "fail_count": 0,
       "avg_steps": 1.0,
-      "updated_at": 1796649592.65
+      "updated_at": 1796808584.78
+    },
+    "main_city:21:15": {
+      "dot_key": "main_city:21:15",
+      "label": "主城紅點(604, 422)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            588,
+            438
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (604, 422) -> (588, 438)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796674953.07
+    },
+    "main_city:24:29": {
+      "dot_key": "main_city:24:29",
+      "label": "右側「寵物腳印」和平內政技能＋聯盟寶藏 (360,1085)＋全自動橘/紫/藍寶箱尋寶派遣 (360,1050->360,1005) (#01)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            668,
+            862
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑直達] 主城右側「寵物技能」(#01) -> (668, 862) (8.6ms)"
+        },
+        {
+          "screen": "pet_skill_popup",
+          "kind": "tap_xy",
+          "target_xy": [
+            121,
+            290
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑 #01] 點擊就緒之第 1/5 個綠錘和平內政寵物技能 (121, 290) (V=179, red=0, grn=53)"
+        },
+        {
+          "screen": "pet_skill_popup",
+          "kind": "tap_xy",
+          "target_xy": [
+            360,
+            1090
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": true,
+          "reason": "[最佳路徑 #01] 施放和平內政寵物技能「使用」"
+        },
+        {
+          "screen": "pet_skill_popup",
+          "kind": "tap_xy",
+          "target_xy": [
+            625,
+            1192
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑 #01] 內政技能檢查完畢，點擊右下「前往獸欄」(625,1192) 檢查寵物尋寶紅點（v6.28 延長轉場 2.8s 等 3D 獸欄完整載入）"
+        },
+        {
+          "screen": "unknown",
+          "kind": "tap_xy",
+          "target_xy": [
+            595,
+            1185
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[v6.33 獸欄直達] 偵測到右下橘色「尋寶」右上角紅點，直接進入寵物尋寶地圖"
+        },
+        {
+          "screen": "pet_adventure_screen",
+          "kind": "tap_xy",
+          "target_xy": [
+            48,
+            44
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "寵物尋寶與聯盟寶藏均已處理完畢，點左上「←」(48,44) 返回上一層（v6.42 鎖定「宠物寻宝」頂欄消失防連擊穿透領主頭像）"
+        },
+        {
+          "screen": "unknown",
+          "kind": "tap_xy",
+          "target_xy": [
+            42,
+            40
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[v6.42 獸欄秒退] 寵物技能與尋寶已巡完，略過左下技能殘留紅點並點左上「←」(42,40) 1 步直回主城（防穿透領主頭像）"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 7.0,
+      "updated_at": 1796676130.49
+    },
+    "main_city:3:8": {
+      "dot_key": "main_city:3:8",
+      "label": "主城紅點(90, 246)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            74,
+            262
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (90, 246) -> (74, 262)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1796815428.27
     }
   }
 }
