@@ -5,16 +5,16 @@ import SYSTEM_PROMPT from "../system_prompt.md"; // Tony's system prompt, verbat
 // Model fallback chains: Neon + low by default (fast response, stays within LINE free replyToken window);
 // escalate to Carbon + high for complex inputs or multi-turn follow-ups.
 const MODELS_DEFAULT = [
-  { name: "gemini-4-neon", thinkingLevel: "low", tries: 3, timeoutMs: 45_000 },
+  { name: "gemini-4-hydrogen", thinkingLevel: "low", tries: 3, timeoutMs: 45_000 },
+  { name: "gemini-4-neon", thinkingLevel: "low", tries: 2, timeoutMs: 45_000 },
   { name: "gemini-4-neon", thinkingLevel: "medium", tries: 2, timeoutMs: 55_000 },
   { name: "gemini-4-carbon", thinkingLevel: "low", tries: 2, timeoutMs: 55_000 },
-  { name: "gemini-4-carbon", thinkingLevel: "medium", tries: 2, timeoutMs: 90_000 },
 ];
 const MODELS_COMPLEX = [
-  { name: "gemini-4-carbon", thinkingLevel: "medium", tries: 3, timeoutMs: 90_000 },
+  { name: "gemini-4-hydrogen", thinkingLevel: "medium", tries: 3, timeoutMs: 60_000 },
+  { name: "gemini-4-carbon", thinkingLevel: "medium", tries: 2, timeoutMs: 90_000 },
   { name: "gemini-4-carbon", thinkingLevel: "high", tries: 2, timeoutMs: 120_000 },
   { name: "gemini-4-neon", thinkingLevel: "medium", tries: 2, timeoutMs: 60_000 },
-  { name: "gemini-4-carbon", thinkingLevel: "low", tries: 2, timeoutMs: 55_000 },
 ];
 const HISTORY_MESSAGES = 20; // ~10 turns
 const MAX_IMAGES_KEPT = 4;
@@ -251,6 +251,7 @@ export class Chat extends DurableObject {
     let result;
     try { result = await this.askGemini(); } finally { if (iv) clearInterval(iv); }
     if (!result) return line.send(["抱歉，AI 現在太忙線或暫時連不上，請過一分鐘再傳一次 🙏（你傳的內容我還記得）"]);
+    if (result.spendingCap) return line.send(["⚠️ 本月 AI 使用額度已達安全上限（已自動停止計費保護），請通知管理員確認 AI Studio 額度設定或等待下月重置。"]);
     this.addMessage("model", result.text, []);
     this.sql.exec("INSERT OR REPLACE INTO meta VALUES ('lastModel', ?)", result.modelLabel || result.model);
     const { body, options } = parseQuickReply(result.text);
@@ -421,16 +422,14 @@ export class Chat extends DurableObject {
   }
 
   chooseModelChain(contents) {
-    const userTurns = contents.filter((c) => c.role === "user").length;
     const lastUser = [...contents].reverse().find((c) => c.role === "user");
     const lastText = ((lastUser && lastUser.parts) || []).map((p) => p.text || "").join(" ");
     const lastImages = ((lastUser && lastUser.parts) || []).filter((p) => p.inlineData).length;
     const retryCue = /(不對|錯了|確定嗎|再仔細|重算|再查|深度分析|詳細拆解|carbon|最強模型)/i.test(lastText);
 
-    if (userTurns >= 3) return { chain: MODELS_COMPLEX, reason: `連續追問第 ${userTurns} 輪` };
     if (retryCue) return { chain: MODELS_COMPLEX, reason: "要求深度重核" };
     if (lastImages >= 2) return { chain: MODELS_COMPLEX, reason: `多圖輸入 (${lastImages} 張)` };
-    if (lastText.length >= 250) return { chain: MODELS_COMPLEX, reason: "長文複雜問題" };
+    if (lastText.length >= 350) return { chain: MODELS_COMPLEX, reason: "長文複雜問題" };
     return { chain: MODELS_DEFAULT, reason: "" };
   }
 
@@ -476,6 +475,9 @@ export class Chat extends DurableObject {
         }
         const errText = (await res.text()).slice(0, 300);
         console.warn(name, "HTTP", res.status, search ? "(search on)" : "(search off)", errText.replace(/\s+/g, " "));
+        if (res.status === 429 && /monthly spending cap|spend cap/i.test(errText)) {
+          return { spendingCap: true };
+        }
         if (search && (res.status === 429 || res.status === 400 || res.status === 403)) {
           // Search grounding likely not available on this key's tier: degrade (honestly flagged in the prompt) and remember for 10 min.
           search = false; searchDownUntil = Date.now() + 10 * 60_000; attempt--; continue;
