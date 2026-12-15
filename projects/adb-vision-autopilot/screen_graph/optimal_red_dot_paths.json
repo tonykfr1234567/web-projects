@@ -322,13 +322,13 @@
           "template_id": "nav_bag",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[最佳路徑吸附] 主城底部「背包」(#06) (nav_bag, 11.6ms)"
+          "reason": "[最佳路徑吸附] 主城底部「背包」(#06) (nav_bag, 7.3ms)"
         }
       ],
-      "clear_count": 609,
+      "clear_count": 643,
       "fail_count": 0,
-      "avg_steps": 2.69,
-      "updated_at": 1796809990.39
+      "avg_steps": 2.01,
+      "updated_at": 1797349091.33
     },
     "main_city:16:42": {
       "dot_key": "main_city:16:42",
@@ -423,10 +423,10 @@
           "reason": "[最佳路徑吸附] 主城左側「佇列總覽」(#09) (btn_left_sidebar_open, 20.2ms)"
         }
       ],
-      "clear_count": 410,
+      "clear_count": 411,
       "fail_count": 0,
       "avg_steps": 2.01,
-      "updated_at": 1796807689.11
+      "updated_at": 1797323921.3
     },
     "main_city:24:36": {
       "dot_key": "main_city:24:36",
@@ -442,10 +442,10 @@
           "reason": "[最佳路徑吸附] 主城右側「郵件」(#03) (btn_mail, 17.5ms)"
         }
       ],
-      "clear_count": 225,
+      "clear_count": 238,
       "fail_count": 0,
-      "avg_steps": 3.31,
-      "updated_at": 1796807017.37
+      "avg_steps": 3.01,
+      "updated_at": 1797346870.37
     },
     "main_city:20:19": {
       "dot_key": "main_city:20:19",
@@ -535,10 +535,10 @@
           "reason": "[最佳路徑 #14] 精準橫滑商城頂部分頁列 (560,138->80,138) 尋找「每日特惠」銀寶箱"
         }
       ],
-      "clear_count": 15,
+      "clear_count": 16,
       "fail_count": 0,
-      "avg_steps": 7.83,
-      "updated_at": 1796745658.83
+      "avg_steps": 6.68,
+      "updated_at": 1797323584.51
     },
     "main_city:3:42": {
       "dot_key": "main_city:3:42",
@@ -698,10 +698,10 @@
           "reason": "[最佳路徑 #13] 點擊統帥右上「連續登錄日曆」領取每日統帥點數"
         }
       ],
-      "clear_count": 12,
+      "clear_count": 13,
       "fail_count": 0,
-      "avg_steps": 4.04,
-      "updated_at": 1796745645.0
+      "avg_steps": 4.03,
+      "updated_at": 1797323470.84
     },
     "main_city:21:22": {
       "dot_key": "main_city:21:22",
@@ -839,10 +839,10 @@
           "reason": "[最佳路徑吸附] 主城左下「每日任務」 (btn_main_missions, 19.4ms)"
         }
       ],
-      "clear_count": 111,
+      "clear_count": 117,
       "fail_count": 0,
       "avg_steps": 3.01,
-      "updated_at": 1796815232.29
+      "updated_at": 1797337667.33
     },
     "main_city:19:32": {
       "dot_key": "main_city:19:32",
@@ -1523,19 +1523,19 @@
           "screen": "main_city",
           "kind": "tap_xy",
           "target_xy": [
-            564,
-            392
+            571,
+            387
           ],
           "template_id": "",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[深度 0/4] 試探點擊紅點 (580, 376) -> (564, 392)"
+          "reason": "[深度 0/4] 試探點擊紅點 (587, 371) -> (571, 387)"
         }
       ],
-      "clear_count": 1,
+      "clear_count": 2,
       "fail_count": 0,
       "avg_steps": 1.0,
-      "updated_at": 1796463999.25
+      "updated_at": 1797327652.6
     },
     "main_city:19:5": {
       "dot_key": "main_city:19:5",
