@@ -14,7 +14,9 @@
     "cf:dev": "wrangler dev",
     "cf:dry-run": "wrangler deploy --dry-run",
     "cf:manifest": "node scripts/cf-build-manifest.mjs",
-    "cf:upload-buckets": "node scripts/cf-upload-buckets.mjs"
+    "cf:upload-buckets": "node scripts/cf-upload-buckets.mjs",
+    "postcf:upload-buckets": "node scripts/backup-to-github-private.mjs",
+    "backup:private": "node scripts/backup-to-github-private.mjs"
   },
   "dependencies": {
     "three": "^0.172.0"
