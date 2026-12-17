@@ -504,7 +504,13 @@ export class StreetViewSystem {
         if (is5F && box.min.y > this.floorY5F + 2.45) return;
         if (!is5F && box.min.y > 14.0) return;
 
-        const name = obj.name || '';
+        const lineage = [];
+        let pNode = obj;
+        for (let d = 0; d < 4 && pNode; d += 1) {
+          if (pNode.name) lineage.push(pNode.name);
+          pNode = pNode.parent;
+        }
+        const name = lineage.join(' ');
         const matName = Array.isArray(obj.material)
           ? (obj.material[0]?.name || '')
           : (obj.material?.name || '');
@@ -512,7 +518,7 @@ export class StreetViewSystem {
         let isWalkableFloor = false;
         if (is5F) {
           isWalkableFloor =
-            name.startsWith('B5F_FloorSlab_And_Finishes') ||
+            name.includes('B5F_FloorSlab') ||
             (matName.toLowerCase().includes('floor') && box.max.y <= this.floorY5F + 0.16);
         } else {
           const isWaterOrProp =
@@ -592,7 +598,22 @@ export class StreetViewSystem {
       if (bestHit && cand.boxDist > bestHit.distance) {
         break;
       }
-      const hits = raycaster.intersectObject(cand.entry.mesh, false);
+      const mesh = cand.entry.mesh;
+      let hits;
+      if (!cand.entry.isWalkableFloor && mesh.material) {
+        // 強制牆體／玻璃隔間／門扇／家具於射線檢測時雙面皆遮擋，徹底杜絕單面法線穿透射中隔壁房間地板！
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        const prevSides = mats.map((m) => (m ? m.side : null));
+        for (let mIdx = 0; mIdx < mats.length; mIdx += 1) {
+          if (mats[mIdx]) mats[mIdx].side = THREE.DoubleSide;
+        }
+        hits = raycaster.intersectObject(mesh, false);
+        for (let mIdx = 0; mIdx < mats.length; mIdx += 1) {
+          if (mats[mIdx] && prevSides[mIdx] !== null) mats[mIdx].side = prevSides[mIdx];
+        }
+      } else {
+        hits = raycaster.intersectObject(mesh, false);
+      }
       if (hits.length > 0 && (!bestHit || hits[0].distance < bestHit.distance)) {
         bestHit = hits[0];
         bestEntry = cand.entry;
@@ -691,7 +712,7 @@ export class StreetViewSystem {
     for (let i = 0; i < this._officeWaistOccluders.length; i += 1) {
       const entry = this._officeWaistOccluders[i];
       if (!entry.mesh.visible) continue;
-      if (entry.name.startsWith('B5F_Doors_NordicArch') || entry.name.startsWith('B5F_Walls_SolidAndFrames')) continue;
+      if (entry.name.includes('B5F_Doors_NordicArch') || entry.name.includes('B5F_Walls_SolidAndFrames')) continue;
       if (x < entry.box.min.x || x > entry.box.max.x || z < entry.box.min.z || z > entry.box.max.z) continue;
       if (entry.box.max.y <= y0 || entry.box.min.y >= y0 + maxUp) continue;
       const hits = this._waistRay.intersectObject(entry.mesh, false);
@@ -735,7 +756,7 @@ export class StreetViewSystem {
         const entry = this._officeWaistOccluders[i];
         if (!entry.mesh.visible) continue;
         // 敞開門組與小型圓桌／盆栽不應阻擋走道點擊
-        if (entry.name.startsWith('B5F_Doors_NordicArch')) continue;
+        if (entry.name.includes('B5F_Doors_NordicArch')) continue;
         const bw = entry.box.max.x - entry.box.min.x;
         const bd = entry.box.max.z - entry.box.min.z;
         if (bw < 0.95 && bd < 0.95) continue;
@@ -773,17 +794,41 @@ export class StreetViewSystem {
     return true;
   }
 
+  _segmentCrossesAnyColliderBox5F(x1, z1, x2, z2, pad = 0.015) {
+    if (!this.collision?.colliders || this.collision.colliders.length === 0) return false;
+    const dist = Math.hypot(x2 - x1, z2 - z1);
+    if (dist < 0.03) return false;
+    const steps = Math.max(2, Math.ceil(dist / 0.05));
+    for (let s = 1; s <= steps; s += 1) {
+      const t = s / steps;
+      const px = x1 + (x2 - x1) * t;
+      const pz = z1 + (z2 - z1) * t;
+      for (let i = 0; i < this.collision.colliders.length; i += 1) {
+        const box = this.collision.colliders[i];
+        if (
+          px >= box.minX - pad &&
+          px <= box.maxX + pad &&
+          pz >= box.minZ - pad &&
+          pz <= box.maxZ + pad
+        ) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   /**
-   * 區域型高速 2D A* 轉角／門洞繞行搜尋（<0.3ms）：
-   * 當使用者站在牆角或門側點擊「視線直接可見的地板」時，若直線微擦牆角，自動找出平滑繞角路徑，絕不卡死或穿牆！
+   * 區域型高速 2D A* 門框微擦轉角輔助（<0.2ms）：
+   * 嚴格限縮於近距離（<=6.5m）與極短繞角裕度（<=+0.85m），僅輔助斜看敞開門洞邊緣微滑進入，絕不跨房大繞行亂飛！
    */
   _findLocalCornerPath5F(fromX, fromZ, toX, toZ, checkRadius) {
     if (!this.collision?.hitsCollider) return null;
     const directDist = Math.hypot(toX - fromX, toZ - fromZ);
-    if (directDist < 0.25 || directDist > 16.5) return null;
+    if (directDist < 0.25 || directDist > 6.5) return null;
 
-    const cell = 0.28;
-    const pad = 2.8;
+    const cell = 0.26;
+    const pad = 1.4;
     const minX = Math.min(fromX, toX) - pad;
     const maxX = Math.max(fromX, toX) + pad;
     const minZ = Math.min(fromZ, toZ) - pad;
@@ -805,7 +850,7 @@ export class StreetViewSystem {
     const goalKey = keyOf(tx, tz);
     if (startKey === goalKey) return [{ x: toX, z: toZ }];
 
-    const maxAllowedLen = Math.max(directDist * 1.85, directDist + 2.8);
+    const maxAllowedLen = Math.min(directDist * 1.24, directDist + 0.85);
     const blockedCache = new Int8Array(cols * rows); // 0=unknown, 1=free, -1=blocked
     const isCellFree = (gx, gz) => {
       const k = keyOf(gx, gz);
@@ -1065,9 +1110,29 @@ export class StreetViewSystem {
     const targetShift = Math.hypot(targetSafe.x - intendedX, targetSafe.z - intendedZ);
 
     if (requireCloseLanding) {
-      // 若點擊處深埋在牆體／中庭挑空禁區內部（推離超過 0.68m），拒絕移動
-      if (targetShift > 0.68) return null;
+      // 若點擊處深埋在牆體／中庭挑空禁區內部（推離超過 0.48m），拒絕移動，杜絕彈飛隔壁空間！
+      if (targetShift > 0.48) return null;
       if (Math.hypot(targetSafe.x - fromX, targetSafe.z - fromZ) < minMoveDist) return null;
+
+      // 防跨薄牆推離保護（12~15cm 輕隔間牆）：確保碰撞推離後的 targetSafe 與相機側視覺點擊點之間絕未跨過任何實牆或玻璃牆！
+      const backStep = Math.min(0.08, stepDist * 0.25);
+      const camSideAnchorX = intendedX + ((fromX - intendedX) / stepDist) * backStep;
+      const camSideAnchorZ = intendedZ + ((fromZ - intendedZ) / stepDist) * backStep;
+      if (this._segmentCrossesAnyColliderBox5F(camSideAnchorX, camSideAnchorZ, targetSafe.x, targetSafe.z, 0.01)) {
+        const pullBack = Math.min(0.28, stepDist * 0.45);
+        const pulledX = intendedX + ((fromX - intendedX) / stepDist) * pullBack;
+        const pulledZ = intendedZ + ((fromZ - intendedZ) / stepDist) * pullBack;
+        const retried = this.collision.resolvePosition(pulledX, pulledZ);
+        if (
+          Math.hypot(retried.x - intendedX, retried.z - intendedZ) <= 0.48 &&
+          Math.hypot(retried.x - fromX, retried.z - fromZ) >= minMoveDist &&
+          !this._segmentCrossesAnyColliderBox5F(camSideAnchorX, camSideAnchorZ, retried.x, retried.z, 0.01)
+        ) {
+          targetSafe = retried;
+        } else {
+          return null;
+        }
+      }
 
       // 若落點正好壓在辦公桌下方，嘗試朝相機方向微退 0.36m 站在桌前走道
       if (typeof this._isFloorUnderFurniture5F === 'function' && this._isFloorUnderFurniture5F(targetSafe.x, targetSafe.z)) {
@@ -1098,37 +1163,52 @@ export class StreetViewSystem {
         return targetSafe;
       }
 
-      // 第二層：貼牆平滑滑動模擬（站在牆角或門框側斜看門內可見地板時，自然沿門框滑進！）
-      if (typeof this.collision?.resolveMovement === 'function') {
-        const simSteps = Math.max(4, Math.ceil(Math.hypot(targetSafe.x - fromX, targetSafe.z - fromZ) / 0.18) + 6);
+      // 第二層：貼牆／門框微擦平滑滑動模擬（限近距離 <=6.5m，且起終點視線未直穿封閉實牆／玻璃隔間！）
+      const sightCrossesClosedWall = this._segmentCrossesAnyColliderBox5F(
+        fromX,
+        fromZ,
+        camSideAnchorX,
+        camSideAnchorZ,
+        -0.02
+      );
+      if (!sightCrossesClosedWall && stepDist <= 6.5 && typeof this.collision?.resolveMovement === 'function') {
+        const simSteps = Math.max(4, Math.ceil(Math.hypot(targetSafe.x - fromX, targetSafe.z - fromZ) / 0.18) + 4);
         let sx = fromX;
         let sz = fromZ;
+        let totalWalked = 0;
         const trail = [];
         for (let i = 0; i < simSteps; i += 1) {
           const rdx = targetSafe.x - sx;
           const rdz = targetSafe.z - sz;
           const rem = Math.hypot(rdx, rdz);
-          if (rem <= 0.22) {
+          if (rem <= 0.18) {
+            totalWalked += rem;
             sx = targetSafe.x;
             sz = targetSafe.z;
             break;
           }
-          const stepD = Math.min(0.20, rem);
+          const stepD = Math.min(0.18, rem);
           const next = this.collision.resolveMovement(sx, sz, (rdx / rem) * stepD, (rdz / rem) * stepD);
-          if (Math.hypot(next.x - sx, next.z - sz) < 0.03) break;
+          const movedD = Math.hypot(next.x - sx, next.z - sz);
+          if (movedD < 0.03) break;
+          totalWalked += movedD;
           sx = next.x;
           sz = next.z;
           if (i % 3 === 2) trail.push({ x: sx, z: sz });
         }
-        if (Math.hypot(sx - targetSafe.x, sz - targetSafe.z) <= 0.55) {
+        const directTargetDist = Math.hypot(targetSafe.x - fromX, targetSafe.z - fromZ);
+        if (
+          Math.hypot(sx - targetSafe.x, sz - targetSafe.z) <= 0.32 &&
+          totalWalked <= directTargetDist + 0.75
+        ) {
           const midPt = trail.length > 0 ? trail[Math.floor(trail.length / 2)] : null;
           const waypoints = midPt ? [midPt, { x: targetSafe.x, z: targetSafe.z }] : [{ x: targetSafe.x, z: targetSafe.z }];
           return { x: targetSafe.x, z: targetSafe.z, waypoints };
         }
       }
 
-      // 第三層：區域型高速 2D A* 轉角／窄門洞繞行（僅繞行附近牆角或門洞，絕不繞去別間或穿實牆！）
-      if (typeof this._findLocalCornerPath5F === 'function') {
+      // 第三層：近距門框邊角微繞輔助（上限 <=6.5m 且繞行裕度 <=0.85m，絕不跨房大繞路！）
+      if (!sightCrossesClosedWall && stepDist <= 6.5 && typeof this._findLocalCornerPath5F === 'function') {
         const cornerPath = this._findLocalCornerPath5F(fromX, fromZ, targetSafe.x, targetSafe.z, checkRadius);
         if (cornerPath && cornerPath.length > 0) {
           return { x: targetSafe.x, z: targetSafe.z, waypoints: cornerPath };
@@ -1181,7 +1261,8 @@ export class StreetViewSystem {
     let closestPortal = null;
     let closestPortalD = 2.6;
     for (const slot of this.portalMeshes) {
-      const visible = slot.portal.fromMode === this.activeMode;
+      const isLobbyMidFloor = slot.portal.id === 'portal_5f_lobby_out';
+      const visible = slot.portal.fromMode === this.activeMode && !isLobbyMidFloor;
       slot.mesh.visible = visible;
       if (!visible) continue;
       const pulseP = 1.0 + Math.sin(elapsed * 3.4) * 0.08;
@@ -1332,7 +1413,7 @@ export class StreetViewSystem {
     const activeIds = new Set();
     for (const slot of this.portalMeshes) {
       const p = slot.portal;
-      if (p.fromMode !== this.activeMode) continue;
+      if (p.fromMode !== this.activeMode || p.id === 'portal_5f_lobby_out') continue;
       const baseY = p.fromMode === VIEW_MODES.WALK ? this.floorY5F + 1.55 : 2.25;
       const dist = Math.hypot(camera.position.x - p.x, camera.position.z - p.z);
       const maxDist = p.fromMode === VIEW_MODES.WALK ? 15.0 : 36.0;
@@ -1495,28 +1576,20 @@ export class StreetViewSystem {
     const sceneHit = this._getCachedOrRaycastScene(clientX, clientY, camera, domElement, maxRayDist);
     const sceneDist = sceneHit ? sceneHit.distance : Infinity;
 
-    // 0. 偵測 3D 進出戶外傳送門（限近距離＋無牆遮擋＋圓環內）
-    const portal = this._findValidPortalHit(camera, sceneDist);
-    if (portal) {
-      this.hoveredPortal = portal;
-      this.hoveredChevron = null;
-      this.hoverDisc.visible = false;
-      return { chevron: null, portal, groundPoint: null };
-    }
+    // v6.7 徹底杜絕點擊地板誤觸跨樓層傳送或箭頭劫持亂飛：
+    // 1. 永遠優先偵測游標正下方真實 3D 可行走地板交點（所見即所達）
+    // 2. 跨樓層進出戶外統一交由明確 UI 按鈕／浮動門牌（.portal-float-badge）或按 F／Enter 觸發，點擊地板絕不飛出大樓！
     this.hoveredPortal = null;
-
-    // 1. 偵測 3D 地面箭頭（限可見箭頭圖示核心＋無牆遮擋）
-    const chevron = this._findValidChevronHit(sceneDist);
-    if (chevron) {
-      this.hoveredChevron = chevron;
-      this.hoverDisc.visible = false;
-      return { chevron, portal: null, groundPoint: null };
-    }
     this.hoveredChevron = null;
 
-    // 2. 偵測真實 3D 地板交點並精準貼合白色橢圓游標（所見即所達）
     const floorPick = this._pickWalkableFloorPoint(camera, sceneHit);
     if (!floorPick) {
+      const chevron = this._findValidChevronHit(sceneDist);
+      if (chevron) {
+        this.hoveredChevron = chevron;
+        this.hoverDisc.visible = false;
+        return { chevron, portal: null, groundPoint: null };
+      }
       this.hoverDisc.visible = false;
       return { chevron: null, portal: null, groundPoint: null };
     }
@@ -1553,13 +1626,16 @@ export class StreetViewSystem {
     const sceneHit = this._getCachedOrRaycastScene(clientX, clientY, camera, domElement, maxRayDist);
     const sceneDist = sceneHit ? sceneHit.distance : Infinity;
 
-    // 0. 優先檢查近距無遮擋 3D 傳送門
-    const portal = this._findValidPortalHit(camera, sceneDist);
-    if (portal) {
-      return { type: 'portal', portal };
+    // v6.7 點擊 3D 地板永遠「所見即所達」：
+    // 1. 絕不因誤點 2C 大廳或梯廳地板傳送光圈而瞬間飛出 5F 到 1F 廣場（切換樓層僅由明確按鈕／浮動門牌／F 鍵觸發）
+    // 2. 優先落於游標正下方真實 3D 可行走地板座標（requireCloseLanding: true），不被地面浮動箭頭劫持偏移！
+    const floorPick = this._pickWalkableFloorPoint(camera, sceneHit);
+    if (floorPick) {
+      this.triggerRipple(floorPick.x, floorPick.z);
+      return { type: 'ground', x: floorPick.x, z: floorPick.z, waypoints: floorPick.waypoints || null };
     }
 
-    // 1. 檢查無遮擋 3D 前進箭頭（單步限距平滑前進，不亂飛、不穿牆）
+    // 僅當射線未命中近處地板網格、但直接點中近距無遮擋地面方向箭頭時，以嚴格近距落地輔助前進一步
     const chevron = this._findValidChevronHit(sceneDist);
     if (chevron?.stepTarget) {
       const safeChevron = this.resolveClickMoveTarget(
@@ -1568,7 +1644,7 @@ export class StreetViewSystem {
         chevron.stepTarget.x,
         chevron.stepTarget.z,
         this.activeMode,
-        { requireCloseLanding: false }
+        { requireCloseLanding: true }
       );
       if (safeChevron) {
         this.triggerRipple(safeChevron.x, safeChevron.z);
@@ -1576,12 +1652,7 @@ export class StreetViewSystem {
       }
     }
 
-    // 2. 檢查真實 3D 可行走地板點擊（點牆／桌／沙發／隔間／水池一律不移動！）
-    const floorPick = this._pickWalkableFloorPoint(camera, sceneHit);
-    if (!floorPick) return null;
-
-    this.triggerRipple(floorPick.x, floorPick.z);
-    return { type: 'ground', x: floorPick.x, z: floorPick.z, waypoints: floorPick.waypoints || null };
+    return null;
   }
 
   triggerRipple(x, z) {

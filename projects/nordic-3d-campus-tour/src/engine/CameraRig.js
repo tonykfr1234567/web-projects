@@ -73,6 +73,10 @@ export class CameraRig {
     this._downPos = null;
     this._downTime = 0;
     this._dragExceededDeadzone = false;
+    this._downCamX = 0;
+    this._downCamZ = 0;
+    this._downCamYaw = 0;
+    this._downDuringTransition = false;
 
     this.orbit = new OrbitControls(camera, domElement);
     this.orbit.enableDamping = true;
@@ -418,12 +422,12 @@ export class CameraRig {
       pathPoints = null;
     }
 
-    // v6.4 真實 1:1 比例寫實人體步速平滑滑移：點擊地板依距離自然前行（~2.2~3.1 m/s，上限 3.2s），告別瞬移感與魚眼拉扯！
+    // v6.7 真實 1:1 比例明快步速平滑滑移：點擊地板依距離俐落前行（~3.8~5.5 m/s，上限 2.1s），所見即所達！
     const duration =
       customDuration ??
       (zoomRush
-        ? THREE.MathUtils.clamp(0.45 + totalPathLen * 0.28, 0.45, 3.2)
-        : THREE.MathUtils.clamp(0.68 + totalPathLen * 0.012, 0.65, 1.60));
+        ? THREE.MathUtils.clamp(0.32 + totalPathLen * 0.17, 0.32, 2.1)
+        : THREE.MathUtils.clamp(0.60 + totalPathLen * 0.011, 0.58, 1.45));
 
     this.orbit.enabled = false;
     this.yawVel = 0;
@@ -631,7 +635,7 @@ export class CameraRig {
     }
 
     // Google Maps Street View 鍵盤直覺：←/→ 轉向、Q/E 轉向、↑/↓ 或 W/S 前後移動、A/D 左右平移
-    const turnSpeed = THREE.MathUtils.degToRad(74);
+    const turnSpeed = THREE.MathUtils.degToRad(92);
     if (this.keys.has('ArrowLeft') || this.keys.has('KeyQ')) this.yaw += turnSpeed * dt;
     if (this.keys.has('ArrowRight') || this.keys.has('KeyE')) this.yaw -= turnSpeed * dt;
 
@@ -653,8 +657,8 @@ export class CameraRig {
 
     const is1F = this.mode === VIEW_MODES.STREET_1F;
     const isSprint = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
-    // v6.4 真實 1:1 比例寫實人體步速：5F 室內自然漫步 1.55 m/s（約 5.6 km/h，Shift 快走 3.4 m/s）；1F 戶外 2.6 m/s（Shift 6.0 m/s）
-    const maxSpeed = is1F ? (isSprint ? 6.0 : 2.6) : (isSprint ? 3.4 : 1.55);
+    // v6.7 升級更輕快俐落的 WASD 移動手感：5F 室內 3.20 m/s（Shift 快跑 5.80 m/s）；1F 戶外 4.80 m/s（Shift 9.20 m/s）
+    const maxSpeed = is1F ? (isSprint ? 9.2 : 4.8) : (isSprint ? 5.8 : 3.2);
 
     const forwardX = -Math.sin(this.yaw);
     const forwardZ = -Math.cos(this.yaw);
@@ -664,7 +668,7 @@ export class CameraRig {
     const targetVx = (forwardX * inputForward + rightX * inputRight) * maxSpeed;
     const targetVz = (forwardZ * inputForward + rightZ * inputRight) * maxSpeed;
 
-    const accel = inputLen > 0.02 ? 12.0 : 14.0;
+    const accel = inputLen > 0.02 ? 16.0 : 18.0;
     const lerpFactor = Math.min(1, dt * accel);
     this.walkVelocity.x += (targetVx - this.walkVelocity.x) * lerpFactor;
     this.walkVelocity.z += (targetVz - this.walkVelocity.z) * lerpFactor;
@@ -796,6 +800,10 @@ export class CameraRig {
         this._downPos = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
         this._downTime = performance.now();
         this._dragExceededDeadzone = false;
+        this._downCamX = this.camera.position.x;
+        this._downCamZ = this.camera.position.z;
+        this._downCamYaw = this.yaw;
+        this._downDuringTransition = Boolean(this.transition);
       }
 
       if (!this.isStreetMode()) return;
@@ -863,7 +871,34 @@ export class CameraRig {
         return;
       }
 
-      if (this.transition) return;
+      // 若在飛行滑移途中按住拖曳超過防手震死區，立即記錄拖曳並平順接管鏡頭旋轉（杜絕放開滑鼠誤觸亂飛！）
+      if (this.transition) {
+        if (this._mouseDragActive && e.pointerType === 'mouse' && this._downPos) {
+          const moved = Math.hypot(e.clientX - this._downPos.x, e.clientY - this._downPos.y);
+          if (moved >= 7) {
+            this._dragExceededDeadzone = true;
+            if (this.transition.type === 'street') {
+              this.transition = null;
+              this._lastMouseX = e.clientX;
+              this._lastMouseY = e.clientY;
+              this._lastDragTs = performance.now();
+              this.domElement.classList.add('is-grabbing');
+            }
+          }
+        } else if (e.pointerType === 'touch' && e.pointerId === this._touchLookPointerId && this._downPos) {
+          const moved = Math.hypot(e.clientX - this._downPos.x, e.clientY - this._downPos.y);
+          if (moved >= 11) {
+            this._dragExceededDeadzone = true;
+            if (this.transition.type === 'street') {
+              this.transition = null;
+              this._lastTouchX = e.clientX;
+              this._lastTouchY = e.clientY;
+              this._lastDragTs = performance.now();
+            }
+          }
+        }
+        if (this.transition) return;
+      }
 
       if (this.isPointerLocked && e.pointerType === 'mouse') {
         // FPS 鎖定模式維持經典滑鼠右移向右轉
@@ -930,9 +965,18 @@ export class CameraRig {
         const dist = Math.hypot(e.clientX - this._downPos.x, e.clientY - this._downPos.y);
         const elapsedMs = performance.now() - this._downTime;
         const tapMaxPx = e.pointerType === 'touch' || this.isTouch ? 11 : 7;
-        if (dist < tapMaxPx && elapsedMs < 480) {
-          // 以實際按下座標送出射線，確保滑鼠或手指微晃絕不改變落點
-          this.onCanvasTap(this._downPos.x, this._downPos.y);
+        const camMoved = Math.hypot(
+          this.camera.position.x - this._downCamX,
+          this.camera.position.z - this._downCamZ
+        );
+        const yawMoved = Math.abs(normalizeAngleDelta(this._downCamYaw, this.yaw));
+        const staleMidFlightTap =
+          this._downDuringTransition && (camMoved > 0.22 || yawMoved > 0.05) && elapsedMs > 220;
+        if (dist < tapMaxPx && elapsedMs < 450 && !staleMidFlightTap) {
+          // 若點擊瞬間相機仍在滑移中，改用放開當下最新游標座標對齊當前畫面，避免舊視角射線偏差
+          const tapX = camMoved > 0.05 || yawMoved > 0.02 ? e.clientX : this._downPos.x;
+          const tapY = camMoved > 0.05 || yawMoved > 0.02 ? e.clientY : this._downPos.y;
+          this.onCanvasTap(tapX, tapY);
         }
       }
       if (this._downPos?.pointerId === e.pointerId) {

@@ -9,7 +9,7 @@
     "floorHeight": 4.2,
     "widthMeters": 104.01,
     "depthMeters": 41.44,
-    "edition": "v6.6 真實 1:1 比例 × Poly Haven CC0 真實三通道 PBR 與 3D 植栽家具 × 2K HDRI × Collider_ 碰撞群組 × 建築廣角（70°/76°）× 寫實步速"
+    "edition": "v6.7 全層 65 樘門零吃柱零卡牆 × 輕快 WASD 步速 × 點擊地板所見即所達 × Poly Haven CC0 真實 PBR 與 Collider_ 碰撞群組"
   },
   "models": {
     "interior": "./models/office_5f.glb",
@@ -2593,2075 +2593,2348 @@
   ],
   "colliders": [
     {
-      "minX": -50.245,
-      "maxX": -49.041,
-      "minZ": -18.693,
-      "maxZ": -17.495,
-      "type": "core"
+      "minX": -50.224,
+      "maxX": -49.062,
+      "minZ": -18.672,
+      "maxZ": -17.516,
+      "type": "column"
     },
     {
-      "minX": -41.641,
-      "maxX": -40.444,
-      "minZ": -18.693,
-      "maxZ": -17.495,
-      "type": "core"
+      "minX": -41.62,
+      "maxX": -40.464,
+      "minZ": -18.672,
+      "maxZ": -17.516,
+      "type": "column"
     },
     {
-      "minX": -32.642,
-      "maxX": -31.439,
-      "minZ": -18.693,
-      "maxZ": -17.495,
-      "type": "core"
+      "minX": -32.622,
+      "maxX": -31.459,
+      "minZ": -18.672,
+      "maxZ": -17.516,
+      "type": "column"
     },
     {
-      "minX": -24.045,
-      "maxX": -22.841,
-      "minZ": -18.693,
-      "maxZ": -17.495,
-      "type": "core"
+      "minX": -24.024,
+      "maxX": -22.862,
+      "minZ": -18.672,
+      "maxZ": -17.516,
+      "type": "column"
     },
     {
-      "minX": -15.04,
-      "maxX": -13.844,
-      "minZ": -18.693,
-      "maxZ": -17.495,
-      "type": "core"
+      "minX": -15.021,
+      "maxX": -13.864,
+      "minZ": -18.672,
+      "maxZ": -17.516,
+      "type": "column"
     },
     {
-      "minX": -6.238,
-      "maxX": -5.042,
-      "minZ": -19.093,
-      "maxZ": -17.895,
-      "type": "core"
+      "minX": -6.218,
+      "maxX": -5.061,
+      "minZ": -19.072,
+      "maxZ": -17.916,
+      "type": "column"
     },
     {
-      "minX": 6.76,
-      "maxX": 7.956,
-      "minZ": -19.093,
-      "maxZ": -17.895,
-      "type": "core"
+      "minX": 6.779,
+      "maxX": 7.936,
+      "minZ": -19.072,
+      "maxZ": -17.916,
+      "type": "column"
     },
     {
-      "minX": 15.56,
-      "maxX": 16.758,
-      "minZ": -18.693,
-      "maxZ": -17.495,
-      "type": "core"
+      "minX": 15.58,
+      "maxX": 16.737,
+      "minZ": -18.672,
+      "maxZ": -17.516,
+      "type": "column"
     },
     {
-      "minX": 24.558,
-      "maxX": 25.756,
-      "minZ": -18.693,
-      "maxZ": -17.495,
-      "type": "core"
+      "minX": 24.579,
+      "maxX": 25.735,
+      "minZ": -18.672,
+      "maxZ": -17.516,
+      "type": "column"
     },
     {
-      "minX": 33.157,
-      "maxX": 34.36,
-      "minZ": -18.693,
-      "maxZ": -17.495,
-      "type": "core"
+      "minX": 33.177,
+      "maxX": 34.34,
+      "minZ": -18.672,
+      "maxZ": -17.516,
+      "type": "column"
     },
     {
-      "minX": 42.16,
-      "maxX": 43.358,
-      "minZ": -18.693,
-      "maxZ": -17.495,
-      "type": "core"
+      "minX": 42.181,
+      "maxX": 43.337,
+      "minZ": -18.672,
+      "maxZ": -17.516,
+      "type": "column"
     },
     {
-      "minX": 50.758,
-      "maxX": 51.956,
-      "minZ": -18.693,
-      "maxZ": -17.495,
-      "type": "core"
+      "minX": 50.779,
+      "maxX": 51.935,
+      "minZ": -18.672,
+      "maxZ": -17.516,
+      "type": "column"
     },
     {
-      "minX": -50.245,
-      "maxX": -49.041,
-      "minZ": -9.194,
-      "maxZ": -7.997,
-      "type": "core"
+      "minX": -50.224,
+      "maxX": -49.062,
+      "minZ": -9.174,
+      "maxZ": -8.017,
+      "type": "column"
     },
     {
-      "minX": -41.641,
-      "maxX": -40.444,
-      "minZ": -9.194,
-      "maxZ": -7.997,
-      "type": "core"
+      "minX": -41.62,
+      "maxX": -40.464,
+      "minZ": -9.174,
+      "maxZ": -8.017,
+      "type": "column"
     },
     {
-      "minX": -32.642,
-      "maxX": -31.439,
-      "minZ": -9.194,
-      "maxZ": -7.997,
-      "type": "core"
+      "minX": -32.622,
+      "maxX": -31.459,
+      "minZ": -9.174,
+      "maxZ": -8.017,
+      "type": "column"
     },
     {
-      "minX": -24.045,
-      "maxX": -22.841,
-      "minZ": -9.194,
-      "maxZ": -7.997,
-      "type": "core"
+      "minX": -24.024,
+      "maxX": -22.862,
+      "minZ": -9.174,
+      "maxZ": -8.017,
+      "type": "column"
     },
     {
-      "minX": -15.04,
-      "maxX": -13.844,
-      "minZ": -9.194,
-      "maxZ": -7.997,
-      "type": "core"
+      "minX": -15.021,
+      "maxX": -13.864,
+      "minZ": -9.174,
+      "maxZ": -8.017,
+      "type": "column"
     },
     {
-      "minX": -6.34,
-      "maxX": -5.042,
-      "minZ": -8.919,
-      "maxZ": -7.716,
-      "type": "core"
+      "minX": -6.321,
+      "maxX": -5.061,
+      "minZ": -8.899,
+      "maxZ": -7.736,
+      "type": "column"
     },
     {
-      "minX": 6.76,
-      "maxX": 8.16,
-      "minZ": -8.919,
-      "maxZ": -7.716,
-      "type": "core"
+      "minX": 6.78,
+      "maxX": 8.14,
+      "minZ": -8.899,
+      "maxZ": -7.736,
+      "type": "column"
     },
     {
-      "minX": 15.56,
-      "maxX": 16.758,
-      "minZ": -9.194,
-      "maxZ": -7.997,
-      "type": "core"
+      "minX": 15.58,
+      "maxX": 16.737,
+      "minZ": -9.174,
+      "maxZ": -8.017,
+      "type": "column"
     },
     {
-      "minX": 24.558,
-      "maxX": 25.756,
-      "minZ": -9.194,
-      "maxZ": -7.997,
-      "type": "core"
+      "minX": 24.579,
+      "maxX": 25.735,
+      "minZ": -9.174,
+      "maxZ": -8.017,
+      "type": "column"
     },
     {
-      "minX": 33.157,
-      "maxX": 34.36,
-      "minZ": -9.194,
-      "maxZ": -7.997,
-      "type": "core"
+      "minX": 33.177,
+      "maxX": 34.34,
+      "minZ": -9.174,
+      "maxZ": -8.017,
+      "type": "column"
     },
     {
-      "minX": 42.16,
-      "maxX": 43.358,
-      "minZ": -9.194,
-      "maxZ": -7.997,
-      "type": "core"
+      "minX": 42.181,
+      "maxX": 43.337,
+      "minZ": -9.174,
+      "maxZ": -8.017,
+      "type": "column"
     },
     {
-      "minX": 50.758,
-      "maxX": 51.956,
-      "minZ": -9.194,
-      "maxZ": -7.997,
-      "type": "core"
+      "minX": 50.779,
+      "maxX": 51.935,
+      "minZ": -9.174,
+      "maxZ": -8.017,
+      "type": "column"
     },
     {
-      "minX": -50.245,
-      "maxX": -49.041,
-      "minZ": -0.595,
-      "maxZ": 0.607,
-      "type": "core"
+      "minX": -50.224,
+      "maxX": -49.062,
+      "minZ": -0.575,
+      "maxZ": 0.587,
+      "type": "column"
     },
     {
-      "minX": -41.641,
-      "maxX": -40.444,
-      "minZ": -0.595,
-      "maxZ": 0.607,
-      "type": "core"
+      "minX": -41.62,
+      "maxX": -40.464,
+      "minZ": -0.575,
+      "maxZ": 0.587,
+      "type": "column"
     },
     {
-      "minX": -32.642,
-      "maxX": -31.439,
-      "minZ": -0.595,
-      "maxZ": 0.607,
-      "type": "core"
+      "minX": -32.622,
+      "maxX": -31.459,
+      "minZ": -0.575,
+      "maxZ": 0.587,
+      "type": "column"
     },
     {
-      "minX": -24.045,
-      "maxX": -22.841,
-      "minZ": -0.595,
-      "maxZ": 0.607,
-      "type": "core"
+      "minX": -24.024,
+      "maxX": -22.862,
+      "minZ": -0.575,
+      "maxZ": 0.587,
+      "type": "column"
     },
     {
-      "minX": -15.04,
-      "maxX": -13.844,
-      "minZ": -0.595,
-      "maxZ": 0.607,
-      "type": "core"
+      "minX": -15.021,
+      "maxX": -13.864,
+      "minZ": -0.575,
+      "maxZ": 0.587,
+      "type": "column"
     },
     {
-      "minX": -6.238,
-      "maxX": -5.042,
-      "minZ": -0.595,
-      "maxZ": 0.607,
-      "type": "core"
+      "minX": -6.218,
+      "maxX": -5.061,
+      "minZ": -0.575,
+      "maxZ": 0.587,
+      "type": "column"
     },
     {
-      "minX": 6.76,
-      "maxX": 7.956,
-      "minZ": -0.595,
-      "maxZ": 0.607,
-      "type": "core"
+      "minX": 6.779,
+      "maxX": 7.936,
+      "minZ": -0.575,
+      "maxZ": 0.587,
+      "type": "column"
     },
     {
-      "minX": 15.56,
-      "maxX": 16.758,
-      "minZ": -0.595,
-      "maxZ": 0.607,
-      "type": "core"
+      "minX": 15.58,
+      "maxX": 16.737,
+      "minZ": -0.575,
+      "maxZ": 0.587,
+      "type": "column"
     },
     {
-      "minX": 24.558,
-      "maxX": 25.756,
-      "minZ": -0.595,
-      "maxZ": 0.607,
-      "type": "core"
+      "minX": 24.579,
+      "maxX": 25.735,
+      "minZ": -0.575,
+      "maxZ": 0.587,
+      "type": "column"
     },
     {
-      "minX": 33.157,
-      "maxX": 34.36,
-      "minZ": -0.595,
-      "maxZ": 0.607,
-      "type": "core"
+      "minX": 33.177,
+      "maxX": 34.34,
+      "minZ": -0.575,
+      "maxZ": 0.587,
+      "type": "column"
     },
     {
-      "minX": 42.16,
-      "maxX": 43.358,
-      "minZ": -0.595,
-      "maxZ": 0.607,
-      "type": "core"
+      "minX": 42.181,
+      "maxX": 43.337,
+      "minZ": -0.575,
+      "maxZ": 0.587,
+      "type": "column"
     },
     {
-      "minX": 50.758,
-      "maxX": 51.956,
-      "minZ": -0.595,
-      "maxZ": 0.607,
-      "type": "core"
+      "minX": 50.779,
+      "maxX": 51.935,
+      "minZ": -0.575,
+      "maxZ": 0.587,
+      "type": "column"
     },
     {
-      "minX": -50.245,
-      "maxX": -49.041,
-      "minZ": 8.008,
-      "maxZ": 9.205,
-      "type": "core"
+      "minX": -50.224,
+      "maxX": -49.062,
+      "minZ": 8.028,
+      "maxZ": 9.185,
+      "type": "column"
     },
     {
-      "minX": -41.641,
-      "maxX": -40.444,
-      "minZ": 8.008,
-      "maxZ": 9.205,
-      "type": "core"
+      "minX": -41.62,
+      "maxX": -40.464,
+      "minZ": 8.028,
+      "maxZ": 9.185,
+      "type": "column"
     },
     {
-      "minX": -32.642,
-      "maxX": -31.439,
-      "minZ": 8.008,
-      "maxZ": 9.205,
-      "type": "core"
+      "minX": -32.622,
+      "maxX": -31.459,
+      "minZ": 8.028,
+      "maxZ": 9.185,
+      "type": "column"
     },
     {
-      "minX": -24.045,
-      "maxX": -22.841,
-      "minZ": 8.008,
-      "maxZ": 9.205,
-      "type": "core"
+      "minX": -24.024,
+      "maxX": -22.862,
+      "minZ": 8.028,
+      "maxZ": 9.185,
+      "type": "column"
     },
     {
-      "minX": -15.04,
-      "maxX": -13.844,
-      "minZ": 8.008,
-      "maxZ": 9.205,
-      "type": "core"
+      "minX": -15.021,
+      "maxX": -13.864,
+      "minZ": 8.028,
+      "maxZ": 9.185,
+      "type": "column"
     },
     {
-      "minX": -6.238,
-      "maxX": -5.042,
-      "minZ": 8.008,
-      "maxZ": 9.205,
-      "type": "core"
+      "minX": -6.218,
+      "maxX": -5.061,
+      "minZ": 8.028,
+      "maxZ": 9.185,
+      "type": "column"
     },
     {
-      "minX": 6.76,
-      "maxX": 7.956,
-      "minZ": 8.008,
-      "maxZ": 9.205,
-      "type": "core"
+      "minX": 6.779,
+      "maxX": 7.936,
+      "minZ": 8.028,
+      "maxZ": 9.185,
+      "type": "column"
     },
     {
-      "minX": 15.56,
-      "maxX": 16.758,
-      "minZ": 8.008,
-      "maxZ": 9.205,
-      "type": "core"
+      "minX": 15.58,
+      "maxX": 16.737,
+      "minZ": 8.028,
+      "maxZ": 9.185,
+      "type": "column"
     },
     {
-      "minX": 24.558,
-      "maxX": 25.756,
-      "minZ": 8.008,
-      "maxZ": 9.205,
-      "type": "core"
+      "minX": 24.579,
+      "maxX": 25.735,
+      "minZ": 8.028,
+      "maxZ": 9.185,
+      "type": "column"
     },
     {
-      "minX": 33.157,
-      "maxX": 34.36,
-      "minZ": 8.008,
-      "maxZ": 9.205,
-      "type": "core"
+      "minX": 33.177,
+      "maxX": 34.34,
+      "minZ": 8.028,
+      "maxZ": 9.185,
+      "type": "column"
     },
     {
-      "minX": 42.16,
-      "maxX": 43.358,
-      "minZ": 8.008,
-      "maxZ": 9.205,
-      "type": "core"
+      "minX": 42.181,
+      "maxX": 43.337,
+      "minZ": 8.028,
+      "maxZ": 9.185,
+      "type": "column"
     },
     {
-      "minX": 50.758,
-      "maxX": 51.956,
-      "minZ": 8.008,
-      "maxZ": 9.205,
-      "type": "core"
+      "minX": 50.779,
+      "maxX": 51.935,
+      "minZ": 8.028,
+      "maxZ": 9.185,
+      "type": "column"
     },
     {
-      "minX": -50.245,
-      "maxX": -49.041,
-      "minZ": 17.006,
-      "maxZ": 18.204,
-      "type": "core"
+      "minX": -50.224,
+      "maxX": -49.062,
+      "minZ": 17.027,
+      "maxZ": 18.183,
+      "type": "column"
     },
     {
-      "minX": -41.641,
-      "maxX": -40.444,
-      "minZ": 17.006,
-      "maxZ": 18.204,
-      "type": "core"
+      "minX": -41.62,
+      "maxX": -40.464,
+      "minZ": 17.027,
+      "maxZ": 18.183,
+      "type": "column"
     },
     {
-      "minX": -32.642,
-      "maxX": -31.439,
-      "minZ": 17.006,
-      "maxZ": 18.204,
-      "type": "core"
+      "minX": -32.622,
+      "maxX": -31.459,
+      "minZ": 17.027,
+      "maxZ": 18.183,
+      "type": "column"
     },
     {
-      "minX": -24.045,
-      "maxX": -22.841,
-      "minZ": 17.006,
-      "maxZ": 18.204,
-      "type": "core"
+      "minX": -24.024,
+      "maxX": -22.862,
+      "minZ": 17.027,
+      "maxZ": 18.183,
+      "type": "column"
     },
     {
-      "minX": -15.04,
-      "maxX": -13.844,
-      "minZ": 17.006,
-      "maxZ": 18.204,
-      "type": "core"
+      "minX": -15.021,
+      "maxX": -13.864,
+      "minZ": 17.027,
+      "maxZ": 18.183,
+      "type": "column"
     },
     {
-      "minX": -6.238,
-      "maxX": -5.042,
-      "minZ": 17.006,
-      "maxZ": 18.204,
-      "type": "core"
+      "minX": -6.218,
+      "maxX": -5.061,
+      "minZ": 17.027,
+      "maxZ": 18.183,
+      "type": "column"
     },
     {
-      "minX": 6.76,
-      "maxX": 7.956,
-      "minZ": 17.006,
-      "maxZ": 18.204,
-      "type": "core"
+      "minX": 6.779,
+      "maxX": 7.936,
+      "minZ": 17.027,
+      "maxZ": 18.183,
+      "type": "column"
     },
     {
-      "minX": 15.56,
-      "maxX": 16.758,
-      "minZ": 17.006,
-      "maxZ": 18.204,
-      "type": "core"
+      "minX": 15.58,
+      "maxX": 16.737,
+      "minZ": 17.027,
+      "maxZ": 18.183,
+      "type": "column"
     },
     {
-      "minX": 24.558,
-      "maxX": 25.756,
-      "minZ": 17.006,
-      "maxZ": 18.204,
-      "type": "core"
+      "minX": 24.579,
+      "maxX": 25.735,
+      "minZ": 17.027,
+      "maxZ": 18.183,
+      "type": "column"
     },
     {
-      "minX": 32.858,
-      "maxX": 34.055,
-      "minZ": 17.006,
-      "maxZ": 18.204,
-      "type": "core"
+      "minX": 32.878,
+      "maxX": 34.035,
+      "minZ": 17.027,
+      "maxZ": 18.183,
+      "type": "column"
     },
     {
-      "minX": 42.459,
-      "maxX": 43.657,
-      "minZ": 17.006,
-      "maxZ": 18.204,
-      "type": "core"
+      "minX": 42.48,
+      "maxX": 43.636,
+      "minZ": 17.027,
+      "maxZ": 18.183,
+      "type": "column"
     },
     {
-      "minX": 50.758,
-      "maxX": 51.956,
-      "minZ": 17.006,
-      "maxZ": 18.204,
-      "type": "core"
+      "minX": 50.779,
+      "maxX": 51.935,
+      "minZ": 17.027,
+      "maxZ": 18.183,
+      "type": "column"
     },
     {
-      "minX": -20.6,
-      "maxX": -20.38,
-      "minZ": 0.863,
-      "maxZ": 2.674,
+      "minX": -20.595,
+      "maxX": -20.385,
+      "minZ": 0.868,
+      "maxZ": 2.669,
       "type": "wall"
     },
     {
-      "minX": -49.092,
-      "maxX": -48.872,
-      "minZ": -17.413,
-      "maxZ": -14.871,
+      "minX": -49.087,
+      "maxX": -48.877,
+      "minZ": -17.408,
+      "maxZ": -14.876,
       "type": "wall"
     },
     {
-      "minX": -51.879,
-      "maxX": -50.36,
-      "minZ": -15.051,
-      "maxZ": -14.831,
+      "minX": -51.874,
+      "maxX": -50.365,
+      "minZ": -15.046,
+      "maxZ": -14.836,
       "type": "wall"
     },
     {
-      "minX": -45.902,
-      "maxX": -45.682,
-      "minZ": -18.613,
-      "maxZ": -14.871,
+      "minX": -45.897,
+      "maxX": -45.687,
+      "minZ": -18.608,
+      "maxZ": -14.876,
       "type": "wall"
     },
     {
-      "minX": -48.952,
-      "maxX": -47.17,
-      "minZ": -15.051,
-      "maxZ": -14.831,
+      "minX": -48.947,
+      "maxX": -47.175,
+      "minZ": -15.046,
+      "maxZ": -14.836,
       "type": "wall"
     },
     {
-      "minX": -41.603,
-      "maxX": -41.383,
-      "minZ": -17.616,
-      "maxZ": -14.871,
+      "minX": -41.598,
+      "maxX": -41.388,
+      "minZ": -17.611,
+      "maxZ": -14.876,
       "type": "wall"
     },
     {
-      "minX": -40.53,
-      "maxX": -32.522,
-      "minZ": -15.051,
-      "maxZ": -14.831,
+      "minX": -40.525,
+      "maxX": -32.527,
+      "minZ": -15.046,
+      "maxZ": -14.836,
       "type": "wall"
     },
     {
-      "minX": -35.192,
-      "maxX": -34.972,
-      "minZ": -6.611,
-      "maxZ": -4.222,
+      "minX": -35.187,
+      "maxX": -34.977,
+      "minZ": -6.606,
+      "maxZ": -4.227,
       "type": "wall"
     },
     {
-      "minX": -28.452,
-      "maxX": -28.232,
-      "minZ": -20.327,
-      "maxZ": -10.496,
+      "minX": -28.447,
+      "maxX": -28.237,
+      "minZ": -20.322,
+      "maxZ": -10.501,
       "type": "wall"
     },
     {
-      "minX": -32.41,
-      "maxX": -29.72,
-      "minZ": -10.673,
-      "maxZ": -10.453,
+      "minX": -32.405,
+      "maxX": -29.725,
+      "minZ": -10.668,
+      "maxZ": -10.458,
       "type": "wall"
     },
     {
-      "minX": -24.2,
-      "maxX": -23.98,
-      "minZ": -20.327,
-      "maxZ": -15.88,
+      "minX": -24.195,
+      "maxX": -23.985,
+      "minZ": -20.322,
+      "maxZ": -15.885,
       "type": "wall"
     },
     {
-      "minX": -25.921,
-      "maxX": -25.701,
-      "minZ": -9.132,
-      "maxZ": -3.022,
+      "minX": -25.916,
+      "maxX": -25.706,
+      "minZ": -9.127,
+      "maxZ": -3.027,
       "type": "wall"
     },
     {
-      "minX": -27.42,
-      "maxX": -25.842,
-      "minZ": -9.171,
-      "maxZ": -8.951,
-      "type": "wall"
-    },
-    {
-      "minX": -35.154,
-      "maxX": -34.934,
-      "minZ": 0.837,
-      "maxZ": 5.373,
-      "type": "wall"
-    },
-    {
-      "minX": -31.662,
-      "maxX": -31.442,
-      "minZ": 0.488,
-      "maxZ": 4.275,
-      "type": "wall"
-    },
-    {
-      "minX": -27.582,
-      "maxX": -27.362,
-      "minZ": -0.363,
-      "maxZ": 4.275,
-      "type": "wall"
-    },
-    {
-      "minX": -42.552,
-      "maxX": -42.332,
-      "minZ": 14.884,
-      "maxZ": 17.178,
-      "type": "wall"
-    },
-    {
-      "minX": -37.193,
-      "maxX": -36.973,
-      "minZ": 14.985,
-      "maxZ": 19.622,
-      "type": "wall"
-    },
-    {
-      "minX": -29.541,
-      "maxX": -29.321,
-      "minZ": 14.884,
-      "maxZ": 20.588,
-      "type": "wall"
-    },
-    {
-      "minX": -23.361,
-      "maxX": -18.921,
-      "minZ": 12.444,
-      "maxZ": 12.664,
-      "type": "wall"
-    },
-    {
-      "minX": -23.361,
-      "maxX": -18.921,
-      "minZ": 7.097,
-      "maxZ": 7.317,
-      "type": "wall"
-    },
-    {
-      "minX": -6.903,
-      "maxX": -6.683,
-      "minZ": 4.565,
-      "maxZ": 6.148,
-      "type": "wall"
-    },
-    {
-      "minX": -6.864,
-      "maxX": -5.122,
-      "minZ": 3.497,
-      "maxZ": 3.717,
-      "type": "wall"
-    },
-    {
-      "minX": -6.762,
-      "maxX": -5.122,
-      "minZ": 5.967,
-      "maxZ": 6.187,
-      "type": "wall"
-    },
-    {
-      "minX": -42.752,
-      "maxX": -42.532,
-      "minZ": 0.939,
-      "maxZ": 5.227,
-      "type": "wall"
-    },
-    {
-      "minX": -42.71,
-      "maxX": -41.52,
-      "minZ": 0.798,
-      "maxZ": 1.018,
-      "type": "wall"
-    },
-    {
-      "minX": -41.603,
-      "maxX": -41.383,
-      "minZ": 0.488,
-      "maxZ": 0.979,
-      "type": "wall"
-    },
-    {
-      "minX": -42.653,
-      "maxX": -42.433,
-      "minZ": -6.465,
-      "maxZ": -3.022,
-      "type": "wall"
-    },
-    {
-      "minX": -19.901,
-      "maxX": -19.681,
-      "minZ": -20.327,
-      "maxZ": -15.88,
-      "type": "wall"
-    },
-    {
-      "minX": 25.635,
-      "maxX": 30.228,
-      "minZ": -9.152,
-      "maxZ": -8.932,
-      "type": "wall"
-    },
-    {
-      "minX": 18.948,
-      "maxX": 19.168,
-      "minZ": -7.185,
-      "maxZ": -3.142,
-      "type": "wall"
-    },
-    {
-      "minX": 16.638,
-      "maxX": 19.129,
-      "minZ": -8.254,
-      "maxZ": -8.034,
-      "type": "wall"
-    },
-    {
-      "minX": -14.028,
-      "maxX": -13.808,
-      "minZ": -5.316,
-      "maxZ": -2.9,
-      "type": "wall"
-    },
-    {
-      "minX": -39.63,
-      "maxX": -36.42,
-      "minZ": 5.195,
-      "maxZ": 5.415,
-      "type": "wall"
-    },
-    {
-      "minX": -38.36,
-      "maxX": -35.075,
-      "minZ": 1.497,
-      "maxZ": 1.717,
-      "type": "wall"
-    },
-    {
-      "minX": -42.411,
-      "maxX": -41.869,
-      "minZ": 16.997,
-      "maxZ": 17.217,
-      "type": "wall"
-    },
-    {
-      "minX": -41.952,
-      "maxX": -41.732,
-      "minZ": 17.036,
-      "maxZ": 20.588,
-      "type": "wall"
-    },
-    {
-      "minX": -49.053,
-      "maxX": -44.473,
-      "minZ": 17.21,
-      "maxZ": 17.43,
-      "type": "wall"
-    },
-    {
-      "minX": -44.654,
-      "maxX": -44.434,
-      "minZ": 16.7,
-      "maxZ": 17.292,
-      "type": "wall"
-    },
-    {
-      "minX": -44.654,
-      "maxX": -44.434,
-      "minZ": 5.333,
-      "maxZ": 9.495,
-      "type": "wall"
-    },
-    {
-      "minX": -50.164,
-      "maxX": -44.473,
-      "minZ": 13.809,
-      "maxZ": 14.029,
-      "type": "wall"
-    },
-    {
-      "minX": -44.654,
-      "maxX": -44.434,
-      "minZ": 13.302,
-      "maxZ": 13.888,
-      "type": "wall"
-    },
-    {
-      "minX": -50.164,
-      "maxX": -44.473,
-      "minZ": 10.412,
-      "maxZ": 10.632,
-      "type": "wall"
-    },
-    {
-      "minX": 25.596,
-      "maxX": 25.816,
-      "minZ": -20.327,
-      "maxZ": -10.673,
-      "type": "wall"
-    },
-    {
-      "minX": -31.521,
-      "maxX": -29.74,
-      "minZ": -9.169,
-      "maxZ": -8.909,
-      "type": "wall"
-    },
-    {
-      "minX": 31.236,
-      "maxX": 33.276,
-      "minZ": -9.147,
-      "maxZ": -8.887,
-      "type": "wall"
-    },
-    {
-      "minX": -46.964,
-      "maxX": -41.577,
-      "minZ": -6.648,
-      "maxZ": -6.388,
-      "type": "wall"
-    },
-    {
-      "minX": 45.086,
-      "maxX": 50.879,
-      "minZ": -6.397,
-      "maxZ": -6.137,
-      "type": "wall"
-    },
-    {
-      "minX": -43.56,
-      "maxX": -34.923,
-      "minZ": -3.099,
-      "maxZ": -2.839,
-      "type": "wall"
-    },
-    {
-      "minX": -32.283,
-      "maxX": -29.7,
-      "minZ": -3.099,
-      "maxZ": -2.839,
-      "type": "wall"
-    },
-    {
-      "minX": -28.72,
-      "maxX": -22.955,
-      "minZ": -3.099,
-      "maxZ": -2.839,
-      "type": "wall"
-    },
-    {
-      "minX": -20.535,
-      "maxX": -17.422,
-      "minZ": -3.099,
-      "maxZ": -2.839,
-      "type": "wall"
-    },
-    {
-      "minX": 19.139,
-      "maxX": 22.185,
-      "minZ": -3.099,
-      "maxZ": -2.839,
-      "type": "wall"
-    },
-    {
-      "minX": 24.605,
-      "maxX": 30.381,
-      "minZ": -3.099,
-      "maxZ": -2.839,
-      "type": "wall"
-    },
-    {
-      "minX": 31.27,
-      "maxX": 34.28,
-      "minZ": -3.099,
-      "maxZ": -2.839,
-      "type": "wall"
-    },
-    {
-      "minX": 36.916,
-      "maxX": 45.278,
-      "minZ": -3.099,
-      "maxZ": -2.839,
-      "type": "wall"
-    },
-    {
-      "minX": -44.462,
-      "maxX": -42.45,
-      "minZ": -0.549,
-      "maxZ": -0.289,
-      "type": "wall"
-    },
-    {
-      "minX": -40.563,
-      "maxX": -35.195,
-      "minZ": -0.549,
-      "maxZ": -0.289,
-      "type": "wall"
-    },
-    {
-      "minX": -31.559,
-      "maxX": -23.924,
-      "minZ": -0.549,
-      "maxZ": -0.289,
-      "type": "wall"
-    },
-    {
-      "minX": -20.535,
-      "maxX": -17.422,
-      "minZ": -0.549,
-      "maxZ": -0.289,
-      "type": "wall"
-    },
-    {
-      "minX": 19.139,
-      "maxX": 22.013,
-      "minZ": -0.549,
-      "maxZ": -0.289,
-      "type": "wall"
-    },
-    {
-      "minX": 25.636,
-      "maxX": 30.607,
-      "minZ": -0.549,
-      "maxZ": -0.289,
-      "type": "wall"
-    },
-    {
-      "minX": 34.24,
-      "maxX": 42.281,
-      "minZ": -0.549,
-      "maxZ": -0.289,
-      "type": "wall"
-    },
-    {
-      "minX": 44.17,
-      "maxX": 46.18,
-      "minZ": -0.549,
-      "maxZ": -0.289,
-      "type": "wall"
-    },
-    {
-      "minX": -17.659,
-      "maxX": -16.273,
-      "minZ": 2.451,
-      "maxZ": 2.711,
-      "type": "wall"
-    },
-    {
-      "minX": -15.38,
-      "maxX": -11.269,
-      "minZ": 2.451,
-      "maxZ": 2.711,
-      "type": "wall"
-    },
-    {
-      "minX": 12.986,
-      "maxX": 19.326,
-      "minZ": 2.451,
-      "maxZ": 2.711,
-      "type": "wall"
-    },
-    {
-      "minX": -46.812,
-      "maxX": -42.02,
-      "minZ": 5.15,
-      "maxZ": 5.41,
-      "type": "wall"
-    },
-    {
-      "minX": 42.241,
-      "maxX": 48.529,
-      "minZ": 5.15,
-      "maxZ": 5.41,
-      "type": "wall"
-    },
-    {
-      "minX": -46.998,
-      "maxX": -46.738,
-      "minZ": -6.611,
-      "maxZ": -3.022,
-      "type": "wall"
-    },
-    {
-      "minX": -40.746,
-      "maxX": -40.486,
-      "minZ": 0.488,
-      "maxZ": 5.373,
-      "type": "wall"
-    },
-    {
-      "minX": -35.263,
-      "maxX": -35.003,
-      "minZ": -4.167,
-      "maxZ": -3.022,
+      "minX": -27.415,
+      "maxX": -25.847,
+      "minZ": -9.166,
+      "maxZ": -8.956,
       "type": "wall"
     },
     {
       "minX": -35.149,
-      "maxX": -34.889,
-      "minZ": -0.515,
-      "maxZ": 0.776,
+      "maxX": -34.939,
+      "minZ": 0.842,
+      "maxZ": 5.368,
       "type": "wall"
     },
     {
-      "minX": -35.073,
-      "maxX": -34.813,
-      "minZ": -4.167,
-      "maxZ": -2.876,
+      "minX": -31.657,
+      "maxX": -31.447,
+      "minZ": 0.493,
+      "maxZ": 4.27,
       "type": "wall"
     },
     {
-      "minX": -32.596,
-      "maxX": -32.336,
-      "minZ": -20.327,
-      "maxZ": -10.525,
+      "minX": -27.577,
+      "maxX": -27.367,
+      "minZ": -0.358,
+      "maxZ": 4.27,
       "type": "wall"
     },
     {
-      "minX": -32.596,
-      "maxX": -32.336,
-      "minZ": -8.116,
-      "maxZ": -3.022,
+      "minX": -42.547,
+      "maxX": -42.337,
+      "minZ": 14.889,
+      "maxZ": 17.173,
       "type": "wall"
     },
     {
-      "minX": -28.716,
-      "maxX": -28.456,
-      "minZ": -9.132,
-      "maxZ": -3.022,
+      "minX": -37.188,
+      "maxX": -36.978,
+      "minZ": 14.99,
+      "maxZ": 19.617,
       "type": "wall"
     },
     {
-      "minX": -23.522,
-      "maxX": -23.262,
-      "minZ": 0.488,
-      "maxZ": 4.446,
+      "minX": -29.536,
+      "maxX": -29.326,
+      "minZ": 14.889,
+      "maxZ": 20.583,
       "type": "wall"
     },
     {
-      "minX": -23.522,
-      "maxX": -23.262,
-      "minZ": 6.266,
-      "maxZ": 19.622,
+      "minX": -23.356,
+      "maxX": -18.926,
+      "minZ": 12.449,
+      "maxZ": 12.659,
       "type": "wall"
     },
     {
-      "minX": -23.147,
-      "maxX": -22.887,
-      "minZ": -4.167,
-      "maxZ": -2.876,
+      "minX": -23.356,
+      "maxX": -18.926,
+      "minZ": 7.102,
+      "maxZ": 7.312,
       "type": "wall"
     },
     {
-      "minX": -20.598,
-      "maxX": -20.338,
-      "minZ": -4.167,
-      "maxZ": -2.876,
+      "minX": -6.898,
+      "maxX": -6.688,
+      "minZ": 4.57,
+      "maxZ": 6.143,
       "type": "wall"
     },
     {
-      "minX": -20.598,
-      "maxX": -20.338,
-      "minZ": -0.515,
-      "maxZ": 0.776,
+      "minX": -6.859,
+      "maxX": -5.127,
+      "minZ": 3.502,
+      "maxZ": 3.712,
       "type": "wall"
     },
     {
-      "minX": -17.696,
-      "maxX": -17.436,
-      "minZ": -0.363,
-      "maxZ": 2.674,
+      "minX": -6.757,
+      "maxX": -5.127,
+      "minZ": 5.972,
+      "maxZ": 6.182,
       "type": "wall"
     },
     {
-      "minX": 19.102,
-      "maxX": 19.362,
-      "minZ": -0.261,
-      "maxZ": 2.674,
+      "minX": -42.747,
+      "maxX": -42.537,
+      "minZ": 0.944,
+      "maxZ": 5.222,
       "type": "wall"
     },
     {
-      "minX": 21.985,
-      "maxX": 22.245,
-      "minZ": -4.167,
-      "maxZ": -2.876,
+      "minX": -42.705,
+      "maxX": -41.525,
+      "minZ": 0.803,
+      "maxZ": 1.013,
       "type": "wall"
     },
     {
-      "minX": 22.052,
-      "maxX": 22.312,
-      "minZ": -0.515,
-      "maxZ": 0.776,
+      "minX": -41.598,
+      "maxX": -41.388,
+      "minZ": 0.493,
+      "maxZ": 0.974,
       "type": "wall"
     },
     {
-      "minX": 24.548,
-      "maxX": 24.808,
-      "minZ": -4.167,
-      "maxZ": -2.876,
+      "minX": -42.648,
+      "maxX": -42.438,
+      "minZ": -6.46,
+      "maxZ": -3.027,
       "type": "wall"
     },
     {
-      "minX": 24.954,
-      "maxX": 25.214,
-      "minZ": 0.488,
-      "maxZ": 19.622,
+      "minX": -19.896,
+      "maxX": -19.686,
+      "minZ": -20.322,
+      "maxZ": -15.885,
       "type": "wall"
     },
     {
-      "minX": 30.155,
-      "maxX": 30.415,
-      "minZ": -9.113,
-      "maxZ": -3.022,
+      "minX": 25.64,
+      "maxX": 30.223,
+      "minZ": -9.147,
+      "maxZ": -8.937,
       "type": "wall"
     },
     {
-      "minX": 30.653,
-      "maxX": 30.913,
-      "minZ": -0.515,
-      "maxZ": 0.776,
+      "minX": 18.953,
+      "maxX": 19.163,
+      "minZ": -7.18,
+      "maxZ": -3.147,
       "type": "wall"
     },
     {
-      "minX": 34.054,
-      "maxX": 34.314,
-      "minZ": -20.327,
-      "maxZ": -11.772,
+      "minX": 16.643,
+      "maxX": 19.124,
+      "minZ": -8.249,
+      "maxZ": -8.039,
       "type": "wall"
     },
     {
-      "minX": 34.054,
-      "maxX": 34.314,
-      "minZ": -9.215,
-      "maxZ": -3.022,
+      "minX": -14.023,
+      "maxX": -13.813,
+      "minZ": -5.311,
+      "maxZ": -2.881,
       "type": "wall"
     },
     {
-      "minX": 36.603,
-      "maxX": 36.863,
-      "minZ": -4.167,
-      "maxZ": -2.876,
+      "minX": -39.625,
+      "maxX": -36.425,
+      "minZ": 5.2,
+      "maxZ": 5.41,
       "type": "wall"
     },
     {
-      "minX": 42.204,
-      "maxX": 42.464,
-      "minZ": 0.488,
-      "maxZ": 5.373,
+      "minX": -38.355,
+      "maxX": -35.08,
+      "minZ": 1.502,
+      "maxZ": 1.712,
       "type": "wall"
     },
     {
-      "minX": 45.052,
-      "maxX": 45.312,
-      "minZ": -6.364,
-      "maxZ": -3.022,
+      "minX": -42.406,
+      "maxX": -41.874,
+      "minZ": 17.002,
+      "maxZ": 17.212,
       "type": "wall"
     },
     {
-      "minX": -8.661,
-      "maxX": -7.319,
-      "minZ": -19.847,
-      "maxZ": -19.587,
+      "minX": -41.947,
+      "maxX": -41.737,
+      "minZ": 17.041,
+      "maxZ": 20.583,
+      "type": "wall"
+    },
+    {
+      "minX": -49.048,
+      "maxX": -44.478,
+      "minZ": 17.215,
+      "maxZ": 17.425,
+      "type": "wall"
+    },
+    {
+      "minX": -44.649,
+      "maxX": -44.439,
+      "minZ": 16.705,
+      "maxZ": 17.287,
+      "type": "wall"
+    },
+    {
+      "minX": -44.649,
+      "maxX": -44.439,
+      "minZ": 5.338,
+      "maxZ": 9.49,
+      "type": "wall"
+    },
+    {
+      "minX": -50.159,
+      "maxX": -44.478,
+      "minZ": 13.814,
+      "maxZ": 14.024,
+      "type": "wall"
+    },
+    {
+      "minX": -44.649,
+      "maxX": -44.439,
+      "minZ": 13.307,
+      "maxZ": 13.883,
+      "type": "wall"
+    },
+    {
+      "minX": -50.159,
+      "maxX": -44.478,
+      "minZ": 10.417,
+      "maxZ": 10.627,
+      "type": "wall"
+    },
+    {
+      "minX": 25.601,
+      "maxX": 25.811,
+      "minZ": -20.322,
+      "maxZ": -10.715,
+      "type": "wall"
+    },
+    {
+      "minX": 25.691,
+      "maxX": 25.721,
+      "minZ": -9.375,
+      "maxZ": -8.979,
+      "type": "wall"
+    },
+    {
+      "minX": -44.56,
+      "maxX": -44.53,
+      "minZ": 10.28,
+      "maxZ": 10.586,
+      "type": "wall"
+    },
+    {
+      "minX": -44.56,
+      "maxX": -44.53,
+      "minZ": 10.458,
+      "maxZ": 10.78,
+      "type": "wall"
+    },
+    {
+      "minX": -28.865,
+      "maxX": -28.637,
+      "minZ": -9.145,
+      "maxZ": -8.935,
+      "type": "wall"
+    },
+    {
+      "minX": -28.535,
+      "maxX": -28.295,
+      "minZ": -9.145,
+      "maxZ": -8.935,
+      "type": "wall"
+    },
+    {
+      "minX": -31.516,
+      "maxX": -29.745,
+      "minZ": -9.164,
+      "maxZ": -8.914,
+      "type": "wall"
+    },
+    {
+      "minX": 31.241,
+      "maxX": 33.271,
+      "minZ": -9.142,
+      "maxZ": -8.892,
+      "type": "wall"
+    },
+    {
+      "minX": -46.959,
+      "maxX": -41.6,
+      "minZ": -6.643,
+      "maxZ": -6.393,
+      "type": "wall"
+    },
+    {
+      "minX": 45.091,
+      "maxX": 50.874,
+      "minZ": -6.392,
+      "maxZ": -6.142,
+      "type": "wall"
+    },
+    {
+      "minX": -43.555,
+      "maxX": -34.928,
+      "minZ": -3.094,
+      "maxZ": -2.844,
+      "type": "wall"
+    },
+    {
+      "minX": -32.557,
+      "maxX": -29.705,
+      "minZ": -3.094,
+      "maxZ": -2.844,
+      "type": "wall"
+    },
+    {
+      "minX": -28.715,
+      "maxX": -22.926,
+      "minZ": -3.094,
+      "maxZ": -2.844,
+      "type": "wall"
+    },
+    {
+      "minX": -20.556,
+      "maxX": -17.427,
+      "minZ": -3.094,
+      "maxZ": -2.844,
+      "type": "wall"
+    },
+    {
+      "minX": 19.144,
+      "maxX": 22.273,
+      "minZ": -3.094,
+      "maxZ": -2.844,
+      "type": "wall"
+    },
+    {
+      "minX": 24.58,
+      "maxX": 30.376,
+      "minZ": -3.094,
+      "maxZ": -2.844,
+      "type": "wall"
+    },
+    {
+      "minX": 31.275,
+      "maxX": 34.275,
+      "minZ": -3.094,
+      "maxZ": -2.844,
+      "type": "wall"
+    },
+    {
+      "minX": 36.645,
+      "maxX": 45.273,
+      "minZ": -3.094,
+      "maxZ": -2.844,
+      "type": "wall"
+    },
+    {
+      "minX": -44.457,
+      "maxX": -42.615,
+      "minZ": -0.544,
+      "maxZ": -0.294,
+      "type": "wall"
+    },
+    {
+      "minX": -40.558,
+      "maxX": -34.928,
+      "minZ": -0.544,
+      "maxZ": -0.294,
+      "type": "wall"
+    },
+    {
+      "minX": -31.554,
+      "maxX": -23.929,
+      "minZ": -0.544,
+      "maxZ": -0.294,
+      "type": "wall"
+    },
+    {
+      "minX": -20.556,
+      "maxX": -17.427,
+      "minZ": -0.544,
+      "maxZ": -0.294,
+      "type": "wall"
+    },
+    {
+      "minX": 19.144,
+      "maxX": 22.273,
+      "minZ": -0.544,
+      "maxZ": -0.294,
+      "type": "wall"
+    },
+    {
+      "minX": 25.641,
+      "maxX": 30.871,
+      "minZ": -0.544,
+      "maxZ": -0.294,
+      "type": "wall"
+    },
+    {
+      "minX": 34.245,
+      "maxX": 42.276,
+      "minZ": -0.544,
+      "maxZ": -0.294,
+      "type": "wall"
+    },
+    {
+      "minX": 44.335,
+      "maxX": 46.175,
+      "minZ": -0.544,
+      "maxZ": -0.294,
+      "type": "wall"
+    },
+    {
+      "minX": -17.654,
+      "maxX": -16.278,
+      "minZ": 2.456,
+      "maxZ": 2.706,
+      "type": "wall"
+    },
+    {
+      "minX": -15.375,
+      "maxX": -11.274,
+      "minZ": 2.456,
+      "maxZ": 2.706,
+      "type": "wall"
+    },
+    {
+      "minX": 12.991,
+      "maxX": 19.321,
+      "minZ": 2.456,
+      "maxZ": 2.706,
+      "type": "wall"
+    },
+    {
+      "minX": -46.807,
+      "maxX": -42.025,
+      "minZ": 5.155,
+      "maxZ": 5.405,
+      "type": "wall"
+    },
+    {
+      "minX": 42.246,
+      "maxX": 48.524,
+      "minZ": 5.155,
+      "maxZ": 5.405,
+      "type": "wall"
+    },
+    {
+      "minX": -46.993,
+      "maxX": -46.743,
+      "minZ": -6.606,
+      "maxZ": -3.027,
+      "type": "wall"
+    },
+    {
+      "minX": -40.741,
+      "maxX": -40.491,
+      "minZ": 0.493,
+      "maxZ": 5.368,
+      "type": "wall"
+    },
+    {
+      "minX": -35.258,
+      "maxX": -35.008,
+      "minZ": -4.162,
+      "maxZ": -3.027,
+      "type": "wall"
+    },
+    {
+      "minX": -35.144,
+      "maxX": -34.894,
+      "minZ": -0.51,
+      "maxZ": 0.771,
+      "type": "wall"
+    },
+    {
+      "minX": -35.068,
+      "maxX": -34.818,
+      "minZ": -4.162,
+      "maxZ": -2.881,
+      "type": "wall"
+    },
+    {
+      "minX": -32.591,
+      "maxX": -32.341,
+      "minZ": -20.322,
+      "maxZ": -10.53,
+      "type": "wall"
+    },
+    {
+      "minX": -32.591,
+      "maxX": -32.341,
+      "minZ": -8.111,
+      "maxZ": -3.027,
+      "type": "wall"
+    },
+    {
+      "minX": -28.711,
+      "maxX": -28.461,
+      "minZ": -9.127,
+      "maxZ": -3.027,
+      "type": "wall"
+    },
+    {
+      "minX": -23.517,
+      "maxX": -23.267,
+      "minZ": 0.493,
+      "maxZ": 4.441,
+      "type": "wall"
+    },
+    {
+      "minX": -23.517,
+      "maxX": -23.267,
+      "minZ": 6.271,
+      "maxZ": 19.617,
+      "type": "wall"
+    },
+    {
+      "minX": -23.142,
+      "maxX": -22.892,
+      "minZ": -4.162,
+      "maxZ": -2.881,
+      "type": "wall"
+    },
+    {
+      "minX": -20.593,
+      "maxX": -20.343,
+      "minZ": -4.162,
+      "maxZ": -2.881,
+      "type": "wall"
+    },
+    {
+      "minX": -20.593,
+      "maxX": -20.343,
+      "minZ": -0.51,
+      "maxZ": 0.771,
+      "type": "wall"
+    },
+    {
+      "minX": -17.691,
+      "maxX": -17.441,
+      "minZ": -0.358,
+      "maxZ": 2.669,
+      "type": "wall"
+    },
+    {
+      "minX": 19.107,
+      "maxX": 19.357,
+      "minZ": -0.256,
+      "maxZ": 2.669,
+      "type": "wall"
+    },
+    {
+      "minX": 21.99,
+      "maxX": 22.24,
+      "minZ": -4.162,
+      "maxZ": -2.881,
+      "type": "wall"
+    },
+    {
+      "minX": 22.057,
+      "maxX": 22.307,
+      "minZ": -0.51,
+      "maxZ": 0.771,
+      "type": "wall"
+    },
+    {
+      "minX": 24.553,
+      "maxX": 24.803,
+      "minZ": -4.162,
+      "maxZ": -2.881,
+      "type": "wall"
+    },
+    {
+      "minX": 24.959,
+      "maxX": 25.209,
+      "minZ": 0.493,
+      "maxZ": 19.617,
+      "type": "wall"
+    },
+    {
+      "minX": 30.16,
+      "maxX": 30.41,
+      "minZ": -9.108,
+      "maxZ": -3.027,
+      "type": "wall"
+    },
+    {
+      "minX": 30.658,
+      "maxX": 30.908,
+      "minZ": -0.51,
+      "maxZ": 0.771,
+      "type": "wall"
+    },
+    {
+      "minX": 34.059,
+      "maxX": 34.309,
+      "minZ": -20.322,
+      "maxZ": -11.777,
+      "type": "wall"
+    },
+    {
+      "minX": 34.059,
+      "maxX": 34.309,
+      "minZ": -9.21,
+      "maxZ": -3.027,
+      "type": "wall"
+    },
+    {
+      "minX": 36.608,
+      "maxX": 36.858,
+      "minZ": -4.162,
+      "maxZ": -2.881,
+      "type": "wall"
+    },
+    {
+      "minX": 42.209,
+      "maxX": 42.459,
+      "minZ": 0.493,
+      "maxZ": 5.368,
+      "type": "wall"
+    },
+    {
+      "minX": 45.057,
+      "maxX": 45.307,
+      "minZ": -6.359,
+      "maxZ": -3.027,
+      "type": "wall"
+    },
+    {
+      "minX": 34.169,
+      "maxX": 34.199,
+      "minZ": -11.927,
+      "maxZ": -11.598,
+      "type": "wall"
+    },
+    {
+      "minX": 34.169,
+      "maxX": 34.199,
+      "minZ": -9.388,
+      "maxZ": -9.06,
+      "type": "wall"
+    },
+    {
+      "minX": -32.591,
+      "maxX": -32.341,
+      "minZ": -9.3,
+      "maxZ": -9.069,
+      "type": "wall"
+    },
+    {
+      "minX": -22.967,
+      "maxX": -22.795,
+      "minZ": -0.545,
+      "maxZ": -0.295,
+      "type": "wall"
+    },
+    {
+      "minX": -20.685,
+      "maxX": -20.518,
+      "minZ": -0.545,
+      "maxZ": -0.295,
+      "type": "wall"
+    },
+    {
+      "minX": -22.966,
+      "maxX": -22.795,
+      "minZ": -3.095,
+      "maxZ": -2.845,
+      "type": "wall"
+    },
+    {
+      "minX": -20.685,
+      "maxX": -20.518,
+      "minZ": -3.095,
+      "maxZ": -2.845,
+      "type": "wall"
+    },
+    {
+      "minX": 22.233,
+      "maxX": 22.34,
+      "minZ": -3.095,
+      "maxZ": -2.845,
+      "type": "wall"
+    },
+    {
+      "minX": 24.45,
+      "maxX": 24.62,
+      "minZ": -3.095,
+      "maxZ": -2.845,
+      "type": "wall"
+    },
+    {
+      "minX": 36.47,
+      "maxX": 36.683,
+      "minZ": -3.094,
+      "maxZ": -2.844,
+      "type": "wall"
+    },
+    {
+      "minX": 30.833,
+      "maxX": 31.05,
+      "minZ": -0.544,
+      "maxZ": -0.294,
+      "type": "wall"
+    },
+    {
+      "minX": -32.73,
+      "maxX": -32.517,
+      "minZ": -3.094,
+      "maxZ": -2.844,
+      "type": "wall"
+    },
+    {
+      "minX": -34.968,
+      "maxX": -34.75,
+      "minZ": -0.544,
+      "maxZ": -0.294,
+      "type": "wall"
+    },
+    {
+      "minX": 22.233,
+      "maxX": 22.45,
+      "minZ": -0.544,
+      "maxZ": -0.294,
+      "type": "wall"
+    },
+    {
+      "minX": -28.805,
+      "maxX": -28.675,
+      "minZ": -3.095,
+      "maxZ": -2.845,
+      "type": "wall"
+    },
+    {
+      "minX": -41.735,
+      "maxX": -41.516,
+      "minZ": -0.545,
+      "maxZ": -0.295,
+      "type": "wall"
+    },
+    {
+      "minX": 43.232,
+      "maxX": 43.455,
+      "minZ": -0.545,
+      "maxZ": -0.295,
+      "type": "wall"
+    },
+    {
+      "minX": -8.656,
+      "maxX": -7.324,
+      "minZ": -19.842,
+      "maxZ": -19.592,
       "type": "core"
     },
     {
-      "minX": -5.314,
-      "maxX": -0.448,
-      "minZ": -19.847,
-      "maxZ": -19.587,
+      "minX": -5.309,
+      "maxX": -0.453,
+      "minZ": -19.842,
+      "maxZ": -19.592,
       "type": "core"
     },
     {
-      "minX": 3.096,
-      "maxX": 7.076,
-      "minZ": -19.923,
-      "maxZ": -19.663,
+      "minX": 3.101,
+      "maxX": 7.071,
+      "minZ": -19.918,
+      "maxZ": -19.668,
       "type": "core"
     },
     {
-      "minX": 3.112,
-      "maxX": 7.076,
-      "minZ": -19.847,
-      "maxZ": -19.587,
+      "minX": 3.117,
+      "maxX": 7.071,
+      "minZ": -19.842,
+      "maxZ": -19.592,
       "type": "core"
     },
     {
-      "minX": 9.037,
-      "maxX": 10.378,
-      "minZ": -19.923,
-      "maxZ": -19.663,
+      "minX": 9.042,
+      "maxX": 10.373,
+      "minZ": -19.918,
+      "maxZ": -19.668,
       "type": "core"
     },
     {
-      "minX": 9.037,
-      "maxX": 10.245,
-      "minZ": -19.77,
-      "maxZ": -19.51,
+      "minX": 9.042,
+      "maxX": 10.24,
+      "minZ": -19.765,
+      "maxZ": -19.515,
       "type": "core"
     },
     {
-      "minX": 5.29,
-      "maxX": 6.88,
-      "minZ": -19.047,
-      "maxZ": -18.787,
+      "minX": 5.295,
+      "maxX": 6.875,
+      "minZ": -19.042,
+      "maxZ": -18.792,
       "type": "core"
     },
     {
-      "minX": -8.515,
-      "maxX": -7.471,
-      "minZ": -18.774,
-      "maxZ": -18.514,
+      "minX": -8.51,
+      "maxX": -7.476,
+      "minZ": -18.769,
+      "maxZ": -18.519,
       "type": "core"
     },
     {
-      "minX": 3.69,
-      "maxX": 7.426,
-      "minZ": -18.199,
-      "maxZ": -17.939,
+      "minX": 3.695,
+      "maxX": 7.421,
+      "minZ": -18.194,
+      "maxZ": -17.944,
       "type": "core"
     },
     {
-      "minX": 50.839,
-      "maxX": 51.876,
-      "minZ": -16.224,
-      "maxZ": -15.964,
+      "minX": 50.844,
+      "maxX": 51.871,
+      "minZ": -16.219,
+      "maxZ": -15.969,
       "type": "core"
     },
     {
-      "minX": 3.836,
-      "maxX": 7.28,
-      "minZ": -14.97,
-      "maxZ": -14.71,
+      "minX": 3.841,
+      "maxX": 7.275,
+      "minZ": -14.965,
+      "maxZ": -14.715,
       "type": "core"
     },
     {
-      "minX": 7.386,
-      "maxX": 8.327,
-      "minZ": -14.925,
-      "maxZ": -14.665,
+      "minX": 7.391,
+      "maxX": 8.322,
+      "minZ": -14.92,
+      "maxZ": -14.67,
       "type": "core"
     },
     {
-      "minX": 3.69,
-      "maxX": 7.426,
-      "minZ": -14.773,
-      "maxZ": -14.513,
+      "minX": 3.695,
+      "maxX": 7.421,
+      "minZ": -14.768,
+      "maxZ": -14.518,
       "type": "core"
     },
     {
-      "minX": -9.086,
-      "maxX": -6.849,
-      "minZ": -14.1,
-      "maxZ": -13.84,
+      "minX": -9.081,
+      "maxX": -6.854,
+      "minZ": -14.095,
+      "maxZ": -13.845,
       "type": "core"
     },
     {
-      "minX": -13.963,
-      "maxX": -10.723,
-      "minZ": -12.773,
-      "maxZ": -12.513,
+      "minX": -13.958,
+      "maxX": -10.728,
+      "minZ": -12.768,
+      "maxZ": -12.518,
       "type": "core"
     },
     {
-      "minX": 12.986,
-      "maxX": 15.681,
-      "minZ": -12.322,
-      "maxZ": -12.062,
+      "minX": 12.991,
+      "maxX": 15.676,
+      "minZ": -12.317,
+      "maxZ": -12.067,
       "type": "core"
     },
     {
-      "minX": 3.836,
-      "maxX": 6.378,
-      "minZ": -12.271,
-      "maxZ": -12.011,
+      "minX": 3.841,
+      "maxX": 6.373,
+      "minZ": -12.266,
+      "maxZ": -12.016,
       "type": "core"
     },
     {
-      "minX": -2.539,
-      "maxX": -0.607,
-      "minZ": -12.157,
-      "maxZ": -11.897,
+      "minX": -2.534,
+      "maxX": -0.612,
+      "minZ": -12.152,
+      "maxZ": -11.902,
       "type": "core"
     },
     {
-      "minX": 3.69,
-      "maxX": 6.575,
-      "minZ": -12.074,
-      "maxZ": -11.814,
+      "minX": 3.695,
+      "maxX": 6.57,
+      "minZ": -12.069,
+      "maxZ": -11.819,
       "type": "core"
     },
     {
-      "minX": -7.988,
-      "maxX": -6.849,
-      "minZ": -11.423,
-      "maxZ": -11.163,
+      "minX": -7.983,
+      "maxX": -6.854,
+      "minZ": -11.418,
+      "maxZ": -11.168,
       "type": "core"
     },
     {
-      "minX": -5.96,
-      "maxX": -0.074,
-      "minZ": -11.423,
-      "maxZ": -11.163,
+      "minX": -5.955,
+      "maxX": -0.079,
+      "minZ": -11.418,
+      "maxZ": -11.168,
       "type": "core"
     },
     {
-      "minX": -2.539,
-      "maxX": -0.074,
-      "minZ": -11.496,
-      "maxZ": -11.236,
+      "minX": -2.534,
+      "maxX": -0.079,
+      "minZ": -11.491,
+      "maxZ": -11.241,
       "type": "core"
     },
     {
-      "minX": 2.439,
-      "maxX": 3.73,
-      "minZ": -11.423,
-      "maxZ": -11.163,
+      "minX": 2.444,
+      "maxX": 3.725,
+      "minZ": -11.418,
+      "maxZ": -11.168,
       "type": "core"
     },
     {
-      "minX": 8.135,
-      "maxX": 9.38,
-      "minZ": -11.423,
-      "maxZ": -11.163,
+      "minX": 8.14,
+      "maxX": 9.375,
+      "minZ": -11.418,
+      "maxZ": -11.168,
       "type": "core"
     },
     {
-      "minX": 12.07,
-      "maxX": 13.026,
-      "minZ": -11.423,
-      "maxZ": -11.163,
+      "minX": 12.075,
+      "maxX": 13.021,
+      "minZ": -11.418,
+      "maxZ": -11.168,
       "type": "core"
     },
     {
-      "minX": -13.963,
-      "maxX": -10.875,
-      "minZ": -11.398,
-      "maxZ": -11.138,
+      "minX": -13.958,
+      "maxX": -10.88,
+      "minZ": -11.393,
+      "maxZ": -11.143,
       "type": "core"
     },
     {
-      "minX": 3.836,
-      "maxX": 6.378,
-      "minZ": -11.398,
-      "maxZ": -11.138,
+      "minX": 3.841,
+      "maxX": 6.373,
+      "minZ": -11.393,
+      "maxZ": -11.143,
       "type": "core"
     },
     {
-      "minX": 2.439,
-      "maxX": 3.876,
-      "minZ": -11.35,
-      "maxZ": -11.09,
+      "minX": 2.444,
+      "maxX": 3.871,
+      "minZ": -11.345,
+      "maxZ": -11.095,
       "type": "core"
     },
     {
-      "minX": 6.338,
-      "maxX": 6.83,
-      "minZ": -11.35,
-      "maxZ": -11.09,
+      "minX": 6.343,
+      "maxX": 6.825,
+      "minZ": -11.345,
+      "maxZ": -11.095,
       "type": "core"
     },
     {
-      "minX": -11.264,
-      "maxX": -7.249,
-      "minZ": -8.874,
-      "maxZ": -8.614,
+      "minX": -11.259,
+      "maxX": -7.254,
+      "minZ": -8.869,
+      "maxZ": -8.619,
       "type": "core"
     },
     {
-      "minX": 8.96,
-      "maxX": 12.976,
-      "minZ": -8.874,
-      "maxZ": -8.614,
+      "minX": 8.965,
+      "maxX": 12.971,
+      "minZ": -8.869,
+      "maxZ": -8.619,
       "type": "core"
     },
     {
-      "minX": -11.264,
-      "maxX": -9.059,
-      "minZ": -5.874,
-      "maxZ": -5.614,
+      "minX": -11.259,
+      "maxX": -9.064,
+      "minZ": -5.869,
+      "maxZ": -5.619,
       "type": "core"
     },
     {
-      "minX": -8.235,
-      "maxX": -7.249,
-      "minZ": -5.874,
-      "maxZ": -5.614,
+      "minX": -8.23,
+      "maxX": -7.254,
+      "minZ": -5.869,
+      "maxZ": -5.619,
       "type": "core"
     },
     {
-      "minX": -7.289,
-      "maxX": -4.97,
-      "minZ": -5.874,
-      "maxZ": -5.614,
+      "minX": -7.284,
+      "maxX": -4.975,
+      "minZ": -5.869,
+      "maxZ": -5.619,
       "type": "core"
     },
     {
-      "minX": 6.687,
-      "maxX": 9.0,
-      "minZ": -5.874,
-      "maxZ": -5.614,
+      "minX": 6.692,
+      "maxX": 8.995,
+      "minZ": -5.869,
+      "maxZ": -5.619,
       "type": "core"
     },
     {
-      "minX": 10.77,
-      "maxX": 12.976,
-      "minZ": -5.874,
-      "maxZ": -5.614,
+      "minX": 10.775,
+      "maxX": 12.971,
+      "minZ": -5.869,
+      "maxZ": -5.619,
       "type": "core"
     },
     {
-      "minX": 8.96,
-      "maxX": 9.896,
-      "minZ": -5.8,
-      "maxZ": -5.54,
+      "minX": 8.965,
+      "maxX": 9.891,
+      "minZ": -5.795,
+      "maxZ": -5.545,
       "type": "core"
     },
     {
-      "minX": -17.614,
-      "maxX": -15.822,
-      "minZ": -3.292,
-      "maxZ": -3.032,
+      "minX": -17.609,
+      "maxX": -15.827,
+      "minZ": -3.287,
+      "maxZ": -3.037,
       "type": "core"
     },
     {
-      "minX": -17.614,
-      "maxX": -15.822,
-      "minZ": -3.219,
-      "maxZ": -2.959,
+      "minX": -17.609,
+      "maxX": -15.827,
+      "minZ": -3.214,
+      "maxZ": -2.964,
       "type": "core"
     },
     {
-      "minX": 17.539,
-      "maxX": 19.326,
-      "minZ": -3.292,
-      "maxZ": -3.032,
+      "minX": 17.544,
+      "maxX": 19.321,
+      "minZ": -3.287,
+      "maxZ": -3.037,
       "type": "core"
     },
     {
-      "minX": 17.539,
-      "maxX": 19.326,
-      "minZ": -3.219,
-      "maxZ": -2.959,
+      "minX": 17.544,
+      "maxX": 19.321,
+      "minZ": -3.214,
+      "maxZ": -2.964,
       "type": "core"
     },
     {
-      "minX": -51.879,
-      "maxX": -49.521,
-      "minZ": -3.099,
-      "maxZ": -2.839,
+      "minX": -51.874,
+      "maxX": -49.526,
+      "minZ": -3.094,
+      "maxZ": -2.844,
       "type": "core"
     },
     {
-      "minX": -49.561,
-      "maxX": -44.422,
-      "minZ": -3.099,
-      "maxZ": -2.839,
+      "minX": -49.556,
+      "maxX": -44.427,
+      "minZ": -3.094,
+      "maxZ": -2.844,
       "type": "core"
     },
     {
-      "minX": -16.014,
-      "maxX": -13.923,
-      "minZ": -3.099,
-      "maxZ": -2.839,
+      "minX": -16.009,
+      "maxX": -13.928,
+      "minZ": -3.094,
+      "maxZ": -2.844,
       "type": "core"
     },
     {
-      "minX": 15.641,
-      "maxX": 17.725,
-      "minZ": -3.099,
-      "maxZ": -2.839,
+      "minX": 15.646,
+      "maxX": 17.72,
+      "minZ": -3.094,
+      "maxZ": -2.844,
       "type": "core"
     },
     {
-      "minX": 46.14,
-      "maxX": 50.879,
-      "minZ": -3.099,
-      "maxZ": -2.839,
+      "minX": 46.145,
+      "maxX": 50.874,
+      "minZ": -3.094,
+      "maxZ": -2.844,
       "type": "core"
     },
     {
-      "minX": -17.462,
-      "maxX": -15.974,
-      "minZ": -3.146,
-      "maxZ": -2.886,
+      "minX": -17.457,
+      "maxX": -15.979,
+      "minZ": -3.141,
+      "maxZ": -2.891,
       "type": "core"
     },
     {
-      "minX": 17.685,
-      "maxX": 19.179,
-      "minZ": -3.146,
-      "maxZ": -2.886,
+      "minX": 17.69,
+      "maxX": 19.174,
+      "minZ": -3.141,
+      "maxZ": -2.891,
       "type": "core"
     },
     {
-      "minX": -48.31,
-      "maxX": -47.07,
-      "minZ": -3.026,
-      "maxZ": -2.766,
+      "minX": -48.305,
+      "maxX": -47.075,
+      "minZ": -3.021,
+      "maxZ": -2.771,
       "type": "core"
     },
     {
-      "minX": -46.964,
-      "maxX": -45.724,
-      "minZ": -3.026,
-      "maxZ": -2.766,
+      "minX": -46.959,
+      "maxX": -45.729,
+      "minZ": -3.021,
+      "maxZ": -2.771,
       "type": "core"
     },
     {
-      "minX": -45.612,
-      "maxX": -44.575,
-      "minZ": -3.026,
-      "maxZ": -2.766,
+      "minX": -45.607,
+      "maxX": -44.58,
+      "minZ": -3.021,
+      "maxZ": -2.771,
       "type": "core"
     },
     {
-      "minX": 48.388,
-      "maxX": 49.628,
-      "minZ": -3.026,
-      "maxZ": -2.766,
+      "minX": 48.393,
+      "maxX": 49.623,
+      "minZ": -3.021,
+      "maxZ": -2.771,
       "type": "core"
     },
     {
-      "minX": 49.74,
-      "maxX": 50.879,
-      "minZ": -3.026,
-      "maxZ": -2.766,
+      "minX": 49.745,
+      "maxX": 50.874,
+      "minZ": -3.021,
+      "maxZ": -2.771,
       "type": "core"
     },
     {
-      "minX": -49.561,
-      "maxX": -44.575,
-      "minZ": -2.371,
-      "maxZ": -2.111,
+      "minX": -49.556,
+      "maxX": -44.58,
+      "minZ": -2.366,
+      "maxZ": -2.116,
       "type": "core"
     },
     {
-      "minX": 46.286,
-      "maxX": 50.879,
-      "minZ": -2.371,
-      "maxZ": -2.111,
+      "minX": 46.291,
+      "maxX": 50.874,
+      "minZ": -2.366,
+      "maxZ": -2.116,
       "type": "core"
     },
     {
-      "minX": -47.93,
-      "maxX": -44.575,
-      "minZ": -0.549,
-      "maxZ": -0.289,
+      "minX": -47.86,
+      "maxX": -44.58,
+      "minZ": -0.544,
+      "maxZ": -0.294,
       "type": "core"
     },
     {
-      "minX": 46.14,
-      "maxX": 49.65,
-      "minZ": -0.549,
-      "maxZ": -0.289,
+      "minX": 46.145,
+      "maxX": 49.58,
+      "minZ": -0.544,
+      "maxZ": -0.294,
       "type": "core"
     },
     {
-      "minX": -17.462,
-      "maxX": -15.974,
+      "minX": -17.457,
+      "maxX": -16.015,
+      "minZ": -0.5,
+      "maxZ": -0.25,
+      "type": "core"
+    },
+    {
+      "minX": -17.609,
+      "maxX": -16.015,
+      "minZ": -0.423,
+      "maxZ": -0.173,
+      "type": "core"
+    },
+    {
+      "minX": 17.735,
+      "maxX": 19.174,
+      "minZ": -0.5,
+      "maxZ": -0.25,
+      "type": "core"
+    },
+    {
+      "minX": 17.735,
+      "maxX": 19.321,
+      "minZ": -0.423,
+      "maxZ": -0.173,
+      "type": "core"
+    },
+    {
+      "minX": -46.807,
+      "maxX": -44.427,
+      "minZ": -0.468,
+      "maxZ": -0.218,
+      "type": "core"
+    },
+    {
+      "minX": 48.64,
+      "maxX": 49.58,
+      "minZ": -0.468,
+      "maxZ": -0.218,
+      "type": "core"
+    },
+    {
+      "minX": -17.609,
+      "maxX": -16.015,
+      "minZ": -0.347,
+      "maxZ": -0.097,
+      "type": "core"
+    },
+    {
+      "minX": 17.735,
+      "maxX": 19.321,
+      "minZ": -0.347,
+      "maxZ": -0.097,
+      "type": "core"
+    },
+    {
+      "minX": -13.958,
+      "maxX": -11.229,
+      "minZ": -0.093,
+      "maxZ": 0.157,
+      "type": "core"
+    },
+    {
+      "minX": -11.304,
+      "maxX": -10.385,
+      "minZ": -0.169,
+      "maxZ": 0.081,
+      "type": "core"
+    },
+    {
+      "minX": -9.494,
+      "maxX": -8.524,
+      "minZ": -0.169,
+      "maxZ": 0.081,
+      "type": "core"
+    },
+    {
+      "minX": -7.005,
+      "maxX": -5.978,
+      "minZ": -0.093,
+      "maxZ": 0.157,
+      "type": "core"
+    },
+    {
+      "minX": 7.695,
+      "maxX": 8.722,
+      "minZ": -0.093,
+      "maxZ": 0.157,
+      "type": "core"
+    },
+    {
+      "minX": 10.242,
+      "maxX": 11.212,
+      "minZ": -0.169,
+      "maxZ": 0.081,
+      "type": "core"
+    },
+    {
+      "minX": 12.102,
+      "maxX": 13.021,
+      "minZ": -0.169,
+      "maxZ": 0.081,
+      "type": "core"
+    },
+    {
+      "minX": 12.941,
+      "maxX": 15.676,
+      "minZ": -0.093,
+      "maxZ": 0.157,
+      "type": "core"
+    },
+    {
+      "minX": -11.304,
+      "maxX": -5.127,
+      "minZ": 2.456,
+      "maxZ": 2.706,
+      "type": "core"
+    },
+    {
+      "minX": 6.845,
+      "maxX": 13.021,
+      "minZ": 2.456,
+      "maxZ": 2.706,
+      "type": "core"
+    },
+    {
+      "minX": -50.159,
+      "maxX": -46.777,
+      "minZ": 6.638,
+      "maxZ": 6.888,
+      "type": "core"
+    },
+    {
+      "minX": 48.494,
+      "maxX": 51.871,
+      "minZ": 6.638,
+      "maxZ": 6.888,
+      "type": "core"
+    },
+    {
+      "minX": -46.993,
+      "maxX": -46.743,
+      "minZ": -0.358,
+      "maxZ": 6.854,
+      "type": "core"
+    },
+    {
+      "minX": -44.567,
+      "maxX": -44.317,
+      "minZ": -3.057,
+      "maxZ": -2.176,
+      "type": "core"
+    },
+    {
+      "minX": -14.141,
+      "maxX": -13.891,
+      "minZ": -18.76,
+      "maxZ": -2.881,
+      "type": "core"
+    },
+    {
+      "minX": -12.392,
+      "maxX": -12.142,
+      "minZ": -12.582,
+      "maxZ": -11.301,
+      "type": "core"
+    },
+    {
+      "minX": -11.341,
+      "maxX": -11.091,
+      "minZ": -0.059,
+      "maxZ": 2.669,
+      "type": "core"
+    },
+    {
+      "minX": -11.319,
+      "maxX": -11.069,
+      "minZ": -8.683,
+      "maxZ": -5.802,
+      "type": "core"
+    },
+    {
+      "minX": -10.944,
+      "maxX": -10.694,
+      "minZ": -12.734,
+      "maxZ": -11.205,
+      "type": "core"
+    },
+    {
+      "minX": -10.017,
+      "maxX": -9.767,
+      "minZ": -8.683,
+      "maxZ": -5.802,
+      "type": "core"
+    },
+    {
+      "minX": -9.115,
+      "maxX": -8.865,
+      "minZ": -14.061,
+      "maxZ": -11.205,
+      "type": "core"
+    },
+    {
+      "minX": -8.867,
+      "maxX": -8.617,
+      "minZ": 0.093,
+      "maxZ": 2.523,
+      "type": "core"
+    },
+    {
+      "minX": -8.693,
+      "maxX": -8.443,
+      "minZ": -19.808,
+      "maxZ": -18.578,
+      "type": "core"
+    },
+    {
+      "minX": -8.664,
+      "maxX": -8.414,
+      "minZ": 0.093,
+      "maxZ": 2.523,
+      "type": "core"
+    },
+    {
+      "minX": -7.54,
+      "maxX": -7.29,
+      "minZ": -19.655,
+      "maxZ": -14.031,
+      "type": "core"
+    },
+    {
+      "minX": -7.467,
+      "maxX": -7.217,
+      "minZ": -8.835,
+      "maxZ": -5.802,
+      "type": "core"
+    },
+    {
+      "minX": -7.067,
+      "maxX": -6.817,
+      "minZ": -13.909,
+      "maxZ": -11.205,
+      "type": "core"
+    },
+    {
+      "minX": -6.191,
+      "maxX": -5.941,
+      "minZ": -0.059,
+      "maxZ": 2.523,
+      "type": "core"
+    },
+    {
+      "minX": -5.318,
+      "maxX": -5.068,
+      "minZ": -18.906,
+      "maxZ": -17.981,
+      "type": "core"
+    },
+    {
+      "minX": -5.191,
+      "maxX": -4.941,
+      "minZ": -7.635,
+      "maxZ": -5.655,
+      "type": "core"
+    },
+    {
+      "minX": -5.115,
+      "maxX": -4.865,
+      "minZ": -8.835,
+      "maxZ": -7.605,
+      "type": "core"
+    },
+    {
+      "minX": -2.717,
+      "maxX": -2.467,
+      "minZ": -19.655,
+      "maxZ": -11.351,
+      "type": "core"
+    },
+    {
+      "minX": -2.644,
+      "maxX": -2.394,
+      "minZ": -13.96,
+      "maxZ": -11.351,
+      "type": "core"
+    },
+    {
+      "minX": -0.143,
+      "maxX": 0.107,
+      "minZ": -17.496,
+      "maxZ": -11.205,
+      "type": "core"
+    },
+    {
+      "minX": 3.658,
+      "maxX": 3.908,
+      "minZ": -18.157,
+      "maxZ": -16.952,
+      "type": "core"
+    },
+    {
+      "minX": 5.134,
+      "maxX": 5.384,
+      "minZ": -19.655,
+      "maxZ": -18.127,
+      "type": "core"
+    },
+    {
+      "minX": 6.233,
+      "maxX": 6.483,
+      "minZ": -14.658,
+      "maxZ": -12.126,
+      "type": "core"
+    },
+    {
+      "minX": 6.43,
+      "maxX": 6.68,
+      "minZ": -14.658,
+      "maxZ": -11.929,
+      "type": "core"
+    },
+    {
+      "minX": 6.582,
+      "maxX": 6.832,
+      "minZ": -8.835,
+      "maxZ": -7.605,
+      "type": "core"
+    },
+    {
+      "minX": 6.658,
+      "maxX": 6.908,
+      "minZ": -7.635,
+      "maxZ": -5.655,
+      "type": "core"
+    },
+    {
+      "minX": 7.208,
+      "maxX": 7.458,
+      "minZ": -18.157,
+      "maxZ": -14.628,
+      "type": "core"
+    },
+    {
+      "minX": 7.658,
+      "maxX": 7.908,
+      "minZ": -0.059,
+      "maxZ": 2.523,
+      "type": "core"
+    },
+    {
+      "minX": 8.106,
+      "maxX": 8.356,
+      "minZ": -14.658,
+      "maxZ": -11.205,
+      "type": "core"
+    },
+    {
+      "minX": 8.932,
+      "maxX": 9.182,
+      "minZ": -8.835,
+      "maxZ": -5.802,
+      "type": "core"
+    },
+    {
+      "minX": 10.132,
+      "maxX": 10.382,
+      "minZ": 0.093,
+      "maxZ": 2.523,
+      "type": "core"
+    },
+    {
+      "minX": 10.335,
+      "maxX": 10.585,
+      "minZ": 0.093,
+      "maxZ": 2.523,
+      "type": "core"
+    },
+    {
+      "minX": 10.659,
+      "maxX": 10.909,
+      "minZ": -14.658,
+      "maxZ": -11.205,
+      "type": "core"
+    },
+    {
+      "minX": 11.157,
+      "maxX": 11.407,
+      "minZ": -18.76,
+      "maxZ": -14.628,
+      "type": "core"
+    },
+    {
+      "minX": 11.484,
+      "maxX": 11.734,
+      "minZ": -8.683,
+      "maxZ": -5.802,
+      "type": "core"
+    },
+    {
+      "minX": 12.783,
+      "maxX": 13.033,
+      "minZ": -8.683,
+      "maxZ": -5.802,
+      "type": "core"
+    },
+    {
+      "minX": 12.808,
+      "maxX": 13.058,
+      "minZ": -0.059,
+      "maxZ": 2.669,
+      "type": "core"
+    },
+    {
+      "minX": 12.881,
+      "maxX": 13.131,
+      "minZ": -12.283,
+      "maxZ": -11.351,
+      "type": "core"
+    },
+    {
+      "minX": 15.609,
+      "maxX": 15.859,
+      "minZ": -18.76,
+      "maxZ": -2.881,
+      "type": "core"
+    },
+    {
+      "minX": 46.035,
+      "maxX": 46.285,
+      "minZ": -3.057,
+      "maxZ": -2.176,
+      "type": "core"
+    },
+    {
+      "minX": 48.457,
+      "maxX": 48.707,
+      "minZ": -0.358,
+      "maxZ": 6.854,
+      "type": "core"
+    },
+    {
+      "minX": 50.807,
+      "maxX": 51.057,
+      "minZ": -16.182,
+      "maxZ": -2.176,
+      "type": "core"
+    },
+    {
+      "minX": -44.72,
+      "maxX": -44.47,
+      "minZ": -0.98,
+      "maxZ": -0.405,
+      "type": "core"
+    },
+    {
+      "minX": 46.18,
+      "maxX": 46.43,
+      "minZ": -0.98,
+      "maxZ": -0.405,
+      "type": "core"
+    },
+    {
+      "minX": -13.8,
+      "maxX": -13.77,
+      "minZ": -3.095,
+      "maxZ": -2.675,
+      "type": "core"
+    },
+    {
+      "minX": -13.8,
+      "maxX": -13.77,
+      "minZ": -0.785,
+      "maxZ": -0.375,
+      "type": "core"
+    },
+    {
+      "minX": 19.02,
+      "maxX": 19.27,
+      "minZ": -2.985,
+      "maxZ": -2.755,
+      "type": "core"
+    },
+    {
+      "minX": 19.02,
+      "maxX": 19.27,
+      "minZ": -0.645,
+      "maxZ": -0.405,
+      "type": "core"
+    },
+    {
+      "minX": 0.033,
+      "maxX": 0.25,
+      "minZ": -12.152,
+      "maxZ": -11.902,
+      "type": "core"
+    },
+    {
+      "minX": -1.23,
+      "maxX": -1.2,
+      "minZ": -19.776,
+      "maxZ": -19.35,
+      "type": "core"
+    },
+    {
+      "minX": -49.166,
+      "maxX": -48.95,
+      "minZ": -0.545,
+      "maxZ": -0.295,
+      "type": "core"
+    },
+    {
+      "minX": 50.67,
+      "maxX": 50.883,
+      "minZ": -0.465,
+      "maxZ": -0.215,
+      "type": "core"
+    },
+    {
+      "minX": -10.768,
+      "maxX": -10.6,
+      "minZ": -11.415,
+      "maxZ": -11.165,
+      "type": "core"
+    },
+    {
+      "minX": 16.633,
+      "maxX": 16.855,
       "minZ": -0.505,
-      "maxZ": -0.245,
+      "maxZ": -0.255,
       "type": "core"
     },
     {
-      "minX": -17.614,
-      "maxX": -15.85,
-      "minZ": -0.428,
-      "maxZ": -0.168,
-      "type": "core"
-    },
-    {
-      "minX": 17.685,
-      "maxX": 19.179,
+      "minX": -15.135,
+      "maxX": -14.915,
       "minZ": -0.505,
-      "maxZ": -0.245,
+      "maxZ": -0.255,
       "type": "core"
     },
     {
-      "minX": 17.57,
-      "maxX": 19.326,
-      "minZ": -0.428,
-      "maxZ": -0.168,
+      "minX": -6.351,
+      "maxX": -6.216,
+      "minZ": -8.869,
+      "maxZ": -8.619,
       "type": "core"
     },
     {
-      "minX": -46.812,
-      "maxX": -44.422,
-      "minZ": -0.473,
-      "maxZ": -0.213,
+      "minX": 8.035,
+      "maxX": 8.145,
+      "minZ": -8.869,
+      "maxZ": -8.619,
       "type": "core"
     },
     {
-      "minX": 48.635,
-      "maxX": 49.65,
-      "minZ": -0.473,
-      "maxZ": -0.213,
+      "minX": 8.895,
+      "maxX": 9.005,
+      "minZ": -8.869,
+      "maxZ": -8.619,
       "type": "core"
     },
     {
-      "minX": -17.614,
-      "maxX": -15.85,
-      "minZ": -0.352,
-      "maxZ": -0.092,
-      "type": "core"
-    },
-    {
-      "minX": 17.57,
-      "maxX": 19.326,
-      "minZ": -0.352,
-      "maxZ": -0.092,
-      "type": "core"
-    },
-    {
-      "minX": -13.963,
-      "maxX": -11.224,
-      "minZ": -0.098,
-      "maxZ": 0.162,
-      "type": "core"
-    },
-    {
-      "minX": -11.309,
-      "maxX": -10.38,
-      "minZ": -0.174,
-      "maxZ": 0.086,
-      "type": "core"
-    },
-    {
-      "minX": -9.499,
-      "maxX": -8.519,
-      "minZ": -0.174,
-      "maxZ": 0.086,
-      "type": "core"
-    },
-    {
-      "minX": -7.01,
-      "maxX": -5.973,
-      "minZ": -0.098,
-      "maxZ": 0.162,
-      "type": "core"
-    },
-    {
-      "minX": 7.69,
-      "maxX": 8.727,
-      "minZ": -0.098,
-      "maxZ": 0.162,
-      "type": "core"
-    },
-    {
-      "minX": 10.237,
-      "maxX": 11.217,
-      "minZ": -0.174,
-      "maxZ": 0.086,
-      "type": "core"
-    },
-    {
-      "minX": 12.097,
-      "maxX": 13.026,
-      "minZ": -0.174,
-      "maxZ": 0.086,
-      "type": "core"
-    },
-    {
-      "minX": 12.936,
-      "maxX": 15.681,
-      "minZ": -0.098,
-      "maxZ": 0.162,
-      "type": "core"
-    },
-    {
-      "minX": -11.309,
-      "maxX": -5.122,
-      "minZ": 2.451,
-      "maxZ": 2.711,
-      "type": "core"
-    },
-    {
-      "minX": 6.84,
-      "maxX": 13.026,
-      "minZ": 2.451,
-      "maxZ": 2.711,
-      "type": "core"
-    },
-    {
-      "minX": -50.164,
-      "maxX": -46.772,
-      "minZ": 6.633,
-      "maxZ": 6.893,
-      "type": "core"
-    },
-    {
-      "minX": 48.489,
-      "maxX": 51.876,
-      "minZ": 6.633,
-      "maxZ": 6.893,
-      "type": "core"
-    },
-    {
-      "minX": -46.998,
-      "maxX": -46.738,
-      "minZ": -0.363,
-      "maxZ": 6.859,
-      "type": "core"
-    },
-    {
-      "minX": -44.572,
-      "maxX": -44.312,
-      "minZ": -3.062,
-      "maxZ": -2.171,
-      "type": "core"
-    },
-    {
-      "minX": -14.146,
-      "maxX": -13.886,
-      "minZ": -18.765,
-      "maxZ": -2.9,
-      "type": "core"
-    },
-    {
-      "minX": -12.397,
-      "maxX": -12.137,
-      "minZ": -12.587,
-      "maxZ": -11.296,
-      "type": "core"
-    },
-    {
-      "minX": -11.346,
-      "maxX": -11.086,
-      "minZ": -0.064,
-      "maxZ": 2.674,
-      "type": "core"
-    },
-    {
-      "minX": -11.324,
-      "maxX": -11.064,
-      "minZ": -8.688,
-      "maxZ": -5.797,
-      "type": "core"
-    },
-    {
-      "minX": -10.949,
-      "maxX": -10.689,
-      "minZ": -12.739,
-      "maxZ": -11.2,
-      "type": "core"
-    },
-    {
-      "minX": -10.022,
-      "maxX": -9.762,
-      "minZ": -8.688,
-      "maxZ": -5.797,
-      "type": "core"
-    },
-    {
-      "minX": -9.12,
-      "maxX": -8.86,
-      "minZ": -14.066,
-      "maxZ": -11.2,
-      "type": "core"
-    },
-    {
-      "minX": -8.872,
-      "maxX": -8.612,
-      "minZ": 0.088,
-      "maxZ": 2.528,
-      "type": "core"
-    },
-    {
-      "minX": -8.698,
-      "maxX": -8.438,
-      "minZ": -19.813,
-      "maxZ": -18.573,
-      "type": "core"
-    },
-    {
-      "minX": -8.669,
-      "maxX": -8.409,
-      "minZ": 0.088,
-      "maxZ": 2.528,
-      "type": "core"
-    },
-    {
-      "minX": -7.545,
-      "maxX": -7.285,
-      "minZ": -19.66,
-      "maxZ": -14.026,
-      "type": "core"
-    },
-    {
-      "minX": -7.472,
-      "maxX": -7.212,
-      "minZ": -8.84,
-      "maxZ": -5.797,
-      "type": "core"
-    },
-    {
-      "minX": -7.072,
-      "maxX": -6.812,
-      "minZ": -13.914,
-      "maxZ": -11.2,
-      "type": "core"
-    },
-    {
-      "minX": -6.196,
-      "maxX": -5.936,
-      "minZ": -0.064,
-      "maxZ": 2.528,
-      "type": "core"
-    },
-    {
-      "minX": -5.323,
-      "maxX": -5.063,
-      "minZ": -18.911,
-      "maxZ": -17.976,
-      "type": "core"
-    },
-    {
-      "minX": -5.196,
-      "maxX": -4.936,
-      "minZ": -7.64,
-      "maxZ": -5.65,
-      "type": "core"
-    },
-    {
-      "minX": -5.12,
-      "maxX": -4.86,
-      "minZ": -8.84,
-      "maxZ": -7.6,
-      "type": "core"
-    },
-    {
-      "minX": -2.722,
-      "maxX": -2.462,
-      "minZ": -19.66,
-      "maxZ": -11.346,
-      "type": "core"
-    },
-    {
-      "minX": -2.649,
-      "maxX": -2.389,
-      "minZ": -13.965,
-      "maxZ": -11.346,
-      "type": "core"
-    },
-    {
-      "minX": -0.148,
-      "maxX": 0.112,
-      "minZ": -17.501,
-      "maxZ": -11.2,
-      "type": "core"
-    },
-    {
-      "minX": 3.653,
-      "maxX": 3.913,
-      "minZ": -18.162,
-      "maxZ": -16.947,
-      "type": "core"
-    },
-    {
-      "minX": 5.129,
-      "maxX": 5.389,
-      "minZ": -19.66,
-      "maxZ": -18.122,
-      "type": "core"
-    },
-    {
-      "minX": 6.228,
-      "maxX": 6.488,
-      "minZ": -14.663,
-      "maxZ": -12.121,
-      "type": "core"
-    },
-    {
-      "minX": 6.425,
-      "maxX": 6.685,
-      "minZ": -14.663,
-      "maxZ": -11.924,
-      "type": "core"
-    },
-    {
-      "minX": 6.577,
-      "maxX": 6.837,
-      "minZ": -8.84,
-      "maxZ": -7.6,
-      "type": "core"
-    },
-    {
-      "minX": 6.653,
-      "maxX": 6.913,
-      "minZ": -7.64,
-      "maxZ": -5.65,
-      "type": "core"
-    },
-    {
-      "minX": 7.203,
-      "maxX": 7.463,
-      "minZ": -18.162,
-      "maxZ": -14.623,
-      "type": "core"
-    },
-    {
-      "minX": 7.653,
-      "maxX": 7.913,
-      "minZ": -0.064,
-      "maxZ": 2.528,
-      "type": "core"
-    },
-    {
-      "minX": 8.101,
-      "maxX": 8.361,
-      "minZ": -14.663,
-      "maxZ": -11.2,
-      "type": "core"
-    },
-    {
-      "minX": 8.927,
-      "maxX": 9.187,
-      "minZ": -8.84,
-      "maxZ": -5.797,
-      "type": "core"
-    },
-    {
-      "minX": 10.127,
-      "maxX": 10.387,
-      "minZ": 0.088,
-      "maxZ": 2.528,
-      "type": "core"
-    },
-    {
-      "minX": 10.33,
-      "maxX": 10.59,
-      "minZ": 0.088,
-      "maxZ": 2.528,
-      "type": "core"
-    },
-    {
-      "minX": 10.654,
-      "maxX": 10.914,
-      "minZ": -14.663,
-      "maxZ": -11.2,
-      "type": "core"
-    },
-    {
-      "minX": 11.152,
-      "maxX": 11.412,
-      "minZ": -18.765,
-      "maxZ": -14.623,
-      "type": "core"
-    },
-    {
-      "minX": 11.479,
-      "maxX": 11.739,
-      "minZ": -8.688,
-      "maxZ": -5.797,
-      "type": "core"
-    },
-    {
-      "minX": 12.778,
-      "maxX": 13.038,
-      "minZ": -8.688,
-      "maxZ": -5.797,
-      "type": "core"
-    },
-    {
-      "minX": 12.803,
-      "maxX": 13.063,
-      "minZ": -0.064,
-      "maxZ": 2.674,
-      "type": "core"
-    },
-    {
-      "minX": 12.876,
-      "maxX": 13.136,
-      "minZ": -12.288,
-      "maxZ": -11.346,
-      "type": "core"
-    },
-    {
-      "minX": 15.604,
-      "maxX": 15.864,
-      "minZ": -18.765,
-      "maxZ": -2.876,
-      "type": "core"
-    },
-    {
-      "minX": 46.03,
-      "maxX": 46.29,
-      "minZ": -3.062,
-      "maxZ": -2.171,
-      "type": "core"
-    },
-    {
-      "minX": 48.452,
-      "maxX": 48.712,
-      "minZ": -0.363,
-      "maxZ": 6.859,
-      "type": "core"
-    },
-    {
-      "minX": 50.802,
-      "maxX": 51.062,
-      "minZ": -16.187,
-      "maxZ": -2.171,
-      "type": "core"
-    },
-    {
-      "minX": -44.725,
-      "maxX": -44.465,
-      "minZ": -1.0,
-      "maxZ": -0.4,
-      "type": "core"
-    },
-    {
-      "minX": 46.175,
-      "maxX": 46.435,
-      "minZ": -1.0,
-      "maxZ": -0.4,
-      "type": "core"
-    },
-    {
-      "minX": 6.543,
-      "maxX": 6.763,
-      "minZ": -5.69,
-      "maxZ": -0.475,
+      "minX": 6.548,
+      "maxX": 6.758,
+      "minZ": -5.685,
+      "maxZ": -0.48,
       "type": "glass_wall"
     },
     {
-      "minX": -5.049,
-      "maxX": -4.829,
-      "minZ": -5.69,
-      "maxZ": -0.475,
+      "minX": -5.044,
+      "maxX": -4.834,
+      "minZ": -5.685,
+      "maxZ": -0.48,
       "type": "glass_wall"
     },
     {
-      "minX": -51.879,
-      "maxX": -47.85,
-      "minZ": -6.676,
-      "maxZ": -6.456,
+      "minX": -51.874,
+      "maxX": -47.855,
+      "minZ": -6.671,
+      "maxZ": -6.461,
       "type": "glass_wall"
     },
     {
-      "minX": -28.314,
-      "maxX": -25.47,
-      "minZ": -16.033,
-      "maxZ": -15.813,
+      "minX": -28.309,
+      "maxX": -25.475,
+      "minZ": -16.028,
+      "maxZ": -15.818,
       "type": "glass_wall"
     },
     {
-      "minX": -30.59,
-      "maxX": -27.499,
-      "minZ": 4.119,
-      "maxZ": 4.339,
+      "minX": -30.585,
+      "maxX": -27.504,
+      "minZ": 4.124,
+      "maxZ": 4.334,
       "type": "glass_wall"
     },
     {
-      "minX": -26.53,
-      "maxX": -23.423,
-      "minZ": 4.119,
-      "maxZ": 4.339,
+      "minX": -26.525,
+      "maxX": -23.428,
+      "minZ": 4.124,
+      "maxZ": 4.334,
       "type": "glass_wall"
     },
     {
-      "minX": -41.281,
-      "maxX": -30.59,
-      "minZ": 14.819,
-      "maxZ": 15.039,
+      "minX": -41.276,
+      "maxX": -30.595,
+      "minZ": 14.824,
+      "maxZ": 15.034,
       "type": "glass_wall"
     },
     {
-      "minX": -28.27,
-      "maxX": -23.423,
-      "minZ": 14.819,
-      "maxZ": 15.039,
+      "minX": -28.265,
+      "maxX": -23.428,
+      "minZ": 14.824,
+      "maxZ": 15.034,
       "type": "glass_wall"
     },
     {
-      "minX": -19.076,
-      "maxX": -18.856,
-      "minZ": 14.414,
-      "maxZ": 19.622,
+      "minX": -19.071,
+      "maxX": -18.861,
+      "minZ": 14.419,
+      "maxZ": 19.617,
       "type": "glass_wall"
     },
     {
-      "minX": -19.53,
-      "maxX": -17.619,
-      "minZ": 2.519,
-      "maxZ": 2.739,
+      "minX": -19.525,
+      "maxX": -17.624,
+      "minZ": 2.524,
+      "maxZ": 2.734,
       "type": "glass_wall"
     },
     {
-      "minX": -23.13,
-      "maxX": -19.822,
-      "minZ": -16.033,
-      "maxZ": -15.813,
+      "minX": -23.125,
+      "maxX": -19.827,
+      "minZ": -16.028,
+      "maxZ": -15.818,
       "type": "glass_wall"
     },
     {
-      "minX": -18.83,
-      "maxX": -14.069,
-      "minZ": -16.033,
-      "maxZ": -15.813,
+      "minX": -18.825,
+      "maxX": -14.074,
+      "minZ": -16.028,
+      "maxZ": -15.818,
       "type": "glass_wall"
     },
     {
-      "minX": -19.076,
-      "maxX": -18.856,
-      "minZ": 12.585,
-      "maxZ": 13.527,
+      "minX": -19.071,
+      "maxX": -18.861,
+      "minZ": 12.59,
+      "maxZ": 13.522,
       "type": "glass_wall"
     },
     {
-      "minX": -44.513,
-      "maxX": -43.374,
-      "minZ": 16.972,
-      "maxZ": 17.192,
+      "minX": -44.508,
+      "maxX": -43.379,
+      "minZ": 16.977,
+      "maxZ": 17.187,
       "type": "glass_wall"
     },
     {
-      "minX": -44.628,
-      "maxX": -44.408,
-      "minZ": 14.877,
-      "maxZ": 16.74,
+      "minX": -44.623,
+      "maxX": -44.413,
+      "minZ": 14.882,
+      "maxZ": 16.735,
       "type": "glass_wall"
     },
     {
-      "minX": -44.628,
-      "maxX": -44.408,
-      "minZ": 11.565,
-      "maxZ": 13.342,
+      "minX": -44.623,
+      "maxX": -44.413,
+      "minZ": 11.57,
+      "maxZ": 13.337,
       "type": "glass_wall"
     },
     {
-      "minX": -19.076,
-      "maxX": -18.856,
-      "minZ": 7.238,
-      "maxZ": 9.075,
+      "minX": -19.071,
+      "maxX": -18.861,
+      "minZ": 7.243,
+      "maxZ": 9.07,
       "type": "glass_wall"
     },
     {
-      "minX": -19.076,
-      "maxX": -18.856,
-      "minZ": 9.961,
-      "maxZ": 12.523,
+      "minX": -19.071,
+      "maxX": -18.861,
+      "minZ": 9.966,
+      "maxZ": 12.518,
+      "type": "glass_wall"
+    },
+    {
+      "minX": -42.416,
+      "maxX": -42.156,
+      "minZ": 14.824,
+      "maxZ": 15.034,
+      "type": "glass_wall"
+    },
+    {
+      "minX": -29.715,
+      "maxX": -29.457,
+      "minZ": 14.825,
+      "maxZ": 15.035,
+      "type": "glass_wall"
+    },
+    {
+      "minX": -29.405,
+      "maxX": -29.145,
+      "minZ": 14.825,
+      "maxZ": 15.035,
       "type": "glass_wall"
     },
     {
@@ -4693,8 +4966,8 @@
       "type": "glass_wall"
     },
     {
-      "minX": -2.004,
-      "maxX": -1.11,
+      "minX": -1.994,
+      "maxX": -1.12,
       "minZ": -5.379,
       "maxZ": -5.073,
       "type": "glass_wall"
@@ -4742,8 +5015,8 @@
       "type": "glass_wall"
     },
     {
-      "minX": 1.731,
-      "maxX": 2.55,
+      "minX": 1.741,
+      "maxX": 2.54,
       "minZ": -8.135,
       "maxZ": -7.793,
       "type": "glass_wall"
