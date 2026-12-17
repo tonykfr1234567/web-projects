@@ -277,7 +277,7 @@ export class ModelLoader {
 
   async _tryLoadLightmapTexture(loader, url) {
     if (!url) return null;
-    const versionedUrl = url.includes('?') ? `${url}&v=65` : `${url}?v=65`;
+    const versionedUrl = url.includes('?') ? `${url}&v=66` : `${url}?v=66`;
     try {
       const head = await fetch(versionedUrl, { method: 'HEAD', cache: 'no-cache' });
       const ct = (head.headers.get('content-type') || '').toLowerCase();
@@ -304,7 +304,7 @@ export class ModelLoader {
 
   async _tryLoadGlb(url, onProgress) {
     if (!url) return null;
-    const versionedUrl = url.includes('?') ? `${url}&v=65` : `${url}?v=65`;
+    const versionedUrl = url.includes('?') ? `${url}&v=66` : `${url}?v=66`;
     try {
       const probe = await fetch(versionedUrl, { method: 'HEAD', cache: 'no-cache' });
       const contentType = (probe.headers.get('content-type') || '').toLowerCase();
@@ -332,6 +332,12 @@ export class ModelLoader {
   _prepareLoadedModel(root, isMobile = false) {
     const texKeys = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap'];
     root.traverse((obj) => {
+      if (String(obj.name || '').startsWith('Collider_') || String(obj.parent?.name || '').startsWith('Collider_')) {
+        obj.visible = false;
+        obj.castShadow = false;
+        obj.receiveShadow = false;
+        return;
+      }
       if (!obj.isMesh) return;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       let isTranslucentGlass = false;

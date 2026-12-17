@@ -9,7 +9,7 @@
     "floorHeight": 4.2,
     "widthMeters": 104.01,
     "depthMeters": 41.44,
-    "edition": "v6.5 真實 1:1 比例 × 全層 0 穿牆吃柱工位 × 建築廣角（70°/76°）× 寫實步速 × 北歐自然白橡原木風"
+    "edition": "v6.6 真實 1:1 比例 × Poly Haven CC0 真實三通道 PBR 與 3D 植栽家具 × 2K HDRI × Collider_ 碰撞群組 × 建築廣角（70°/76°）× 寫實步速"
   },
   "models": {
     "interior": "./models/office_5f.glb",
