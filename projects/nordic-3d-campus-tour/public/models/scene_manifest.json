@@ -9,7 +9,7 @@
     "floorHeight": 4.2,
     "widthMeters": 104.01,
     "depthMeters": 41.44,
-    "edition": "v6.7 全層 65 樘門零吃柱零卡牆 × 輕快 WASD 步速 × 點擊地板所見即所達 × Poly Haven CC0 真實 PBR 與 Collider_ 碰撞群組"
+    "edition": "v6.8 WASD 自動置中鎖定滑鼠視角 × 鍵盤解鎖切換點地板與 2D 圖移動 × 全層 65 樘門零吃柱 × Poly Haven CC0 真實 PBR"
   },
   "models": {
     "interior": "./models/office_5f.glb",

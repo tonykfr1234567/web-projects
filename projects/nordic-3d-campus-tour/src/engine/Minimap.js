@@ -396,6 +396,10 @@ export class Minimap {
   _bindEvents() {
     this._onPointerDown = (e) => {
       if (!this.manifest || !this.onTeleport) return;
+      // WASD 滑鼠置中視角鎖定期間暫停 2D 小地圖點擊移動，須先按鍵盤（Alt / Tab / C / Esc）解除鎖定才切換為點 2D 圖移動！
+      if (typeof document !== 'undefined' && document.body?.classList.contains('is-wasd-look-locked')) {
+        return;
+      }
       e.stopPropagation();
       const rect = this.canvas.getBoundingClientRect();
       const cx = e.clientX - rect.left;

@@ -55,6 +55,10 @@ export class CameraRig {
 
     this.autoPointerLock = false;
     this.isPointerLocked = false;
+    this.wasdMouseLookActive = false;
+    this._lastFreeLookClientX = null;
+    this._lastFreeLookClientY = null;
+    this._justLockedFrames = 0;
 
     this.keys = new Set();
     this.joystickVector = { x: 0, y: 0 };
@@ -126,10 +130,73 @@ export class CameraRig {
     this.setMode(VIEW_MODES.WALK, { immediate: true });
   }
 
+  isMouseLookLocked() {
+    return Boolean(this.isPointerLocked || this.wasdMouseLookActive);
+  }
+
+  _requestNativePointerLock() {
+    if (typeof document === 'undefined' || !this.domElement) return;
+    if (document.pointerLockElement === this.domElement) return;
+    try {
+      const p = this.domElement.requestPointerLock?.();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {});
+      }
+    } catch {
+      // 忽略瀏覽器冷卻期間之暫時拒絕，後續按鍵或點擊將自動補鎖
+    }
+  }
+
+  engageWasdLookLock() {
+    if (!this.isStreetMode() || this.isTouch) return;
+    const wasLocked = this.isMouseLookLocked();
+    this.wasdMouseLookActive = true;
+    this._mouseDragActive = false;
+    this._downPos = null;
+    this._dragExceededDeadzone = false;
+    this.yawVel = 0;
+    this.pitchVel = 0;
+    this.domElement?.classList?.remove('is-grabbing', 'is-pointer');
+    if (typeof document !== 'undefined') {
+      document.body?.classList.add('is-wasd-look-locked');
+    }
+    this._requestNativePointerLock();
+    if (!wasLocked) {
+      this.onPointerLockChange?.(true, 'wasd');
+    }
+  }
+
+  releaseWasdLookLock(reason = 'keyboard') {
+    const wasLocked = this.isMouseLookLocked();
+    this.wasdMouseLookActive = false;
+    this.isPointerLocked = false;
+    this._lastFreeLookClientX = null;
+    this._lastFreeLookClientY = null;
+    this._mouseDragActive = false;
+    this._downPos = null;
+    this._dragExceededDeadzone = false;
+    this.keys.clear();
+    this.walkVelocity.set(0, 0, 0);
+    this.domElement?.classList?.remove('is-grabbing');
+    if (typeof document !== 'undefined') {
+      document.body?.classList.remove('is-wasd-look-locked');
+      if (document.pointerLockElement === this.domElement) {
+        try {
+          document.exitPointerLock?.();
+        } catch {}
+      }
+    }
+    if (wasLocked) {
+      this.onPointerLockChange?.(false, reason);
+    }
+  }
+
   setAutoPointerLock(enabled) {
     this.autoPointerLock = Boolean(enabled);
-    if (!this.autoPointerLock && document.pointerLockElement === this.domElement) {
-      document.exitPointerLock?.();
+    if (this.autoPointerLock && this.isStreetMode()) {
+      this.engageWasdLookLock();
+    } else if (!this.autoPointerLock && this.isMouseLookLocked()) {
+      this.releaseWasdLookLock('toggle');
     }
   }
 
@@ -148,8 +215,8 @@ export class CameraRig {
     this.pitchVel = 0;
     this.sceneManager.setViewLightingMode(nextMode);
 
-    if (!this.isStreetMode(nextMode) && document.pointerLockElement === this.domElement) {
-      document.exitPointerLock?.();
+    if (!this.isStreetMode(nextMode) && this.isMouseLookLocked()) {
+      this.releaseWasdLookLock('mode');
     }
 
     if (nextMode === VIEW_MODES.WALK) {
@@ -747,6 +814,19 @@ export class CameraRig {
   _bindEvents() {
     this._onKeyDown = (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+      // 1. 在 WASD 滑鼠置中視角鎖定模式下，按鍵盤 Alt / Tab / C / M / ` / Esc 立即解除鎖定，切換回「點地板移動＋點 2D 小地圖移動」！
+      if (
+        this.isMouseLookLocked() &&
+        ['Escape', 'AltLeft', 'AltRight', 'Tab', 'KeyC', 'KeyM', 'Backquote'].includes(e.code)
+      ) {
+        if (e.code !== 'Escape') {
+          e.preventDefault();
+        }
+        this.releaseWasdLookLock(e.code === 'Escape' ? 'escape' : 'keyboard');
+        return;
+      }
+
       this.keys.add(e.code);
       if (this.isStreetMode() && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         e.preventDefault();
@@ -762,6 +842,18 @@ export class CameraRig {
       if (this.transition && this.isStreetMode() && ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown'].includes(e.code)) {
         this.transition = null;
       }
+
+      // 2. 按下 W / A / S / D 移動時，自動將滑鼠固定在畫面正中央，讓視角方向直接跟隨滑鼠移動！
+      if (
+        this.isStreetMode() &&
+        !this.isTouch &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        ['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)
+      ) {
+        this.engageWasdLookLock();
+      }
     };
 
     this._onKeyUp = (e) => {
@@ -773,11 +865,35 @@ export class CameraRig {
       this._mouseDragActive = false;
       this._touchLookPointerId = null;
       this._activeTouches.clear();
+      if (this.isMouseLookLocked()) {
+        this.releaseWasdLookLock('blur');
+      }
     };
 
     this._onPointerLockChange = () => {
-      this.isPointerLocked = document.pointerLockElement === this.domElement;
-      this.onPointerLockChange?.(this.isPointerLocked);
+      const nowNativeLocked = document.pointerLockElement === this.domElement;
+      if (nowNativeLocked) {
+        const wasLocked = this.isMouseLookLocked();
+        this.isPointerLocked = true;
+        this.wasdMouseLookActive = true;
+        this._justLockedFrames = 1;
+        document.body?.classList.add('is-wasd-look-locked');
+        if (!wasLocked) {
+          this.onPointerLockChange?.(true, 'pointerlock');
+        }
+      } else {
+        const wasLocked = this.isMouseLookLocked();
+        this.isPointerLocked = false;
+        this.wasdMouseLookActive = false;
+        this._lastFreeLookClientX = null;
+        this._lastFreeLookClientY = null;
+        this.keys.clear();
+        this.walkVelocity.set(0, 0, 0);
+        document.body?.classList.remove('is-wasd-look-locked');
+        if (wasLocked) {
+          this.onPointerLockChange?.(false, 'escape');
+        }
+      }
     };
 
     this._onWheel = (e) => {
@@ -794,6 +910,16 @@ export class CameraRig {
       if (this.followProvider) {
         this.followProvider = null;
         this.onManualTakeover?.();
+      }
+
+      // 若目前已處於 WASD 滑鼠置中視角鎖定模式，點擊滑鼠不再觸發點地板移動（必須按鍵盤解除才切回點地板模式！）
+      if (this.isMouseLookLocked() && e.pointerType !== 'touch') {
+        this._downPos = null;
+        this._mouseDragActive = false;
+        if (!this.isPointerLocked) {
+          this._requestNativePointerLock();
+        }
+        return;
       }
 
       if (e.button === 0 || e.pointerType === 'touch') {
@@ -865,8 +991,49 @@ export class CameraRig {
         }
       }
 
-      // 未按住滑鼠時提供即時地板白色橢圓游標與同仁懸停提示
-      if (e.pointerType === 'mouse' && !this._mouseDragActive && !this.isPointerLocked && !this.transition) {
+      // WASD 置中視角鎖定模式：滑鼠固定正中央，視角方向直接跟隨滑鼠移動（免按左鍵，且暫停地板點擊游標）
+      if (this.isMouseLookLocked() && e.pointerType !== 'touch') {
+        let dx = 0;
+        let dy = 0;
+        if (this.isPointerLocked) {
+          if (this._justLockedFrames > 0) {
+            this._justLockedFrames -= 1;
+            if (Math.abs(e.movementX || 0) > 80 || Math.abs(e.movementY || 0) > 80) {
+              return;
+            }
+          }
+          dx = THREE.MathUtils.clamp(e.movementX || 0, -180, 180);
+          dy = THREE.MathUtils.clamp(e.movementY || 0, -180, 180);
+        } else {
+          if (e.movementX || e.movementY) {
+            dx = THREE.MathUtils.clamp(e.movementX || 0, -180, 180);
+            dy = THREE.MathUtils.clamp(e.movementY || 0, -180, 180);
+          } else if (this._lastFreeLookClientX !== null && this._lastFreeLookClientY !== null) {
+            dx = THREE.MathUtils.clamp(e.clientX - this._lastFreeLookClientX, -180, 180);
+            dy = THREE.MathUtils.clamp(e.clientY - this._lastFreeLookClientY, -180, 180);
+          }
+          this._lastFreeLookClientX = e.clientX;
+          this._lastFreeLookClientY = e.clientY;
+        }
+
+        if (dx !== 0 || dy !== 0) {
+          const fovFactor = this.camera.fov / this.baseFov;
+          const sens = 0.0022 * fovFactor;
+          this.yaw -= dx * sens;
+          this.pitch = THREE.MathUtils.clamp(
+            this.pitch - dy * sens,
+            THREE.MathUtils.degToRad(-72),
+            THREE.MathUtils.degToRad(72)
+          );
+          if (!this.transition) {
+            this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+          }
+        }
+        return;
+      }
+
+      // 未按住滑鼠且處於游標點選模式時，提供即時地板白色橢圓游標與同仁懸停提示
+      if (e.pointerType === 'mouse' && !this._mouseDragActive && !this.isMouseLookLocked() && !this.transition) {
         this.onPointerHover?.(e.clientX, e.clientY);
         return;
       }
@@ -898,17 +1065,6 @@ export class CameraRig {
           }
         }
         if (this.transition) return;
-      }
-
-      if (this.isPointerLocked && e.pointerType === 'mouse') {
-        // FPS 鎖定模式維持經典滑鼠右移向右轉
-        this.yaw -= (e.movementX || 0) * 0.0022;
-        this.pitch = THREE.MathUtils.clamp(
-          this.pitch - (e.movementY || 0) * 0.0022,
-          THREE.MathUtils.degToRad(-72),
-          THREE.MathUtils.degToRad(72)
-        );
-        return;
       }
 
       if (this._mouseDragActive && e.pointerType === 'mouse') {
@@ -959,7 +1115,7 @@ export class CameraRig {
         this._downPos &&
         this._downPos.pointerId === e.pointerId &&
         !this._dragExceededDeadzone &&
-        !this.isPointerLocked &&
+        !this.isMouseLookLocked() &&
         this.onCanvasTap
       ) {
         const dist = Math.hypot(e.clientX - this._downPos.x, e.clientY - this._downPos.y);

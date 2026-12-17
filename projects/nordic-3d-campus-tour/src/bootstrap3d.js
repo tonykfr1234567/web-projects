@@ -479,8 +479,16 @@ export async function bootstrap3D({
     hud.updateAutoTourUI(state);
   };
 
-  cameraRig.onPointerLockChange = (locked) => {
-    hud.setPointerLockUI(locked);
+  cameraRig.onPointerLockChange = (locked, reason) => {
+    if (locked) {
+      streetView.hoverDisc.visible = false;
+      streetView.hoveredChevron = null;
+      streetView.hoveredPortal = null;
+      peopleSystem.hoveredAgent = null;
+      hud.setChevronTooltip('');
+      sceneManager.renderer.domElement.classList.remove('is-pointer');
+    }
+    hud.setPointerLockUI(locked, reason);
   };
 
   cameraRig.onManualTakeover = () => {
@@ -610,6 +618,7 @@ export async function bootstrap3D({
         dayNightMode: sceneManager.getDayNightMode(),
         lightingMode: sceneManager.lightingMode,
         mode: cameraRig.mode,
+        isMouseLookLocked: cameraRig.isMouseLookLocked(),
         fov: Number(sceneManager.camera.fov.toFixed(1)),
         pos: [
           Number(sceneManager.camera.position.x.toFixed(2)),

@@ -776,9 +776,19 @@ export class HudController {
     }
   }
 
-  setPointerLockUI(locked) {
-    this.el.walkReticle.classList.toggle('hidden', !locked);
-    this.el.pointerLockBanner.classList.toggle('hidden', !locked);
+  setPointerLockUI(locked, reason = '') {
+    const isLocked = Boolean(locked);
+    this.el.walkReticle.classList.toggle('hidden', !isLocked);
+    this.el.pointerLockBanner.classList.toggle('hidden', !isLocked);
+    if (this.el.chkAutoPointerLock) {
+      this.el.chkAutoPointerLock.checked = isLocked;
+    }
+    if (!isLocked && (reason === 'keyboard' || reason === 'escape')) {
+      this.showActivityToast(
+        '🖱️ 已解除視角鎖定：現在可點地板移動、點右下 2D 小地圖秒飛（按 WASD 再次置中鎖定視角）',
+        'day'
+      );
+    }
   }
 
   setFollowTourUI(active, guideName = '') {
