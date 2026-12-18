@@ -353,19 +353,32 @@ def main():
             _add_nordic_wood_wall(mb_walls, p1, p2, max(0.15, w.get("thickness_m", 0.15)), CLEAR_HEIGHT_M, full_wood=True)
             colliders.extend(_segment_to_aabb_colliders_v60(p1, p2, half_thick=0.125, end_pad=0.015, col_type="core"))
 
-    # 2d. 透明落地玻璃隔間與中庭玻璃護欄（同步使用 v6.7 門洞挖孔！）
+    # 2d. 透明落地玻璃隔間與中庭玻璃護欄（1.15m 中庭護欄改走精準線段碰撞 railingSegments，不產生粗大階梯 AABB！）
+    railing_segments = []
     for gp in base_walls["glass_partitions"]:
         h = gp.get("height_m", 3.0)
+        is_balustrade = gp.get("type") == "atrium_glass_balustrade" or h <= 1.25
         f_mat = "metal_champagne_gold" if gp.get("type") == "atrium_glass_balustrade" else "metal_black_frame"
         segs = punch_wall_v67(gp["start_m"][0], gp["start_m"][1], gp["end_m"][0], gp["end_m"][1], punch_doors, clearance_pad=0.03)
         for p1, p2 in segs:
             _add_glass_partition_segment(mb_glass, p1, p2, h, frame_mat=f_mat)
-            colliders.extend(_segment_to_aabb_colliders_v60(p1, p2, half_thick=0.105, end_pad=0.015, col_type="glass_wall"))
+            if is_balustrade:
+                gx1, gz1 = bp_to_gl_xz(p1[0], p1[1])
+                gx2, gz2 = bp_to_gl_xz(p2[0], p2[1])
+                railing_segments.append({"x1": gx1, "z1": gz1, "x2": gx2, "z2": gz2, "leanDist": 0.18})
+            else:
+                colliders.extend(_segment_to_aabb_colliders_v60(p1, p2, half_thick=0.105, end_pad=0.015, col_type="glass_wall"))
 
     curve_pts = bp["walls"]["atrium_north_balustrade_curved"]["points_m"]
+    gx_first, gz_first = bp_to_gl_xz(curve_pts[0][0], curve_pts[0][1])
+    railing_segments.append({"x1": -5.066, "z1": -6.102, "x2": gx_first, "z2": gz_first, "leanDist": 0.18})
     for i in range(len(curve_pts) - 1):
         _add_glass_partition_segment(mb_glass, curve_pts[i], curve_pts[i + 1], 1.15, frame_mat="metal_champagne_gold")
-        colliders.extend(_segment_to_aabb_colliders_v60(curve_pts[i], curve_pts[i + 1], half_thick=0.14, end_pad=0.03, col_type="glass_wall"))
+        gx1, gz1 = bp_to_gl_xz(curve_pts[i][0], curve_pts[i][1])
+        gx2, gz2 = bp_to_gl_xz(curve_pts[i + 1][0], curve_pts[i + 1][1])
+        railing_segments.append({"x1": gx1, "z1": gz1, "x2": gx2, "z2": gz2, "leanDist": 0.18})
+    gx_last, gz_last = bp_to_gl_xz(curve_pts[-1][0], curve_pts[-1][1])
+    railing_segments.append({"x1": gx_last, "z1": gz_last, "x2": 6.707, "z2": gz_last, "leanDist": 0.18})
 
     gb = bp["walls"]["glass_block_screen_120cm"]
     colliders.extend(_segment_to_aabb_colliders_v60(gb["start_m"], gb["end_m"], half_thick=0.11, end_pad=0.02, col_type="glass_wall"))
@@ -537,7 +550,9 @@ def main():
             clean_colliders.append(c)
 
     man["colliders"] = clean_colliders
-    man["meta"]["edition"] = "v6.9 全層 65 樘門框與牆柱 100% 貼合零縫隙 × WASD 置中視角與鍵盤解鎖 × Poly Haven CC0 真實 PBR"
+    man["atriumPolygon"] = [list(bp_to_gl_xz(p[0], p[1])) for p in bp["building_envelope"]["atrium_void_polygon_m"]]
+    man["railingSegments"] = railing_segments
+    man["meta"]["edition"] = "v7.0 中庭弧形與東西梯廳欄杆零空氣牆貼靠俯瞰 × 全層 65 樘門框 100% 貼合 × 高靈敏 WASD 準星視角"
     for mp in (MANIFEST_PATH, OUT_MANIFEST_PATH):
         Path(mp).write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[v6.7 MANIFEST] 已更新碰撞箱（{len(clean_colliders)} 個）至 {MANIFEST_PATH}")

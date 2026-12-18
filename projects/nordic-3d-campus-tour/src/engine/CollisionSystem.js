@@ -7,6 +7,8 @@ export class CollisionSystem {
     this.radius = playerRadius;
     this.colliders = [];
     this.bounds = { minX: -52, maxX: 52, minZ: -20.72, maxZ: 20.72 };
+    this.atriumPolygon = null;
+    this.railingSegments = [];
     this.floorElevationY = 19.2;
     this.eyeHeight = 1.48;
     if (manifest) {
@@ -27,8 +29,14 @@ export class CollisionSystem {
       return box.maxY > footY && box.minY < headY;
     });
 
-    // 將中央挑空中庭納為安全禁入區，避免小地圖誤點或街景滑入挑空處
-    if (manifest.atriumBounds) {
+    this.atriumPolygon =
+      Array.isArray(manifest.atriumPolygon) && manifest.atriumPolygon.length >= 3
+        ? manifest.atriumPolygon
+        : null;
+    this.railingSegments = Array.isArray(manifest.railingSegments) ? manifest.railingSegments : [];
+
+    // 僅在無精準挑空多邊形時才退回舊版矩形禁入區；有 atriumPolygon 時完全開放北側弧形觀景陽台直抵欄杆！
+    if (!this.atriumPolygon && manifest.atriumBounds) {
       const ab = manifest.atriumBounds;
       this.colliders.push({
         type: 'atrium',
@@ -38,6 +46,86 @@ export class CollisionSystem {
         maxZ: ab.maxZ,
       });
     }
+  }
+
+  _closestPointOnSegment(px, pz, x1, z1, x2, z2) {
+    const vx = x2 - x1;
+    const vz = z2 - z1;
+    const lenSq = vx * vx + vz * vz;
+    let t = 0;
+    if (lenSq > 1e-8) {
+      t = Math.max(0, Math.min(1, ((px - x1) * vx + (pz - z1) * vz) / lenSq));
+    }
+    const qx = x1 + vx * t;
+    const qz = z1 + vz * t;
+    const dx = px - qx;
+    const dz = pz - qz;
+    return { x: qx, z: qz, dx, dz, distSq: dx * dx + dz * dz };
+  }
+
+  _isInsideAtriumPolygon(x, z) {
+    const poly = this.atriumPolygon;
+    if (!poly || poly.length < 3) return false;
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i][0];
+      const zi = poly[i][1];
+      const xj = poly[j][0];
+      const zj = poly[j][1];
+      const intersect = zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi + 1e-12) + xi;
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  _pushOutOfAtriumPolygon(x, z, margin = 0.19) {
+    const poly = this.atriumPolygon;
+    if (!poly || poly.length < 3) return { x, z };
+    let bestDistSq = Infinity;
+    let bestQx = x;
+    let bestQz = z;
+    let bestEx = 1;
+    let bestEz = 0;
+    for (let i = 0; i < poly.length; i += 1) {
+      const p1 = poly[i];
+      const p2 = poly[(i + 1) % poly.length];
+      const cp = this._closestPointOnSegment(x, z, p1[0], p1[1], p2[0], p2[1]);
+      if (cp.distSq < bestDistSq) {
+        bestDistSq = cp.distSq;
+        bestQx = cp.x;
+        bestQz = cp.z;
+        bestEx = p2[0] - p1[0];
+        bestEz = p2[1] - p1[1];
+      }
+    }
+    const elen = Math.hypot(bestEx, bestEz) || 1;
+    let nx = -bestEz / elen;
+    let nz = bestEx / elen;
+    if (this._isInsideAtriumPolygon(bestQx + nx * (margin + 0.06), bestQz + nz * (margin + 0.06))) {
+      nx = -nx;
+      nz = -nz;
+    }
+    return { x: bestQx + nx * margin, z: bestQz + nz * margin };
+  }
+
+  crossesRailingOrVoid(x1, z1, x2, z2, pad = 0.025) {
+    const dist = Math.hypot(x2 - x1, z2 - z1);
+    if (dist < 0.02) return false;
+    const halfBand = Math.max(0.025, pad);
+    const bandSq = halfBand * halfBand;
+    const steps = Math.max(2, Math.ceil(dist / 0.05));
+    for (let s = 1; s <= steps; s += 1) {
+      const t = s / steps;
+      const px = x1 + (x2 - x1) * t;
+      const pz = z1 + (z2 - z1) * t;
+      if (this._isInsideAtriumPolygon(px, pz)) return true;
+      for (let i = 0; i < this.railingSegments.length; i += 1) {
+        const seg = this.railingSegments[i];
+        const cp = this._closestPointOnSegment(px, pz, seg.x1, seg.z1, seg.x2, seg.z2);
+        if (cp.distSq <= bandSq) return true;
+      }
+    }
+    return false;
   }
 
   /**
@@ -52,6 +140,15 @@ export class CollisionSystem {
       z > this.bounds.maxZ - pad
     ) {
       return true;
+    }
+    if (this._isInsideAtriumPolygon(x, z)) {
+      return true;
+    }
+    for (let i = 0; i < this.railingSegments.length; i += 1) {
+      const seg = this.railingSegments[i];
+      const leanR = Math.min(radius, seg.leanDist || 0.18);
+      const cp = this._closestPointOnSegment(x, z, seg.x1, seg.z1, seg.x2, seg.z2);
+      if (cp.distSq < leanR * leanR) return true;
     }
     const rSq = radius * radius;
     for (let i = 0; i < this.colliders.length; i += 1) {
@@ -97,8 +194,42 @@ export class CollisionSystem {
     let rx = x;
     let rz = z;
 
-    for (let iter = 0; iter < 3; iter += 1) {
+    for (let iter = 0; iter < 4; iter += 1) {
       let pushed = false;
+
+      if (this._isInsideAtriumPolygon(rx, rz)) {
+        const out = this._pushOutOfAtriumPolygon(rx, rz, Math.min(r, 0.19));
+        rx = out.x;
+        rz = out.z;
+        pushed = true;
+      }
+
+      for (let i = 0; i < this.railingSegments.length; i += 1) {
+        const seg = this.railingSegments[i];
+        const leanR = Math.min(r, seg.leanDist || 0.18);
+        const cp = this._closestPointOnSegment(rx, rz, seg.x1, seg.z1, seg.x2, seg.z2);
+        if (cp.distSq < leanR * leanR) {
+          pushed = true;
+          if (cp.distSq > 1e-8) {
+            const dist = Math.sqrt(cp.distSq);
+            const overlap = leanR - dist;
+            rx += (cp.dx / dist) * overlap;
+            rz += (cp.dz / dist) * overlap;
+          } else {
+            const ex = seg.x2 - seg.x1;
+            const ez = seg.z2 - seg.z1;
+            const elen = Math.hypot(ex, ez) || 1;
+            let nx = -ez / elen;
+            let nz = ex / elen;
+            if (this._isInsideAtriumPolygon(cp.x + nx * 0.25, cp.z + nz * 0.25)) {
+              nx = -nx;
+              nz = -nz;
+            }
+            rx = cp.x + nx * leanR;
+            rz = cp.z + nz * leanR;
+          }
+        }
+      }
 
       for (let i = 0; i < this.colliders.length; i += 1) {
         const box = this.colliders[i];

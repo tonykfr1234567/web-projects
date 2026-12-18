@@ -282,7 +282,22 @@ export class Minimap {
       ctx.restore();
     }
 
-    if (this.manifest.atriumBounds) {
+    if (Array.isArray(this.manifest.atriumPolygon) && this.manifest.atriumPolygon.length >= 3) {
+      ctx.save();
+      ctx.beginPath();
+      this.manifest.atriumPolygon.forEach((pt, idx) => {
+        const cp = this.worldToCanvas(pt[0], pt[1]);
+        if (idx === 0) ctx.moveTo(cp.x, cp.y);
+        else ctx.lineTo(cp.x, cp.y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(195, 214, 224, 0.45)';
+      ctx.strokeStyle = 'rgba(94, 126, 142, 0.65)';
+      ctx.lineWidth = 1.0;
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    } else if (this.manifest.atriumBounds) {
       const ab = this.manifest.atriumBounds;
       const a1 = this.worldToCanvas(ab.minX, ab.minZ);
       const a2 = this.worldToCanvas(ab.maxX, ab.maxZ);
@@ -291,6 +306,21 @@ export class Minimap {
       ctx.lineWidth = 0.9;
       ctx.fillRect(a1.x, a1.y, a2.x - a1.x, a2.y - a1.y);
       ctx.strokeRect(a1.x, a1.y, a2.x - a1.x, a2.y - a1.y);
+    }
+
+    if (Array.isArray(this.manifest.railingSegments) && this.manifest.railingSegments.length > 0) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(110, 148, 160, 0.82)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (const seg of this.manifest.railingSegments) {
+        const s1 = this.worldToCanvas(seg.x1, seg.z1);
+        const s2 = this.worldToCanvas(seg.x2, seg.z2);
+        ctx.moveTo(s1.x, s1.y);
+        ctx.lineTo(s2.x, s2.y);
+      }
+      ctx.stroke();
+      ctx.restore();
     }
 
     // 5F 街景藍線網路

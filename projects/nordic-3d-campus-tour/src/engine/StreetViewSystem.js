@@ -26,7 +26,8 @@ export const STREET_NODES_5F = [
   { id: '5f_corr_w1', label: '西翼主走廊（往梯廳／2C／2F）', x: -21.8, z: -1.7, next: ['5f_2c_door', '5f_west_elev', '5f_2f_entry', '5f_corr_w2'] },
   { id: '5f_west_elev', label: '西翼客梯廳（可搭電梯下 1F 戶外）', x: -12.5, z: -1.7, next: ['5f_corr_w1', '5f_core_nw'] },
   { id: '5f_core_nw', label: '西翼客梯北通道', x: -12.5, z: -10.0, next: ['5f_west_elev', '5f_core_n'] },
-  { id: '5f_core_n', label: '中央客梯連廊（貫通東西翼）', x: 0.8, z: -10.0, next: ['5f_core_nw', '5f_core_ne'] },
+  { id: '5f_core_n', label: '中央客梯連廊（貫通東西翼）', x: 0.8, z: -10.0, next: ['5f_core_nw', '5f_core_ne', '5f_atrium_balcony'] },
+  { id: '5f_atrium_balcony', label: '5F 中央挑空中庭弧形觀景欄杆', x: -1.15, z: -5.55, next: ['5f_core_n'] },
   { id: '5f_core_ne', label: '東翼客梯北通道', x: 14.2, z: -10.0, next: ['5f_core_n', '5f_east_elev'] },
   { id: '5f_east_elev', label: '東翼客梯廳（可搭電梯下 1F 戶外）', x: 14.2, z: -1.7, next: ['5f_core_ne', '5f_corr_e1'] },
   { id: '5f_corr_w2', label: '西翼主走廊（2D／2E 交叉口）', x: -33.8, z: -1.7, next: ['5f_corr_w1', '5f_2d_sales', '5f_2e_entry', '5f_corr_w3'] },
@@ -712,7 +713,13 @@ export class StreetViewSystem {
     for (let i = 0; i < this._officeWaistOccluders.length; i += 1) {
       const entry = this._officeWaistOccluders[i];
       if (!entry.mesh.visible) continue;
-      if (entry.name.includes('B5F_Doors_NordicArch') || entry.name.includes('B5F_Walls_SolidAndFrames')) continue;
+      if (
+        entry.name.includes('B5F_Doors_NordicArch') ||
+        entry.name.includes('B5F_Walls_SolidAndFrames') ||
+        entry.name.includes('B5F_Walls_GlassPartitions')
+      ) {
+        continue;
+      }
       if (x < entry.box.min.x || x > entry.box.max.x || z < entry.box.min.z || z > entry.box.max.z) continue;
       if (entry.box.max.y <= y0 || entry.box.min.y >= y0 + maxUp) continue;
       const hits = this._waistRay.intersectObject(entry.mesh, false);
@@ -795,6 +802,9 @@ export class StreetViewSystem {
   }
 
   _segmentCrossesAnyColliderBox5F(x1, z1, x2, z2, pad = 0.015) {
+    if (this.collision?.crossesRailingOrVoid?.(x1, z1, x2, z2, Math.max(0.025, pad))) {
+      return true;
+    }
     if (!this.collision?.colliders || this.collision.colliders.length === 0) return false;
     const dist = Math.hypot(x2 - x1, z2 - z1);
     if (dist < 0.03) return false;

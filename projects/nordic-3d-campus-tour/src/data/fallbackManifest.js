@@ -536,6 +536,8 @@ export function normalizeManifest(rawInput) {
     },
     bounds,
     atriumBounds: raw.atriumBounds || null,
+    atriumPolygon: Array.isArray(raw.atriumPolygon) ? raw.atriumPolygon : null,
+    railingSegments: Array.isArray(raw.railingSegments) ? raw.railingSegments : [],
     defaultSpawn,
     dollhouseCamera,
     aerialPresets,
