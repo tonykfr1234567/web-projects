@@ -184,7 +184,7 @@
       <!-- 準星與 WASD 滑鼠置中視角鎖定提示 -->
       <div id="walk-reticle" class="walk-reticle hidden" aria-hidden="true"></div>
       <div id="pointer-lock-banner" class="pointer-lock-banner glass-card hidden">
-        🎯 <strong>WASD 視角鎖定中</strong>（滑鼠置中直接轉視角）· 按 <strong>Alt / Tab / C / Esc</strong> 解除鎖定，切換<strong>點地板／點 2D 圖移動</strong>
+        🎯 <strong>WASD 準星視角鎖定中</strong>（滑鼠高靈敏轉視角 · 按 <strong>[ / ]</strong> 調靈敏度）· 按 <strong>Alt / Tab / C / Esc</strong> 解鎖切換<strong>點地板／點 2D 圖</strong>
       </div>
 
       <!-- 光影追蹤、日照時間與 4K 畫質設定浮動面板 -->
@@ -251,6 +251,15 @@
             <button type="button" class="seg-btn" data-quality="performance">節電流暢</button>
           </div>
           <p class="setting-hint" id="quality-hint">自動針對裝置調校，兼顧擬真北歐光影與流暢 60fps。</p>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">
+            <span>WASD 準星滑鼠靈敏度（快捷鍵 [ / ]）</span>
+            <span id="mouse-sens-readout" class="fps-pill">1.0×</span>
+          </div>
+          <input type="range" id="mouse-sens-slider" class="sun-slider" min="0.4" max="3.0" step="0.1" value="1.0" />
+          <p class="setting-hint">預設已提升為高靈敏手感（約 2.5 倍速轉向），可隨時拖曳或按鍵盤 [ / ] 即時微調。</p>
         </div>
 
         <div class="setting-group setting-toggles-grid">
@@ -457,8 +466,8 @@
         </div>
         <div id="help-content-desktop" class="help-grid">
           <div class="help-item">
-            <div class="help-badge">🎯 WASD 置中視角 ↔ 點地板／點 2D 圖雙模式</div>
-            <p>按 <strong>W / A / S / D</strong> 移動時自動<strong>將滑鼠固定於正中央並跟隨滑鼠轉視角</strong>（Shift 快跑）；按鍵盤 <strong>Alt / Tab / C / Esc</strong> 即可解除鎖定，切換回<strong>單擊地板移動</strong>與<strong>點擊右下 2D 小地圖秒飛</strong>！</p>
+            <div class="help-badge">🎯 高靈敏 WASD 準星視角 ↔ 點地板／點 2D 圖雙模式</div>
+            <p>按 <strong>W / A / S / D</strong> 移動時自動<strong>將滑鼠固定於正中央高靈敏轉視角</strong>（Shift 快跑、<strong>[ / ]</strong> 調靈敏度）；按鍵盤 <strong>Alt / Tab / C / Esc</strong> 即可解除鎖定，切換回<strong>單擊地板移動</strong>與<strong>點擊右下 2D 小地圖秒飛</strong>！</p>
           </div>
           <div class="help-item">
             <div class="help-badge">🏝️ 政策島（預設）↔ 動森風雙風格秒切</div>

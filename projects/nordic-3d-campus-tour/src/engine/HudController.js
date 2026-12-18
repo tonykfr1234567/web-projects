@@ -129,6 +129,8 @@ export class HudController {
       qualityButtons: Array.from(document.querySelectorAll('#quality-switcher .seg-btn')),
       qualityHint: document.getElementById('quality-hint'),
       fpsIndicator: document.getElementById('fps-indicator'),
+      mouseSensSlider: document.getElementById('mouse-sens-slider'),
+      mouseSensReadout: document.getElementById('mouse-sens-readout'),
       chkTogglePeople: document.getElementById('chk-toggle-people'),
       chkToggleLabels: document.getElementById('chk-toggle-labels'),
       chkAutoPointerLock: document.getElementById('chk-auto-pointerlock'),
@@ -788,6 +790,20 @@ export class HudController {
         '🖱️ 已解除視角鎖定：現在可點地板移動、點右下 2D 小地圖秒飛（按 WASD 再次置中鎖定視角）',
         'day'
       );
+    }
+  }
+
+  updateMouseSensitivityUI(mult, showToast = false) {
+    const val = Number.isFinite(mult) ? mult : 1.0;
+    const formatted = `${val.toFixed(1)}×`;
+    if (this.el.mouseSensReadout) {
+      this.el.mouseSensReadout.textContent = formatted;
+    }
+    if (this.el.mouseSensSlider) {
+      this.el.mouseSensSlider.value = val.toFixed(1);
+    }
+    if (showToast) {
+      this.showActivityToast(`🎯 WASD 準星滑鼠靈敏度：${formatted}（按 [ / ] 可即時微調）`, 'day');
     }
   }
 
@@ -1497,6 +1513,14 @@ export class HudController {
     this.el.chkToggleLabels?.addEventListener('change', () => {
       this.labelsEnabled = this.el.chkToggleLabels.checked;
       this.cb.onToggleLabels?.(this.labelsEnabled);
+    });
+
+    this.el.mouseSensSlider?.addEventListener('input', () => {
+      const nextVal = Number.parseFloat(this.el.mouseSensSlider.value);
+      if (Number.isFinite(nextVal)) {
+        this.updateMouseSensitivityUI(nextVal, false);
+        this.cb.onMouseSensitivityChange?.(nextVal);
+      }
     });
 
     this.el.chkAutoPointerLock.addEventListener('change', () => {

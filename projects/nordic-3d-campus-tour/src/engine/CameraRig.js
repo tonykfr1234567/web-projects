@@ -59,6 +59,8 @@ export class CameraRig {
     this._lastFreeLookClientX = null;
     this._lastFreeLookClientY = null;
     this._justLockedFrames = 0;
+    this.baseWasdLookSens = 0.0052;
+    this.mouseLookSensitivity = this._loadSavedMouseSensitivity();
 
     this.keys = new Set();
     this.joystickVector = { x: 0, y: 0 };
@@ -97,6 +99,7 @@ export class CameraRig {
 
     this.onModeChange = null;
     this.onPointerLockChange = null;
+    this.onMouseSensitivityChange = null;
     this.onCanvasTap = null;
     this.onPointerHover = null;
     this.onManualTakeover = null;
@@ -189,6 +192,35 @@ export class CameraRig {
     if (wasLocked) {
       this.onPointerLockChange?.(false, reason);
     }
+  }
+
+  _loadSavedMouseSensitivity() {
+    try {
+      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('nordic_wasd_mouse_sens') : null;
+      const parsed = raw !== null ? Number.parseFloat(raw) : Number.NaN;
+      if (Number.isFinite(parsed)) {
+        return THREE.MathUtils.clamp(Math.round(parsed * 10) / 10, 0.4, 3.0);
+      }
+    } catch {}
+    return 1.0;
+  }
+
+  setMouseLookSensitivity(mult, source = 'ui') {
+    const num = Number.parseFloat(mult);
+    if (!Number.isFinite(num)) return this.mouseLookSensitivity;
+    const clamped = THREE.MathUtils.clamp(Math.round(num * 10) / 10, 0.4, 3.0);
+    this.mouseLookSensitivity = clamped;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('nordic_wasd_mouse_sens', clamped.toFixed(1));
+      }
+    } catch {}
+    this.onMouseSensitivityChange?.(clamped, source);
+    return clamped;
+  }
+
+  adjustMouseLookSensitivity(stepDelta) {
+    return this.setMouseLookSensitivity(this.mouseLookSensitivity + stepDelta, 'keyboard');
   }
 
   setAutoPointerLock(enabled) {
@@ -833,6 +865,18 @@ export class CameraRig {
       }
       if (e.key === '+' || e.key === '=') this.zoomIn(6);
       if (e.key === '-' || e.key === '_') this.zoomOut(6);
+      if (this.isStreetMode() && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.code === 'BracketLeft') {
+          e.preventDefault();
+          this.adjustMouseLookSensitivity(-0.2);
+          return;
+        }
+        if (e.code === 'BracketRight') {
+          e.preventDefault();
+          this.adjustMouseLookSensitivity(0.2);
+          return;
+        }
+      }
       if ((e.code === 'KeyF' || e.code === 'Enter') && this.isStreetMode()) {
         this.onPortalInteract?.();
       }
@@ -991,34 +1035,37 @@ export class CameraRig {
         }
       }
 
-      // WASD 置中視角鎖定模式：滑鼠固定正中央，視角方向直接跟隨滑鼠移動（免按左鍵，且暫停地板點擊游標）
+      // WASD 置中視角鎖定模式：滑鼠固定正中央，視角方向高靈敏跟隨滑鼠移動（免按左鍵，且暫停地板點擊游標）
       if (this.isMouseLookLocked() && e.pointerType !== 'touch') {
         let dx = 0;
         let dy = 0;
         if (this.isPointerLocked) {
           if (this._justLockedFrames > 0) {
             this._justLockedFrames -= 1;
-            if (Math.abs(e.movementX || 0) > 80 || Math.abs(e.movementY || 0) > 80) {
+            if (Math.abs(e.movementX || 0) > 220 || Math.abs(e.movementY || 0) > 220) {
               return;
             }
           }
-          dx = THREE.MathUtils.clamp(e.movementX || 0, -180, 180);
-          dy = THREE.MathUtils.clamp(e.movementY || 0, -180, 180);
+          dx = THREE.MathUtils.clamp(e.movementX || 0, -420, 420);
+          dy = THREE.MathUtils.clamp(e.movementY || 0, -420, 420);
         } else {
           if (e.movementX || e.movementY) {
-            dx = THREE.MathUtils.clamp(e.movementX || 0, -180, 180);
-            dy = THREE.MathUtils.clamp(e.movementY || 0, -180, 180);
+            dx = THREE.MathUtils.clamp(e.movementX || 0, -420, 420);
+            dy = THREE.MathUtils.clamp(e.movementY || 0, -420, 420);
           } else if (this._lastFreeLookClientX !== null && this._lastFreeLookClientY !== null) {
-            dx = THREE.MathUtils.clamp(e.clientX - this._lastFreeLookClientX, -180, 180);
-            dy = THREE.MathUtils.clamp(e.clientY - this._lastFreeLookClientY, -180, 180);
+            dx = THREE.MathUtils.clamp(e.clientX - this._lastFreeLookClientX, -420, 420);
+            dy = THREE.MathUtils.clamp(e.clientY - this._lastFreeLookClientY, -420, 420);
           }
           this._lastFreeLookClientX = e.clientX;
           this._lastFreeLookClientY = e.clientY;
         }
 
         if (dx !== 0 || dy !== 0) {
+          this.yawVel = 0;
+          this.pitchVel = 0;
           const fovFactor = this.camera.fov / this.baseFov;
-          const sens = 0.0022 * fovFactor;
+          const speedBoost = 1 + Math.min(0.45, Math.hypot(dx, dy) / 90) * 0.35;
+          const sens = this.baseWasdLookSens * this.mouseLookSensitivity * fovFactor * speedBoost;
           this.yaw -= dx * sens;
           this.pitch = THREE.MathUtils.clamp(
             this.pitch - dy * sens,

@@ -277,7 +277,7 @@ export class ModelLoader {
 
   async _tryLoadLightmapTexture(loader, url) {
     if (!url) return null;
-    const versionedUrl = url.includes('?') ? `${url}&v=67` : `${url}?v=67`;
+    const versionedUrl = url.includes('?') ? `${url}&v=69` : `${url}?v=69`;
     try {
       const head = await fetch(versionedUrl, { method: 'HEAD', cache: 'no-cache' });
       const ct = (head.headers.get('content-type') || '').toLowerCase();
@@ -304,7 +304,7 @@ export class ModelLoader {
 
   async _tryLoadGlb(url, onProgress) {
     if (!url) return null;
-    const versionedUrl = url.includes('?') ? `${url}&v=67` : `${url}?v=67`;
+    const versionedUrl = url.includes('?') ? `${url}&v=69` : `${url}?v=69`;
     try {
       const probe = await fetch(versionedUrl, { method: 'HEAD', cache: 'no-cache' });
       const contentType = (probe.headers.get('content-type') || '').toLowerCase();

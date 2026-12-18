@@ -537,7 +537,7 @@ def main():
             clean_colliders.append(c)
 
     man["colliders"] = clean_colliders
-    man["meta"]["edition"] = "v6.7 全層 65 樘門零吃柱零卡牆 × 輕快 WASD 步速 × 點擊地板所見即所達 × Poly Haven CC0 PBR"
+    man["meta"]["edition"] = "v6.9 全層 65 樘門框與牆柱 100% 貼合零縫隙 × WASD 置中視角與鍵盤解鎖 × Poly Haven CC0 真實 PBR"
     for mp in (MANIFEST_PATH, OUT_MANIFEST_PATH):
         Path(mp).write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[v6.7 MANIFEST] 已更新碰撞箱（{len(clean_colliders)} 個）至 {MANIFEST_PATH}")

@@ -392,6 +392,9 @@ export async function bootstrap3D({
         waterAnimator.enabled = qualityId !== 'performance';
         hud.updateQualityUI(sceneManager.qualityMode, sceneManager.getRenderResolution());
       },
+      onMouseSensitivityChange: (mult) => {
+        cameraRig.setMouseLookSensitivity(mult, 'ui');
+      },
       onAutoPointerLockChange: (enabled) => {
         cameraRig.setAutoPointerLock(enabled);
       },
@@ -490,6 +493,11 @@ export async function bootstrap3D({
     }
     hud.setPointerLockUI(locked, reason);
   };
+
+  cameraRig.onMouseSensitivityChange = (mult, source) => {
+    hud.updateMouseSensitivityUI(mult, source === 'keyboard');
+  };
+  hud.updateMouseSensitivityUI(cameraRig.mouseLookSensitivity, false);
 
   cameraRig.onManualTakeover = () => {
     peopleSystem.stopFollow();
