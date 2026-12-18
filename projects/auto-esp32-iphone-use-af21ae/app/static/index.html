@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小龍蝦 × ESP32-S3-BOX-3 × Gemini 三核 iPhone Agent 控制中心</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111a2e;
+      --panel2: #17233d;
+      --border: #253457;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --lobster: #ff5c4d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #16223d 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .badge.ok { color: var(--good); border-color: rgba(34, 197, 94, 0.45); }
+    .badge.warn { color: var(--warn); border-color: rgba(245, 158, 11, 0.45); }
+    main {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      max-width: 1360px;
+      margin: 18px auto;
+      padding: 0 18px 36px;
+    }
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #f8fafc;
+    }
+    /* BOX-3 2.4吋模擬小螢幕 */
+    .box3-bezel {
+      background: #060911;
+      border: 3px solid #2b3c60;
+      border-radius: 22px;
+      padding: 18px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .face-eyes {
+      display: flex;
+      justify-content: center;
+      gap: 44px;
+      margin: 16px 0 10px;
+    }
+    .eye {
+      width: 44px;
+      height: 54px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #67e8f9, #38bdf8);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.7);
+      transition: all 0.25s ease;
+    }
+    .box3-bezel.listening .eye { background: linear-gradient(180deg, #86efac, #22c55e); box-shadow: 0 0 26px rgba(34, 197, 94, 0.75); height: 60px; }
+    .box3-bezel.thinking .eye { background: linear-gradient(180deg, #fde047, #f59e0b); box-shadow: 0 0 24px rgba(245, 158, 11, 0.75); height: 28px; }
+    .box3-bezel.controlling .eye { background: linear-gradient(180deg, #fda4af, var(--lobster)); box-shadow: 0 0 26px rgba(255, 92, 77, 0.8); height: 48px; }
+    .face-caption {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      margin-top: 6px;
+    }
+    .subtitle-box {
+      margin-top: 14px;
+      background: rgba(17, 26, 46, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 92px;
+      max-height: 180px;
+      overflow-y: auto;
+      text-align: left;
+      font-size: 0.93rem;
+      line-height: 1.55;
+    }
+    .sub-line { margin: 4px 0; }
+    .sub-line.user { color: #7dd3fc; }
+    .sub-line.assistant { color: #bbf7d0; }
+    .sub-line.sys { color: var(--muted); font-size: 0.84rem; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input[type="text"], input[type="password"] {
+      flex: 1;
+      min-width: 180px;
+      background: #0a1020;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+    button {
+      background: var(--accent);
+      color: #061326;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.secondary { background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
+    button.good { background: var(--good); color: #052e16; }
+    button.danger { background: var(--danger); color: #fff; }
+    button.lobster { background: var(--lobster); color: #fff; }
+    .iphone-wrap {
+      display: flex;
+      justify-content: center;
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      min-height: 440px;
+      align-items: center;
+    }
+    #iphoneImg {
+      max-height: 520px;
+      max-width: 100%;
+      border-radius: 18px;
+      border: 2px solid #334155;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .model-pill {
+      background: #0b1324;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.83rem;
+    }
+    .model-pill b { display: block; color: #f8fafc; margin-bottom: 2px; }
+    .code-box {
+      background: #060b16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: Consolas, monospace;
+      font-size: 0.86rem;
+      color: #7dd3fc;
+      word-break: break-all;
+    }
+    .log-list {
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      background: #080f1d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .safety-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.16);
+      border: 2px solid var(--danger);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .safety-banner.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🦞 小龍蝦 × 樂鑫 ESP32-S3-BOX-3 × Gemini 三核 iPhone Agent</h1>
+    <div class="row">
+      <span id="badgeKey" class="badge warn">金鑰未設定</span>
+      <span id="badgeBridge" class="badge">檢查硬體中...</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- 左欄：BOX-3 模擬螢幕＋即時語音對話＋BOX-3 零改碼設定 -->
+    <section>
+      <div id="safetyBanner" class="safety-banner">
+        <div style="font-weight:700; color:#fecaca; margin-bottom:6px;">⚠️ 安全確認閘門已暫停高風險操作！</div>
+        <div id="safetyText" style="margin-bottom:10px; font-size:0.93rem;"></div>
+        <div class="row">
+          <button class="good" onclick="resolveSafety(true)">✅ 確認放行這一步</button>
+          <button class="danger" onclick="resolveSafety(false)">🛑 拒絕並停止</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>📺 ESP32-S3-BOX-3 即時語音螢幕（Gemini 3.8 Live）</span>
+          <label style="font-size:0.84rem; font-weight:400; cursor:pointer;">
+            <input type="checkbox" id="chkVision" checked onchange="toggleLiveVision()" /> 實時推送 iPhone 畫面給 AI 看
+          </label>
+        </h2>
+        <div id="box3Screen" class="box3-bezel">
+          <div class="face-eyes">
+            <div class="eye"></div>
+            <div class="eye"></div>
+          </div>
+          <div id="faceCaption" class="face-caption">待機中｜按下方「開始語音通話」直接開口跟我聊！</div>
+          <div id="subtitles" class="subtitle-box">
+            <div class="sub-line sys">系統已就緒。填好右側 Gemini API Key 即可開始即時語音對話與看 iPhone 畫面。</div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button id="btnLiveStart" class="good" onclick="startLiveCall()">🎙️ 開始即時語音通話（Gemini 3.8 Live）</button>
+          <button id="btnLiveStop" class="danger" onclick="stopLiveCall()" disabled>⏹️ 結束通話</button>
+          <button class="secondary" onclick="stopAgentTask()">🛑 緊急停止控手機</button>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <input type="text" id="txtGoal" placeholder="也可以直接打字叫它做事：例如「幫我看手機這筆刷卡多少錢」或「打開設定」" />
+          <button class="secondary" onclick="inspectScreen()">👀 只看畫面回答</button>
+          <button class="lobster" onclick="runAgentTask(false)">🤖 自動操控 iPhone</button>
+          <button class="secondary" onclick="runAgentTask(true)" title="直接交給最聰明旗艦模型規劃">🧠 用最聰明旗艦跑</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>🔌 樂鑫官方 espressif/esp-box 零改碼直連設定</span>
+          <span id="box3UrlBadge" class="badge ok">長度合規</span>
+        </h2>
+        <p style="margin:0 0 8px; font-size:0.88rem; color:var(--muted);">
+          把樂鑫 <b>ESP32-S3-BOX-3</b> 刷上官方 <code>chatgpt_demo</code> 後，插上電腦會出現隨身碟設定檔，直接填入下面這串 <b>Base_url</b>（已檢核小於 64 字元上限），<code>ChatGPT_key</code> 填你的 Gemini API Key（或隨便填 <code>local-hub</code> 由本機安全代轉）：
+        </p>
+        <div class="row">
+          <div id="box3Url" class="code-box" style="flex:1;">載入中...</div>
+          <button class="secondary" onclick="copyBox3Url()">📋 複製網址</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span>📜 AI 操控 iPhone 步驟紀錄</span></h2>
+        <div id="stepLogs" class="log-list">尚未執行操作。</div>
+      </div>
+    </section>
+
+    <!-- 右欄：Gemini API Key 驗證＋實時 iPhone 畫面監看 -->
+    <section>
+      <div class="card">
+        <h2><span>🔑 Gemini API Key 一鍵驗證＆雙模型自動配對</span></h2>
+        <div class="row">
+          <input type="password" id="txtApiKey" placeholder="貼上你的 Google Gemini API Key（AIza...）" />
+          <button onclick="verifyApiKey()">🧪 實測並匹配模型</button>
+        </div>
+        <div id="verifySummary" style="margin-top:10px; font-size:0.88rem; color:var(--muted);">
+          尚未測試。按下後會真正呼叫 Google API 檢查你的金鑰能用哪些最新模型並量測反應速度（毫秒）。
+        </div>
+        <div id="modelGrid" class="model-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>📱 實時 iPhone 畫面（透過 Seeed XIAO ESP32S3）</span>
+          <span id="frameMeta" class="badge">更新中</span>
+        </h2>
+        <div class="iphone-wrap">
+          <img id="iphoneImg" src="/api/iphone/frame.jpg" alt="即時 iPhone 畫面" />
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="secondary" onclick="switchMode('live')">📡 切實機模式（XIAO）</button>
+          <button class="secondary" onclick="switchMode('mock')">🧪 切模擬模式</button>
+          <button class="secondary" onclick="calibratePointer()">🎯 校正游標</button>
+          <label class="badge" style="cursor:pointer; padding:9px 12px;">
+            📤 上傳真實 iPhone 截圖測試
+            <input type="file" accept="image/*" style="display:none;" onchange="uploadMockImage(this)" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let liveWs = null;
+    let micStream = null;
+    let captureCtx = null;
+    let playCtx = null;
+    let nextPlayTime = 0;
+    let activeSources = [];
+    let currentConfirmId = null;
+
+    function addSubtitle(role, text) {
+      const box = document.getElementById('subtitles');
+      const div = document.createElement('div');
+      div.className = 'sub-line ' + role;
+      const prefix = role === 'user' ? '🗣️ 你：' : role === 'assistant' ? '🦞 小龍蝦：' : 'ℹ️ ';
+      div.textContent = prefix + text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function addLog(text) {
+      const box = document.getElementById('stepLogs');
+      if (box.textContent === '尚未執行操作。') box.textContent = '';
+      const line = document.createElement('div');
+      line.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setFace(state, caption) {
+      const el = document.getElementById('box3Screen');
+      el.className = 'box3-bezel ' + (state || '');
+      if (caption) document.getElementById('faceCaption').textContent = caption;
+    }
+
+    function renderModels(models, probes) {
+      const grid = document.getElementById('modelGrid');
+      const probeMap = {};
+      (probes || []).forEach(p => { probeMap[p.role] = p; });
+      const items = [
+        ['即時語音＋看畫面（Live）', models.live, 'live'],
+        ['最聰明旗艦大腦（Smart）', models.smart, 'smart'],
+        ['最順暢點擊手腳（Fast）', models.fast, 'fast'],
+        ['BOX-3 語音轉文字（STT）', models.stt, 'stt'],
+        ['BOX-3 語音朗讀（TTS）', models.tts, 'tts'],
+      ];
+      grid.innerHTML = items.map(([label, name, role]) => {
+        const p = probeMap[role];
+        const latency = p ? (p.ok ? ` ✅ ${p.latency_ms}ms` : ` ❌ ${p.error.slice(0, 40)}`) : '';
+        return `<div class="model-pill"><b>${label}</b><code>${name || '未配對'}</code>${latency}</div>`;
+      }).join('');
+    }
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        const bk = document.getElementById('badgeKey');
+        bk.textContent = data.has_api_key ? `金鑰已設定（${data.masked_api_key}）` : '金鑰未設定';
+        bk.className = 'badge ' + (data.has_api_key ? 'ok' : 'warn');
+
+        const bb = document.getElementById('badgeBridge');
+        const mode = data.iphone_bridge.mode;
+        bb.textContent = mode === 'live'
+          ? (data.iphone_bridge.connected ? 'Seeed XIAO 已連線' : 'XIAO 待連線')
+          : '模擬 iPhone 模式';
+        bb.className = 'badge ' + (data.iphone_bridge.connected ? 'ok' : 'warn');
+
+        document.getElementById('box3Url').textContent = data.box3_gateway.url;
+        const ub = document.getElementById('box3UrlBadge');
+        ub.textContent = data.box3_gateway.ok
+          ? `✅ ${data.box3_gateway.byte_length}/63 字元合規`
+          : `⚠️ 超過長度限制`;
+        ub.className = 'badge ' + (data.box3_gateway.ok ? 'ok' : 'warn');
+
+        renderModels(data.models, null);
+
+        if (data.pending_confirmations && data.pending_confirmations.length > 0) {
+          const c = data.pending_confirmations[0];
+          showSafetyBanner(c.confirmation_id, `目標「${c.goal}」準備執行高風險動作「${c.action}」：${c.reason}`);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function refreshFrame() {
+      const img = document.getElementById('iphoneImg');
+      const url = '/api/iphone/frame.jpg?t=' + Date.now();
+      fetch(url).then(r => {
+        const src = r.headers.get('X-Frame-Source') || '';
+        const sz = r.headers.get('X-Frame-Size') || '';
+        document.getElementById('frameMeta').textContent = `${src} ${sz}`.trim();
+        return r.blob();
+      }).then(blob => {
+        const objUrl = URL.createObjectURL(blob);
+        if (img.dataset.prevUrl) URL.revokeObjectURL(img.dataset.prevUrl);
+        img.dataset.prevUrl = objUrl;
+        img.src = objUrl;
+      }).catch(() => {});
+    }
+
+    async function verifyApiKey() {
+      const apiKey = document.getElementById('txtApiKey').value.trim();
+      const summaryEl = document.getElementById('verifySummary');
+      summaryEl.textContent = '⏳ 正在連線 Google Gemini API 實測雙模型與延遲...';
+      try {
+        const res = await fetch('/api/verify-key', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({api_key: apiKey, save: true, run_live_probes: true, auto_apply_matched: true}),
+        });
+        const data = await res.json();
+        summaryEl.innerHTML = `<b>${data.summary}</b>` +
+          (data.warnings && data.warnings.length ? `<br><span style="color:#fbbf24;">⚠️ ${data.warnings.join('；')}</span>` : '');
+        const rec = data.recommended_models || {};
+        renderModels({
+          live: rec.live?.matched,
+          smart: rec.smart?.matched,
+          fast: rec.fast?.matched,
+          stt: rec.stt?.matched,
+          tts: rec.tts?.matched,
+        }, data.probes);
+        await refreshStatus();
+      } catch (e) {
+        summaryEl.textContent = '❌ 驗證失敗：' + e;
+      }
+    }
+
+    async function inspectScreen() {
+      const q = document.getElementById('txtGoal').value.trim() || '請描述你現在在 iPhone 畫面上看到的所有重點內容。';
+      setFace('thinking', '正在看 iPhone 畫面思考回答...');
+      addSubtitle('user', q);
+      try {
+        const res = await fetch('/api/agent/inspect', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({question: q, use_smart: true}),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || '請求失敗');
+        addSubtitle('assistant', `[${data.model_used}] ${data.answer}`);
+        addLog(`看圖回答完成（${data.model_used}）`);
+      } catch (e) {
+        addSubtitle('sys', '錯誤：' + e.message);
+      } finally {
+        setFace('', '待機中');
+      }
+    }
+
+    async function runAgentTask(preferSmart) {
+      const goal = document.getElementById('txtGoal').value.trim();
+      if (!goal) { alert('請先輸入要 iPhone 執行的任務！'); return; }
+      setFace('controlling', `執行中：${goal}`);
+      addSubtitle('user', goal);
+      addLog(`啟動任務：${goal}（優先模型：${preferSmart ? '最聰明旗艦' : '高速＋卡關自動升級'}）`);
+      try {
+        const res = await fetch('/api/agent/run', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({goal, prefer_smart: preferSmart}),
+        });
+        const data = await res.json();
+        addSubtitle('assistant', data.final_reply);
+        (data.steps || []).forEach(s => {
+          addLog(`第${s.step}步 [${s.model_used}] ${s.action}：${s.reason} → ${s.result_message}`);
+        });
+        refreshFrame();
+      } catch (e) {
+        addSubtitle('sys', '任務錯誤：' + e);
+      } finally {
+        setFace('', '待機中');
+      }
+    }
+
+    async function stopAgentTask() {
+      await fetch('/api/agent/stop', {method: 'POST'});
+      if (liveWs && liveWs.readyState === WebSocket.OPEN) {
+        liveWs.send(JSON.stringify({type: 'stop_task'}));
+      }
+      addLog('已送出緊急停止指令');
+      setFace('', '已停止');
+    }
+
+    function showSafetyBanner(cid, text) {
+      currentConfirmId = cid;
+      document.getElementById('safetyText').textContent = text;
+      document.getElementById('safetyBanner').classList.add('show');
+    }
+
+    async function resolveSafety(approved) {
+      if (!currentConfirmId) return;
+      await fetch(`/api/confirm/${currentConfirmId}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({approved}),
+      });
+      document.getElementById('safetyBanner').classList.remove('show');
+      addLog(approved ? '主人已確認放行高風險動作' : '主人已拒絕高風險動作');
+      currentConfirmId = null;
+    }
+
+    async function switchMode(mode) {
+      await fetch('/api/iphone/mode', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({mode}),
+      });
+      await refreshStatus();
+      refreshFrame();
+    }
+
+    async function calibratePointer() {
+      const res = await fetch('/api/iphone/calibrate', {method: 'POST'});
+      const data = await res.json();
+      addLog('游標校正：' + data.message);
+    }
+
+    async function uploadMockImage(input) {
+      if (!input.files || !input.files[0]) return;
+      const fd = new FormData();
+      fd.append('file', input.files[0]);
+      const res = await fetch('/api/iphone/upload-mock', {method: 'POST', body: fd});
+      if (res.ok) {
+        addLog('已載入你的真實 iPhone 截圖，現在可以直接測試 AI 看圖跟點擊定位！');
+        refreshFrame();
+      }
+    }
+
+    function copyBox3Url() {
+      const url = document.getElementById('box3Url').textContent.trim();
+      navigator.clipboard.writeText(url);
+      addLog('已複製樂鑫 BOX-3 網址：' + url);
+    }
+
+    // ---- Gemini Live API 雙向語音通話（16kHz PCM 上行 / 24kHz PCM 下行）----
+    function floatTo16BitPCM(float32Array, inputRate, targetRate) {
+      const ratio = inputRate / targetRate;
+      const outLen = Math.floor(float32Array.length / ratio);
+      const out = new Int16Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        const s = Math.max(-1, Math.min(1, float32Array[Math.floor(i * ratio)]));
+        out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+      }
+      return out.buffer;
+    }
+
+    function clearAudioQueue() {
+      activeSources.forEach(s => { try { s.stop(); } catch (_) {} });
+      activeSources = [];
+      if (playCtx) nextPlayTime = playCtx.currentTime;
+    }
+
+    function playPcm24k(arrayBuffer) {
+      if (!playCtx) playCtx = new (window.AudioContext || window.webkitAudioContext)({sampleRate: 24000});
+      const int16 = new Int16Array(arrayBuffer);
+      const float32 = new Float32Array(int16.length);
+      for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768.0;
+      const audioBuf = playCtx.createBuffer(1, float32.length, 24000);
+      audioBuf.copyToChannel(float32, 0);
+      const src = playCtx.createBufferSource();
+      src.buffer = audioBuf;
+      src.connect(playCtx.destination);
+      const startAt = Math.max(playCtx.currentTime, nextPlayTime);
+      src.start(startAt);
+      nextPlayTime = startAt + audioBuf.duration;
+      activeSources.push(src);
+      src.onended = () => { activeSources = activeSources.filter(x => x !== src); };
+    }
+
+    async function startLiveCall() {
+      try {
+        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        liveWs = new WebSocket(`${proto}//${location.host}/ws/live`);
+        liveWs.binaryType = 'arraybuffer';
+
+        liveWs.onopen = async () => {
+          document.getElementById('btnLiveStart').disabled = true;
+          document.getElementById('btnLiveStop').disabled = false;
+          setFace('listening', '即時語音已開啟！直接開口講話吧');
+          toggleLiveVision();
+
+          micStream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}});
+          captureCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const source = captureCtx.createMediaStreamSource(micStream);
+          const proc = captureCtx.createScriptProcessor(4096, 1, 1);
+          proc.onaudioprocess = (e) => {
+            if (!liveWs || liveWs.readyState !== WebSocket.OPEN) return;
+            const pcmBuf = floatTo16BitPCM(e.inputBuffer.getChannelData(0), captureCtx.sampleRate, 16000);
+            liveWs.send(pcmBuf);
+          };
+          source.connect(proc);
+          proc.connect(captureCtx.destination);
+        };
+
+        liveWs.onmessage = (ev) => {
+          if (ev.data instanceof ArrayBuffer) {
+            playPcm24k(ev.data);
+            return;
+          }
+          const msg = JSON.parse(ev.data);
+          if (msg.type === 'transcript') {
+            addSubtitle(msg.role, msg.text);
+          } else if (msg.type === 'interrupted') {
+            clearAudioQueue();
+            setFace('listening', '已打斷，正在聽你說...');
+          } else if (msg.type === 'face_state') {
+            setFace(msg.state, msg.caption);
+          } else if (msg.type === 'safety_confirmation_required') {
+            showSafetyBanner(msg.confirmation_id, `準備執行高風險動作「${msg.action}」：${msg.reason}`);
+          } else if (msg.type === 'live_status') {
+            addSubtitle('sys', msg.message);
+          } else if (msg.type === 'error' || msg.type === 'warning') {
+            addSubtitle('sys', msg.message);
+          } else if (msg.type === 'agent_step_done') {
+            addLog(`第${msg.step}步 [${msg.model}] ${msg.action}：${msg.reason}`);
+            refreshFrame();
+          }
+        };
+
+        liveWs.onclose = () => stopLiveCall();
+      } catch (e) {
+        addSubtitle('sys', '啟動語音通話失敗：' + e.message);
+        stopLiveCall();
+      }
+    }
+
+    function toggleLiveVision() {
+      const enabled = document.getElementById('chkVision').checked;
+      if (liveWs && liveWs.readyState === WebSocket.OPEN) {
+        liveWs.send(JSON.stringify({type: 'toggle_vision', enabled}));
+      }
+    }
+
+    function stopLiveCall() {
+      if (liveWs) { try { liveWs.close(); } catch (_) {} liveWs = null; }
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      if (captureCtx) { try { captureCtx.close(); } catch (_) {} captureCtx = null; }
+      clearAudioQueue();
+      document.getElementById('btnLiveStart').disabled = false;
+      document.getElementById('btnLiveStop').disabled = true;
+      setFace('', '通話已結束');
+    }
+
+    refreshStatus();
+    refreshFrame();
+    setInterval(refreshFrame, 1500);
+    setInterval(refreshStatus, 5000);
+  </script>
+</body>
+</html>
