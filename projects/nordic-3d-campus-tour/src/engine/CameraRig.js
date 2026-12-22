@@ -91,7 +91,11 @@ export class CameraRig {
     this.orbit.zoomSpeed = 0.92;
     this.orbit.panSpeed = 0.85;
     this.orbit.screenSpacePanning = false;
+    this.orbit.autoRotate = false;
+    this.orbit.autoRotateSpeed = 0.78;
     this.orbit.enabled = false;
+    this.autoRotateEnabled = false;
+    this.onAutoRotateChange = null;
 
     this.transition = null;
     this.followProvider = null;
@@ -223,6 +227,21 @@ export class CameraRig {
     return this.setMouseLookSensitivity(this.mouseLookSensitivity + stepDelta, 'keyboard');
   }
 
+  setAutoRotate(enabled, switchToCampusIfStreet = true) {
+    const next = Boolean(enabled);
+    this.autoRotateEnabled = next;
+    if (next && switchToCampusIfStreet && this.isStreetMode()) {
+      this.setMode(VIEW_MODES.CAMPUS);
+    }
+    this.orbit.autoRotate = next && !this.isStreetMode();
+    this.onAutoRotateChange?.(this.autoRotateEnabled);
+    return this.autoRotateEnabled;
+  }
+
+  toggleAutoRotate() {
+    return this.setAutoRotate(!this.autoRotateEnabled, true);
+  }
+
   setAutoPointerLock(enabled) {
     this.autoPointerLock = Boolean(enabled);
     if (this.autoPointerLock && this.isStreetMode()) {
@@ -253,6 +272,11 @@ export class CameraRig {
 
     if (nextMode === VIEW_MODES.WALK) {
       this.orbit.enabled = false;
+      this.orbit.autoRotate = false;
+      if (this.autoRotateEnabled) {
+        this.autoRotateEnabled = false;
+        this.onAutoRotateChange?.(false);
+      }
       this.sceneManager.setDollhouseRoofHidden(false);
       this.sceneManager.setHighlightFloorVisible(false);
 
@@ -277,6 +301,11 @@ export class CameraRig {
       }
     } else if (nextMode === VIEW_MODES.STREET_1F) {
       this.orbit.enabled = false;
+      this.orbit.autoRotate = false;
+      if (this.autoRotateEnabled) {
+        this.autoRotateEnabled = false;
+        this.onAutoRotateChange?.(false);
+      }
       this.sceneManager.setDollhouseRoofHidden(false);
       this.sceneManager.setHighlightFloorVisible(false);
 
@@ -308,6 +337,7 @@ export class CameraRig {
       this.orbit.maxDistance = 180;
       this.orbit.maxPolarAngle = Math.PI * 0.46;
       this.orbit.minPolarAngle = 0.14;
+      this.orbit.autoRotate = this.autoRotateEnabled;
 
       const camSpec = aerialPreset || this.manifest.dollhouseCamera;
       this._flyToOrbit(
@@ -322,8 +352,9 @@ export class CameraRig {
 
       this.orbit.minDistance = 26;
       this.orbit.maxDistance = 480;
-      this.orbit.maxPolarAngle = Math.PI * 0.468;
+      this.orbit.maxPolarAngle = Math.PI * 0.56;
       this.orbit.minPolarAngle = 0.12;
+      this.orbit.autoRotate = this.autoRotateEnabled;
 
       const preset = aerialPreset || this.manifest.campusPresets[0];
       this._flyToOrbit(
@@ -447,8 +478,12 @@ export class CameraRig {
 
     this.setMode(stop.mode, {
       immediate: false,
-      customSpawn: { pos: stop.pos, yaw: stop.yaw, pitch: stop.pitch },
+      customSpawn: stop.pos ? { pos: stop.pos, yaw: stop.yaw, pitch: stop.pitch } : null,
+      aerialPreset: stop.aerialPreset || null,
     });
+    if (stop.mode === VIEW_MODES.CAMPUS || stop.mode === VIEW_MODES.DOLLHOUSE) {
+      this.orbit.autoRotate = true;
+    }
     this.onAutoTourUpdate?.({ active: true, stop, index: idx, total: this.autoTour.stops.length });
   }
 

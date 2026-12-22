@@ -322,13 +322,13 @@
           "template_id": "nav_bag",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[最佳路徑吸附] 主城底部「背包」(#06) (nav_bag, 7.3ms)"
+          "reason": "[最佳路徑吸附] 主城底部「背包」(#06) (nav_bag, 6.9ms)"
         }
       ],
-      "clear_count": 665,
+      "clear_count": 772,
       "fail_count": 0,
-      "avg_steps": 2.57,
-      "updated_at": 1797435567.21
+      "avg_steps": 1.68,
+      "updated_at": 1797954868.31
     },
     "main_city:16:42": {
       "dot_key": "main_city:16:42",
@@ -423,10 +423,10 @@
           "reason": "[最佳路徑吸附] 主城左側「佇列總覽」(#09) (btn_left_sidebar_open, 20.2ms)"
         }
       ],
-      "clear_count": 411,
+      "clear_count": 419,
       "fail_count": 0,
       "avg_steps": 2.01,
-      "updated_at": 1797323921.3
+      "updated_at": 1797925491.99
     },
     "main_city:24:36": {
       "dot_key": "main_city:24:36",
@@ -442,10 +442,10 @@
           "reason": "[最佳路徑吸附] 主城右側「郵件」(#03) (btn_mail, 17.5ms)"
         }
       ],
-      "clear_count": 243,
+      "clear_count": 258,
       "fail_count": 0,
       "avg_steps": 3.01,
-      "updated_at": 1797408396.97
+      "updated_at": 1797951657.56
     },
     "main_city:20:19": {
       "dot_key": "main_city:20:19",
@@ -498,10 +498,10 @@
           "reason": "[最佳路徑直達] 主城右上「雪域兵器聯賽／活動三列」 -> (665, 336) (10.1ms)"
         }
       ],
-      "clear_count": 3,
-      "fail_count": 2,
-      "avg_steps": 2.69,
-      "updated_at": 1797350519.31
+      "clear_count": 4,
+      "fail_count": 0,
+      "avg_steps": 6.38,
+      "updated_at": 1797834272.37
     },
     "main_city:25:2": {
       "dot_key": "main_city:25:2",
@@ -551,7 +551,7 @@
           "template_id": "anchor_main_nav_explore",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[最佳路徑吸附] 主城底部「探險」(#08) (anchor_main_nav_explore, 9.5ms)"
+          "reason": "[最佳路徑吸附] 主城底部「探險」(#08) (anchor_main_nav_explore, 6.9ms)"
         },
         {
           "screen": "explore_screen",
@@ -584,10 +584,10 @@
           "reason": "探險掛機寶箱已領取，點左上「←」(48,44) 返回主城（v6.24 杜絕 BACK 失效與退出彈窗）"
         }
       ],
-      "clear_count": 14,
+      "clear_count": 15,
       "fail_count": 0,
-      "avg_steps": 4.38,
-      "updated_at": 1797430487.17
+      "avg_steps": 4.27,
+      "updated_at": 1797866578.7
     },
     "main_city:24:14": {
       "dot_key": "main_city:24:14",
@@ -606,10 +606,10 @@
           "reason": "[最佳路徑直達] 主城右上「登錄好禮」 -> (665, 435) (7.8ms)"
         }
       ],
-      "clear_count": 14,
-      "fail_count": 3,
-      "avg_steps": 1.76,
-      "updated_at": 1797399346.96
+      "clear_count": 16,
+      "fail_count": 0,
+      "avg_steps": 3.2,
+      "updated_at": 1797834305.87
     },
     "main_city:2:6": {
       "dot_key": "main_city:2:6",
@@ -683,7 +683,7 @@
           "template_id": "",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[最佳路徑直達] 主城頂部「統帥 VIP」(#13) -> (515, 58) (8.7ms)"
+          "reason": "[最佳路徑直達] 主城頂部「統帥 VIP」(#13) -> (515, 58) (8.2ms)"
         },
         {
           "screen": "vip_screen",
@@ -695,13 +695,13 @@
           "template_id": "",
           "swipe_coords": null,
           "is_claim": true,
-          "reason": "[最佳路徑 #13] 點擊統帥右上「連續登錄日曆」領取每日統帥點數"
+          "reason": "[最佳路徑 #13] 點擊統帥右上「連續登錄日曆」領取每日統帥點數（v6.59 延至 2.2s 防午夜假逾時）"
         }
       ],
-      "clear_count": 14,
+      "clear_count": 17,
       "fail_count": 0,
-      "avg_steps": 4.02,
-      "updated_at": 1797350451.32
+      "avg_steps": 3.2,
+      "updated_at": 1797868825.66
     },
     "main_city:21:22": {
       "dot_key": "main_city:21:22",
@@ -839,10 +839,10 @@
           "reason": "[最佳路徑吸附] 主城左下「每日任務」 (btn_main_missions, 19.4ms)"
         }
       ],
-      "clear_count": 123,
+      "clear_count": 146,
       "fail_count": 0,
-      "avg_steps": 3.01,
-      "updated_at": 1797432088.27
+      "avg_steps": 3.31,
+      "updated_at": 1797932819.11
     },
     "main_city:19:32": {
       "dot_key": "main_city:19:32",
@@ -927,10 +927,10 @@
           "reason": "[最佳路徑直達] 主城右上「夢境尋憶／活動首格」(#15) -> (558, 145) (10.5ms)"
         }
       ],
-      "clear_count": 24,
+      "clear_count": 26,
       "fail_count": 0,
-      "avg_steps": 1.22,
-      "updated_at": 1796807118.62
+      "avg_steps": 1.61,
+      "updated_at": 1797865643.06
     },
     "main_city:25:12": {
       "dot_key": "main_city:25:12",
@@ -1737,9 +1737,9 @@
         }
       ],
       "clear_count": 1,
-      "fail_count": 0,
+      "fail_count": 1,
       "avg_steps": 7.0,
-      "updated_at": 1796676130.49
+      "updated_at": 1797869280.76
     },
     "main_city:3:8": {
       "dot_key": "main_city:3:8",
@@ -1832,6 +1832,62 @@
       "fail_count": 0,
       "avg_steps": 5.0,
       "updated_at": 1797351441.47
+    },
+    "main_city:20:14": {
+      "dot_key": "main_city:20:14",
+      "label": "主城紅點(584, 409)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            568,
+            426
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (584, 410) -> (568, 426)"
+        },
+        {
+          "screen": "unknown",
+          "kind": "tap_xy",
+          "target_xy": [
+            471,
+            1170
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[最佳路徑重播] 執行已學習最短步驟 (471,1170)：[深度 3/4] 試探點擊紅點 (487, 1154) -> (471, 1170)"
+        }
+      ],
+      "clear_count": 2,
+      "fail_count": 0,
+      "avg_steps": 2.0,
+      "updated_at": 1797925208.2
+    },
+    "main_city:22:11": {
+      "dot_key": "main_city:22:11",
+      "label": "主城紅點(620, 320)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            604,
+            336
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (620, 320) -> (604, 336)"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1797951588.15
     }
   }
 }

@@ -85,8 +85,13 @@ export class HudController {
       officeActivityButtons: Array.from(document.querySelectorAll('[data-office-activity]')),
       officeActivityBadge: document.getElementById('office-activity-badge'),
       officeActivityHint: document.getElementById('office-activity-hint'),
+      quickPillsRow: document.getElementById('quick-pills-row'),
       dayNightBar: document.getElementById('day-night-bar'),
-      dayNightButtons: Array.from(document.querySelectorAll('[data-day-night]')),
+      dayNightButtons: Array.from(document.querySelectorAll('#day-night-bar .day-night-btn')),
+      btnAutoOrbit: document.getElementById('btn-auto-orbit'),
+      btnCollapseQuick: document.getElementById('btn-collapse-quick'),
+      btnCleanRecord: document.getElementById('btn-clean-record'),
+      btnRestoreUi: document.getElementById('btn-restore-ui'),
       activityToast: document.getElementById('activity-toast'),
       btnOpenPeople: document.getElementById('btn-open-people'),
       btnAutoTour4K: document.getElementById('btn-auto-tour-4k'),
@@ -133,7 +138,24 @@ export class HudController {
       mouseSensReadout: document.getElementById('mouse-sens-readout'),
       chkTogglePeople: document.getElementById('chk-toggle-people'),
       chkToggleLabels: document.getElementById('chk-toggle-labels'),
+      chkToggleLandmarks: document.getElementById('chk-toggle-landmarks'),
+      chkShowStats: document.getElementById('chk-show-stats'),
       chkAutoPointerLock: document.getElementById('chk-auto-pointerlock'),
+      landmarkCard: document.getElementById('landmark-card'),
+      landmarkCardIcon: document.getElementById('landmark-card-icon'),
+      landmarkCardBadge: document.getElementById('landmark-card-badge'),
+      landmarkCardName: document.getElementById('landmark-card-name'),
+      landmarkCardSummary: document.getElementById('landmark-card-summary'),
+      btnCloseLandmark: document.getElementById('btn-close-landmark'),
+      btnLandmarkFly: document.getElementById('btn-landmark-fly'),
+      perfStatsPanel: document.getElementById('perf-stats-panel'),
+      btnCloseStats: document.getElementById('btn-close-stats'),
+      statFps: document.getElementById('stat-fps'),
+      statMs: document.getElementById('stat-ms'),
+      statTris: document.getElementById('stat-tris'),
+      statCalls: document.getElementById('stat-calls'),
+      statEntities: document.getElementById('stat-entities'),
+      statWeather: document.getElementById('stat-weather'),
       personDialog: document.getElementById('person-dialog'),
       personAvatar: document.getElementById('person-dialog-avatar'),
       personName: document.getElementById('person-dialog-name'),
@@ -690,9 +712,12 @@ export class HudController {
 
   updateDayNightUI(isNight, lightingMode = null, sunTimeHour = null, showToast = false) {
     this.isNightMode = Boolean(isNight);
-    const activeKey = this.isNightMode ? 'night' : 'day';
+    const activeLighting = lightingMode || (this.isNightMode ? 'nordic_night' : 'nordic_day');
     this.el.dayNightButtons.forEach((btn) => {
-      const act = btn.dataset.dayNight === activeKey;
+      const btnLight = btn.dataset.lighting || (btn.dataset.dayNight === 'night' ? 'nordic_night' : 'nordic_day');
+      const act =
+        btnLight === activeLighting ||
+        (activeLighting === 'morning_soft' && btnLight === 'nordic_day');
       btn.classList.toggle('is-active', act);
       if (btn.hasAttribute('aria-pressed')) {
         btn.setAttribute('aria-pressed', String(act));
@@ -706,13 +731,72 @@ export class HudController {
       this.el.sunTimeReadout.textContent = formatHourClock(sunTimeHour);
     }
     if (showToast) {
+      const toastMap = {
+        nordic_day: '☀️ 北歐晴晝模式：示範園區晴朗採光、漂浮雲朵、高鐵與創新大道車流順行中！',
+        morning_soft: '🌅 清晨朝陽模式：晨曦柔光灑落北歐示範園區與生態水池！',
+        warm_evening: '🌇 黃金夕陽模式：暮色橘金長影與初亮建築窗燈！',
+        nordic_night: '🌃 霓虹夜景燈光秀：大樓辦公室點燈、園區路燈與中庭／噴泉協調變色燈光秀已啟動！',
+        tropical_storm: '⛈️ 午後雷陣雨模式：3D 傾斜雨絲、水面濺花與天際閃電已啟動（站 5F 中庭欄杆看雨超有臨場感）！',
+      };
       this.showActivityToast(
-        this.isNightMode
-          ? '🌙 黑夜星空模式：示範園區滿天繁星圓月＋5F 北歐暖光＋1F 園區夜景路燈已點亮！'
-          : '☀️ 白天日照模式：已恢復示範園區晴朗北歐自然採光！',
-        activeKey
+        toastMap[activeLighting] || toastMap.nordic_day,
+        this.isNightMode || activeLighting === 'tropical_storm' ? 'night' : 'day'
       );
     }
+  }
+
+  updateAutoRotateUI(enabled) {
+    const active = Boolean(enabled);
+    if (this.el.btnAutoOrbit) {
+      this.el.btnAutoOrbit.classList.toggle('is-active', active);
+      this.el.btnAutoOrbit.setAttribute('aria-pressed', String(active));
+    }
+  }
+
+  setCleanRecordUI(hidden) {
+    this.isUiHidden = Boolean(hidden);
+    document.body?.classList.toggle('is-ui-hidden', this.isUiHidden);
+    this.el.btnCleanRecord?.classList.toggle('is-active', this.isUiHidden);
+    this.el.btnCleanRecord?.setAttribute('aria-pressed', String(this.isUiHidden));
+    this.el.btnRestoreUi?.classList.toggle('hidden', !this.isUiHidden);
+  }
+
+  setPerfStatsVisible(visible) {
+    this.perfStatsVisible = Boolean(visible);
+    this.el.perfStatsPanel?.classList.toggle('hidden', !this.perfStatsVisible);
+    if (this.el.chkShowStats) {
+      this.el.chkShowStats.checked = this.perfStatsVisible;
+    }
+  }
+
+  updatePerfStats(stats) {
+    if (!this.perfStatsVisible || !stats) return;
+    if (this.el.statFps) this.el.statFps.textContent = `${stats.fps} FPS`;
+    if (this.el.statMs) this.el.statMs.textContent = `${stats.frameTimeMs} ms`;
+    if (this.el.statTris) this.el.statTris.textContent = Number(stats.triangles || 0).toLocaleString('zh-TW');
+    if (this.el.statCalls) this.el.statCalls.textContent = `${stats.calls}`;
+    if (this.el.statEntities) this.el.statEntities.textContent = `${stats.animatedEntities} 項`;
+    if (this.el.statWeather) this.el.statWeather.textContent = stats.weatherLabel || '北歐晴晝';
+  }
+
+  showLandmarkCard(lm) {
+    if (!lm || !this.el.landmarkCard) return;
+    this.activeLandmark = lm;
+    this.hidePersonDialog();
+    if (this.el.landmarkCardIcon) this.el.landmarkCardIcon.textContent = lm.icon || '📍';
+    if (this.el.landmarkCardBadge) {
+      this.el.landmarkCardBadge.textContent = lm.badge || '園區地標';
+      this.el.landmarkCardBadge.style.background = lm.color || '#0062B8';
+    }
+    if (this.el.landmarkCardName) this.el.landmarkCardName.textContent = lm.name;
+    if (this.el.landmarkCardSummary) this.el.landmarkCardSummary.textContent = lm.summary || '';
+    if (this.el.btnLandmarkFly) this.el.btnLandmarkFly.textContent = `🚀 ${lm.actionLabel || '飛往此地標'}`;
+    this.el.landmarkCard.classList.remove('hidden');
+  }
+
+  hideLandmarkCard() {
+    this.activeLandmark = null;
+    this.el.landmarkCard?.classList.add('hidden');
   }
 
   updateAutoTourUI(state) {
@@ -1278,8 +1362,48 @@ export class HudController {
 
     this.el.dayNightButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        this.cb.onDayNightChange?.(btn.dataset.dayNight);
+        if (btn.dataset.lighting) {
+          this.cb.onLightingChange?.(btn.dataset.lighting, true);
+        } else if (btn.dataset.dayNight) {
+          this.cb.onDayNightChange?.(btn.dataset.dayNight);
+        }
       });
+    });
+
+    this.el.btnAutoOrbit?.addEventListener('click', () => {
+      this.cb.onToggleAutoRotate?.();
+    });
+
+    this.el.btnCollapseQuick?.addEventListener('click', () => {
+      const collapsed = this.el.quickPillsRow?.classList.toggle('is-collapsed');
+      if (this.el.btnCollapseQuick) {
+        this.el.btnCollapseQuick.textContent = collapsed ? '▼' : '▲';
+        this.el.btnCollapseQuick.setAttribute('aria-expanded', String(!collapsed));
+      }
+    });
+
+    this.el.btnCleanRecord?.addEventListener('click', () => {
+      this.cb.onToggleCleanRecord?.();
+    });
+
+    this.el.btnRestoreUi?.addEventListener('click', () => {
+      this.cb.onToggleCleanRecord?.(false);
+    });
+
+    this.el.btnCloseLandmark?.addEventListener('click', () => {
+      this.hideLandmarkCard();
+    });
+
+    this.el.btnLandmarkFly?.addEventListener('click', () => {
+      if (this.activeLandmark) {
+        const lm = this.activeLandmark;
+        this.hideLandmarkCard();
+        this.cb.onFlyToLandmark?.(lm);
+      }
+    });
+
+    this.el.btnCloseStats?.addEventListener('click', () => {
+      this.setPerfStatsVisible(false);
     });
 
     this.el.btnOpenPeople?.addEventListener('click', () => {
@@ -1513,6 +1637,15 @@ export class HudController {
     this.el.chkToggleLabels?.addEventListener('change', () => {
       this.labelsEnabled = this.el.chkToggleLabels.checked;
       this.cb.onToggleLabels?.(this.labelsEnabled);
+    });
+
+    this.el.chkToggleLandmarks?.addEventListener('change', () => {
+      this.cb.onToggleLandmarks?.(this.el.chkToggleLandmarks.checked);
+    });
+
+    this.el.chkShowStats?.addEventListener('change', () => {
+      this.setPerfStatsVisible(this.el.chkShowStats.checked);
+      this.cb.onTogglePerfStats?.(this.el.chkShowStats.checked);
     });
 
     this.el.mouseSensSlider?.addEventListener('input', () => {

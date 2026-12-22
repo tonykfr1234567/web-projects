@@ -25,7 +25,11 @@ export class SceneManager {
     this.lightingMode = 'nordic_day';
     this._lastDayPreset = 'nordic_day';
     this.isNightMode = false;
+    this.isStormMode = false;
     this._nightFactor = 0;
+    this._lightningBoost = 0;
+    this._baseHorizonHex = 0xebe6dc;
+    this._baseSunIntensity = 2.35;
     this.rayTracingEnabled = false;
     this.sunTimeHour = 10.5;
     this.customSunActive = false;
@@ -560,7 +564,7 @@ export class SceneManager {
   }
 
   _syncSkyAndNightRig() {
-    const useStarDome = this.isNightMode || this._nightFactor > 0.25 || !this.hasRealSkyHdri;
+    const useStarDome = this.isNightMode || this.isStormMode || this._nightFactor > 0.25 || !this.hasRealSkyHdri;
     this.skyDome.visible = useStarDome;
     if (this.hasRealSkyHdri && this._skyTexture) {
       this.scene.background = useStarDome ? null : this._skyTexture;
@@ -568,26 +572,26 @@ export class SceneManager {
 
     const isIndoorView = this.viewMode === VIEW_MODES.WALK || this.viewMode === VIEW_MODES.DOLLHOUSE;
     const isOutdoorView = this.viewMode === VIEW_MODES.STREET_1F || this.viewMode === VIEW_MODES.CAMPUS;
-    this.nightIndoorLights.visible = this.isNightMode && isIndoorView;
-    this.nightCampusLights.visible = this.isNightMode && isOutdoorView;
+    this.nightIndoorLights.visible = (this.isNightMode || this.isStormMode) && isIndoorView;
+    this.nightCampusLights.visible = (this.isNightMode || this.isStormMode) && isOutdoorView;
 
     // 夜晚柔和增強燈具、招牌（7-11／北歐咖啡館／園區運動館）與螢幕自發光強度
-    const emMult = this.isNightMode ? 1.85 : 1.0;
+    const emMult = this.isNightMode ? 1.85 : this.isStormMode ? 1.35 : 1.0;
     for (const mat of this._emissiveMaterials) {
       const base = mat.userData.__baseEmissiveIntensity ?? 1.0;
       mat.emissiveIntensity = base * emMult;
     }
 
     // 夜晚適度壓暗日間烘焙之 GI 光照貼圖，讓 5F 呈現溫馨低照度的北歐深夜暖光氛圍（白天還原 100%）
-    const lmNightMult = this.isNightMode ? 0.30 : 1.0;
+    const lmNightMult = this.isNightMode ? 0.30 : this.isStormMode ? 0.62 : 1.0;
     for (const mat of this._lightmapMaterials) {
       const baseLm = mat.userData.__baseLightMapIntensity ?? 1.0;
       mat.lightMapIntensity = baseLm * lmNightMult;
     }
 
     if (this.bloomPass) {
-      this.bloomPass.strength = this.isNightMode ? 0.28 : 0.16;
-      this.bloomPass.threshold = this.isNightMode ? 0.84 : 0.96;
+      this.bloomPass.strength = this.isNightMode ? 0.30 : this.isStormMode ? 0.22 : 0.16;
+      this.bloomPass.threshold = this.isNightMode ? 0.82 : 0.95;
     }
     this._rebuildComposerStack();
   }
@@ -1064,13 +1068,14 @@ export class SceneManager {
         ? 7.5
         : 0;
 
-    this.sunLight.intensity = isWalk
+    this._baseSunIntensity = isWalk
       ? preset.sunIntensity * (this.isNightMode ? 0.42 : 0.80) * rtBoost
       : isStreet1F
         ? preset.sunIntensity * 1.06 * rtBoost
         : isDollhouse
           ? preset.sunIntensity * 0.92
           : preset.sunIntensity * 0.98;
+    this.sunLight.intensity = this._baseSunIntensity;
 
     if ('environmentIntensity' in this.scene) {
       const baseEnv = isWalk
@@ -1128,8 +1133,11 @@ export class SceneManager {
     const preset = LIGHTING_PRESETS[presetId] || LIGHTING_PRESETS.nordic_day;
     this.lightingMode = preset.id;
     this.isNightMode = Boolean(preset.isNight);
+    this.isStormMode = Boolean(preset.isStorm);
     this._nightFactor = this.isNightMode ? 1.0 : 0.0;
-    if (!this.isNightMode) {
+    this._lightningBoost = 0;
+    this._baseHorizonHex = preset.skyHorizon;
+    if (!this.isNightMode && !this.isStormMode) {
       this._lastDayPreset = preset.id;
     }
     this.customSunActive = false;
@@ -1153,6 +1161,30 @@ export class SceneManager {
     this._probeDirty = true;
     this._syncSkyAndNightRig();
     this._applyModeLightingBalance();
+  }
+
+  setExternalLightningBoost(strength = 0) {
+    const clamped = Math.max(0, Math.min(1, Number(strength) || 0));
+    if (Math.abs(clamped - this._lightningBoost) < 0.005) return;
+    this._lightningBoost = clamped;
+    if (this.isStormMode) {
+      this.sunLight.intensity = this._baseSunIntensity + clamped * 2.8;
+      this.skyUniforms.uHorizonColor.value
+        .setHex(this._baseHorizonHex)
+        .lerp(new THREE.Color(0xcde4ff), clamped * 0.65);
+    }
+  }
+
+  getRenderStats() {
+    const info = this.renderer?.info;
+    return {
+      fps: this.currentFps,
+      frameTimeMs: this.currentFps > 0 ? Number((1000 / this.currentFps).toFixed(1)) : 16.7,
+      triangles: info?.render?.triangles || 0,
+      calls: info?.render?.calls || 0,
+      textures: info?.memory?.textures || 0,
+      geometries: info?.memory?.geometries || 0,
+    };
   }
 
   applyQuality(rawMode) {

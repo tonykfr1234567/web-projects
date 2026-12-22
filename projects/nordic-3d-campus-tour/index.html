@@ -23,6 +23,9 @@
     <!-- 3D 空間房間標籤投影層（5F 掀頂鳥瞰顯示） -->
     <div id="room-labels-layer" aria-hidden="false"></div>
 
+    <!-- 3D 園區建築地標投影層（鳥瞰／1F 戶外顯示，點擊彈出建築簡介與一鍵飛往） -->
+    <div id="campus-landmarks-layer" class="campus-landmarks-layer is-hidden" aria-live="polite"></div>
+
     <!-- 69 位同仁即時浮動互動氣泡層（第一視角經過招呼 ＋ 同事互相談論） -->
     <div id="people-bubbles-layer" aria-live="polite"></div>
 
@@ -97,6 +100,10 @@
             <span aria-hidden="true">☀️</span>
             <span class="btn-text">設定</span>
           </button>
+          <button type="button" id="btn-clean-record" class="icon-btn glass-card" title="一鍵隱藏全部介面進入純淨錄影／模型展示模式（快捷鍵 H）" aria-label="純淨錄影模式" aria-pressed="false">
+            <span aria-hidden="true">🎥</span>
+            <span class="btn-text">純淨</span>
+          </button>
           <button type="button" id="btn-toggle-help" class="icon-btn glass-card" title="Google Maps 實景操作說明" aria-label="操作說明">
             <span class="help-glyph" aria-hidden="true">?</span>
             <span class="btn-text">說明</span>
@@ -130,16 +137,33 @@
           </button>
         </div>
 
-        <div id="day-night-bar" class="day-night-bar glass-card" role="group" aria-label="白天黑夜光影切換">
-          <button type="button" class="day-night-btn is-active" data-day-night="day" aria-pressed="true" title="切換為白天日照模式（示範園區晴朗北歐自然採光）">
+        <div id="day-night-bar" class="day-night-bar glass-card" role="group" aria-label="天氣與日夜光影快速切換">
+          <button type="button" class="day-night-btn is-active" data-day-night="day" data-lighting="nordic_day" aria-pressed="true" title="北歐晴晝（示範園區自然採光）">
             <span aria-hidden="true">☀️</span>
-            <span class="dn-full">白天</span><span class="dn-short">日</span>
+            <span class="dn-full">晴晝</span><span class="dn-short">晝</span>
           </button>
-          <button type="button" class="day-night-btn" data-day-night="night" aria-pressed="false" title="切換為黑夜星空模式（示範園區繁星圓月＋5F 3200K 暖光＋1F 園區路燈）">
-            <span aria-hidden="true">🌙</span>
-            <span class="dn-full">黑夜</span><span class="dn-short">夜</span>
+          <button type="button" class="day-night-btn" data-lighting="warm_evening" aria-pressed="false" title="黃金夕陽（暖橘暮光與建築長影）">
+            <span aria-hidden="true">🌇</span>
+            <span class="dn-full">夕陽</span><span class="dn-short">夕</span>
+          </button>
+          <button type="button" class="day-night-btn" data-day-night="night" data-lighting="nordic_night" aria-pressed="false" title="霓虹夜景（繁星圓月＋大樓窗格點燈＋路燈＋協調變色燈光秀）">
+            <span aria-hidden="true">🌃</span>
+            <span class="dn-full">夜景</span><span class="dn-short">夜</span>
+          </button>
+          <button type="button" class="day-night-btn" data-lighting="tropical_storm" aria-pressed="false" title="午後雷陣雨（3D 傾斜雨絲＋水面濺花＋不定期閃電）">
+            <span aria-hidden="true">⛈️</span>
+            <span class="dn-full">雷雨</span><span class="dn-short">雨</span>
           </button>
         </div>
+
+        <button type="button" id="btn-auto-orbit" class="auto-orbit-pill glass-card" aria-pressed="false" title="開啟／關閉鳥瞰收藏模型自動環繞旋轉展示">
+          <span aria-hidden="true">🔄</span>
+          <span class="dn-full">自動旋轉</span>
+        </button>
+
+        <button type="button" id="btn-collapse-quick" class="collapse-quick-btn glass-card" aria-expanded="true" title="收合或展開快速控制列" aria-label="收合快速控制列">
+          ▲
+        </button>
       </div>
 
       <!-- 辦公狀態切換即時浮動提示膠囊 -->
@@ -234,9 +258,10 @@
           <input type="range" id="sun-time-slider" class="sun-slider" min="6.0" max="23.0" step="0.25" value="10.5" />
           <div class="segmented-control segmented-two" id="lighting-switcher" style="margin-top: 8px;">
             <button type="button" class="seg-btn is-active" data-lighting="nordic_day">☀️ 北歐晴晝</button>
-            <button type="button" class="seg-btn" data-lighting="morning_soft">🌅 清晨柔光</button>
-            <button type="button" class="seg-btn" data-lighting="warm_evening">🌇 暖陽傍晚</button>
-            <button type="button" class="seg-btn" data-lighting="nordic_night">🌙 星空夜晚</button>
+            <button type="button" class="seg-btn" data-lighting="morning_soft">🌅 清晨朝陽</button>
+            <button type="button" class="seg-btn" data-lighting="warm_evening">🌇 黃金夕陽</button>
+            <button type="button" class="seg-btn" data-lighting="nordic_night">🌃 霓虹夜景</button>
+            <button type="button" class="seg-btn" data-lighting="tropical_storm" style="grid-column: span 2;">⛈️ 午後雷陣雨（3D 雨絲＋即時閃電）</button>
           </div>
         </div>
 
@@ -271,10 +296,50 @@
             <span>顯示 5F 掀頂空間標籤</span>
             <input type="checkbox" id="chk-toggle-labels" checked />
           </label>
+          <label class="toggle-row" for="chk-toggle-landmarks">
+            <span>顯示 3D 園區建築地標</span>
+            <input type="checkbox" id="chk-toggle-landmarks" checked />
+          </label>
+          <label class="toggle-row" for="chk-show-stats">
+            <span>顯示即時效能統計面板（快捷鍵 I）</span>
+            <input type="checkbox" id="chk-show-stats" />
+          </label>
           <label class="toggle-row" for="chk-auto-pointerlock">
             <span>傳統 FPS 滑鼠鎖定模式</span>
             <input type="checkbox" id="chk-auto-pointerlock" />
           </label>
+        </div>
+      </aside>
+
+      <!-- 點擊 3D 園區地標彈出名牌解說卡 -->
+      <section id="landmark-card" class="landmark-card glass-card hidden" aria-live="polite" aria-label="園區建築地標簡介">
+        <div class="landmark-card-head">
+          <span id="landmark-card-icon" class="landmark-card-icon" aria-hidden="true">🏢</span>
+          <div class="landmark-card-title-wrap">
+            <span id="landmark-card-badge" class="landmark-card-badge">總部核心</span>
+            <h3 id="landmark-card-name">NordicTech總部（B 棟 5F）</h3>
+          </div>
+          <button type="button" id="btn-close-landmark" class="close-mini-btn" aria-label="關閉地標卡">✕</button>
+        </div>
+        <p id="landmark-card-summary" class="landmark-card-summary"></p>
+        <div class="landmark-card-actions">
+          <button type="button" id="btn-landmark-fly" class="primary-btn">🚀 飛往此地標</button>
+        </div>
+      </section>
+
+      <!-- 選配即時效能與微縮活體統計面板（設定開啟或按 I 鍵切換） -->
+      <aside id="perf-stats-panel" class="perf-stats-panel glass-card hidden" aria-label="即時效能與場景統計">
+        <div class="perf-stats-head">
+          <span>📊 即時渲染統計</span>
+          <button type="button" id="btn-close-stats" class="close-mini-btn" aria-label="關閉統計面板">✕</button>
+        </div>
+        <div class="perf-stats-grid">
+          <div class="perf-stat-item"><span>實測幀率</span><strong id="stat-fps">-- FPS</strong></div>
+          <div class="perf-stat-item"><span>單幀耗時</span><strong id="stat-ms">-- ms</strong></div>
+          <div class="perf-stat-item"><span>三角面數</span><strong id="stat-tris">--</strong></div>
+          <div class="perf-stat-item"><span>繪製呼叫</span><strong id="stat-calls">--</strong></div>
+          <div class="perf-stat-item"><span>活體物件</span><strong id="stat-entities">--</strong></div>
+          <div class="perf-stat-item"><span>天候光影</span><strong id="stat-weather">北歐晴晝</strong></div>
         </div>
       </aside>
 
@@ -505,6 +570,11 @@
         </div>
       </div>
     </div>
+
+    <!-- 純淨錄影模式下保留於右下角的微透明恢復膠囊（滑鼠移近清晰顯示，或直接按鍵盤 H 恢復） -->
+    <button type="button" id="btn-restore-ui" class="restore-ui-pill glass-card hidden" title="恢復顯示所有控制介面（快捷鍵 H）" aria-label="恢復介面">
+      👁️ 恢復介面 (H)
+    </button>
 
     <!-- NordicTech官方 LOGO 多方合作匯聚・格局磅礴動態開場畫面（先暖機合成器→第一階段純 60fps 跑順動畫→第二階段啟動下方進度條載入 3D） -->
     <div id="loading-overlay" class="loading-overlay nordic-grand-intro is-stage-intro is-anim-paused" role="status" aria-live="polite">

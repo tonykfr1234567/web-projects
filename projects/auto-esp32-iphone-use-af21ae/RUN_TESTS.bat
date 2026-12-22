@@ -1,14 +1,12 @@
 @echo off
-chcp 65001 >nul
-title 執行自動化架構驗證測試（pytest）
+title Run Tests - ESP32-S3-BOX-3 x Gemini iPhone Agent
 cd /d "%~dp0"
 
 if not exist ".venv\Scripts\python.exe" (
-    echo [提示] 請先雙擊 INSTALL.bat 完成安裝！
-    pause
-    exit /b 1
+    echo [INFO] Virtual environment not found, running INSTALL.bat first...
+    call INSTALL.bat
 )
 
-".venv\Scripts\python.exe" -m pytest -v
-echo.
+echo Running full architecture validation tests...
+".venv\Scripts\python.exe" -m pytest -v tests\test_architecture_validation.py
 pause

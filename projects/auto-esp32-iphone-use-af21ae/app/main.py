@@ -136,35 +136,47 @@ def create_app(
 
     @app.post("/api/verify-key")
     async def api_verify_key(req: VerifyKeyRequest):
-        key = req.api_key.strip() or hub.config.gemini_api_key
-        report = await asyncio.to_thread(
-            verify_gemini_api_key,
-            key,
-            hub.config,
-            req.run_live_probes,
-        )
-        if req.save and key and report.ok:
-            updates: Dict[str, str] = {"GEMINI_API_KEY": key}
-            hub.config.gemini_api_key = key
-            if req.auto_apply_matched and report.recommended_models:
-                rec = report.recommended_models
-                if rec.get("live", {}).get("matched"):
-                    hub.config.gemini_live_model = rec["live"]["matched"]
-                    updates["GEMINI_LIVE_MODEL"] = hub.config.gemini_live_model
-                if rec.get("smart", {}).get("matched"):
-                    hub.config.gemini_smart_model = rec["smart"]["matched"]
-                    updates["GEMINI_SMART_MODEL"] = hub.config.gemini_smart_model
-                if rec.get("fast", {}).get("matched"):
-                    hub.config.gemini_fast_model = rec["fast"]["matched"]
-                    updates["GEMINI_FAST_MODEL"] = hub.config.gemini_fast_model
-                if rec.get("stt", {}).get("matched"):
-                    hub.config.gemini_stt_model = rec["stt"]["matched"]
-                    updates["GEMINI_STT_MODEL"] = hub.config.gemini_stt_model
-                if rec.get("tts", {}).get("matched"):
-                    hub.config.gemini_tts_model = rec["tts"]["matched"]
-                    updates["GEMINI_TTS_MODEL"] = hub.config.gemini_tts_model
-            save_env_values(updates)
-        return report.to_dict()
+        try:
+            key = req.api_key.strip() or hub.config.gemini_api_key
+            report = await asyncio.to_thread(
+                verify_gemini_api_key,
+                key,
+                hub.config,
+                req.run_live_probes,
+            )
+            if req.save and key and report.key_valid:
+                updates: Dict[str, str] = {"GEMINI_API_KEY": key}
+                hub.config.gemini_api_key = key
+                if req.auto_apply_matched and report.recommended_models:
+                    rec = report.recommended_models
+                    if rec.get("live", {}).get("matched"):
+                        hub.config.gemini_live_model = rec["live"]["matched"]
+                        updates["GEMINI_LIVE_MODEL"] = hub.config.gemini_live_model
+                    if rec.get("smart", {}).get("matched"):
+                        hub.config.gemini_smart_model = rec["smart"]["matched"]
+                        updates["GEMINI_SMART_MODEL"] = hub.config.gemini_smart_model
+                    if rec.get("fast", {}).get("matched"):
+                        hub.config.gemini_fast_model = rec["fast"]["matched"]
+                        updates["GEMINI_FAST_MODEL"] = hub.config.gemini_fast_model
+                    if rec.get("stt", {}).get("matched"):
+                        hub.config.gemini_stt_model = rec["stt"]["matched"]
+                        updates["GEMINI_STT_MODEL"] = hub.config.gemini_stt_model
+                    if rec.get("tts", {}).get("matched"):
+                        hub.config.gemini_tts_model = rec["tts"]["matched"]
+                        updates["GEMINI_TTS_MODEL"] = hub.config.gemini_tts_model
+                save_env_values(updates)
+            return report.to_dict()
+        except Exception as exc:
+            return JSONResponse(
+                status_code=500,
+                content={
+                    "key_valid": False,
+                    "summary": f"驗證過程發生例外：{type(exc).__name__}: {exc}",
+                    "warnings": [str(exc)],
+                    "probes": [],
+                    "recommended_models": {},
+                },
+            )
 
     # ---------------- iPhone 實時畫面與硬體控制 ----------------
     @app.get("/api/iphone/frame.jpg")

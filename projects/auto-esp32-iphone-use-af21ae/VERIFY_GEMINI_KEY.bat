@@ -1,17 +1,12 @@
 @echo off
-chcp 65001 >nul
-title 實測驗證 Gemini API Key 與雙模型匹配度
+title Verify Gemini API Key - ESP32-S3-BOX-3 x Gemini iPhone Agent
 cd /d "%~dp0"
 
 if not exist ".venv\Scripts\python.exe" (
-    echo [提示] 請先雙擊 INSTALL.bat 完成安裝！
-    pause
-    exit /b 1
+    echo [INFO] Virtual environment not found, running INSTALL.bat first...
+    call INSTALL.bat
 )
 
-echo ====================================================================
-echo   🧪 Gemini API Key 實測驗證器（檢查 Live + 最聰明 + 最順暢模型）
-echo ====================================================================
-".venv\Scripts\python.exe" -m app.gemini_verifier %*
-echo.
+echo Verifying Gemini API Key and model availability...
+".venv\Scripts\python.exe" -m app.gemini_verifier
 pause

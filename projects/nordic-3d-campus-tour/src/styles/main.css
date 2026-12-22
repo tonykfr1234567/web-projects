@@ -298,19 +298,22 @@ button {
 .top-actions {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 40px;
-  padding: 0 13px;
+  gap: 4px;
+  min-height: 38px;
+  padding: 0 9px;
   border-radius: var(--radius-pill);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: var(--ink-primary);
   transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
 }
@@ -2656,16 +2659,30 @@ body.is-wasd-look-locked #minimap-card {
   display: none;
 }
 
+.day-night-btn[data-lighting="nordic_day"].is-active,
 .day-night-btn[data-day-night="day"].is-active {
   background: linear-gradient(135deg, #f59e0b, #d97706);
   color: #ffffff;
   box-shadow: 0 3px 10px rgba(217, 119, 6, 0.30);
 }
 
+.day-night-btn[data-lighting="warm_evening"].is-active {
+  background: linear-gradient(135deg, #ea580c, #f59e0b);
+  color: #fff7ed;
+  box-shadow: 0 3px 10px rgba(234, 88, 12, 0.34);
+}
+
+.day-night-btn[data-lighting="nordic_night"].is-active,
 .day-night-btn[data-day-night="night"].is-active {
-  background: linear-gradient(135deg, #1e293b, #312e81);
+  background: linear-gradient(135deg, #1e293b, #4338ca);
   color: #fef3c7;
-  box-shadow: 0 3px 12px rgba(49, 46, 129, 0.40);
+  box-shadow: 0 3px 12px rgba(67, 56, 202, 0.42);
+}
+
+.day-night-btn[data-lighting="tropical_storm"].is-active {
+  background: linear-gradient(135deg, #334155, #0369a1);
+  color: #e0f2fe;
+  box-shadow: 0 3px 12px rgba(3, 105, 161, 0.40);
 }
 
 .char-style-btn[data-char-style="heart_island"].is-active {
@@ -2932,8 +2949,228 @@ body.is-cinema-mode .nordic-progress-panel,
 body.is-cinema-mode #btn-skip-intro,
 body.is-cinema-mode .minimap-card,
 body.is-cinema-mode .gsv-controls,
-body.is-cinema-mode .touch-look-hint {
+body.is-cinema-mode .touch-look-hint,
+body.is-cinema-mode #campus-landmarks-layer {
   display: none !important;
   opacity: 0 !important;
   pointer-events: none !important;
+}
+
+/* ==========================================================================
+   v8.0 收藏級活體微縮園區：純淨錄影隱藏 UI、可收合列、自動旋轉、地標名牌與效能面板
+   ========================================================================== */
+body.is-ui-hidden #hud-root,
+body.is-ui-hidden #room-labels-layer,
+body.is-ui-hidden #campus-landmarks-layer,
+body.is-ui-hidden #people-bubbles-layer,
+body.is-ui-hidden #portals-layer {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s ease;
+}
+
+.restore-ui-pill {
+  position: fixed;
+  right: calc(16px + var(--safe-right));
+  bottom: calc(16px + var(--safe-bottom));
+  z-index: 95;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e293b;
+  opacity: 0.42;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  cursor: pointer;
+}
+
+.restore-ui-pill:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.auto-orbit-pill,
+.collapse-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.auto-orbit-pill.is-active {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32);
+}
+
+.collapse-quick-btn {
+  padding: 5px 9px;
+  font-size: 10px;
+}
+
+.quick-pills-row.is-collapsed > :not(#btn-collapse-quick) {
+  display: none !important;
+}
+
+/* 3D 園區建築地標浮動名牌 */
+.campus-landmarks-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 16;
+  overflow: hidden;
+}
+
+.campus-landmarks-layer.is-hidden {
+  display: none;
+}
+
+.campus-landmark-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease, box-shadow 0.2s ease;
+}
+
+.campus-landmark-pin:hover {
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.30);
+}
+
+.lm-pin-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* 點擊地標詳情浮動卡 */
+.landmark-card {
+  position: fixed;
+  left: 50%;
+  bottom: calc(82px + var(--safe-bottom));
+  transform: translateX(-50%);
+  width: min(390px, calc(100vw - 28px));
+  padding: 14px 16px;
+  border-radius: 18px;
+  z-index: 44;
+  pointer-events: auto;
+}
+
+.landmark-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.landmark-card-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.landmark-card-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.landmark-card-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #0062b8;
+  margin-bottom: 3px;
+}
+
+.landmark-card-title-wrap h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.landmark-card-summary {
+  margin: 10px 0 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.landmark-card-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 選配即時效能與活體物件統計浮動面板 */
+.perf-stats-panel {
+  position: fixed;
+  left: calc(16px + var(--safe-left));
+  bottom: calc(78px + var(--safe-bottom));
+  width: 248px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  z-index: 42;
+  pointer-events: auto;
+}
+
+.perf-stats-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.perf-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.perf-stat-item {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: rgba(248, 250, 252, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.perf-stat-item span {
+  font-size: 10px;
+  color: #64748b;
+}
+
+.perf-stat-item strong {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
 }

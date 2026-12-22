@@ -77,7 +77,7 @@ export const LIGHTING_PRESETS = {
   },
   morning_soft: {
     id: 'morning_soft',
-    label: '清晨柔光',
+    label: '清晨朝陽',
     hour: 7.5,
     skyTop: 0x9cb5cc,
     skyHorizon: 0xf4e3d2,
@@ -97,7 +97,7 @@ export const LIGHTING_PRESETS = {
   },
   warm_evening: {
     id: 'warm_evening',
-    label: '暖陽傍晚',
+    label: '黃金夕陽',
     isNight: false,
     hour: 16.5,
     skyTop: 0x627392,
@@ -118,8 +118,9 @@ export const LIGHTING_PRESETS = {
   },
   nordic_night: {
     id: 'nordic_night',
-    label: '星空夜晚',
+    label: '霓虹夜景',
     isNight: true,
+    isStorm: false,
     hour: 21.0,
     skyTop: 0x050919,
     skyHorizon: 0x162445,
@@ -136,6 +137,28 @@ export const LIGHTING_PRESETS = {
     exposure: 1.06,
     envIntensity: 0.34,
     bgIntensity: 0.14,
+  },
+  tropical_storm: {
+    id: 'tropical_storm',
+    label: '午後雷陣雨',
+    isNight: false,
+    isStorm: true,
+    hour: 15.25,
+    skyTop: 0x1b2537,
+    skyHorizon: 0x3b4a62,
+    skyBottom: 0x222c3c,
+    fogColor: 0x37455b,
+    fogDensity: 0.0031,
+    sunColor: 0xaac4e6,
+    sunIntensity: 0.84,
+    sunPosition: [-35, 58, 42],
+    hemiSky: 0x5c708e,
+    hemiGround: 0x2e3744,
+    hemiIntensity: 0.68,
+    indoorWarmIntensity: 1.85,
+    exposure: 0.96,
+    envIntensity: 0.42,
+    bgIntensity: 0.28,
   },
 };
 
@@ -165,8 +188,16 @@ export const QUALITY_PRESETS = {
  */
 export const AUTO_TOUR_4K_STOPS = [
   {
+    id: 'tour_diorama_overview',
+    title: '① 北歐示範園區漂浮園區微縮全景 × 高鐵列車與創新大道車流',
+    subtitle: '收藏級建築地質漂浮島底座、北側高架台灣高鐵 700T、創新大道雙向接駁車流與生態噴泉一覽無遺',
+    mode: VIEW_MODES.CAMPUS,
+    aerialPreset: { pos: [-118.0, 96.0, 174.0], target: [-14.0, 12.0, 8.0] },
+    dwellSec: 5.5,
+  },
+  {
     id: 'tour_1f_gate',
-    title: '① 北歐示範園區 B 棟正門（創新大道 100 號）',
+    title: '② 北歐示範園區 B 棟正門（創新大道 100 號）',
     subtitle: '實景還原銀白大圓柱藍字門牌、深挑灰鋁格柵雨庇、NORDIC 迎賓旗與園區接駁巴士站',
     mode: VIEW_MODES.STREET_1F,
     pos: [0.0, 1.72, 43.5],

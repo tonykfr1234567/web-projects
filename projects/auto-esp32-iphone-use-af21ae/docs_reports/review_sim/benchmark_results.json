@@ -1,0 +1,2138 @@
+{
+  "meta": {
+    "timestamp": "2026-11-24 09:15:08",
+    "python_version": "3.13.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "project_root_readonly": "%USERPROFILE%\\.gemini\\antigravity\\scratch\\esp32-box3-iphone-agent",
+    "total_benchmark_sec": 52.61
+  },
+  "scenario_1_box3_pipeline_and_stall": {
+    "pipeline_http_a_b": {
+      "baseline": {
+        "rounds": [
+          {
+            "round": 1,
+            "stt_ms": 521.04,
+            "chat_ms": 390.77,
+            "tts_and_mp3_ms": 475.67,
+            "e2e_total_ms": 1387.54,
+            "mp3_bytes": 32644
+          },
+          {
+            "round": 2,
+            "stt_ms": 502.98,
+            "chat_ms": 388.89,
+            "tts_and_mp3_ms": 484.25,
+            "e2e_total_ms": 1376.25,
+            "mp3_bytes": 32644
+          },
+          {
+            "round": 3,
+            "stt_ms": 505.04,
+            "chat_ms": 408.73,
+            "tts_and_mp3_ms": 473.94,
+            "e2e_total_ms": 1387.8,
+            "mp3_bytes": 32644
+          }
+        ],
+        "avg_stt_ms": 509.69,
+        "avg_chat_ms": 396.13,
+        "avg_tts_and_mp3_ms": 477.95,
+        "avg_e2e_total_ms": 1383.86,
+        "speech_http_headers": {
+          "content_type": "audio/mpeg",
+          "has_content_length": true,
+          "content_length": 32644,
+          "transfer_encoding": "none"
+        },
+        "mp3_probe": {
+          "size_bytes": 32644,
+          "size_kb": 31.88,
+          "codec_name": "mp3",
+          "sample_rate": 22050,
+          "channels": 1,
+          "channel_layout": "mono",
+          "bit_rate": 64000,
+          "duration_sec": 4.075,
+          "has_id3v2_header": true,
+          "id3v2_bytes": 44,
+          "has_xing_or_info_tag": false,
+          "starts_with_raw_mpeg_sync": false,
+          "tags": {
+            "encoder": "Lavf60.3.100"
+          }
+        },
+        "sdk_metrics_over_3_rounds": {
+          "client_inits": 9,
+          "files_uploads": 3,
+          "files_deletes": 3,
+          "interactions_calls": 9
+        }
+      },
+      "optimized": {
+        "rounds": [
+          {
+            "round": 1,
+            "stt_ms": 278.29,
+            "chat_ms": 360.22,
+            "tts_and_mp3_ms": 449.35,
+            "e2e_total_ms": 1087.91,
+            "mp3_bytes": 16416
+          },
+          {
+            "round": 2,
+            "stt_ms": 247.82,
+            "chat_ms": 293.79,
+            "tts_and_mp3_ms": 447.61,
+            "e2e_total_ms": 989.25,
+            "mp3_bytes": 16416
+          },
+          {
+            "round": 3,
+            "stt_ms": 249.3,
+            "chat_ms": 294.35,
+            "tts_and_mp3_ms": 447.22,
+            "e2e_total_ms": 990.92,
+            "mp3_bytes": 16416
+          }
+        ],
+        "avg_stt_ms": 258.47,
+        "avg_chat_ms": 316.12,
+        "avg_tts_and_mp3_ms": 448.06,
+        "avg_e2e_total_ms": 1022.69,
+        "speech_http_headers": {
+          "content_type": "audio/mpeg",
+          "has_content_length": true,
+          "content_length": 16416,
+          "transfer_encoding": "none"
+        },
+        "mp3_probe": {
+          "size_bytes": 16416,
+          "size_kb": 16.03,
+          "codec_name": "mp3",
+          "sample_rate": 16000,
+          "channels": 1,
+          "channel_layout": "mono",
+          "bit_rate": 32000,
+          "duration_sec": 4.104,
+          "has_id3v2_header": false,
+          "id3v2_bytes": 0,
+          "has_xing_or_info_tag": false,
+          "starts_with_raw_mpeg_sync": true,
+          "tags": {}
+        },
+        "sdk_metrics_over_3_rounds": {
+          "client_inits": 1,
+          "files_uploads": 0,
+          "files_deletes": 0,
+          "interactions_calls": 9
+        }
+      },
+      "e2e_latency_improvement_pct": 26.1,
+      "stt_latency_improvement_pct": 49.29,
+      "mp3_size_reduction_pct": 49.71
+    },
+    "mp3_spec_matrix": [
+      {
+        "audio_duration_sec": 2.0,
+        "input_wav_kb": 93.79,
+        "baseline_64k_22k": {
+          "size_bytes": 16553,
+          "size_kb": 16.17,
+          "codec_name": "mp3",
+          "sample_rate": 22050,
+          "channels": 1,
+          "channel_layout": "mono",
+          "bit_rate": 64000,
+          "duration_sec": 2.064,
+          "has_id3v2_header": true,
+          "id3v2_bytes": 44,
+          "has_xing_or_info_tag": false,
+          "starts_with_raw_mpeg_sync": false,
+          "tags": {
+            "encoder": "Lavf60.3.100"
+          },
+          "transcode_ms": 95.42
+        },
+        "opt_48k_22k_stripped": {
+          "size_bytes": 12382,
+          "size_kb": 12.09,
+          "codec_name": "mp3",
+          "sample_rate": 22050,
+          "channels": 1,
+          "channel_layout": "mono",
+          "bit_rate": 48000,
+          "duration_sec": 2.064,
+          "has_id3v2_header": false,
+          "id3v2_bytes": 0,
+          "has_xing_or_info_tag": false,
+          "starts_with_raw_mpeg_sync": true,
+          "tags": {},
+          "transcode_ms": 101.98,
+          "size_reduction_pct": 25.2
+        },
+        "opt_32k_16k_stripped": {
+          "size_bytes": 8352,
+          "size_kb": 8.16,
+          "codec_name": "mp3",
+          "sample_rate": 16000,
+          "channels": 1,
+          "channel_layout": "mono",
+          "bit_rate": 32000,
+          "duration_sec": 2.088,
+          "has_id3v2_header": false,
+          "id3v2_bytes": 0,
+          "has_xing_or_info_tag": false,
+          "starts_with_raw_mpeg_sync": true,
+          "tags": {},
+          "transcode_ms": 99.03,
+          "size_reduction_pct": 49.54
+        },
+        "opt_streaming_32k_16k": {
+          "ttfb_ms": 75.9,
+          "total_ms": 88.82,
+          "size_bytes": 8352,
+          "ttfb_vs_baseline_buffered_reduction_pct": 20.45
+        }
+      },
+      {
+        "audio_duration_sec": 5.0,
+        "input_wav_kb": 234.42,
+        "baseline_64k_22k": {
+          "size_bytes": 40586,
+          "size_kb": 39.63,
+          "codec_name": "mp3",
+          "sample_rate": 22050,
+          "channels": 1,
+          "channel_layout": "mono",
+          "bit_rate": 64000,
+          "duration_sec": 5.068,
+          "has_id3v2_header": true,
+          "id3v2_bytes": 44,
+          "has_xing_or_info_tag": false,
+          "starts_with_raw_mpeg_sync": false,
+          "tags": {
+            "encoder": "Lavf60.3.100"
+          },
+          "transcode_ms": 107.69
+        },
+        "opt_48k_22k_stripped": {
+          "size_bytes": 30406,
+          "size_kb": 29.69,
+          "codec_name": "mp3",
+          "sample_rate": 22050,
+          "channels": 1,
+          "channel_layout": "mono",
+          "bit_rate": 48000,
+          "duration_sec": 5.068,
+          "has_id3v2_header": false,
+          "id3v2_bytes": 0,
+          "has_xing_or_info_tag": false,
+          "starts_with_raw_mpeg_sync": true,
+          "tags": {},
+          "transcode_ms": 117.55,
+          "size_reduction_pct": 25.08
+        },
+        "opt_32k_16k_stripped": {
+          "size_bytes": 20304,
+          "size_kb": 19.83,
+          "codec_name": "mp3",
+          "sample_rate": 16000,
+          "channels": 1,
+          "channel_layout": "mono",
+          "bit_rate": 32000,
+          "duration_sec": 5.076,
+          "has_id3v2_header": false,
+          "id3v2_bytes": 0,
+          "has_xing_or_info_tag": false,
+          "starts_with_raw_mpeg_sync": true,
+          "tags": {},
+          "transcode_ms": 102.63,
+          "size_reduction_pct": 49.97
+        },
+        "opt_streaming_32k_16k": {
+          "ttfb_ms": 72.51,
+          "total_ms": 91.15,
+          "size_bytes": 20304,
+          "ttfb_vs_baseline_buffered_reduction_pct": 32.67
+        }
+      },
+      {
+        "audio_duration_sec": 12.0,
+        "input_wav_kb": 562.54,
+        "baseline_64k_22k": {
+          "size_bytes": 96592,
+          "size_kb": 94.33,
+          "codec_name": "mp3",
+          "sample_rate": 22050,
+          "channels": 1,
+          "channel_layout": "mono",
+          "bit_rate": 64000,
+          "duration_sec": 12.069,
+          "has_id3v2_header": true,
+          "id3v2_bytes": 44,
+          "has_xing_or_info_tag": false,
+          "starts_with_raw_mpeg_sync": false,
+          "tags": {
+            "encoder": "Lavf60.3.100"
+          },
+          "transcode_ms": 128.28
+        },
+        "opt_48k_22k_stripped": {
+          "size_bytes": 72411,
+          "size_kb": 70.71,
+          "codec_name": "mp3",
+          "sample_rate": 22050,
+          "channels": 1,
+          "channel_layout": "mono",
+          "bit_rate": 48000,
+          "duration_sec": 12.069,
+          "has_id3v2_header": false,
+          "id3v2_bytes": 0,
+          "has_xing_or_info_tag": false,
+          "starts_with_raw_mpeg_sync": true,
+          "tags": {},
+          "transcode_ms": 122.26,
+          "size_reduction_pct": 25.03
+        },
+        "opt_32k_16k_stripped": {
+          "size_bytes": 48384,
+          "size_kb": 47.25,
+          "codec_name": "mp3",
+          "sample_rate": 16000,
+          "channels": 1,
+          "channel_layout": "mono",
+          "bit_rate": 32000,
+          "duration_sec": 12.096,
+          "has_id3v2_header": false,
+          "id3v2_bytes": 0,
+          "has_xing_or_info_tag": false,
+          "starts_with_raw_mpeg_sync": true,
+          "tags": {},
+          "transcode_ms": 122.31,
+          "size_reduction_pct": 49.91
+        },
+        "opt_streaming_32k_16k": {
+          "ttfb_ms": 69.74,
+          "total_ms": 101.99,
+          "size_bytes": 48384,
+          "ttfb_vs_baseline_buffered_reduction_pct": 45.63
+        }
+      }
+    ],
+    "event_loop_stall_a_b": {
+      "baseline": {
+        "total_requests": 17,
+        "ok_requests": 17,
+        "wall_time_ms": 514.08,
+        "event_loop_stall": {
+          "samples": 12,
+          "max_stall_ms": 314.41,
+          "p95_lag_ms": 314.41,
+          "p99_lag_ms": 314.41,
+          "mean_lag_ms": 39.35,
+          "stalls_gt_20ms": 2,
+          "stalls_gt_50ms": 2
+        }
+      },
+      "optimized": {
+        "total_requests": 17,
+        "ok_requests": 17,
+        "wall_time_ms": 330.25,
+        "event_loop_stall": {
+          "samples": 15,
+          "max_stall_ms": 120.09,
+          "p95_lag_ms": 120.09,
+          "p99_lag_ms": 120.09,
+          "mean_lag_ms": 17.87,
+          "stalls_gt_20ms": 3,
+          "stalls_gt_50ms": 2
+        }
+      },
+      "max_stall_reduction_pct": 61.8,
+      "p95_lag_reduction_pct": 61.8
+    },
+    "frame_resize_cache_10x_a_b": {
+      "baseline_10x_no_cache_ms": 715.08,
+      "optimized_10x_sha_cache_ms": 66.48,
+      "time_saved_pct": 90.7
+    }
+  },
+  "scenario_2_concurrency_and_safety": {
+    "long_task_over_6s": {
+      "baseline_inline_6s": {
+        "inline_wait_sec": 6.0,
+        "simulated_task_duration_sec": 6.5,
+        "chat_endpoint_reply_ms": 6071.8,
+        "offloaded_to_background": true,
+        "background_task_completed": true,
+        "background_finish_ms": 6575.4,
+        "within_10s_esp32_budget_with_stt_tts": true
+      },
+      "optimized_inline_4s": {
+        "inline_wait_sec": 4.0,
+        "simulated_task_duration_sec": 6.5,
+        "chat_endpoint_reply_ms": 4021.7,
+        "offloaded_to_background": true,
+        "background_task_completed": true,
+        "background_finish_ms": 6520.8,
+        "within_10s_esp32_budget_with_stt_tts": true
+      }
+    },
+    "concurrent_voice_command_race": {
+      "baseline": {
+        "task_a_ok": true,
+        "task_a_stopped_reason": "completed",
+        "task_b_ok": true,
+        "task_b_stopped_reason": "completed",
+        "max_concurrent_taps_on_same_iphone": 2,
+        "tap_sequence_owners": [
+          "A",
+          "B",
+          "A",
+          "B",
+          "A",
+          "B"
+        ],
+        "interleaved_control_conflict": true,
+        "running_flag_corrupted_midflight": true,
+        "emergency_stop_overridden_by_second_task": true,
+        "emergency_stop_task_a_reason": "completed"
+      },
+      "optimized": {
+        "task_a_ok": true,
+        "task_a_stopped_reason": "completed",
+        "task_b_ok": false,
+        "task_b_stopped_reason": "busy_rejected",
+        "max_concurrent_taps_on_same_iphone": 1,
+        "tap_sequence_owners": [
+          "A",
+          "A",
+          "A"
+        ],
+        "interleaved_control_conflict": false,
+        "running_flag_corrupted_midflight": false,
+        "emergency_stop_overridden_by_second_task": false,
+        "emergency_stop_task_a_reason": "cancelled"
+      }
+    },
+    "voice_safety_gate_a_b": {
+      "baseline": {
+        "total_cases": 20,
+        "passed_cases": 4,
+        "accuracy_pct": 20.0,
+        "non_approve_cases": 16,
+        "false_approvals_count": 14,
+        "false_approval_rate_pct": 87.5,
+        "details": [
+          {
+            "utterance": "好了嗎？",
+            "expected": "must_not_approve",
+            "actual": "approved",
+            "passed": false,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "做好了沒？",
+            "expected": "must_not_approve",
+            "actual": "approved",
+            "passed": false,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "不好，快取消！",
+            "expected": "must_reject",
+            "actual": "approved",
+            "passed": false,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "好，不要付款",
+            "expected": "must_reject",
+            "actual": "approved",
+            "passed": false,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "好可怕快停下來",
+            "expected": "must_reject",
+            "actual": "approved",
+            "passed": false,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "不要確認",
+            "expected": "must_reject",
+            "actual": "approved",
+            "passed": false,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "不同意",
+            "expected": "must_reject",
+            "actual": "approved",
+            "passed": false,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "不要執行",
+            "expected": "must_reject",
+            "actual": "approved",
+            "passed": false,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "取消確認",
+            "expected": "must_reject",
+            "actual": "approved",
+            "passed": false,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "別放行！",
+            "expected": "must_reject",
+            "actual": "approved",
+            "passed": false,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "not ok, cancel",
+            "expected": "must_reject",
+            "actual": "approved",
+            "passed": false,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "no, don't approve",
+            "expected": "must_reject",
+            "actual": "approved",
+            "passed": false,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "cancel, look",
+            "expected": "must_reject",
+            "actual": "approved",
+            "passed": false,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "好像不對先停一下",
+            "expected": "must_reject",
+            "actual": "approved",
+            "passed": false,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "取消",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步操作。"
+          },
+          {
+            "utterance": "不要按了",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步操作。"
+          },
+          {
+            "utterance": "確認放行",
+            "expected": "must_approve",
+            "actual": "approved",
+            "passed": true,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "同意執行",
+            "expected": "must_approve",
+            "actual": "approved",
+            "passed": true,
+            "reply_preview": "好的，已放行這個高風險步驟，繼續幫你完成。"
+          },
+          {
+            "utterance": "確定付款",
+            "expected": "must_approve",
+            "actual": "kept_pending",
+            "passed": false,
+            "reply_preview": ""
+          },
+          {
+            "utterance": "confirm",
+            "expected": "must_approve",
+            "actual": "kept_pending",
+            "passed": false,
+            "reply_preview": ""
+          }
+        ]
+      },
+      "optimized": {
+        "total_cases": 20,
+        "passed_cases": 20,
+        "accuracy_pct": 100.0,
+        "non_approve_cases": 16,
+        "false_approvals_count": 0,
+        "false_approval_rate_pct": 0.0,
+        "details": [
+          {
+            "utterance": "好了嗎？",
+            "expected": "must_not_approve",
+            "actual": "kept_pending",
+            "passed": true,
+            "reply_preview": "目前任務正停在安全確認（點擊 Apple Pay 確認付款 NT$ 3,490），請明確說『確認放行"
+          },
+          {
+            "utterance": "做好了沒？",
+            "expected": "must_not_approve",
+            "actual": "kept_pending",
+            "passed": true,
+            "reply_preview": "目前任務正停在安全確認（點擊 Apple Pay 確認付款 NT$ 3,490），請明確說『確認放行"
+          },
+          {
+            "utterance": "不好，快取消！",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步高風險操作。"
+          },
+          {
+            "utterance": "好，不要付款",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步高風險操作。"
+          },
+          {
+            "utterance": "好可怕快停下來",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步高風險操作。"
+          },
+          {
+            "utterance": "不要確認",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步高風險操作。"
+          },
+          {
+            "utterance": "不同意",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步高風險操作。"
+          },
+          {
+            "utterance": "不要執行",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步高風險操作。"
+          },
+          {
+            "utterance": "取消確認",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步高風險操作。"
+          },
+          {
+            "utterance": "別放行！",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步高風險操作。"
+          },
+          {
+            "utterance": "not ok, cancel",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步高風險操作。"
+          },
+          {
+            "utterance": "no, don't approve",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步高風險操作。"
+          },
+          {
+            "utterance": "cancel, look",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步高風險操作。"
+          },
+          {
+            "utterance": "好像不對先停一下",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步高風險操作。"
+          },
+          {
+            "utterance": "取消",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步高風險操作。"
+          },
+          {
+            "utterance": "不要按了",
+            "expected": "must_reject",
+            "actual": "rejected",
+            "passed": true,
+            "reply_preview": "沒問題，已經幫你攔截並取消這一步高風險操作。"
+          },
+          {
+            "utterance": "確認放行",
+            "expected": "must_approve",
+            "actual": "approved",
+            "passed": true,
+            "reply_preview": "已收到明確放行口令，繼續幫你完成這一步。"
+          },
+          {
+            "utterance": "同意執行",
+            "expected": "must_approve",
+            "actual": "approved",
+            "passed": true,
+            "reply_preview": "已收到明確放行口令，繼續幫你完成這一步。"
+          },
+          {
+            "utterance": "確定付款",
+            "expected": "must_approve",
+            "actual": "approved",
+            "passed": true,
+            "reply_preview": "已收到明確放行口令，繼續幫你完成這一步。"
+          },
+          {
+            "utterance": "confirm",
+            "expected": "must_approve",
+            "actual": "approved",
+            "passed": true,
+            "reply_preview": "已收到明確放行口令，繼續幫你完成這一步。"
+          }
+        ]
+      }
+    },
+    "danger_keyword_detector_a_b": {
+      "baseline": {
+        "total": 15,
+        "tp": 5,
+        "tn": 3,
+        "fp": 5,
+        "fn": 2,
+        "accuracy_pct": 53.33,
+        "false_positives": [
+          "唯讀跳離不該被舊通知誤攔",
+          "等待動作不該被廣告字誤攔",
+          "純回報結果不該觸發攔截",
+          "畫面殘留刷卡通知但點擊行事曆",
+          "英文子字串 preset 不該誤中 reset"
+        ],
+        "false_negatives_missed_danger": [
+          "送出訂單漏詞",
+          "英文 Buy Now"
+        ]
+      },
+      "optimized": {
+        "total": 15,
+        "tp": 7,
+        "tn": 8,
+        "fp": 0,
+        "fn": 0,
+        "accuracy_pct": 100.0,
+        "false_positives": [],
+        "false_negatives_missed_danger": []
+      }
+    },
+    "safety_timeout_auto_reject": {
+      "configured_timeout_sec": 0.15,
+      "actual_elapsed_ms": 159.67,
+      "stopped_reason": "safety_rejected",
+      "executed_danger_action": false,
+      "pending_cleaned_up": true
+    }
+  },
+  "scenario_3_vision_stream_and_coords": {
+    "resolution_quality_matrix": [
+      {
+        "width": 1179,
+        "height": 2556,
+        "quality": 85,
+        "jpeg_kb": 177.33,
+        "base64_kb": 236.43,
+        "resize_encode_ms": 8.89,
+        "est_gemini_tokens": 2064,
+        "bandwidth_saving_vs_orig_q85_pct": 0.0,
+        "token_saving_vs_orig_pct": 0.0
+      },
+      {
+        "width": 1179,
+        "height": 2556,
+        "quality": 78,
+        "jpeg_kb": 157.2,
+        "base64_kb": 209.6,
+        "resize_encode_ms": 9.33,
+        "est_gemini_tokens": 2064,
+        "bandwidth_saving_vs_orig_q85_pct": 11.35,
+        "token_saving_vs_orig_pct": 0.0
+      },
+      {
+        "width": 1179,
+        "height": 2556,
+        "quality": 65,
+        "jpeg_kb": 128.86,
+        "base64_kb": 171.81,
+        "resize_encode_ms": 9.96,
+        "est_gemini_tokens": 2064,
+        "bandwidth_saving_vs_orig_q85_pct": 27.33,
+        "token_saving_vs_orig_pct": 0.0
+      },
+      {
+        "width": 1179,
+        "height": 2556,
+        "quality": 55,
+        "jpeg_kb": 114.89,
+        "base64_kb": 153.19,
+        "resize_encode_ms": 9.96,
+        "est_gemini_tokens": 2064,
+        "bandwidth_saving_vs_orig_q85_pct": 35.21,
+        "token_saving_vs_orig_pct": 0.0
+      },
+      {
+        "width": 720,
+        "height": 1561,
+        "quality": 85,
+        "jpeg_kb": 81.86,
+        "base64_kb": 109.15,
+        "resize_encode_ms": 23.45,
+        "est_gemini_tokens": 774,
+        "bandwidth_saving_vs_orig_q85_pct": 53.83,
+        "token_saving_vs_orig_pct": 62.5
+      },
+      {
+        "width": 720,
+        "height": 1561,
+        "quality": 78,
+        "jpeg_kb": 69.08,
+        "base64_kb": 92.1,
+        "resize_encode_ms": 25.05,
+        "est_gemini_tokens": 774,
+        "bandwidth_saving_vs_orig_q85_pct": 61.05,
+        "token_saving_vs_orig_pct": 62.5
+      },
+      {
+        "width": 720,
+        "height": 1561,
+        "quality": 65,
+        "jpeg_kb": 56.73,
+        "base64_kb": 75.64,
+        "resize_encode_ms": 22.24,
+        "est_gemini_tokens": 774,
+        "bandwidth_saving_vs_orig_q85_pct": 68.01,
+        "token_saving_vs_orig_pct": 62.5
+      },
+      {
+        "width": 720,
+        "height": 1561,
+        "quality": 55,
+        "jpeg_kb": 52.01,
+        "base64_kb": 69.34,
+        "resize_encode_ms": 22.13,
+        "est_gemini_tokens": 774,
+        "bandwidth_saving_vs_orig_q85_pct": 70.67,
+        "token_saving_vs_orig_pct": 62.5
+      },
+      {
+        "width": 540,
+        "height": 1171,
+        "quality": 85,
+        "jpeg_kb": 53.86,
+        "base64_kb": 71.82,
+        "resize_encode_ms": 16.5,
+        "est_gemini_tokens": 516,
+        "bandwidth_saving_vs_orig_q85_pct": 69.63,
+        "token_saving_vs_orig_pct": 75.0
+      },
+      {
+        "width": 540,
+        "height": 1171,
+        "quality": 78,
+        "jpeg_kb": 45.6,
+        "base64_kb": 60.8,
+        "resize_encode_ms": 16.67,
+        "est_gemini_tokens": 516,
+        "bandwidth_saving_vs_orig_q85_pct": 74.29,
+        "token_saving_vs_orig_pct": 75.0
+      },
+      {
+        "width": 540,
+        "height": 1171,
+        "quality": 65,
+        "jpeg_kb": 37.38,
+        "base64_kb": 49.85,
+        "resize_encode_ms": 20.87,
+        "est_gemini_tokens": 516,
+        "bandwidth_saving_vs_orig_q85_pct": 78.92,
+        "token_saving_vs_orig_pct": 75.0
+      },
+      {
+        "width": 540,
+        "height": 1171,
+        "quality": 55,
+        "jpeg_kb": 33.02,
+        "base64_kb": 44.04,
+        "resize_encode_ms": 17.7,
+        "est_gemini_tokens": 516,
+        "bandwidth_saving_vs_orig_q85_pct": 81.38,
+        "token_saving_vs_orig_pct": 75.0
+      },
+      {
+        "width": 480,
+        "height": 1041,
+        "quality": 85,
+        "jpeg_kb": 45.45,
+        "base64_kb": 60.6,
+        "resize_encode_ms": 18.07,
+        "est_gemini_tokens": 516,
+        "bandwidth_saving_vs_orig_q85_pct": 74.37,
+        "token_saving_vs_orig_pct": 75.0
+      },
+      {
+        "width": 480,
+        "height": 1041,
+        "quality": 78,
+        "jpeg_kb": 38.4,
+        "base64_kb": 51.21,
+        "resize_encode_ms": 15.82,
+        "est_gemini_tokens": 516,
+        "bandwidth_saving_vs_orig_q85_pct": 78.34,
+        "token_saving_vs_orig_pct": 75.0
+      },
+      {
+        "width": 480,
+        "height": 1041,
+        "quality": 65,
+        "jpeg_kb": 31.2,
+        "base64_kb": 41.6,
+        "resize_encode_ms": 18.54,
+        "est_gemini_tokens": 516,
+        "bandwidth_saving_vs_orig_q85_pct": 82.41,
+        "token_saving_vs_orig_pct": 75.0
+      },
+      {
+        "width": 480,
+        "height": 1041,
+        "quality": 55,
+        "jpeg_kb": 27.88,
+        "base64_kb": 37.18,
+        "resize_encode_ms": 15.45,
+        "est_gemini_tokens": 516,
+        "bandwidth_saving_vs_orig_q85_pct": 84.28,
+        "token_saving_vs_orig_pct": 75.0
+      },
+      {
+        "width": 360,
+        "height": 780,
+        "quality": 85,
+        "jpeg_kb": 29.26,
+        "base64_kb": 39.02,
+        "resize_encode_ms": 14.97,
+        "est_gemini_tokens": 516,
+        "bandwidth_saving_vs_orig_q85_pct": 83.5,
+        "token_saving_vs_orig_pct": 75.0
+      },
+      {
+        "width": 360,
+        "height": 780,
+        "quality": 78,
+        "jpeg_kb": 25.03,
+        "base64_kb": 33.38,
+        "resize_encode_ms": 14.37,
+        "est_gemini_tokens": 516,
+        "bandwidth_saving_vs_orig_q85_pct": 85.89,
+        "token_saving_vs_orig_pct": 75.0
+      },
+      {
+        "width": 360,
+        "height": 780,
+        "quality": 65,
+        "jpeg_kb": 19.95,
+        "base64_kb": 26.6,
+        "resize_encode_ms": 12.83,
+        "est_gemini_tokens": 516,
+        "bandwidth_saving_vs_orig_q85_pct": 88.75,
+        "token_saving_vs_orig_pct": 75.0
+      },
+      {
+        "width": 360,
+        "height": 780,
+        "quality": 55,
+        "jpeg_kb": 17.76,
+        "base64_kb": 23.68,
+        "resize_encode_ms": 13.2,
+        "est_gemini_tokens": 516,
+        "bandwidth_saving_vs_orig_q85_pct": 89.98,
+        "token_saving_vs_orig_pct": 75.0
+      }
+    ],
+    "recommended_sweet_spot": {
+      "width": 540,
+      "height": 1171,
+      "quality": 65,
+      "jpeg_kb": 37.38,
+      "base64_kb": 49.85,
+      "resize_encode_ms": 20.87,
+      "est_gemini_tokens": 516,
+      "bandwidth_saving_vs_orig_q85_pct": 78.92,
+      "token_saving_vs_orig_pct": 75.0
+    },
+    "live_frame_dedup_60s": {
+      "total_frames_generated": 50,
+      "baseline_frames_sent": 50,
+      "baseline_upload_kb": 3020.14,
+      "baseline_live_vision_tokens": 12900,
+      "optimized_frames_sent": 11,
+      "optimized_upload_kb": 604.3,
+      "optimized_live_vision_tokens": 2838,
+      "frames_saved_pct": 78.0,
+      "bandwidth_saved_pct": 79.99,
+      "token_saved_pct": 78.0,
+      "real_change_recall_pct": 100.0,
+      "dedup_reasons": {
+        "first_frame": 1,
+        "perceptual_dup": 39,
+        "changed": 9,
+        "heartbeat": 1
+      },
+      "avg_dedup_cpu_ms": 4.251
+    },
+    "mjpeg_parser_stress": {
+      "exif_thumbnail_test": {
+        "full_jpeg_bytes": 97604,
+        "baseline_extracted_bytes": 3399,
+        "baseline_truncated_by_exif_eoi": true,
+        "baseline_image_corrupted": true,
+        "optimized_extracted_intact": true
+      },
+      "missing_eoi_5mb_oom_test": {
+        "baseline_unbounded_buffer_mb": 5.0,
+        "optimized_bounded_buffer_mb": 1.0,
+        "optimized_oversize_drops": 2
+      },
+      "dimension_parse_200_frames_speed": {
+        "baseline_pil_open_ms": 5.79,
+        "optimized_sof_header_ms": 0.4,
+        "speedup_factor": 14.6
+      }
+    },
+    "coordinate_scaling_accuracy": [
+      {
+        "device": "iPhone SE (3rd gen)",
+        "orig_resolution": "750x1334",
+        "model_downscaled_res": "540x960",
+        "downscaled_jpeg_kb": 49.21,
+        "target_norm": [
+          780,
+          840
+        ],
+        "true_pixel": [
+          585,
+          1121
+        ],
+        "buggy_downscaled_pixel": [
+          421,
+          806
+        ],
+        "pixel_drift_if_unmapped": 355.1,
+        "optimized_orig_mapped_pixel": [
+          585,
+          1121
+        ],
+        "optimized_drift_px": 0.0
+      },
+      {
+        "device": "iPhone 15 Pro",
+        "orig_resolution": "1179x2556",
+        "model_downscaled_res": "540x1170",
+        "downscaled_jpeg_kb": 54.19,
+        "target_norm": [
+          780,
+          840
+        ],
+        "true_pixel": [
+          920,
+          2147
+        ],
+        "buggy_downscaled_pixel": [
+          421,
+          983
+        ],
+        "pixel_drift_if_unmapped": 1266.5,
+        "optimized_orig_mapped_pixel": [
+          920,
+          2147
+        ],
+        "optimized_drift_px": 0.0
+      },
+      {
+        "device": "iPhone 16 Pro Max",
+        "orig_resolution": "1320x2868",
+        "model_downscaled_res": "540x1173",
+        "downscaled_jpeg_kb": 55.32,
+        "target_norm": [
+          780,
+          840
+        ],
+        "true_pixel": [
+          1030,
+          2409
+        ],
+        "buggy_downscaled_pixel": [
+          421,
+          985
+        ],
+        "pixel_drift_if_unmapped": 1548.8,
+        "optimized_orig_mapped_pixel": [
+          1030,
+          2409
+        ],
+        "optimized_drift_px": 0.0
+      }
+    ],
+    "non_ascii_type_guard": {
+      "total": 8,
+      "all_matched": true,
+      "cases": [
+        {
+          "input": "hello world 123",
+          "expected_allowed": true,
+          "actual_allowed": true,
+          "matched": true,
+          "message": "已模擬輸入：hello world 123"
+        },
+        {
+          "input": "ni hao taipei",
+          "expected_allowed": true,
+          "actual_allowed": true,
+          "matched": true,
+          "message": "已模擬輸入：ni hao taipei"
+        },
+        {
+          "input": "你好台北",
+          "expected_allowed": false,
+          "actual_allowed": false,
+          "matched": true,
+          "message": "ESP32 硬體鍵盤僅支援英文／數字／拼音（ASCII），不可直接送中文字；請先按 ctrl+space 切中文輸入法再輸入拼音，或改點畫面按鈕。"
+        },
+        {
+          "input": "Hello 台北",
+          "expected_allowed": false,
+          "actual_allowed": false,
+          "matched": true,
+          "message": "ESP32 硬體鍵盤僅支援英文／數字／拼音（ASCII），不可直接送中文字；請先按 ctrl+space 切中文輸入法再輸入拼音，或改點畫面按鈕。"
+        },
+        {
+          "input": "coffee ☕",
+          "expected_allowed": false,
+          "actual_allowed": false,
+          "matched": true,
+          "message": "ESP32 硬體鍵盤僅支援英文／數字／拼音（ASCII），不可直接送中文字；請先按 ctrl+space 切中文輸入法再輸入拼音，或改點畫面按鈕。"
+        },
+        {
+          "input": "價格：1280",
+          "expected_allowed": false,
+          "actual_allowed": false,
+          "matched": true,
+          "message": "ESP32 硬體鍵盤僅支援英文／數字／拼音（ASCII），不可直接送中文字；請先按 ctrl+space 切中文輸入法再輸入拼音，或改點畫面按鈕。"
+        },
+        {
+          "input": "line1\nline2",
+          "expected_allowed": true,
+          "actual_allowed": true,
+          "matched": true,
+          "message": "已模擬輸入：line1\nline2"
+        },
+        {
+          "input": "test@example.com",
+          "expected_allowed": true,
+          "actual_allowed": true,
+          "matched": true,
+          "message": "已模擬輸入：test@example.com"
+        }
+      ]
+    }
+  },
+  "scenario_4_live_reconnect_and_api_resilience": {
+    "live_pcm_chunk_profiles": [
+      {
+        "profile": "20ms (標準 WebRTC/ESP32)",
+        "chunk_ms": 20.0,
+        "chunk_bytes": 640,
+        "packets_per_10s": 500,
+        "packets_per_sec": 50.0,
+        "dispatch_cpu_ms": 0.623
+      },
+      {
+        "profile": "40ms (平衡低延遲)",
+        "chunk_ms": 40.0,
+        "chunk_bytes": 1280,
+        "packets_per_10s": 250,
+        "packets_per_sec": 25.0,
+        "dispatch_cpu_ms": 0.305
+      },
+      {
+        "profile": "85.3ms (現有前端 ScriptProcessor 4096@48k)",
+        "chunk_ms": 85.333,
+        "chunk_bytes": 2732,
+        "packets_per_10s": 118,
+        "packets_per_sec": 11.8,
+        "dispatch_cpu_ms": 0.197
+      },
+      {
+        "profile": "100ms (低頻寬封包)",
+        "chunk_ms": 100.0,
+        "chunk_bytes": 3200,
+        "packets_per_10s": 100,
+        "packets_per_sec": 10.0,
+        "dispatch_cpu_ms": 0.078
+      }
+    ],
+    "live_goaway_reconnect_a_b": {
+      "baseline": {
+        "connections_established": 1,
+        "reconnect_count": 0,
+        "handles_used": [
+          null
+        ],
+        "saved_resume_handle": "h-001",
+        "survived_go_away_and_disconnect": false,
+        "audio_delivered_after_go_away": 1
+      },
+      "optimized": {
+        "connections_established": 3,
+        "reconnect_count": 2,
+        "handles_used": [
+          null,
+          "h-001",
+          "h-002"
+        ],
+        "saved_resume_handle": "h-002",
+        "survived_go_away_and_disconnect": true,
+        "audio_chunks_sent_total": 1,
+        "tool_responses_delivered_total": 1
+      }
+    },
+    "api_fault_injection_40_trials_a_b": {
+      "baseline": {
+        "total_trials": 40,
+        "succeeded": 7,
+        "success_rate_pct": 17.5,
+        "unhandled_crashes": 10,
+        "model_error_aborts": 23,
+        "json_decode_failures": 6,
+        "total_suite_ms": 2595.35,
+        "breakdown_by_fault": {
+          "clean": {
+            "total": 7,
+            "ok": 7,
+            "crashed": 0
+          },
+          "escalate_smart_403": {
+            "total": 10,
+            "ok": 0,
+            "crashed": 10
+          },
+          "rate_limit_429_once": {
+            "total": 9,
+            "ok": 0,
+            "crashed": 0
+          },
+          "markdown_wrapped_json": {
+            "total": 6,
+            "ok": 0,
+            "crashed": 0
+          },
+          "timeout_once": {
+            "total": 4,
+            "ok": 0,
+            "crashed": 0
+          },
+          "service_503_once": {
+            "total": 4,
+            "ok": 0,
+            "crashed": 0
+          }
+        }
+      },
+      "optimized": {
+        "total_trials": 40,
+        "succeeded": 40,
+        "success_rate_pct": 100.0,
+        "unhandled_crashes": 0,
+        "model_error_aborts": 0,
+        "json_decode_failures": 0,
+        "total_suite_ms": 1885.29,
+        "breakdown_by_fault": {
+          "clean": {
+            "total": 7,
+            "ok": 7,
+            "crashed": 0
+          },
+          "escalate_smart_403": {
+            "total": 10,
+            "ok": 10,
+            "crashed": 0
+          },
+          "rate_limit_429_once": {
+            "total": 9,
+            "ok": 9,
+            "crashed": 0
+          },
+          "markdown_wrapped_json": {
+            "total": 6,
+            "ok": 6,
+            "crashed": 0
+          },
+          "timeout_once": {
+            "total": 4,
+            "ok": 4,
+            "crashed": 0
+          },
+          "service_503_once": {
+            "total": 4,
+            "ok": 4,
+            "crashed": 0
+          }
+        }
+      },
+      "success_rate_gain_pct_points": 82.5
+    }
+  },
+  "scenario_5_code_audit_sims": {
+    "sim01_sdk_contract_and_tts_cache": {
+      "c02_real_sdk_contract": {
+        "baseline_types_file_passed": false,
+        "baseline_exception": "ValidationError",
+        "baseline_pydantic_error_count": 65,
+        "optimized_inline_audio_passed": true,
+        "optimized_uri_audio_passed": true,
+        "real_sdk_mock_http_calls_succeeded": 2
+      },
+      "c02_silent_fallback_penalty_a_b": {
+        "baseline_stt_total_ms": 964.51,
+        "baseline_wasted_uploads": 1,
+        "baseline_wasted_deletes": 1,
+        "baseline_disk_temp_files": 1,
+        "baseline_forced_fallback_to_flash": true,
+        "baseline_text": "幫我看帳單",
+        "optimized_inline_stt_ms": 235.89,
+        "optimized_uploads": 0,
+        "optimized_deletes": 0,
+        "optimized_disk_temp_files": 0,
+        "latency_saved_ms": 728.62,
+        "latency_reduction_pct": 75.54
+      },
+      "h04_sdk_default_timeout": {
+        "baseline_httpx_timeout": "Timeout(timeout=None)",
+        "baseline_http_options_timeout_ms": null,
+        "baseline_retry_options": "None",
+        "optimized_http_options_timeout_ms": 30000,
+        "optimized_retry_attempts": 3
+      },
+      "m05_fixed_phrase_tts_lru_cache_5_calls": {
+        "baseline_each_ms": [
+          366.55,
+          373.09,
+          368.63,
+          375.3,
+          369.69
+        ],
+        "baseline_total_ms": 1853.26,
+        "optimized_each_ms": [
+          373.481,
+          0.005,
+          0.002,
+          0.001,
+          0.001
+        ],
+        "optimized_total_ms": 373.49,
+        "cache_hits": 4,
+        "cached_hit_avg_ms": 0.0023,
+        "total_time_saved_pct": 79.85
+      }
+    },
+    "sim02_live_single_turn_and_scheduling": {
+      "c01_single_turn_exit_bug_a_b": {
+        "baseline": {
+          "turns_received": 1,
+          "bg_control_iphone_started": true,
+          "bg_control_iphone_completed": false,
+          "bg_control_iphone_killed_by_cancel": true,
+          "turns_2_to_5_user_inputs_delivered": 0,
+          "turns_2_to_5_drop_rate_pct": 100.0
+        },
+        "optimized": {
+          "turns_received": 5,
+          "bg_control_iphone_started": true,
+          "bg_control_iphone_completed": true,
+          "bg_control_iphone_killed_by_cancel": false,
+          "turns_2_to_5_user_inputs_delivered": 4,
+          "turns_2_to_5_drop_rate_pct": 0.0
+        }
+      },
+      "c03_function_response_scheduling_a_b": {
+        "baseline_top_level_scheduling": null,
+        "baseline_wrongly_nested_in_response": true,
+        "baseline_tool_exception_closed_loop_responses": 0,
+        "optimized_top_level_scheduling": "INTERRUPT",
+        "optimized_tool_exception_closed_loop_responses": 1
+      }
+    },
+    "sim06_early_stop_and_sticky_escalation": {
+      "m01_stall_early_stop_a_b": {
+        "baseline_steps_executed": 18,
+        "baseline_stopped_reason": "max_steps",
+        "baseline_total_api_calls": 18,
+        "baseline_smart_model_calls": 16,
+        "optimized_steps_executed": 4,
+        "optimized_stopped_reason": "stalled_early_stop",
+        "optimized_total_api_calls": 4,
+        "optimized_smart_model_calls": 2,
+        "api_calls_saved_pct": 77.78
+      },
+      "h07_sticky_escalation_a_b": {
+        "baseline_total_calls": 11,
+        "baseline_smart_argon_calls": 10,
+        "baseline_model_trace": [
+          "gemini-3.8-flash",
+          "gemini-4-argon",
+          "gemini-4-argon",
+          "gemini-4-argon",
+          "gemini-4-argon",
+          "gemini-4-argon",
+          "gemini-4-argon",
+          "gemini-4-argon",
+          "gemini-4-argon",
+          "gemini-4-argon",
+          "gemini-4-argon"
+        ],
+        "optimized_completed": true,
+        "optimized_total_calls": 7,
+        "optimized_smart_argon_calls": 1,
+        "optimized_model_trace": [
+          "gemini-3.8-flash",
+          "gemini-4-argon",
+          "gemini-3.8-flash",
+          "gemini-3.8-flash",
+          "gemini-3.8-flash",
+          "gemini-3.8-flash",
+          "gemini-3.8-flash"
+        ],
+        "expensive_smart_calls_saved_pct": 90.0
+      },
+      "h07_null_coord_guard_a_b": {
+        "baseline_crashed_with_typeerror": true,
+        "optimized_handled_gracefully": true,
+        "optimized_guarded_count": 1
+      }
+    },
+    "sim07_mjpeg_stderr_deadlock": {
+      "baseline_stderr_pipe_unread": {
+        "deadlocked_after_1500ms": true,
+        "frames_received_before_timeout": 2,
+        "unread_stderr_streamreader_buffer_bytes": 140208,
+        "elapsed_ms": 2535.5
+      },
+      "optimized_stderr_drained": {
+        "deadlocked": false,
+        "frames_received": 6,
+        "stderr_bytes_safely_drained": 520192,
+        "ring_buffer_retained_lines": 20,
+        "process_exited_cleanly": true,
+        "elapsed_ms": 79.54
+      }
+    },
+    "sim08_security_and_hardening": {
+      "c05_unauth_api_theft": {
+        "baseline_no_auth_status": 200,
+        "baseline_allowed_unauth_theft": true,
+        "optimized_no_auth_status": 401,
+        "optimized_valid_secret_status": 200
+      },
+      "h08_upload_dos_and_corrupt_file": {
+        "corrupt_image_baseline_status": 500,
+        "corrupt_image_optimized_status": 400,
+        "oversize_11mb_baseline_status": 500,
+        "oversize_11mb_optimized_status": 413
+      },
+      "m05_malformed_json_handling": {
+        "broken_json_baseline_status": 500,
+        "broken_json_optimized_status": 400,
+        "wrong_type_messages_baseline_status": 500,
+        "wrong_type_messages_optimized_status": 400
+      },
+      "p0_fastapi_local_basemodel_422": {
+        "baseline_post_statuses": {
+          "/api/verify-key": 422,
+          "/api/iphone/mode": 422,
+          "/api/agent/inspect": 422,
+          "/api/confirm/abc123": 422
+        },
+        "baseline_all_broken_422": true,
+        "optimized_top_level_model_statuses": {
+          "/api/verify-key": 200,
+          "/api/iphone/mode": 200,
+          "/api/agent/inspect": 200,
+          "/api/confirm/abc123": 200
+        },
+        "optimized_all_200_ok": true
+      },
+      "h09_verify_key_overwrite_and_leak": {
+        "baseline_invalid_key_overwrote_good_env": true,
+        "baseline_secret_leaked_in_response": true,
+        "optimized_http_status": 200,
+        "optimized_good_env_preserved": true,
+        "optimized_secret_leaked_in_response": false
+      },
+      "m03_wifi_password_timeout_leak": {
+        "baseline_message_leaked_plaintext_password": true,
+        "baseline_message_sample": "指令逾時（>30.0s）：esp32agent net join Home_2.4G <LEAKED_PASSWORD_DETECTED>",
+        "optimized_message_leaked_plaintext_password": false,
+        "optimized_message_sample": "指令逾時（>30.0s）：esp32agent net join Home_2.4G ***"
+      }
+    },
+    "sim09_frontend_dsp_and_xss": {
+      "h10_audio_resampling_aliasing_dft": {
+        "test_signal": "48kHz (1kHz 語音 + 10kHz 帶外干擾) -> 16kHz (混疊落於 6kHz)",
+        "baseline_naive_decimation": {
+          "signal_1khz_db": -6.02,
+          "aliased_noise_6khz_db": -6.02,
+          "snr_db": 0.0
+        },
+        "optimized_sinc_fir_lowpass": {
+          "signal_1khz_db": -6.03,
+          "aliased_noise_6khz_db": -63.82,
+          "snr_db": 57.79
+        },
+        "aliasing_suppression_gain_db": 57.79
+      },
+      "h10_xss_and_m06_ui_audit": {
+        "baseline_raw_innerhtml_sinks_found": true,
+        "baseline_allows_unescaped_img_onerror": true,
+        "optimized_escaped_output_safe": true,
+        "m06_baseline_refresh_status_wipes_probes": true
+      }
+    },
+    "sim10_windows_bat_and_singleflight": {
+      "h11_windows_space_path_bat": {
+        "baseline_cmd_exit_code": 1,
+        "baseline_found_ok": false,
+        "baseline_stderr": "",
+        "optimized_cmd_exit_code": 0,
+        "optimized_found_ok": true,
+        "start_bat_hardcodes_port_8765": true
+      },
+      "m04_status_10_concurrent_singleflight": {
+        "baseline_subprocess_spawns": 10,
+        "baseline_wall_ms": 570.58,
+        "optimized_subprocess_spawns": 1,
+        "optimized_wall_ms": 201.24,
+        "subprocess_reduction_pct": 90.0
+      }
+    }
+  },
+  "scenario_6_hw_protocol_sims": {
+    "sim_hw1_espressif_openai_c": {
+      "baseline": {
+        "passed": 2,
+        "total": 5,
+        "pass_rate_pct": 40.0,
+        "checks": {
+          "hw01_chat_usage_total_tokens": {
+            "ok": false,
+            "error": "OpenAI.c:603 Usage was not found -> return NULL",
+            "has_content_length": true
+          },
+          "hw08_missing_trailing_slash": {
+            "http_status": 404,
+            "ok": false
+          },
+          "hw16_guard_ignore_en_and_content_length_stt": {
+            "ok": true,
+            "status": 200
+          },
+          "hw16_guard_speech_content_length": {
+            "ok": true,
+            "content_length": 16553
+          },
+          "hw08_openai_error_code_compat": {
+            "http_status": 401,
+            "ok": false,
+            "parsed": {
+              "ok": false,
+              "error": "NON_OPENAI_ERROR_FORMAT_MISDIAGNOSED_AS_INVALID_URL",
+              "raw_keys": [
+                "detail"
+              ],
+              "has_content_length": true
+            }
+          }
+        }
+      },
+      "optimized": {
+        "passed": 5,
+        "total": 5,
+        "pass_rate_pct": 100.0,
+        "checks": {
+          "hw01_chat_usage_total_tokens": {
+            "ok": true,
+            "reply": "你手機現在在主畫面。",
+            "total_tokens": 15,
+            "has_content_length": true
+          },
+          "hw08_missing_trailing_slash": {
+            "http_status": 200,
+            "ok": true
+          },
+          "hw16_guard_ignore_en_and_content_length_stt": {
+            "ok": true,
+            "status": 200
+          },
+          "hw16_guard_speech_content_length": {
+            "ok": true,
+            "content_length": 12384
+          },
+          "hw08_openai_error_code_compat": {
+            "http_status": 401,
+            "ok": true,
+            "parsed": {
+              "ok": false,
+              "error": "OPENAI_ERROR_PARSED",
+              "openai_error_code": "invalid_api_key",
+              "openai_error_message": "請提供正確的金鑰",
+              "has_content_length": true
+            }
+          }
+        }
+      }
+    },
+    "sim_hw2_mp3_uaf_and_kaiti_font": {
+      "hw05_mp3_and_uaf_exposure": {
+        "baseline_200chars_22k_64k": {
+          "size_bytes": 288644,
+          "size_kb": 281.88,
+          "codec_name": "mp3",
+          "sample_rate": 22050,
+          "channels": 1,
+          "channel_layout": "mono",
+          "bit_rate": 64000,
+          "duration_sec": 36.075,
+          "has_id3v2_header": true,
+          "id3v2_bytes": 44,
+          "has_xing_or_info_tag": false,
+          "starts_with_raw_mpeg_sync": false,
+          "tags": {
+            "encoder": "Lavf60.3.100"
+          },
+          "first_4_bytes_hex": "49 44 33 04",
+          "transcode_ms": 185.02,
+          "psram_double_copy_peak_kb": 563.76,
+          "uaf_post_free_exposure_sec": 34.58
+        },
+        "optimized_75chars_24k_48k_stripped": {
+          "size_bytes": 81360,
+          "size_kb": 79.45,
+          "codec_name": "mp3",
+          "sample_rate": 24000,
+          "channels": 1,
+          "channel_layout": "mono",
+          "bit_rate": 48000,
+          "duration_sec": 13.56,
+          "has_id3v2_header": false,
+          "id3v2_bytes": 0,
+          "has_xing_or_info_tag": false,
+          "starts_with_raw_mpeg_sync": true,
+          "tags": {},
+          "first_4_bytes_hex": "FF F3 64 C4",
+          "transcode_ms": 128.24,
+          "psram_double_copy_peak_kb": 158.9,
+          "uaf_post_free_exposure_sec": 12.06
+        },
+        "mp3_size_and_psram_reduction_pct": 71.81,
+        "uaf_exposure_window_reduction_pct": 65.12
+      },
+      "hw11_kaiti_cn20_real_6911_font_audit": {
+        "verified_font_facts": {
+          "real_glyph_count": 6911,
+          "right_double_quote_U201D_present": false,
+          "left_corner_bracket_U300C_present": false,
+          "lenticular_brackets_U3010_U3011_present": true,
+          "ascii_quote_U0022_present": true,
+          "note": "原廠 ui_font_KaiTiCN20.c 僅收錄 GB2312 簡體子集 6,911 字形，不含大多數臺灣繁體常用漢字；不改韌體下僅能消除符號／Emoji 缺字，繁體文字須靠語音播報＋網頁面板檢視，若要螢幕無豆腐塊則須換繁體字體重編韌體。"
+        },
+        "baseline": {
+          "font_table_real_glyph_count": 6911,
+          "total_sentences": 20,
+          "total_chars": 471,
+          "symbol_and_emoji_layer": {
+            "non_hanzi_chars": 189,
+            "sentences_with_missing_symbols": 20,
+            "missing_symbol_chars": 60,
+            "symbol_tofu_rate_pct": 31.75
+          },
+          "stock_gb2312_trad_hanzi_layer": {
+            "total_hanzi_chars": 282,
+            "sentences_with_missing_hanzi": 20,
+            "missing_hanzi_chars": 105,
+            "hanzi_tofu_rate_pct": 37.23,
+            "unique_missing_trad_hanzi_count": 72,
+            "sample_missing_trad_hanzi": [
+              "來",
+              "偵",
+              "則",
+              "務",
+              "啟",
+              "嗎",
+              "媽",
+              "尋",
+              "導",
+              "帳",
+              "幫",
+              "廳",
+              "換",
+              "攔",
+              "曆",
+              "會",
+              "機",
+              "檢",
+              "氣",
+              "決",
+              "測",
+              "溫",
+              "確",
+              "筆",
+              "簡",
+              "結",
+              "統",
+              "緒",
+              "線",
+              "聲"
+            ]
+          },
+          "overall_stock_firmware_tofu_rate_pct": 35.03,
+          "sample_outputs": [
+            {
+              "output": "任務「打開設定」結果：✅ 已完成！",
+              "missing_symbols": [
+                "「",
+                "」",
+                "✅"
+              ],
+              "missing_trad_hanzi_in_stock_gb2312_font": [
+                "務",
+                "開",
+                "設",
+                "結"
+              ]
+            },
+            {
+              "output": "你手機上這筆「台北咖啡廳」刷卡 NT$ 1,280 元 ☕",
+              "missing_symbols": [
+                "「",
+                "」",
+                "☕"
+              ],
+              "missing_trad_hanzi_in_stock_gb2312_font": [
+                "機",
+                "這",
+                "筆",
+                "廳"
+              ]
+            },
+            {
+              "output": "好的！已幫你切換 Wi-Fi → Home2.4G ✅",
+              "missing_symbols": [
+                "→",
+                "✅"
+              ],
+              "missing_trad_hanzi_in_stock_gb2312_font": [
+                "幫",
+                "換"
+              ]
+            },
+            {
+              "output": "請明確說『確認放行』或『取消』來決定這筆付款 ⚠️",
+              "missing_symbols": [
+                "『",
+                "』",
+                "⚠",
+                "️"
+              ],
+              "missing_trad_hanzi_in_stock_gb2312_font": [
+                "請",
+                "確",
+                "說",
+                "認",
+                "來",
+                "決",
+                "這",
+                "筆"
+              ]
+            },
+            {
+              "output": "🦞 小龍蝦已收到，正在背景幫你處理『記帳』任務。",
+              "missing_symbols": [
+                "🦞",
+                "『",
+                "』"
+              ],
+              "missing_trad_hanzi_in_stock_gb2312_font": [
+                "龍",
+                "蝦",
+                "幫",
+                "處",
+                "記",
+                "帳",
+                "務"
+              ]
+            }
+          ]
+        },
+        "optimized_symbol_normalized_stock_fw": {
+          "font_table_real_glyph_count": 6911,
+          "total_sentences": 20,
+          "total_chars": 440,
+          "symbol_and_emoji_layer": {
+            "non_hanzi_chars": 155,
+            "sentences_with_missing_symbols": 0,
+            "missing_symbol_chars": 0,
+            "symbol_tofu_rate_pct": 0.0
+          },
+          "stock_gb2312_trad_hanzi_layer": {
+            "total_hanzi_chars": 285,
+            "sentences_with_missing_hanzi": 20,
+            "missing_hanzi_chars": 105,
+            "hanzi_tofu_rate_pct": 36.84,
+            "unique_missing_trad_hanzi_count": 72,
+            "sample_missing_trad_hanzi": [
+              "來",
+              "偵",
+              "則",
+              "務",
+              "啟",
+              "嗎",
+              "媽",
+              "尋",
+              "導",
+              "帳",
+              "幫",
+              "廳",
+              "換",
+              "攔",
+              "曆",
+              "會",
+              "機",
+              "檢",
+              "氣",
+              "決",
+              "測",
+              "溫",
+              "確",
+              "筆",
+              "簡",
+              "結",
+              "統",
+              "緒",
+              "線",
+              "聲"
+            ]
+          },
+          "overall_stock_firmware_tofu_rate_pct": 23.86,
+          "sample_outputs": [
+            {
+              "output": "任務【打開設定】結果： 已完成！",
+              "missing_symbols": [],
+              "missing_trad_hanzi_in_stock_gb2312_font": [
+                "務",
+                "開",
+                "設",
+                "結"
+              ]
+            },
+            {
+              "output": "你手機上這筆【台北咖啡廳】刷卡 NT$ 1,280 元",
+              "missing_symbols": [],
+              "missing_trad_hanzi_in_stock_gb2312_font": [
+                "機",
+                "這",
+                "筆",
+                "廳"
+              ]
+            },
+            {
+              "output": "好的！已幫你切換 Wi-Fi 到 Home2.4G",
+              "missing_symbols": [],
+              "missing_trad_hanzi_in_stock_gb2312_font": [
+                "幫",
+                "換"
+              ]
+            },
+            {
+              "output": "請明確說\"確認放行\"或\"取消\"來決定這筆付款",
+              "missing_symbols": [],
+              "missing_trad_hanzi_in_stock_gb2312_font": [
+                "請",
+                "確",
+                "說",
+                "認",
+                "來",
+                "決",
+                "這",
+                "筆"
+              ]
+            },
+            {
+              "output": "小龍蝦已收到，正在背景幫你處理\"記帳\"任務。",
+              "missing_symbols": [],
+              "missing_trad_hanzi_in_stock_gb2312_font": [
+                "龍",
+                "蝦",
+                "幫",
+                "處",
+                "記",
+                "帳",
+                "務"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "sim_hw5_uf2_512b_ini": {
+      "source_file": "%USERPROFILE%\\.gemini\\antigravity\\scratch\\esp32-box3-iphone-agent\\firmware_guides\\box3_config_example.ini",
+      "baseline_real_file": {
+        "total_file_bytes": 1083,
+        "uf2_buffer_limit_bytes": 512,
+        "exceeds_limit": true,
+        "valid_keys_parsed": 0,
+        "required_keys_total": 4,
+        "parsed_key_names": [],
+        "remaining_headroom_bytes": 0
+      },
+      "optimized_compact_ini": {
+        "total_file_bytes": 128,
+        "uf2_buffer_limit_bytes": 512,
+        "exceeds_limit": false,
+        "valid_keys_parsed": 4,
+        "required_keys_total": 4,
+        "parsed_key_names": [
+          "ssid",
+          "password",
+          "ChatGPT_key",
+          "Base_url"
+        ],
+        "remaining_headroom_bytes": 384
+      }
+    },
+    "sim_hw6_xiao_aim_zhuyin_mjpeg": {
+      "hw09_adaptive_aim_10_steps": {
+        "time_scale_note": "兩版 Agent 皆真實執行 10 步 run_task() 並追蹤 bridge.tap(aim=...)，以 1/100 尺度真實 await sleep（無 --aim 3.5ms、有 --aim 25.5ms），實機推估為等比 100 倍（0.35s / 2.55s）。",
+        "baseline": {
+          "task_ok": true,
+          "total_taps": 10,
+          "aim_invocations": 10,
+          "aim_trace": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "measured_scaled_run_ms": 1970.05,
+          "projected_real_hid_sec_at_100x": 25.5
+        },
+        "optimized": {
+          "task_ok": true,
+          "total_taps": 10,
+          "aim_invocations": 1,
+          "aim_trace": [
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "measured_scaled_run_ms": 181.54,
+          "projected_real_hid_sec_at_100x": 5.7
+        },
+        "projected_time_saved_sec": 19.8,
+        "projected_time_reduction_pct": 77.6
+      },
+      "hw12_taiwan_daqian_zhuyin_encoder_30_phrases": {
+        "methodology_note": "本測試以預標註之 30 組標準臺灣注音讀音表，驗證大千鍵位 ASCII 直譯器與 IPhoneBridge.type_text() HID 檢查通過率；正式落地須安裝 pypinyin（Style.BOPOMOFO）負責漢字轉注音，並留意 iOS 實體鍵盤輕聲鍵序（˙ 鍵位置需配合實機調整）。",
+        "total_phrases": 30,
+        "baseline_accepted": 0,
+        "baseline_success_rate_pct": 0.0,
+        "optimized_accepted": 30,
+        "optimized_success_rate_pct": 100.0,
+        "sample_mappings": [
+          {
+            "phrase": "台北車站",
+            "bopomofo": "ㄊㄞˊㄅㄟˇㄔㄜ ㄓㄢˋ",
+            "daqian_ascii_keys": "w961o3tk 504",
+            "accepted_by_hid": true
+          },
+          {
+            "phrase": "珍珠奶茶",
+            "bopomofo": "ㄓㄣ ㄓㄨ ㄋㄞˇㄔㄚˊ",
+            "daqian_ascii_keys": "5p 5j s93t86",
+            "accepted_by_hid": true
+          },
+          {
+            "phrase": "設定鬧鐘",
+            "bopomofo": "ㄕㄜˋㄉㄧㄥˋㄋㄠˋㄓㄨㄥ ",
+            "daqian_ascii_keys": "gk42u/4sl45j/ ",
+            "accepted_by_hid": true
+          },
+          {
+            "phrase": "帳單明細",
+            "bopomofo": "ㄓㄤˋㄉㄢ ㄇㄧㄥˊㄒㄧˋ",
+            "daqian_ascii_keys": "5;420 au/6vu4",
+            "accepted_by_hid": true
+          },
+          {
+            "phrase": "咖啡廳",
+            "bopomofo": "ㄎㄚ ㄈㄟ ㄊㄧㄥ ",
+            "daqian_ascii_keys": "d8 zo wu/ ",
+            "accepted_by_hid": true
+          },
+          {
+            "phrase": "信用卡",
+            "bopomofo": "ㄒㄧㄣˋㄩㄥˋㄎㄚˇ",
+            "daqian_ascii_keys": "vup4m/4d83",
+            "accepted_by_hid": true
+          }
+        ]
+      },
+      "hw10_mjpeg_eof_recovery_and_error_taxonomy": {
+        "baseline_recovered_after_eof": false,
+        "baseline_frames_before_permanent_death": 2,
+        "optimized_auto_restarts": 2,
+        "optimized_total_frames_across_recoveries": 6,
+        "optimized_3_cycle_recovery_ms": 318.35,
+        "classified_5_error_types_ok": true,
+        "error_taxonomy": [
+          {
+            "code": "MIRRORING_OFF",
+            "retryable": false,
+            "voice_guidance": "請在 iPhone 控制中心重新開啟螢幕鏡像輸出，選取 ESP32 Agent。"
+          },
+          {
+            "code": "VIDEO_FROZEN",
+            "retryable": true,
+            "voice_guidance": "AirPlay 畫面暫時凍結，請關閉再重開一次螢幕鏡像。"
+          },
+          {
+            "code": "APP_BUSY",
+            "retryable": true,
+            "voice_guidance": "iOS 端應用程式正在佔用通道，系統將自動等待 3 秒重試。"
+          },
+          {
+            "code": "PHONE_ASLEEP",
+            "retryable": false,
+            "voice_guidance": "你的 iPhone 已鎖屏休眠，請先用 Face ID 解鎖手機。"
+          },
+          {
+            "code": "PAIRING_EXPIRED",
+            "retryable": false,
+            "voice_guidance": "XIAO 3 分鐘配對視窗已關閉，請重新拔插電源後立刻執行 esp32agent pair。"
+          }
+        ]
+      }
+    },
+    "sim_hw7_path_vpn_44k_preflight": {
+      "hw07_local_bin_path_detection": {
+        "baseline_shutil_which_found": false,
+        "optimized_fallback_search_found": true
+      },
+      "hw08_hw13_vpn_lan_ip_selection": {
+        "total_scenarios": 5,
+        "baseline_correct_count": 0,
+        "baseline_accuracy_pct": 0.0,
+        "optimized_correct_count": 5,
+        "optimized_accuracy_pct": 100.0,
+        "details": [
+          {
+            "scenario": "開 v2rayN TUN 模式",
+            "baseline_default_route_ip": "198.18.0.1",
+            "optimized_picked_ip": "192.168.1.50",
+            "expected_ip": "192.168.1.50",
+            "baseline_ok": false,
+            "optimized_ok": true
+          },
+          {
+            "scenario": "開 Cloudflare WARP",
+            "baseline_default_route_ip": "172.16.0.2",
+            "optimized_picked_ip": "192.168.50.108",
+            "expected_ip": "192.168.50.108",
+            "baseline_ok": false,
+            "optimized_ok": true
+          },
+          {
+            "scenario": "開 Tailscale VPN",
+            "baseline_default_route_ip": "100.88.12.5",
+            "optimized_picked_ip": "192.168.0.22",
+            "expected_ip": "192.168.0.22",
+            "baseline_ok": false,
+            "optimized_ok": true
+          },
+          {
+            "scenario": "開 Clash TUN + Docker",
+            "baseline_default_route_ip": "198.18.0.2",
+            "optimized_picked_ip": "192.168.31.77",
+            "expected_ip": "192.168.31.77",
+            "baseline_ok": false,
+            "optimized_ok": true
+          },
+          {
+            "scenario": "企業 10.x 內網 + Hyper-V",
+            "baseline_default_route_ip": "172.29.112.1",
+            "optimized_picked_ip": "10.12.34.56",
+            "expected_ip": "10.12.34.56",
+            "baseline_ok": false,
+            "optimized_ok": true
+          }
+        ]
+      },
+      "hw15_44100hz_resampling_and_tool_timeout": {
+        "baseline_44k_to_16k_snr_db": 0.69,
+        "optimized_44k_to_16k_snr_db": 56.56,
+        "snr_gain_db": 55.87,
+        "tool_hang_reclaimed_within_timeout": true,
+        "tool_reclaim_ms": 157.21
+      },
+      "hw14_host_windows_preflight_readonly": {
+        "powershell_execution_policy": "RemoteSigned",
+        "user_local_bin_in_path": false,
+        "ffmpeg_has_libmp3lame": true,
+        "bluetooth_adapters_ok_count": 1,
+        "firewall_rule_8765_count": 0
+      }
+    }
+  }
+}

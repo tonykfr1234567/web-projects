@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>雙板小龍蝦深度健檢與模擬優化實測總覽</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1680px;
+    height: 1380px;
+    overflow: hidden;
+    background: #F7F7F5;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif;
+    color: #1F2328;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    width: 1680px;
+    height: 1380px;
+    padding: 22px 30px 22px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  /* Notion-style Header */
+  .notion-header {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+    padding: 15px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    flex-shrink: 0;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #0F172A 0%, #1D4ED8 100%);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 900;
+    flex-shrink: 0;
+    box-shadow: 0 6px 14px rgba(29, 78, 216, 0.25);
+  }
+  .header-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+  }
+  .header-sub {
+    margin-top: 3px;
+    font-size: 12.8px;
+    color: #57606A;
+    white-space: nowrap;
+  }
+  .header-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+  .pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.3px;
+    font-weight: 800;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .pill-red { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+  .pill-emerald { background: #D1FAE5; color: #065F46; border-color: #6EE7B7; }
+  .pill-blue { background: #DBEAFE; color: #1E40AF; border-color: #93C5FD; }
+
+  /* Upper Split Section */
+  .upper-grid {
+    display: grid;
+    grid-template-columns: 1.03fr 1fr;
+    gap: 16px;
+    height: 626px;
+    flex-shrink: 0;
+  }
+  .panel-card {
+    background: #FFFFFF;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 16px;
+    padding: 14px 18px 13px 18px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    overflow: hidden;
+  }
+  .panel-card.p0-card { border-top: 5px solid #DC2626; }
+  .panel-card.ab-card { border-top: 5px solid #10B981; }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #F1F5F9;
+    padding-bottom: 8px;
+    flex-shrink: 0;
+  }
+  .card-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #0F172A;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+  .head-tag {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .ht-red { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+  .ht-green { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+
+  /* P0 List Table */
+  .p0-list {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 7px;
+    flex: 1;
+  }
+  .p0-row {
+    display: grid;
+    grid-template-columns: 58px 1fr 166px;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+  }
+  .p0-row.highlight-new {
+    background: #FFF5F5;
+    border-color: #FECACA;
+  }
+  .p0-id {
+    font-size: 11.5px;
+    font-weight: 900;
+    text-align: center;
+    padding: 4px 0;
+    border-radius: 7px;
+    background: #DC2626;
+    color: #FFFFFF;
+    letter-spacing: 0.2px;
+  }
+  .p0-row.highlight-new .p0-id {
+    background: linear-gradient(135deg, #B91C1C, #EF4444);
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+  }
+  .p0-desc { min-width: 0; }
+  .p0-name {
+    font-size: 13.1px;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.3;
+  }
+  .p0-sub {
+    font-size: 11.7px;
+    color: #475569;
+    margin-top: 2px;
+    line-height: 1.32;
+  }
+  .badge-new {
+    display: inline-block;
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FCD34D;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 0 6px;
+    border-radius: 4px;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+  .p0-fix {
+    text-align: right;
+    font-size: 11.8px;
+    font-weight: 800;
+    color: #047857;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    border-radius: 8px;
+    padding: 5px 9px;
+    line-height: 1.34;
+  }
+  .p0-fix small {
+    display: block;
+    font-size: 10.7px;
+    font-weight: 700;
+    color: #065F46;
+  }
+
+  .card-foot-note {
+    font-size: 11.4px;
+    font-weight: 700;
+    color: #92400E;
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 8px;
+    padding: 6px 10px;
+    line-height: 1.36;
+    flex-shrink: 0;
+  }
+  .card-foot-note.note-slate {
+    color: #475569;
+    background: #F8FAFC;
+    border-color: #E2E8F0;
+    font-weight: 600;
+  }
+
+  /* Right Card: Hero KPIs + A/B Bars */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .kpi-box {
+    border-radius: 12px;
+    padding: 9px 11px;
+    border: 1.5px solid;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .kpi-g { background: #ECFDF5; border-color: #6EE7B7; }
+  .kpi-b { background: #EFF6FF; border-color: #93C5FD; }
+  .kpi-p { background: #F5F3FF; border-color: #C4B5FD; }
+
+  .kpi-label { font-size: 11.4px; font-weight: 800; color: #334155; white-space: nowrap; }
+  .kpi-val { font-size: 19.5px; font-weight: 900; letter-spacing: -0.4px; white-space: nowrap; }
+  .kpi-g .kpi-val { color: #047857; }
+  .kpi-b .kpi-val { color: #1D4ED8; }
+  .kpi-p .kpi-val { color: #6D28D9; }
+  .kpi-sub { font-size: 10.7px; color: #475569; line-height: 1.34; }
+
+  /* Comparative Bars */
+  .bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    justify-content: space-between;
+  }
+  .bar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 10px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+  }
+  .bar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .bar-name {
+    font-size: 12.2px;
+    font-weight: 800;
+    color: #0F172A;
+    white-space: nowrap;
+  }
+  .bar-nums {
+    font-size: 11.6px;
+    color: #334155;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .num-base { color: #991B1B; }
+  .num-opt { color: #047857; font-weight: 900; }
+  .delta-pill {
+    font-size: 10.8px;
+    font-weight: 900;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #D1FAE5;
+    color: #065F46;
+    border: 1px solid #6EE7B7;
+  }
+  .delta-pill.dp-blue { background: #DBEAFE; color: #1E40AF; border-color: #93C5FD; }
+  .delta-pill.dp-amber { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+
+  .tracks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: center;
+  }
+  .track-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .track-lbl {
+    font-size: 10.4px;
+    font-weight: 800;
+    color: #64748B;
+    width: 34px;
+    flex-shrink: 0;
+  }
+  .track-bg {
+    flex: 1;
+    height: 8.5px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .track-fill-base {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #F87171, #DC2626);
+  }
+  .track-fill-opt {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #10B981, #059669);
+  }
+  .track-fill-opt.fill-blue {
+    background: linear-gradient(90deg, #3B82F6, #1D4ED8);
+  }
+
+  /* Section 2: n8n Workflow Canvas */
+  .n8n-section {
+    flex: 1;
+    background-color: #FFFFFF;
+    background-image: radial-gradient(#CBD5E1 1.15px, transparent 1.15px);
+    background-size: 20px 20px;
+    border: 1.5px solid #DCE3EC;
+    border-radius: 18px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 2px 8px rgba(15,23,42,0.03), 0 4px 16px rgba(15,23,42,0.04);
+  }
+  .canvas-topbar {
+    position: absolute;
+    top: 12px;
+    left: 18px;
+    right: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+  }
+  .canvas-label {
+    background: rgba(255,255,255,0.96);
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0F172A;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.06);
+  }
+  .legend {
+    display: flex;
+    gap: 12px;
+    background: rgba(255,255,255,0.96);
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 6px 14px;
+    font-size: 12.2px;
+    font-weight: 700;
+    color: #334155;
+  }
+  .leg-item { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  /* SVG connector layer */
+  .edges-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Tier column backdrop frames */
+  .tier-frame {
+    position: absolute;
+    top: 56px;
+    bottom: 14px;
+    border-radius: 14px;
+    border: 1.5px dashed;
+    z-index: 1;
+    padding: 8px 12px;
+  }
+  .tier-title {
+    font-size: 12.2px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+  .tf-red { left: 250px; width: 362px; background: rgba(220, 38, 38, 0.04); border-color: #FCA5A5; }
+  .tf-red .tier-title { color: #B91C1C; }
+  .tf-amber { left: 642px; width: 362px; background: rgba(217, 119, 6, 0.045); border-color: #FCD34D; }
+  .tf-amber .tier-title { color: #B45309; }
+  .tf-blue { left: 1034px; width: 326px; background: rgba(37, 99, 235, 0.045); border-color: #93C5FD; }
+  .tf-blue .tier-title { color: #1D4ED8; }
+
+  /* n8n Nodes */
+  .node {
+    position: absolute;
+    background: #FFFFFF;
+    border: 1.8px solid #CBD5E1;
+    border-radius: 14px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    z-index: 5;
+    overflow: visible;
+  }
+  .node-head {
+    padding: 7px 11px;
+    border-radius: 12px 12px 0 0;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    color: #FFFFFF;
+    white-space: nowrap;
+  }
+  .node-body {
+    padding: 9px 11px 10px 11px;
+    font-size: 12.1px;
+    line-height: 1.46;
+    color: #334155;
+  }
+  .node-body b { color: #0F172A; }
+  .node-tag {
+    font-size: 10.6px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.22);
+    color: #FFFFFF;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .port-l, .port-r {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 3px solid #64748B;
+    z-index: 8;
+  }
+  .port-l { left: -7px; }
+  .port-r { right: -7px; }
+
+  .n-start { border-color: #0F172A; }
+  .n-start .node-head { background: linear-gradient(90deg, #0F172A, #334155); }
+  .n-start .port-r { border-color: #0F172A; }
+
+  .n-red { border-color: #DC2626; }
+  .n-red .node-head { background: linear-gradient(90deg, #B91C1C, #EF4444); }
+  .n-red .port-l, .n-red .port-r { border-color: #DC2626; }
+
+  .n-amber { border-color: #D97706; }
+  .n-amber .node-head { background: linear-gradient(90deg, #B45309, #F59E0B); }
+  .n-amber .port-l, .n-amber .port-r { border-color: #D97706; }
+
+  .n-blue { border-color: #2563EB; }
+  .n-blue .node-head { background: linear-gradient(90deg, #1D4ED8, #3B82F6); }
+  .n-blue .port-l, .n-blue .port-r { border-color: #2563EB; }
+
+  .n-green { border-color: #059669; background: #F0FDF4; }
+  .n-green .node-head { background: linear-gradient(90deg, #047857, #10B981); }
+  .n-green .port-l { border-color: #059669; }
+
+  .chip-row {
+    margin-top: 7px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .mini-chip {
+    font-size: 10.8px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #F1F5F9;
+    color: #334155;
+    border: 1px solid #E2E8F0;
+    white-space: nowrap;
+  }
+  .mc-r { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+  .mc-a { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
+  .mc-b { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Notion Page Header -->
+  <div class="notion-header">
+    <div class="header-left">
+      <div class="header-icon">🦞</div>
+      <div>
+        <div class="header-title">雙板小龍蝦（Option D）深度健檢 × 模擬優化實測總覽</div>
+        <div class="header-sub">樂鑫 ESP32-S3-BOX-3B ＋ Seeed XIAO ESP32S3 ＋ Gemini 三核｜六大實機場景 52.61 秒真實 A/B 壓測，並獲獨立驗收簽核通過</div>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="pill pill-red">抓出 7 顆 P0 到貨必爆地雷</span>
+      <span class="pill pill-emerald">原專案 23 檔 0 污染</span>
+      <span class="pill pill-blue">既有測試 7/7 全綠</span>
+    </div>
+  </div>
+
+  <!-- Upper Split Panel: Left P0 Mines / Right A/B Quantitative Dashboard -->
+  <div class="upper-grid">
+
+    <!-- Left Card: 7 P0 Blockers -->
+    <div class="panel-card p0-card">
+      <div class="card-head">
+        <div class="card-title">🚨 第一梯次：7 顆 P0 到貨／開網頁 100% 必爆地雷</div>
+        <div class="head-tag ht-red">不修必失敗或被盜刷</div>
+      </div>
+
+      <div class="p0-list">
+        <div class="p0-row highlight-new">
+          <div class="p0-id">P0-1</div>
+          <div class="p0-desc">
+            <div class="p0-name">網頁 6 支核心 POST 介面全爆 HTTP 422 <span class="badge-new">實測新挖出</span></div>
+            <div class="p0-sub">app/main.py 啟用 PEP 563 卻把 Model 寫在函式內，點按鈕全噴 422 癱瘓</div>
+          </div>
+          <div class="p0-fix">移至模組頂層<small>4/4 實測 422 → 200</small></div>
+        </div>
+
+        <div class="p0-row">
+          <div class="p0-id">P0-2</div>
+          <div class="p0-desc">
+            <div class="p0-name">BOX-3B 對話回傳漏 <code>usage.total_tokens</code>（HW-01）</div>
+            <div class="p0-sub">樂鑫原廠 OpenAI.c:603 強制檢查該欄，漏掉整句回 NULL 裝死</div>
+          </div>
+          <div class="p0-fix">補齊 usage 欄位<small>五項協定 40% → 100%</small></div>
+        </div>
+
+        <div class="p0-row">
+          <div class="p0-id">P0-3</div>
+          <div class="p0-desc">
+            <div class="p0-name">Gemini Live 講完第一句就斷線兼砍任務（C-01/HW-02）</div>
+            <div class="p0-sub">SDK receive() 單輪結束直進 finally，當場砍死控手機背景作業</div>
+          </div>
+          <div class="p0-fix">改雙層 while 迴圈<small>5/5 輪完勝・0% 丟包</small></div>
+        </div>
+
+        <div class="p0-row">
+          <div class="p0-id">P0-4</div>
+          <div class="p0-desc">
+            <div class="p0-name">BOX-3 語音辨識 100% 炸 65 條驗證錯（C-02/HW-03）</div>
+            <div class="p0-sub">誤傳 [types.File] 並靜默吞錯，每次白傳刪檔耗時 964.5 ms</div>
+          </div>
+          <div class="p0-fix">Inline 送音檔＋複用<small>降至 235.9 ms (-75.5%)</small></div>
+        </div>
+
+        <div class="p0-row">
+          <div class="p0-id">P0-5</div>
+          <div class="p0-desc">
+            <div class="p0-name"><code>box3_config_example.ini</code> 超標 512B 遭截斷（HW-04）</div>
+            <div class="p0-sub">原檔 1,083 B 中文註解擠爆 esp_tinyuf2 上限，有效設定鍵 0/4</div>
+          </div>
+          <div class="p0-fix">瘦身至 128 B<small>餘裕 384B・解析 4/4</small></div>
+        </div>
+
+        <div class="p0-row">
+          <div class="p0-id">P0-6</div>
+          <div class="p0-desc">
+            <div class="p0-name">併發雙指令搶控同一支 iPhone 且急停失效（C-04）</div>
+            <div class="p0-sub">無鎖交錯亂點 [A,B,A,B,A,B]，任務 B 重置旗標害緊急停止失效</div>
+          </div>
+          <div class="p0-fix">單軌鎖＋獨立事件<small>單軌 [A,A,A]・急停 100%</small></div>
+        </div>
+
+        <div class="p0-row">
+          <div class="p0-id">P0-7</div>
+          <div class="p0-desc">
+            <div class="p0-name">區網 0.0.0.0 零認證盜刷與 <code>.env</code> 誤覆寫（C-05/H-09）</div>
+            <div class="p0-sub">同網段免密鑰回 200 盜刷 Key；壞 Key 蓋檔、錯誤外洩 Key 與 Wi-Fi 密碼</div>
+          </div>
+          <div class="p0-fix">強制密鑰＋脫敏保護<small>401 封堵・0 外洩 0 蓋檔</small></div>
+        </div>
+      </div>
+
+      <div class="card-foot-note">
+        ⚠️ 本機 Windows 11 唯讀體檢同步發現：<code>~\.local\bin</code> 不在 PATH，且 Windows 防火牆 8765 埠規則數為 <b>0</b>（到貨前必補開）。
+      </div>
+    </div>
+
+    <!-- Right Card: Quantitative A/B Benchmark Dashboard -->
+    <div class="panel-card ab-card">
+      <div class="card-head">
+        <div class="card-title">📊 A/B 模擬壓測量化儀表板（現狀 vs 優化原型）</div>
+        <div class="head-tag ht-green">確定性指標 0 誤差複驗</div>
+      </div>
+
+      <!-- 3 Hero KPI Tiles -->
+      <div class="kpi-row">
+        <div class="kpi-box kpi-g">
+          <div class="kpi-label">🛡️ 語音安全閘門誤放行</div>
+          <div class="kpi-val">87.5% → 0.0%</div>
+          <div class="kpi-sub">20 句臺灣口語（好了嗎／別放行）<br/>綜合準確率 <b>20.0% → 100.0%</b></div>
+        </div>
+        <div class="kpi-box kpi-b">
+          <div class="kpi-label">⚡ 40 輪 API 故障存活率</div>
+          <div class="kpi-val">17.5% → 100%</div>
+          <div class="kpi-sub">含 429／503／Timeout／403 降級<br/>未捕獲崩潰 <b>10 次 → 0 次</b></div>
+        </div>
+        <div class="kpi-box kpi-p">
+          <div class="kpi-label">💰 省費：視覺與旗艦呼叫</div>
+          <div class="kpi-val">-78% / -90%</div>
+          <div class="kpi-sub">Live 去重省 78% Token（召回 100%）<br/>單步升級回落旗艦 <b>10 → 1 次</b></div>
+        </div>
+      </div>
+
+      <!-- 7 Comparative Bars -->
+      <div class="bar-list">
+        <div class="bar-item">
+          <div class="bar-top">
+            <div class="bar-name">① BOX-3 語音轉文字（真實 SDK Inline vs 錯傳 Files）</div>
+            <div class="bar-nums"><span class="num-base">964.5 ms</span> → <span class="num-opt">235.9 ms</span> <span class="delta-pill">-75.5%</span></div>
+          </div>
+          <div class="tracks">
+            <div class="track-wrap"><span class="track-lbl">現狀</span><div class="track-bg"><div class="track-fill-base" style="width:100%;"></div></div></div>
+            <div class="track-wrap"><span class="track-lbl">優化</span><div class="track-bg"><div class="track-fill-opt" style="width:24.5%;"></div></div></div>
+          </div>
+        </div>
+
+        <div class="bar-item">
+          <div class="bar-top">
+            <div class="bar-name">② BOX-3B MP3 體積（24k/48k 純 FF F3 / 75 字防 UAF）</div>
+            <div class="bar-nums"><span class="num-base">281.9 KB</span> → <span class="num-opt">79.5 KB</span> <span class="delta-pill">-71.8%</span></div>
+          </div>
+          <div class="tracks">
+            <div class="track-wrap"><span class="track-lbl">現狀</span><div class="track-bg"><div class="track-fill-base" style="width:100%;"></div></div></div>
+            <div class="track-wrap"><span class="track-lbl">優化</span><div class="track-bg"><div class="track-fill-opt" style="width:28.2%;"></div></div></div>
+          </div>
+        </div>
+
+        <div class="bar-item">
+          <div class="bar-top">
+            <div class="bar-name">③ 事件迴圈最大阻塞（17 併發；10 次縮圖快取 -90.7%）</div>
+            <div class="bar-nums"><span class="num-base">314.4 ms</span> → <span class="num-opt">120.1 ms</span> <span class="delta-pill">-61.8%</span></div>
+          </div>
+          <div class="tracks">
+            <div class="track-wrap"><span class="track-lbl">現狀</span><div class="track-bg"><div class="track-fill-base" style="width:100%;"></div></div></div>
+            <div class="track-wrap"><span class="track-lbl">優化</span><div class="track-bg"><div class="track-fill-opt" style="width:38.2%;"></div></div></div>
+          </div>
+        </div>
+
+        <div class="bar-item">
+          <div class="bar-top">
+            <div class="bar-name">④ iPhone 單張視覺縮圖（540px Q65 ＋ 原圖解耦 0.0 px 偏移）</div>
+            <div class="bar-nums"><span class="num-base">177.3 KB</span> → <span class="num-opt">37.4 KB</span> <span class="delta-pill dp-blue">-78.9% 頻寬</span></div>
+          </div>
+          <div class="tracks">
+            <div class="track-wrap"><span class="track-lbl">現狀</span><div class="track-bg"><div class="track-fill-base" style="width:100%;"></div></div></div>
+            <div class="track-wrap"><span class="track-lbl">優化</span><div class="track-bg"><div class="track-fill-opt fill-blue" style="width:21.1%;"></div></div></div>
+          </div>
+        </div>
+
+        <div class="bar-item">
+          <div class="bar-top">
+            <div class="bar-name">⑤ Seeed XIAO 10 步點擊耗時（自適應 --aim 10 步→1 步）</div>
+            <div class="bar-nums"><span class="num-base">25.5 s*</span> → <span class="num-opt">5.7 s*</span> <span class="delta-pill dp-blue">-77.6%</span></div>
+          </div>
+          <div class="tracks">
+            <div class="track-wrap"><span class="track-lbl">現狀</span><div class="track-bg"><div class="track-fill-base" style="width:100%;"></div></div></div>
+            <div class="track-wrap"><span class="track-lbl">優化</span><div class="track-bg"><div class="track-fill-opt fill-blue" style="width:22.4%;"></div></div></div>
+          </div>
+        </div>
+
+        <div class="bar-item">
+          <div class="bar-top">
+            <div class="bar-name">⑥ 瀏覽器 48k→16k 抗混疊降採樣訊噪比（44.1k ＋55.9 dB）</div>
+            <div class="bar-nums"><span class="num-base">0.00 dB</span> → <span class="num-opt">57.79 dB</span> <span class="delta-pill">+57.8 dB</span></div>
+          </div>
+          <div class="tracks">
+            <div class="track-wrap"><span class="track-lbl">現狀</span><div class="track-bg"><div class="track-fill-base" style="width:4%;"></div></div></div>
+            <div class="track-wrap"><span class="track-lbl">優化</span><div class="track-bg"><div class="track-fill-opt" style="width:96%;"></div></div></div>
+          </div>
+        </div>
+
+        <div class="bar-item">
+          <div class="bar-top">
+            <div class="bar-name">⑦ BOX-3B 螢幕字體（真實 6,911 字表｜符號缺字歸零）</div>
+            <div class="bar-nums"><span class="num-base">31.8%</span> → <span class="num-opt">0.0%</span> <span class="delta-pill dp-amber">原廠繁中仍缺 36.8%</span></div>
+          </div>
+          <div class="tracks">
+            <div class="track-wrap"><span class="track-lbl">現狀</span><div class="track-bg"><div class="track-fill-base" style="width:31.8%;"></div></div></div>
+            <div class="track-wrap"><span class="track-lbl">優化</span><div class="track-bg"><div class="track-fill-opt" style="width:2%;"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-foot-note note-slate">
+        *註：XIAO 10 步由兩版 Agent 跑 1/100 尺度實測（1,970 → 181.5 ms）等比推估；大千注音 30 組預標註詞彙通過率 0% → 100%（正式版接 pypinyin）。
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Lower Section: n8n Style 3-Tier Optimization Workflow -->
+  <div class="n8n-section" id="canvas">
+
+    <div class="canvas-topbar">
+      <div class="canvas-label">🧩 n8n 分階優化導入路線圖：維持 Option D（零加購硬體、花 0 元純軟體）從「插電必爆」到「滿血穩跑」</div>
+      <div class="legend">
+        <div class="leg-item"><span class="dot" style="background:#DC2626;"></span>第一梯次：P0 救命必修</div>
+        <div class="leg-item"><span class="dot" style="background:#D97706;"></span>第二梯次：P1 安全與硬體韌性</div>
+        <div class="leg-item"><span class="dot" style="background:#2563EB;"></span>第三梯次：P2 省費提速與在地化</div>
+        <div class="leg-item"><span class="dot" style="background:#059669;"></span>終點：滿血穩定版</div>
+      </div>
+    </div>
+
+    <!-- Tier Frames -->
+    <div class="tier-frame tf-red"><div class="tier-title">TIER 1｜P0 救命必修（7 顆必爆地雷，上機前必改）</div></div>
+    <div class="tier-frame tf-amber"><div class="tier-title">TIER 2｜P1 安全防誤刷、硬體壽命與串流韌性</div></div>
+    <div class="tier-frame tf-blue"><div class="tier-title">TIER 3｜P2 省錢 75～90% ＋ 臺灣在地化</div></div>
+
+    <!-- Dynamic Pixel-Perfect SVG Bezier Wires -->
+    <svg class="edges-svg" id="edgesSvg" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-r" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#DC2626"/></marker>
+        <marker id="arr-a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#D97706"/></marker>
+        <marker id="arr-b" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#2563EB"/></marker>
+        <marker id="arr-g" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#059669"/></marker>
+      </defs>
+    </svg>
+
+    <!-- START NODE -->
+    <div class="node n-start" id="n-start" style="left: 18px; top: 230px; width: 200px;">
+      <div class="port-r"></div>
+      <div class="node-head"><span>⚡ 起點：Option D</span></div>
+      <div class="node-body">
+        <b>BOX-3B ＋ XIAO S3</b><br/>
+        原專案 23 檔 <b>0 修改</b>，無硬體測試 7/7 全綠；實機模擬揪出 7 顆 P0 地雷。
+        <div class="chip-row">
+          <span class="mini-chip">雙板 ~NT$1,600</span>
+          <span class="mini-chip">0 污染原檔</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIER 1: P0 Nodes -->
+    <div class="node n-red" id="n-p0a" style="left: 266px; top: 96px; width: 330px;">
+      <div class="port-l"></div><div class="port-r"></div>
+      <div class="node-head">
+        <span>🔥 P0-A：網頁 422 ＋ BOX-3 協定</span>
+        <span class="node-tag">必修 1/3</span>
+      </div>
+      <div class="node-body">
+        將 <code>app/main.py</code> 6 Model 移頂層解 <b>422</b>；補 <code>usage.total_tokens</code> 過樂鑫驗欄；<code>CONFIG.INI</code> 瘦身 <b>128 B</b> 防截斷。
+        <div class="chip-row">
+          <span class="mini-chip mc-r">6 支 POST 全活</span>
+          <span class="mini-chip mc-r">OpenAI.c 5/5</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="node n-red" id="n-p0b" style="left: 266px; top: 260px; width: 330px;">
+      <div class="port-l"></div><div class="port-r"></div>
+      <div class="node-head">
+        <span>🔥 P0-B：Live 迴圈 ＋ Inline STT</span>
+        <span class="node-tag">必修 2/3</span>
+      </div>
+      <div class="node-body">
+        修 <code>receive()</code> 雙層迴圈防單輪砍任務；修正頂層 <code>scheduling</code>；STT 改 Inline 消 <b>65 條驗錯</b>免白傳刪檔。
+        <div class="chip-row">
+          <span class="mini-chip mc-r">Live 5/5 輪完勝</span>
+          <span class="mini-chip mc-r">STT 快 75.5%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="node n-red" id="n-p0c" style="left: 266px; top: 424px; width: 330px;">
+      <div class="port-l"></div><div class="port-r"></div>
+      <div class="node-head">
+        <span>🔥 P0-C：單軌鎖 ＋ 區網防盜刷</span>
+        <span class="node-tag">必修 3/3</span>
+      </div>
+      <div class="node-body">
+        加 <code>asyncio.Lock</code> 與獨立取消事件杜絕亂點；<code>/v1/*</code> 強制密鑰 <b>401</b>；成功才寫 <code>.env</code> 並遮罩金鑰與 Wi-Fi 密碼。
+        <div class="chip-row">
+          <span class="mini-chip mc-r">急停 100% 生效</span>
+          <span class="mini-chip mc-r">0 盜刷 0 外洩</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIER 2: P1 Nodes -->
+    <div class="node n-amber" id="n-p1a" style="left: 658px; top: 96px; width: 330px;">
+      <div class="port-l"></div><div class="port-r"></div>
+      <div class="node-head">
+        <span>🛡️ P1-A：防誤刷閘門 ＋ MP3 護命</span>
+        <span class="node-tag">安全＋硬體</span>
+      </div>
+      <div class="node-body">
+        語音改「拒絕優先＋查詢排除＋詞界過濾」；MP3 改 <b>24k/48k 純 FF F3 限 75 字</b>，守住 <code>Content-Length</code> 縮減 1.5s UAF。
+        <div class="chip-row">
+          <span class="mini-chip mc-a">誤放行 0.0%</span>
+          <span class="mini-chip mc-a">UAF 曝露 -65.1%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="node n-amber" id="n-p1b" style="left: 658px; top: 260px; width: 330px;">
+      <div class="port-l"></div><div class="port-r"></div>
+      <div class="node-head">
+        <span>⚙️ P1-B：ClientPool ＋ GoAway 續傳</span>
+        <span class="node-tag">高可靠度</span>
+      </div>
+      <div class="node-body">
+        統一連線池＋30s 逾時＋429/503 指數退避＋容錯 JSON＋<code>x:null</code> 防呆＋<code>GoAway</code> 換柄自動重連與工具逾時回收。
+        <div class="chip-row">
+          <span class="mini-chip mc-a">故障存活 100%</span>
+          <span class="mini-chip mc-a">0 次未捕獲崩潰</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="node n-amber" id="n-p1c" style="left: 658px; top: 424px; width: 330px;">
+      <div class="port-l"></div><div class="port-r"></div>
+      <div class="node-head">
+        <span>📡 P1-C：非阻塞 ＋ MJPEG ＋ 字體</span>
+        <span class="node-tag">流暢穩定</span>
+      </div>
+      <div class="node-body">
+        縮圖移 <code>to_thread</code>＋單飛去重；排空 <code>stderr</code> 解死鎖＋防 EXIF 破圖；符號改 <code>【】</code>/<code>""</code>＋排除 VPN 選實體 IP。
+        <div class="chip-row">
+          <span class="mini-chip mc-a">卡頓 -61.8%</span>
+          <span class="mini-chip mc-a">符號缺字 0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIER 3: P2 Nodes -->
+    <div class="node n-blue" id="n-p2a" style="left: 1050px; top: 154px; width: 294px;">
+      <div class="port-l"></div><div class="port-r"></div>
+      <div class="node-head">
+        <span>💰 P2-A：視覺省 75～90% 帳單</span>
+        <span class="node-tag">超省費</span>
+      </div>
+      <div class="node-body">
+        Live 雙層去重（SHA-256 + MAD）＋ <b>540px Q65 原圖解耦</b>（偏移 0 px）＋ 4 步卡關早停 ＋ 單步升級自動回落 Fast。
+        <div class="chip-row">
+          <span class="mini-chip mc-b">Token -78%</span>
+          <span class="mini-chip mc-b">旗艦呼叫 -90%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="node n-blue" id="n-p2b" style="left: 1050px; top: 348px; width: 294px;">
+      <div class="port-l"></div><div class="port-r"></div>
+      <div class="node-head">
+        <span>⌨️ P2-B：XIAO 提速＋注音＋音質</span>
+        <span class="node-tag">在地體驗</span>
+      </div>
+      <div class="node-body">
+        自適應 <code>--aim</code>（省 <b>77.6%</b>）＋ <code>pypinyin</code> 大千注音直譯器 ＋ TTS LRU 快取 ＋ 低通抗混疊濾波 ＋ 批次檔引號修復。
+        <div class="chip-row">
+          <span class="mini-chip mc-b">中文輸入 100%</span>
+          <span class="mini-chip mc-b">SNR +57.8 dB</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINAL NODE -->
+    <div class="node n-green" id="n-final" style="left: 1396px; top: 184px; width: 204px;">
+      <div class="port-l"></div>
+      <div class="node-head"><span>🏆 滿血雙板小龍蝦</span></div>
+      <div class="node-body">
+        <b>維持 Option D・花 0 元改好</b><br/><br/>
+        ✅ 開網頁／插電 100% 穩跑<br/>
+        ✅ 喊停即停、零誤刷付款<br/>
+        ✅ 視覺與旗艦省 75～90%<br/>
+        ✅ 支援臺灣繁體注音輸入<br/>
+        ✅ 選配：重編繁中螢幕字體
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  (function drawEdges() {
+    const canvas = document.getElementById('canvas');
+    const svg = document.getElementById('edgesSvg');
+    const cr = canvas.getBoundingClientRect();
+
+    function portPos(nodeId, side) {
+      const node = document.getElementById(nodeId);
+      const port = node.querySelector(side === 'r' ? '.port-r' : '.port-l');
+      const r = port.getBoundingClientRect();
+      return {
+        x: r.left - cr.left + r.width / 2,
+        y: r.top - cr.top + r.height / 2
+      };
+    }
+
+    const edges = [
+      ['n-start', 'n-p0a', '#DC2626', 'arr-r', false],
+      ['n-start', 'n-p0b', '#DC2626', 'arr-r', false],
+      ['n-start', 'n-p0c', '#DC2626', 'arr-r', false],
+      ['n-p0a',   'n-p1a', '#D97706', 'arr-a', false],
+      ['n-p0b',   'n-p1b', '#D97706', 'arr-a', false],
+      ['n-p0c',   'n-p1c', '#D97706', 'arr-a', false],
+      ['n-p1a',   'n-p2a', '#2563EB', 'arr-b', true],
+      ['n-p1b',   'n-p2a', '#2563EB', 'arr-b', false],
+      ['n-p1b',   'n-p2b', '#2563EB', 'arr-b', true],
+      ['n-p1c',   'n-p2b', '#2563EB', 'arr-b', false],
+      ['n-p2a',   'n-final', '#059669', 'arr-g', false],
+      ['n-p2b',   'n-final', '#059669', 'arr-g', false],
+    ];
+
+    const ns = 'http://www.w3.org/2000/svg';
+    for (const [fromId, toId, color, marker, dashed] of edges) {
+      const a = portPos(fromId, 'r');
+      const b = portPos(toId, 'l');
+      const x1 = a.x + 5;
+      const y1 = a.y;
+      const x2 = b.x - 9;
+      const y2 = b.y;
+      const dx = Math.max(24, (x2 - x1) * 0.50);
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`);
+      path.setAttribute('stroke', color);
+      path.setAttribute('stroke-width', dashed ? '2.2' : '2.7');
+      path.setAttribute('fill', 'none');
+      path.setAttribute('marker-end', `url(#${marker})`);
+      if (dashed) path.setAttribute('stroke-dasharray', '6 4');
+      svg.appendChild(path);
+    }
+  })();
+</script>
+</body>
+</html>

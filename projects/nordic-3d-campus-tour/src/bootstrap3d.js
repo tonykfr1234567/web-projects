@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {
   AUTO_TOUR_4K_STOPS,
   CHARACTER_STYLES,
+  LIGHTING_PRESETS,
   OFFICE_ACTIVITY_MODES,
   VIEW_MODES,
   detectTouchDevice,
@@ -18,6 +19,7 @@ import { PeopleSystem } from './engine/PeopleSystem.js';
 import { StreetViewSystem, getOutdoorGroundY } from './engine/StreetViewSystem.js';
 import { WaterAnimator } from './engine/WaterShader.js';
 import { AudioController } from './engine/AudioController.js';
+import { CampusDioramaSystem, CAMPUS_LANDMARKS } from './engine/CampusDioramaSystem.js';
 
 function get1FNodeDefaultYaw(node) {
   if (!node) return 0;
@@ -67,6 +69,7 @@ export async function bootstrap3D({
   const isTouch = detectTouchDevice();
   const canvasContainer = document.getElementById('canvas-container');
   const roomLabelsLayer = document.getElementById('room-labels-layer');
+  const campusLandmarksLayer = document.getElementById('campus-landmarks-layer');
   const peopleBubblesLayer = document.getElementById('people-bubbles-layer');
   const portalsLayer = document.getElementById('portals-layer');
   const minimapCanvas = document.getElementById('minimap-canvas');
@@ -114,6 +117,7 @@ export async function bootstrap3D({
     initialActivityMode
   );
   const streetView = new StreetViewSystem(sceneManager.streetOverlayGroup, collisionSystem, portalsLayer);
+  let campusDiorama = null;
   if (isCinemaMode) {
     sceneManager.streetOverlayGroup.visible = false;
   }
@@ -255,12 +259,64 @@ export async function bootstrap3D({
     return res;
   };
 
+  const refreshPerfStatsNow = () => {
+    if (!hud.perfStatsVisible) return;
+    const rs = sceneManager.getRenderStats();
+    const totalAnimated =
+      (peopleSystem.agents.length || 0) +
+      (peopleSystem.outdoorAgents.length || 0) +
+      (campusDiorama?.stats?.animatedEntities || 0) +
+      (sceneManager.isStormMode ? campusDiorama?.stats?.rainCount || 0 : 0);
+    hud.updatePerfStats({
+      ...rs,
+      animatedEntities: totalAnimated,
+      weatherLabel: LIGHTING_PRESETS[sceneManager.lightingMode]?.label || '北歐晴晝',
+    });
+  };
+
+  const setWeatherLighting = (presetId, showToast = true) => {
+    sceneManager.applyLighting(presetId);
+    campusDiorama?.setLightingState(sceneManager.lightingMode);
+    hud.updateDayNightUI(sceneManager.isNightMode, sceneManager.lightingMode, sceneManager.sunTimeHour, showToast);
+    hud.updateRayTracingUI(sceneManager.getRayTracingStatus());
+    refreshPerfStatsNow();
+    return {
+      lightingMode: sceneManager.lightingMode,
+      isNight: sceneManager.isNightMode,
+      isStorm: sceneManager.isStormMode,
+    };
+  };
+
   const setDayNightMode = (mode, showToast = true) => {
     const prevNight = sceneManager.isNightMode;
     const res = sceneManager.setDayNightMode(mode);
+    campusDiorama?.setLightingState(res.lightingMode);
     hud.updateDayNightUI(res.isNight, res.lightingMode, res.sunTimeHour, showToast && res.isNight !== prevNight);
     hud.updateRayTracingUI(sceneManager.getRayTracingStatus());
     return res;
+  };
+
+  const flyToLandmark = (lm) => {
+    if (!lm || !lm.target) return;
+    stopGuidedTour();
+    cameraRig.stopAutoTour();
+    const t = lm.target;
+    if (t.roomId && manifest) {
+      const rm = manifest.rooms.find((r) => r.id === t.roomId);
+      if (rm) {
+        cameraRig.flyToRoom(rm);
+        return;
+      }
+    }
+    if (t.aerialPreset) {
+      cameraRig.setMode(t.mode || VIEW_MODES.CAMPUS, { aerialPreset: t.aerialPreset });
+      return;
+    }
+    if (t.customSpawn) {
+      cameraRig.setMode(t.mode || VIEW_MODES.STREET_1F, { immediate: false, customSpawn: t.customSpawn });
+      return;
+    }
+    cameraRig.setMode(t.mode || VIEW_MODES.CAMPUS);
   };
 
   const hud = new HudController(
@@ -318,6 +374,7 @@ export async function bootstrap3D({
       },
       onSunTimeChange: (hour) => {
         sceneManager.setSunTimeHour(hour);
+        campusDiorama?.setLightingState(sceneManager.lightingMode);
         hud.updateDayNightUI(sceneManager.isNightMode, sceneManager.lightingMode, sceneManager.sunTimeHour, false);
       },
       onAlignNorth: () => {
@@ -382,10 +439,28 @@ export async function bootstrap3D({
       onToggleLabels: (enabled) => {
         roomLabels.setEnabled(enabled);
       },
-      onLightingChange: (presetId) => {
-        sceneManager.applyLighting(presetId);
-        hud.updateDayNightUI(sceneManager.isNightMode, sceneManager.lightingMode, sceneManager.sunTimeHour, false);
-        hud.updateRayTracingUI(sceneManager.getRayTracingStatus());
+      onToggleLandmarks: (enabled) => {
+        campusDiorama?.setLandmarksEnabled(enabled);
+      },
+      onFlyToLandmark: (lm) => {
+        flyToLandmark(lm);
+      },
+      onToggleAutoRotate: () => {
+        const next = cameraRig.toggleAutoRotate();
+        hud.showActivityToast(
+          next ? '🔄 已開啟鳥瞰收藏模型自動環繞展示（滑鼠拖曳可隨時調整角度）' : '⏹️ 已停止自動環繞旋轉',
+          'day'
+        );
+      },
+      onToggleCleanRecord: (forceState) => {
+        const next = typeof forceState === 'boolean' ? forceState : !hud.isUiHidden;
+        hud.setCleanRecordUI(next);
+      },
+      onTogglePerfStats: () => {
+        refreshPerfStatsNow();
+      },
+      onLightingChange: (presetId, showToast = false) => {
+        setWeatherLighting(presetId, Boolean(showToast));
       },
       onQualityChange: (qualityId) => {
         sceneManager.applyQuality(qualityId);
@@ -463,10 +538,23 @@ export async function bootstrap3D({
   sceneManager.onContextStatusChange = (isLost) => hud.setContextLostUI(isLost);
   sceneManager.onRayTracingStatusChange = (status) => hud.updateRayTracingUI(status);
 
+  campusDiorama = new CampusDioramaSystem(
+    sceneManager.scene,
+    campusLandmarksLayer,
+    (lm) => hud.showLandmarkCard(lm),
+    { isMobile: sceneManager.isMobile }
+  );
+
+  cameraRig.onAutoRotateChange = (enabled) => {
+    hud.updateAutoRotateUI(enabled);
+  };
+
   cameraRig.onModeChange = (mode) => {
     hud.updateModeUI(mode);
     hud.setPortalPrompt(null);
+    hud.hideLandmarkCard();
     roomLabels.setMode(mode);
+    campusDiorama?.setMode(mode);
     streetView.setMode(mode);
     minimap.setViewMode(mode);
     peopleSystem.setViewOutdoorHidden(mode === VIEW_MODES.STREET_1F || mode === VIEW_MODES.CAMPUS);
@@ -598,6 +686,22 @@ export async function bootstrap3D({
     if (initialNight) {
       sceneManager.setDayNightMode('night');
     }
+    campusDiorama?.setLightingState(sceneManager.lightingMode);
+    campusDiorama?.setMode(cameraRig.mode);
+
+    // 快捷鍵：H 切換純淨錄影隱藏全部 UI、I 切換即時效能統計面板
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code === 'KeyH') {
+        e.preventDefault();
+        hud.setCleanRecordUI(!hud.isUiHidden);
+      } else if (e.code === 'KeyI') {
+        e.preventDefault();
+        hud.setPerfStatsVisible(!hud.perfStatsVisible);
+        refreshPerfStatsNow();
+      }
+    });
     hud.configureFromManifest(manifest, loaded.usedFallback, peopleSystem.getAllAgentsMeta());
     hud.updateCharacterStyleUI(peopleSystem.getCharacterStyle());
     hud.updateOfficeActivityUI(peopleSystem.getOfficeActivitySummary(), null, false);
@@ -610,6 +714,7 @@ export async function bootstrap3D({
       cameraRig,
       peopleSystem,
       streetView,
+      campusDiorama,
       minimap,
       hud,
       focusEmployee,
@@ -617,6 +722,18 @@ export async function bootstrap3D({
       setCharacterStyle,
       setOfficeActivityMode,
       setDayNightMode,
+      setWeatherLighting,
+      toggleAutoRotate: () => cameraRig.toggleAutoRotate(),
+      toggleCleanRecordUI: (force) => hud.setCleanRecordUI(typeof force === 'boolean' ? force : !hud.isUiHidden),
+      togglePerfStats: (force) => {
+        hud.setPerfStatsVisible(typeof force === 'boolean' ? force : !hud.perfStatsVisible);
+        refreshPerfStatsNow();
+      },
+      selectLandmark: (id) => {
+        const lm = CAMPUS_LANDMARKS.find((x) => x.id === id);
+        if (lm) hud.showLandmarkCard(lm);
+        return lm || null;
+      },
       replayIntro: (ms = 0) => hud.replayIntro(ms),
       getStats: () => ({
         peopleCount: peopleSystem.agents.length,
@@ -625,6 +742,11 @@ export async function bootstrap3D({
         officeActivity: peopleSystem.getOfficeActivitySummary(),
         dayNightMode: sceneManager.getDayNightMode(),
         lightingMode: sceneManager.lightingMode,
+        isStormMode: sceneManager.isStormMode,
+        autoRotate: cameraRig.autoRotateEnabled,
+        isUiHidden: Boolean(hud.isUiHidden),
+        perfStatsVisible: Boolean(hud.perfStatsVisible),
+        dioramaStats: campusDiorama?.stats || null,
         mode: cameraRig.mode,
         isMouseLookLocked: cameraRig.isMouseLookLocked(),
         fov: Number(sceneManager.camera.fov.toFixed(1)),
@@ -681,6 +803,10 @@ export async function bootstrap3D({
       cameraForward: cameraRig.getForwardVector(),
     });
     waterAnimator.update(elapsed);
+    campusDiorama?.update(dt, elapsed, sceneManager.camera);
+    if (campusDiorama) {
+      sceneManager.setExternalLightningBoost(campusDiorama.getLightningFlashStrength());
+    }
     if (!cinemaManualMode) {
       cameraRig.update(dt);
     }
@@ -695,10 +821,14 @@ export async function bootstrap3D({
     const vw = canvasContainer.clientWidth;
     const vh = canvasContainer.clientHeight;
     roomLabels.update(sceneManager.camera, vw, vh);
+    campusDiorama?.renderLandmarks(sceneManager.camera, vw, vh);
     peopleSystem.renderBubbles(sceneManager.camera, vw, vh, isIndoor5F || isOutdoor1F);
     streetView.renderPortalBadges(sceneManager.camera, vw, vh);
 
     uiFrameTick += 1;
+    if (uiFrameTick % 8 === 0 && hud.perfStatsVisible) {
+      refreshPerfStatsNow();
+    }
     if (uiFrameTick % 2 === 0 && manifest) {
       const pose = cameraRig.getPlayerPose2D();
       if (uiFrameTick % 6 === 0) {
