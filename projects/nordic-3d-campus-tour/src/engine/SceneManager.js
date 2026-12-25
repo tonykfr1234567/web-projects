@@ -1,11 +1,17 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
-import { SSRPass } from 'three/examples/jsm/postprocessing/SSRPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { CSM } from 'three/examples/jsm/csm/CSM.js';
+import { N8AOPostPass } from 'n8ao';
+import {
+  EffectComposer as PostEffectComposer,
+  RenderPass as PostRenderPass,
+  EffectPass,
+  BloomEffect,
+  SMAAEffect,
+  SMAAPreset,
+  ToneMappingEffect,
+  ToneMappingMode,
+} from 'postprocessing';
 import { LIGHTING_PRESETS, VIEW_MODES, detectMobileDevice, detectTouchDevice } from './constants.js';
 
 /**
@@ -53,27 +59,30 @@ export class SceneManager {
       alpha: false,
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.96;
+    this.renderer.toneMapping = THREE.AgXToneMapping;
+    this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // 關閉每次子通道自動歸零，改於每幀 render() 起點統一 reset，確保即時效能面板統計整幀真實總 Draw Calls 與三角面數
+    this.renderer.info.autoReset = false;
     this.renderer.domElement.style.display = 'block';
     this.renderer.domElement.style.width = '100%';
     this.renderer.domElement.style.height = '100%';
     container.appendChild(this.renderer.domElement);
 
-    // 後製管線與光影追蹤通道（延遲建置：行動端絕不預先配置 HalfFloat Bloom 緩衝，省下 60–80 MB GPU 顯存！）
+    // v9.0 P1：單一合併超級著色器後製管線（pmndrs/postprocessing + N8AO 接觸陰影 + Bloom + Blender AgX + SMAA）
+    // 行動端延遲且零配置 HalfFloat FBO，省下 60–80 MB GPU 顯存，直接以原生 THREE.AgXToneMapping 直出！
     this.useComposer = false;
     this.composer = null;
     this.renderPass = null;
-    this.ssrPass = null;
-    this.gtaoPass = null;
-    this.bloomPass = null;
-    this.outputPass = null;
+    this.n8aoPass = null;
+    this.bloomEffect = null;
+    this.toneMappingEffect = null;
+    this.smaaEffect = null;
+    this.mergedEffectPass = null;
+    this._lastN8aoQualityMode = null;
     this._reflectiveMeshes = [];
     this._rtPipelineFailed = false;
-    this._lastSsrFov = null;
-    this._lastSsrAspect = null;
 
     // 動態即時局部環境反射探針（CubeCamera -> PMREM）
     this.cubeRenderTarget = null;
@@ -175,6 +184,39 @@ export class SceneManager {
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
 
+    // v9.0 P1：桌面端啟用雙段 THREE.CSM 級聯陰影貼圖（近景欄杆／桌椅刀切銳利 ＋ 百公尺戶外建築不斷裂）
+    this.csm = null;
+    if (!this.isTouch) {
+      try {
+        this.csm = new CSM({
+          maxFar: 460,
+          cascades: 2,
+          customSplitsCallback: (_amount, _near, _far, target) => {
+            target.push(0.13, 1.0);
+          },
+          parent: this.scene,
+          shadowMapSize: 2048,
+          lightDirection: this._sunDirUnit.clone().negate(),
+          camera: this.camera,
+          lightIntensity: 2.25,
+          lightNear: 1,
+          lightFar: 620,
+          lightMargin: 150,
+        });
+        this.csm.fade = true;
+        for (const l of this.csm.lights) {
+          l.color.copy(this.sunLight.color);
+          l.shadow.bias = -0.00034;
+          l.shadow.normalBias = 0.024;
+        }
+        this.sunLight.visible = false;
+        this.sunLight.castShadow = false;
+      } catch (err) {
+        console.warn('[CSM] 級聯陰影初始化回退單一聚焦太陽燈：', err);
+        this.csm = null;
+      }
+    }
+
     // B 棟 5F 柔和光框
     this.fallbackHighlightGroup = new THREE.Group();
     this.fallbackHighlightGroup.name = 'Fallback_Highlight_B_5F';
@@ -219,158 +261,149 @@ export class SceneManager {
     cam.updateProjectionMatrix();
   }
 
+  registerCsmMaterials(root = this.scene) {
+    if (!this.csm || !root) return;
+    root.traverse((obj) => {
+      if (!obj.isMesh || !obj.material) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of mats) {
+        if (!m || m.isMeshBasicMaterial || m.isShaderMaterial || m.isRawShaderMaterial) continue;
+        if (!this.csm.shaders.has(m)) {
+          this.csm.setupMaterial(m);
+        }
+      }
+    });
+  }
+
+  _syncCsmLights() {
+    if (!this.csm) return;
+    this.csm.lightDirection.copy(this._sunDirUnit).negate();
+    for (const l of this.csm.lights) {
+      l.color.copy(this.sunLight.color);
+      l.intensity = this.sunLight.intensity;
+    }
+  }
+
+  _setAllShadowMapSize(shadowSize) {
+    if (this.csm) {
+      if (this.csm.shadowMapSize !== shadowSize) {
+        this.csm.shadowMapSize = shadowSize;
+        for (const l of this.csm.lights) {
+          l.shadow.mapSize.set(shadowSize, shadowSize);
+          if (l.shadow.map) {
+            l.shadow.map.dispose();
+            l.shadow.map = null;
+          }
+        }
+      }
+      return;
+    }
+    if (this.sunLight.shadow.mapSize.width !== shadowSize) {
+      this.sunLight.shadow.mapSize.set(shadowSize, shadowSize);
+      if (this.sunLight.shadow.map) {
+        this.sunLight.shadow.map.dispose();
+        this.sunLight.shadow.map = null;
+      }
+    }
+  }
+
   _ensureBasePostProcessing() {
     if (this.composer) return;
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
-    this.composer = new EffectComposer(this.renderer);
-    this.renderPass = new RenderPass(this.scene, this.camera);
-    // 提高 Bloom 亮度門檻至 0.96 並收斂強度，僅對燈條與自發光柔化，避免招牌與白牆過曝
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.16, 0.30, 0.96);
-    this.outputPass = new OutputPass();
-    this.composer.addPass(this.renderPass);
-    this.composer.addPass(this.bloomPass);
-    this.composer.addPass(this.outputPass);
-    this.composer.setPixelRatio(this.renderer.getPixelRatio());
-  }
-
-  _computeRtPassSize(logicalW, logicalH) {
-    const dpr = this.renderer ? this.renderer.getPixelRatio() : 1;
-    const targetW = Math.max(320, Math.round(logicalW * dpr));
-    const targetH = Math.max(240, Math.round(logicalH * dpr));
-    // 光追通道以 1440×900 黃金解析度上限搭配 LinearFilter，兼顧高清晰反射與筆電/桌機滿幀流暢度
-    const scale = Math.min(1, 1440 / targetW, 900 / targetH);
-    return {
-      width: Math.max(320, Math.round(targetW * scale)),
-      height: Math.max(240, Math.round(targetH * scale)),
-    };
-  }
-
-  _syncSsrCameraProjection(force = false) {
-    if (!this.ssrPass?.ssrMaterial?.uniforms?.cameraProjectionMatrix) return;
-    if (!force && this._lastSsrFov === this.camera.fov && this._lastSsrAspect === this.camera.aspect) {
-      return;
-    }
-    this.ssrPass.ssrMaterial.uniforms.cameraProjectionMatrix.value.copy(this.camera.projectionMatrix);
-    if (this.ssrPass.ssrMaterial.uniforms.cameraInverseProjectionMatrix) {
-      this.ssrPass.ssrMaterial.uniforms.cameraInverseProjectionMatrix.value.copy(this.camera.projectionMatrixInverse);
-    }
-    this._lastSsrFov = this.camera.fov;
-    this._lastSsrAspect = this.camera.aspect;
-  }
-
-  _ensureRayTracingPasses() {
-    if (this.isTouch || this._rtPipelineFailed) return;
-    if (this.ssrPass && this.gtaoPass) return;
-
-    const w = Math.max(1, this.container.clientWidth);
-    const h = Math.max(1, this.container.clientHeight);
-    const { width: ssrW, height: ssrH } = this._computeRtPassSize(w, h);
-
     try {
-      this.ssrPass = new SSRPass({
-        renderer: this.renderer,
-        scene: this.scene,
-        camera: this.camera,
-        width: ssrW,
-        height: ssrH,
-        selects: this._reflectiveMeshes.length > 0 ? this._reflectiveMeshes : null,
-        bouncing: false,
+      this.composer = new PostEffectComposer(this.renderer, {
+        frameBufferType: THREE.HalfFloatType,
       });
-      // 修正 Three.js SSRPass 預設 beautyRenderTarget 使用 NearestFilter 造成之鋸齒問題
-      if (this.ssrPass.beautyRenderTarget?.texture) {
-        this.ssrPass.beautyRenderTarget.texture.minFilter = THREE.LinearFilter;
-        this.ssrPass.beautyRenderTarget.texture.magFilter = THREE.LinearFilter;
-        this.ssrPass.beautyRenderTarget.texture.needsUpdate = true;
-      }
-      if (this.ssrPass.ssrRenderTarget?.texture) {
-        this.ssrPass.ssrRenderTarget.texture.minFilter = THREE.LinearFilter;
-        this.ssrPass.ssrRenderTarget.texture.magFilter = THREE.LinearFilter;
-        this.ssrPass.ssrRenderTarget.texture.needsUpdate = true;
-      }
-      this.ssrPass.thickness = 0.020;
-      this.ssrPass.maxDistance = 18;
-      this.ssrPass.opacity = 0.30;
-      this.ssrPass.blur = true;
-      this.ssrPass.fresnel = true;
-      this.ssrPass.distanceAttenuation = true;
-      this.ssrPass.infiniteThick = false;
-      this._syncSsrCameraProjection(true);
+      this.renderPass = new PostRenderPass(this.scene, this.camera);
 
-      this.gtaoPass = new GTAOPass(this.scene, this.camera, ssrW, ssrH);
-      this.gtaoPass.output = GTAOPass.OUTPUT.Default;
-      this.gtaoPass.blendIntensity = 0.42;
-      this.gtaoPass.updateGtaoMaterial({
-        radius: 0.44,
-        distanceExponent: 1.8,
-        thickness: 0.85,
-        scale: 1.0,
-        samples: 12,
-        distanceFallOff: 1.0,
+      this.n8aoPass = new N8AOPostPass(this.scene, this.camera, w, h);
+      this.n8aoPass.configuration.aoRadius = 1.25;
+      this.n8aoPass.configuration.distanceFalloff = 1.0;
+      this.n8aoPass.configuration.intensity = 1.95;
+      this.n8aoPass.configuration.color = new THREE.Color(0x1e1a16);
+      this.n8aoPass.configuration.transparencyAware = false;
+      this.n8aoPass.configuration.gammaCorrection = false;
+      this.n8aoPass.configuration.halfRes = true;
+      this.n8aoPass.setQualityMode('Medium');
+      this._lastN8aoQualityMode = 'Medium';
+
+      this.bloomEffect = new BloomEffect({
+        intensity: 0.22,
+        luminanceThreshold: 0.94,
+        luminanceSmoothing: 0.18,
+        mipmapBlur: true,
       });
-      this.gtaoPass.updatePdMaterial({
-        lumaPhi: 10,
-        depthPhi: 2,
-        normalPhi: 3,
-        radius: 5,
-        radiusExponent: 2,
-        rings: 2,
-        samples: 12,
+      this.toneMappingEffect = new ToneMappingEffect({
+        mode: ToneMappingMode.AGX,
       });
+      this.smaaEffect = new SMAAEffect({
+        preset: SMAAPreset.HIGH,
+      });
+      this.mergedEffectPass = new EffectPass(
+        this.camera,
+        this.bloomEffect,
+        this.toneMappingEffect,
+        this.smaaEffect
+      );
+
+      this.composer.addPass(this.renderPass);
+      this.composer.addPass(this.n8aoPass);
+      this.composer.addPass(this.mergedEffectPass);
+      this.composer.setSize(w, h, false);
     } catch (err) {
-      console.warn('[RayTracing] 螢幕空間光線步進初始化回退至動態探針模式：', err);
+      console.warn('[PostProcessing] N8AO 合併後製初始化失敗，回退原生 AgX 直出：', err);
       this._rtPipelineFailed = true;
-      this.ssrPass?.dispose?.();
-      this.gtaoPass?.dispose?.();
-      this.ssrPass = null;
-      this.gtaoPass = null;
+      this.composer?.dispose?.();
+      this.composer = null;
+      this.n8aoPass = null;
     }
   }
 
   _rebuildComposerStack() {
-    // 行動端（iPhone / iPad / Android / WKWebView）全程直出原生 ACESFilmic 渲染，
-    // 嚴禁配置 EffectComposer／UnrealBloomPass 多層 HalfFloat FBO，確保 0 Jetsam OOM 閃退！
-    if (this.isMobile) {
+    // 行動端（iPhone / iPad / Android / WKWebView）與效能優先模式直出原生 THREE.AgXToneMapping，
+    // 嚴禁於行動端配置多層 HalfFloat FBO，確保 0 Jetsam OOM 閃退！
+    if (this.isMobile || (this.qualityMode === 'performance' && !this.rayTracingEnabled)) {
       this.useComposer = false;
+      this.renderer.toneMapping = THREE.AgXToneMapping;
       return;
     }
 
-    const useDesktopRT = this.rayTracingEnabled && !this.isTouch && !this._rtPipelineFailed;
-    const needBloomComposer =
-      useDesktopRT ||
-      this.qualityMode === '4k_ultra' ||
-      this.rayTracingEnabled ||
-      (this.isNightMode && this.qualityMode !== 'performance');
-
-    if (!needBloomComposer) {
+    if (this._rtPipelineFailed) {
       this.useComposer = false;
+      this.renderer.toneMapping = THREE.AgXToneMapping;
       return;
     }
 
     this._ensureBasePostProcessing();
-    this.composer.passes.length = 0;
-
-    if (useDesktopRT) {
-      this._ensureRayTracingPasses();
+    if (!this.composer) {
+      this.useComposer = false;
+      this.renderer.toneMapping = THREE.AgXToneMapping;
+      return;
     }
 
-    if (useDesktopRT && this.ssrPass && this.gtaoPass) {
-      this.ssrPass.selects = this._reflectiveMeshes.length > 0 ? this._reflectiveMeshes : null;
-      // SSRPass 內建 Beauty + 螢幕空間光線步進反射，接著 GTAO 光線遮蔽、Bloom 微光暈與 ACES 輸出
-      this.composer.addPass(this.ssrPass);
-      this.composer.addPass(this.gtaoPass);
-      this.composer.addPass(this.bloomPass);
-      this.composer.addPass(this.outputPass);
-      this.useComposer = true;
-    } else {
-      this.composer.addPass(this.renderPass);
-      this.composer.addPass(this.bloomPass);
-      this.composer.addPass(this.outputPass);
-      this.useComposer = true;
+    // PostEffectComposer 的 ToneMappingEffect(AGX) 統一負責最終色調映射，渲染器本體切為 NoToneMapping 防止重複套用
+    this.useComposer = true;
+    this.renderer.toneMapping = THREE.NoToneMapping;
+
+    if (this.n8aoPass) {
+      const highAo = this.rayTracingEnabled || this.qualityMode === '4k_ultra';
+      const targetMode = highAo ? 'High' : 'Medium';
+      this.n8aoPass.configuration.halfRes = !highAo;
+      this.n8aoPass.configuration.aoRadius = this.viewMode === VIEW_MODES.CAMPUS ? 2.4 : 1.15;
+      this.n8aoPass.configuration.intensity = this.rayTracingEnabled ? 2.35 : 1.85;
+      this.n8aoPass.configuration.gammaCorrection = false;
+      if (this._lastN8aoQualityMode !== targetMode) {
+        this.n8aoPass.setQualityMode(targetMode);
+        this._lastN8aoQualityMode = targetMode;
+      }
     }
-    if (this.bloomPass) {
-      this.bloomPass.strength = this.isNightMode ? 0.28 : 0.16;
-      this.bloomPass.threshold = this.isNightMode ? 0.84 : 0.96;
+
+    if (this.bloomEffect) {
+      this.bloomEffect.intensity = this.isNightMode ? 0.42 : this.isStormMode ? 0.28 : 0.18;
+      if (this.bloomEffect.luminanceMaterial) {
+        this.bloomEffect.luminanceMaterial.threshold = this.isNightMode ? 0.80 : 0.94;
+      }
     }
   }
 
@@ -420,13 +453,7 @@ export class SceneManager {
     if (this.rayTracingEnabled) {
       // 開啟光影追蹤時提升陰影密度並建立動態反射探針（行動端鎖 1024px 確保 WebKit 記憶體安全）
       const targetShadow = this.isMobile ? 1024 : this.isTouch ? 2048 : 4096;
-      if (this.sunLight.shadow.mapSize.width < targetShadow) {
-        this.sunLight.shadow.mapSize.set(targetShadow, targetShadow);
-        if (this.sunLight.shadow.map) {
-          this.sunLight.shadow.map.dispose();
-          this.sunLight.shadow.map = null;
-        }
-      }
+      this._setAllShadowMapSize(targetShadow);
       this._probeDirty = true;
       this._probeCooldown = 0;
     } else {
@@ -446,12 +473,14 @@ export class SceneManager {
 
   getRayTracingStatus() {
     const modeLabel = !this.rayTracingEnabled
-      ? '已關閉'
+      ? this.useComposer
+        ? '標準啟用（N8AO 接觸陰影＋CSM 級聯陰影＋AgX）'
+        : '已關閉（AgX 直出）'
       : this.isTouch
-        ? '行動光追（動態反射探針＋聚焦軟陰影＋2K GI）'
+        ? '行動光追（動態反射探針＋聚焦軟陰影＋2K GI＋AgX）'
         : this._rtPipelineFailed
-          ? '混合光追（動態反射探針＋4K 聚焦陰影＋GI）'
-          : '全開光影追蹤（SSR 即時反射＋GTAO 遮蔽＋動態探針）';
+          ? '混合光追（動態反射探針＋4K 級聯陰影＋2K GI＋AgX）'
+          : '全開光影追蹤（全解析 N8AO＋4K 級聯陰影＋動態探針＋AgX）';
     return {
       enabled: this.rayTracingEnabled,
       modeLabel,
@@ -589,26 +618,21 @@ export class SceneManager {
       mat.lightMapIntensity = baseLm * lmNightMult;
     }
 
-    if (this.bloomPass) {
-      this.bloomPass.strength = this.isNightMode ? 0.30 : this.isStormMode ? 0.22 : 0.16;
-      this.bloomPass.threshold = this.isNightMode ? 0.82 : 0.95;
-    }
     this._rebuildComposerStack();
   }
 
   _updateSunLightPosition() {
-    const isTracking =
-      this.rayTracingEnabled && (this.viewMode === VIEW_MODES.WALK || this.viewMode === VIEW_MODES.STREET_1F);
+    const isTracking = this.viewMode === VIEW_MODES.WALK || this.viewMode === VIEW_MODES.STREET_1F;
     let fx = this._sceneCenter.x;
     let fy = this._sceneCenter.y;
     let fz = this._sceneCenter.z;
 
-    if (isTracking) {
+    if (!this.csm && isTracking) {
       fx = this.camera.position.x;
       fy = this.viewMode === VIEW_MODES.WALK ? this.floorElevationY : 0;
       fz = this.camera.position.z;
       // 陰影正交視錐紋素鎖定（Texel Snapping），防止第一人稱走動時陰影邊緣高頻閃爍
-      const halfSpan = Math.max(1, this.sunLight.shadow.camera.right || 34);
+      const halfSpan = Math.max(1, this.sunLight.shadow.camera.right || 28);
       const mapSize = Math.max(512, this.sunLight.shadow.mapSize.width || 2048);
       const texelWorld = (halfSpan * 2) / mapSize;
       const snapStep = Math.max(0.05, texelWorld * 4);
@@ -619,6 +643,7 @@ export class SceneManager {
     this.sunLight.target.position.set(fx, fy, fz);
     this.sunLight.target.updateMatrixWorld();
     this.sunLight.position.set(fx, fy, fz).addScaledVector(this._sunDirUnit, 145);
+    this._syncCsmLights();
   }
 
   _buildDefaultEnvironment() {
@@ -992,9 +1017,7 @@ export class SceneManager {
       this.fallbackHighlightGroup.visible = false;
     }
 
-    if (this.ssrPass) {
-      this.ssrPass.selects = this._reflectiveMeshes.length > 0 ? this._reflectiveMeshes : null;
-    }
+    this.registerCsmMaterials(this.scene);
     this.setDollhouseRoofHidden(this.dollhouseHidden, true);
     this._syncSkyAndNightRig();
   }
@@ -1088,18 +1111,25 @@ export class SceneManager {
       this.scene.backgroundIntensity = preset.bgIntensity ?? 1.0;
     }
 
+    // AgX 色調曲線高光寬容度更佳，微幅調升曝光讓北歐原木與霧面灰泥呈現自然清透質感
     this.renderer.toneMappingExposure = isWalk
-      ? preset.exposure * (this.isNightMode ? 0.78 : 0.87)
+      ? preset.exposure * (this.isNightMode ? 0.84 : 0.94)
       : isStreet1F
-        ? preset.exposure * 0.93
+        ? preset.exposure * 0.98
         : isDollhouse
-          ? preset.exposure * (this.isNightMode ? 0.82 : 0.88)
-          : preset.exposure * 0.91;
+          ? preset.exposure * (this.isNightMode ? 0.88 : 0.95)
+          : preset.exposure * 0.96;
 
-    if (this.rayTracingEnabled && (isWalk || isStreet1F)) {
-      this._setShadowFrustum(isStreet1F ? 52 : 34);
-    } else {
-      this._setShadowFrustum(isStreet1F ? 78 : 68);
+    if (!this.csm) {
+      if (isWalk || isStreet1F) {
+        this._setShadowFrustum(isStreet1F ? 42 : 28);
+      } else {
+        this._setShadowFrustum(68);
+      }
+    }
+    this._syncCsmLights();
+    if (this.n8aoPass) {
+      this.n8aoPass.configuration.aoRadius = this.viewMode === VIEW_MODES.CAMPUS ? 2.4 : 1.15;
     }
   }
 
@@ -1107,6 +1137,13 @@ export class SceneManager {
     const a = this.dollhouseAlpha;
     const isVisible = a > 0.02;
     const allowUpperShadow = (this.viewMode === VIEW_MODES.CAMPUS || this.viewMode === VIEW_MODES.STREET_1F) && a > 0.75;
+    // 在園區鳥瞰或 1F 戶外街景且未掀頂時，B 棟外層玻璃帷幕已完整包覆，隱藏封閉室內的 5F 家具避免白跑 CSM 陰影與 N8AO 深度通道
+    if (this.officeGroup) {
+      this.officeGroup.visible =
+        this.viewMode === VIEW_MODES.WALK ||
+        this.viewMode === VIEW_MODES.DOLLHOUSE ||
+        a < 0.99;
+    }
     for (const group of this.dollhouseTargets) {
       group.visible = isVisible;
       group.traverse((child) => {
@@ -1169,6 +1206,7 @@ export class SceneManager {
     this._lightningBoost = clamped;
     if (this.isStormMode) {
       this.sunLight.intensity = this._baseSunIntensity + clamped * 2.8;
+      this._syncCsmLights();
       this.skyUniforms.uHorizonColor.value
         .setHex(this._baseHorizonHex)
         .lerp(new THREE.Color(0xcde4ff), clamped * 0.65);
@@ -1226,15 +1264,7 @@ export class SceneManager {
     }
 
     this.renderer.setPixelRatio(appliedDpr);
-    this.composer?.setPixelRatio(appliedDpr);
-
-    if (this.sunLight.shadow.mapSize.width !== shadowSize) {
-      this.sunLight.shadow.mapSize.set(shadowSize, shadowSize);
-      if (this.sunLight.shadow.map) {
-        this.sunLight.shadow.map.dispose();
-        this.sunLight.shadow.map = null;
-      }
-    }
+    this._setAllShadowMapSize(shadowSize);
 
     this._rebuildComposerStack();
     this.resize();
@@ -1246,14 +1276,8 @@ export class SceneManager {
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
-    this.composer?.setSize(width, height);
-    this.bloomPass?.setSize(width, height);
-    if (this.ssrPass || this.gtaoPass) {
-      const { width: rtW, height: rtH } = this._computeRtPassSize(width, height);
-      this.ssrPass?.setSize(rtW, rtH);
-      this.gtaoPass?.setSize(rtW, rtH);
-      this._syncSsrCameraProjection(true);
-    }
+    this.composer?.setSize(width, height, false);
+    this.csm?.updateFrustums();
   }
 
   update(dt, elapsed) {
@@ -1277,11 +1301,14 @@ export class SceneManager {
       );
     }
 
-    // 光影追蹤模式：即時讓陰影視錐追蹤相機，並按需刷新局部 CubeCamera 反射探針
+    // 桌面級聯陰影或行動端聚焦陰影即時跟隨相機，光影追蹤開啟時按需刷新局部 CubeCamera 反射探針
+    if (this.csm) {
+      this.camera.updateMatrixWorld();
+      this.csm.update();
+    } else if (this.viewMode === VIEW_MODES.WALK || this.viewMode === VIEW_MODES.STREET_1F) {
+      this._updateSunLightPosition();
+    }
     if (this.rayTracingEnabled) {
-      if (this.viewMode === VIEW_MODES.WALK || this.viewMode === VIEW_MODES.STREET_1F) {
-        this._updateSunLightPosition();
-      }
       if (this._probeCooldown > 0) this._probeCooldown = Math.max(0, this._probeCooldown - dt);
       if (this._probeDirty || this.camera.position.distanceTo(this._lastProbePos) >= 4.5) {
         this.refreshLocalReflectionProbe(this._probeDirty);
@@ -1332,14 +1359,12 @@ export class SceneManager {
 
   render() {
     if (this.contextLost) return;
+    this.renderer.info.reset();
     if (this.useComposer && this.composer) {
       try {
-        if (this.rayTracingEnabled && this.ssrPass) {
-          this._syncSsrCameraProjection(false);
-        }
         this.composer.render();
       } catch (err) {
-        console.warn('[Composer] 光追通道發生例外，自動回退標準渲染：', err);
+        console.warn('[Composer] N8AO 合併後製通道發生例外，自動回退原生 AgX 渲染：', err);
         this._rtPipelineFailed = true;
         this._rebuildComposerStack();
         this.renderer.render(this.scene, this.camera);
@@ -1359,8 +1384,11 @@ export class SceneManager {
     this._dynamicEnvTarget?.dispose();
     this.cubeRenderTarget?.dispose();
     this.pmremGenerator?.dispose();
-    this.ssrPass?.dispose?.();
-    this.gtaoPass?.dispose?.();
+    if (this.csm) {
+      this.csm.remove();
+      this.csm.dispose();
+    }
+    this.n8aoPass?.dispose?.();
     this.composer?.dispose();
     this.renderer?.dispose();
   }

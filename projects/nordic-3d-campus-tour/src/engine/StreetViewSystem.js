@@ -374,6 +374,7 @@ export class StreetViewSystem {
     this.activeMode = VIEW_MODES.WALK;
 
     this._raycaster = new THREE.Raycaster();
+    this._raycaster.layers.enable(2);
     this._ndc = new THREE.Vector2();
     this._floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -19.2);
     this._hitPt = new THREE.Vector3();
@@ -465,6 +466,7 @@ export class StreetViewSystem {
     this._tmpBoxHit = new THREE.Vector3();
     this._tmpNormal = new THREE.Vector3();
     this._waistRay = new THREE.Raycaster();
+    this._waistRay.layers.enable(2);
     this._waistOrigin = new THREE.Vector3();
     this._waistDir = new THREE.Vector3();
     this._lastHoverEvalMs = 0;
@@ -493,7 +495,7 @@ export class StreetViewSystem {
       if (!root) return { entries, waistOccluders };
       root.updateWorldMatrix(true, true);
       root.traverse((obj) => {
-        if (!obj.isMesh || !obj.visible || !obj.geometry || isExcluded(obj)) return;
+        if (!obj.isMesh || !obj.visible || !obj.geometry || obj.userData?.__skipStreetRaycast || isExcluded(obj)) return;
         if (!obj.geometry.boundingBox) {
           obj.geometry.computeBoundingBox();
         }

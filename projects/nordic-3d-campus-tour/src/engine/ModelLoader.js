@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { FALLBACK_MANIFEST, normalizeManifest } from '../data/fallbackManifest.js';
 import { detectMobileDevice } from './constants.js';
 
@@ -51,6 +52,7 @@ export class ModelLoader {
 
   async loadAll(sceneManager, onProgress = () => {}, waterAnimator = null) {
     const useMobileAssets = Boolean(this.isMobile || sceneManager?.isMobile);
+    const maxAnisotropy = Math.min(16, sceneManager?.renderer?.capabilities?.getMaxAnisotropy?.() || 8);
     onProgress(16, '正在讀取空間清單與碰撞資訊…');
     await yieldToPaint();
 
@@ -93,7 +95,7 @@ export class ModelLoader {
     }
 
     if (interiorResult) {
-      this._prepareLoadedModel(interiorResult.scene, useMobileAssets);
+      this._prepareLoadedModel(interiorResult.scene, useMobileAssets, maxAnisotropy);
       sceneManager.officeGroup.add(interiorResult.scene);
       interiorResult = null;
       interiorLoaded = true;
@@ -127,7 +129,7 @@ export class ModelLoader {
     }
 
     if (exteriorResult) {
-      this._prepareLoadedModel(exteriorResult.scene, useMobileAssets);
+      this._prepareLoadedModel(exteriorResult.scene, useMobileAssets, maxAnisotropy);
       sceneManager.campusGroup.add(exteriorResult.scene);
       exteriorLoaded = true;
       await yieldToPaint();
@@ -180,6 +182,9 @@ export class ModelLoader {
         useMobileAssets
       );
     }
+
+    // v9.0 P0：將數千個同材質靜態家具／樹木／街景小物件合併為低呼叫批次網格，同時於 Layer 2 保留原始家具獨立射線包圍盒
+    this._batchStaticSceneMeshes(sceneManager.officeGroup, sceneManager.campusGroup, useMobileAssets);
 
     // 綁定可掀頂隱藏之 B_UpperFloors / B_Roof 與 5F 高亮光條 B_5F_Highlight
     sceneManager.indexSceneNodes(manifest.cutawayNodes, manifest.highlightNode);
@@ -329,7 +334,7 @@ export class ModelLoader {
     }
   }
 
-  _prepareLoadedModel(root, isMobile = false) {
+  _prepareLoadedModel(root, isMobile = false, maxAnisotropy = 8) {
     const texKeys = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap'];
     root.traverse((obj) => {
       if (String(obj.name || '').startsWith('Collider_') || String(obj.parent?.name || '').startsWith('Collider_')) {
@@ -343,11 +348,13 @@ export class ModelLoader {
       let isTranslucentGlass = false;
       mats.forEach((m) => {
         if (!m) return;
-        if (isMobile) {
-          for (const tk of texKeys) {
-            if (m[tk] && m[tk].anisotropy > 2) {
-              m[tk].anisotropy = 2;
-            }
+        for (const tk of texKeys) {
+          if (!m[tk]) continue;
+          if (isMobile) {
+            if (m[tk].anisotropy > 2) m[tk].anisotropy = 2;
+          } else if (m[tk].anisotropy < maxAnisotropy) {
+            m[tk].anisotropy = maxAnisotropy;
+            m[tk].needsUpdate = true;
           }
         }
         const name = String(m.name || '').toLowerCase();
@@ -382,6 +389,143 @@ export class ModelLoader {
       obj.castShadow = !isTranslucentGlass;
       obj.receiveShadow = true;
     });
+  }
+
+  _mergeStaticMeshList(meshes, targetContainer, namePrefix, extraUserData = {}) {
+    if (!meshes || meshes.length < 2) return [];
+    targetContainer.updateWorldMatrix(true, false);
+    const invParent = targetContainer.matrixWorld.clone().invert();
+    const buckets = new Map();
+
+    for (const mesh of meshes) {
+      if (!mesh.geometry || Array.isArray(mesh.material) || !mesh.material) continue;
+      const attrNames = Object.keys(mesh.geometry.attributes).sort().join(',');
+      if (!attrNames.includes('position')) continue;
+      const isIndexed = Boolean(mesh.geometry.index);
+      const key = `${mesh.material.uuid}|${isIndexed ? 'idx' : 'non'}|${attrNames}|${mesh.castShadow ? 1 : 0}|${mesh.receiveShadow ? 1 : 0}`;
+      if (!buckets.has(key)) {
+        buckets.set(key, {
+          material: mesh.material,
+          castShadow: mesh.castShadow,
+          receiveShadow: mesh.receiveShadow,
+          items: [],
+        });
+      }
+      buckets.get(key).items.push(mesh);
+    }
+
+    const created = [];
+    const relMat = new THREE.Matrix4();
+    for (const bucket of buckets.values()) {
+      if (bucket.items.length < 2) continue;
+      const clones = [];
+      for (const m of bucket.items) {
+        const g = m.geometry.clone();
+        relMat.multiplyMatrices(invParent, m.matrixWorld);
+        g.applyMatrix4(relMat);
+        clones.push({ geo: g, source: m });
+      }
+      let mergedGeo = null;
+      try {
+        mergedGeo = mergeGeometries(clones.map((c) => c.geo), false);
+      } catch {
+        mergedGeo = null;
+      }
+      for (const c of clones) c.geo.dispose();
+      if (!mergedGeo) continue;
+
+      mergedGeo.computeBoundingBox();
+      mergedGeo.computeBoundingSphere();
+      const matLabel = String(bucket.material.name || 'Mat').replace(/[^a-zA-Z0-9_]/g, '_');
+      const mergedMesh = new THREE.Mesh(mergedGeo, bucket.material);
+      mergedMesh.name = `${namePrefix}_${matLabel}`;
+      mergedMesh.castShadow = bucket.castShadow;
+      mergedMesh.receiveShadow = bucket.receiveShadow;
+      Object.assign(mergedMesh.userData, extraUserData);
+      targetContainer.add(mergedMesh);
+      created.push({ mergedMesh, sources: bucket.items });
+    }
+    return created;
+  }
+
+  _batchStaticSceneMeshes(officeGroup, campusGroup, isMobile = false) {
+    const getLineage = (obj, stopRoot) => {
+      const parts = [];
+      let cur = obj;
+      while (cur && cur !== stopRoot) {
+        if (cur.name) parts.push(cur.name);
+        cur = cur.parent;
+      }
+      return parts.join(' ');
+    };
+
+    // 1. 5F 室內：保留結構樓板／柱牆／門組獨立，將約 1,930 個靜態辦公家具子網格按材質合併為 ~50 個渲染批次，
+    //    原家具移至 Layer 2（WebGL 與陰影圖 0 繪製呼叫，但 StreetViewSystem 射線仍 100% 精準命中原單張桌椅包圍盒！）
+    if (officeGroup) {
+      officeGroup.updateWorldMatrix(true, true);
+      const archKeepRe = /(Collider_|B5F_FloorSlab|B5F_StructuralColumns|Rev4_GlassBrickScreen|B5F_Walls_|B5F_Doors_|Water)/i;
+      const furnitureCandidates = [];
+      officeGroup.traverse((obj) => {
+        if (!obj.isMesh || !obj.visible || Array.isArray(obj.material)) return;
+        const lineage = getLineage(obj, officeGroup);
+        if (archKeepRe.test(lineage)) return;
+        furnitureCandidates.push(obj);
+      });
+
+      if (furnitureCandidates.length >= 2) {
+        const batchGroup = new THREE.Group();
+        batchGroup.name = 'B5F_BatchedFurniture_RenderGroup';
+        officeGroup.add(batchGroup);
+        const batches = this._mergeStaticMeshList(
+          furnitureCandidates,
+          batchGroup,
+          'B5F_MergedFurn',
+          { __skipStreetRaycast: true }
+        );
+        for (const b of batches) {
+          for (const src of b.sources) {
+            src.layers.set(2);
+            if (isMobile && src.geometry) {
+              // 行動端僅保留射線所需的 position/index，省下額外屬性記憶體
+              src.geometry = src.geometry.clone();
+              for (const k of Object.keys(src.geometry.attributes)) {
+                if (k !== 'position') src.geometry.deleteAttribute(k);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 2. 1F 戶外園區：將 Campus_NativeTrees、Campus_StreetLife 與靜態建築外殼按材質合併並移除碎網格（保留掀頂、高亮、水面與可行走道路獨立）
+    if (campusGroup) {
+      campusGroup.updateWorldMatrix(true, true);
+      const propRe = /(Campus_NativeTrees|Campus_StreetLife|B_LowerFloors|Campus_Buildings_ACD)/i;
+      const specialSkipRe = /(Collider_|B_UpperFloors|B_Roof|B_5F_Highlight|Water|Landscape_Roads)/i;
+      const propCandidates = [];
+      campusGroup.traverse((obj) => {
+        if (!obj.isMesh || !obj.visible || Array.isArray(obj.material)) return;
+        const lineage = getLineage(obj, campusGroup);
+        if (specialSkipRe.test(lineage) || !propRe.test(lineage)) return;
+        propCandidates.push(obj);
+      });
+
+      if (propCandidates.length >= 2) {
+        const campusBatchGroup = new THREE.Group();
+        campusBatchGroup.name = 'Campus_Batched_Tree_Car_Bench_Props';
+        campusGroup.add(campusBatchGroup);
+        const batches = this._mergeStaticMeshList(
+          propCandidates,
+          campusBatchGroup,
+          'Campus_Tree_Bench_Car_Merged'
+        );
+        for (const b of batches) {
+          for (const src of b.sources) {
+            src.parent?.remove(src);
+          }
+        }
+      }
+    }
   }
 
   /**

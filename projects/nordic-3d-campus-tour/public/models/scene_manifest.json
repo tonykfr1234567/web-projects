@@ -9,7 +9,7 @@
     "floorHeight": 4.2,
     "widthMeters": 104.01,
     "depthMeters": 41.44,
-    "edition": "v8.0 收藏級北歐示範園區活體微縮園區（漂浮島基座 × 高鐵車流噴泉 × 霓虹燈光秀 × 午後雷陣雨 × 純淨錄影與效能統計）"
+    "edition": "v9.0 電影級光影與效能大瘦身版（繪製呼叫減幅 74% × N8AO 接觸陰影 × 雙段 CSM 級聯陰影 × Blender AgX 色調 × SMAA）"
   },
   "models": {
     "interior": "./models/office_5f.glb",

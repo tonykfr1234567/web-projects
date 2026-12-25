@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { VIEW_MODES } from './constants.js';
 
 /**
@@ -310,40 +311,59 @@ export class CampusDioramaSystem {
 
     const puffGeo = new THREE.BoxGeometry(1, 1, 1);
     const cloudCount = this.isMobile ? 10 : 16;
+    const puffs = [
+      [0, 0, 0, 14, 5.2, 8.5],
+      [-7.5, -0.6, 1.2, 9.0, 4.0, 7.0],
+      [7.8, -0.4, -0.8, 9.5, 4.2, 7.2],
+      [1.2, 2.8, 0.4, 8.5, 3.8, 6.2],
+      [-3.2, 2.2, -1.2, 6.8, 3.2, 5.6],
+    ];
+    this._cloudPuffSpecs = puffs;
     this.clouds = [];
+    this.cloudsInst = new THREE.InstancedMesh(puffGeo, this.cloudMat, cloudCount * puffs.length);
+    this.cloudsInst.frustumCulled = false;
 
     for (let i = 0; i < cloudCount; i += 1) {
-      const cg = new THREE.Group();
       const baseScale = 1.0 + (i % 4) * 0.28;
-      const puffs = [
-        [0, 0, 0, 14, 5.2, 8.5],
-        [-7.5, -0.6, 1.2, 9.0, 4.0, 7.0],
-        [7.8, -0.4, -0.8, 9.5, 4.2, 7.2],
-        [1.2, 2.8, 0.4, 8.5, 3.8, 6.2],
-        [-3.2, 2.2, -1.2, 6.8, 3.2, 5.6],
-      ];
-      for (const [px, py, pz, sx, sy, sz] of puffs) {
-        const m = new THREE.Mesh(puffGeo, this.cloudMat);
-        m.position.set(px * baseScale, py * baseScale, pz * baseScale);
-        m.scale.set(sx * baseScale, sy * baseScale, sz * baseScale);
-        cg.add(m);
-      }
       const x = -250 + (i / cloudCount) * 500 + ((i * 37) % 40) - 20;
       const y = 74 + (i % 5) * 7.5;
       const z = -155 + ((i * 73) % 310);
-      cg.position.set(x, y, z);
-      this.cloudsGroup.add(cg);
       this.clouds.push({
-        group: cg,
+        x,
+        y,
+        z,
         baseY: y,
+        baseScale,
         speed: 1.8 + (i % 4) * 0.65,
         phase: i * 1.17,
       });
     }
+    this._syncCloudInstances();
+    this.cloudsGroup.add(this.cloudsInst);
 
     this.stats.cloudCount = cloudCount;
     this.stats.animatedEntities += cloudCount;
+    this.stats.dioramaMeshes += 1;
     this.root.add(this.cloudsGroup);
+  }
+
+  _syncCloudInstances() {
+    if (!this.cloudsInst || !this._cloudPuffSpecs) return;
+    let idx = 0;
+    for (let i = 0; i < this.clouds.length; i += 1) {
+      const c = this.clouds[i];
+      const bs = c.baseScale;
+      for (let p = 0; p < this._cloudPuffSpecs.length; p += 1) {
+        const [px, py, pz, sx, sy, sz] = this._cloudPuffSpecs[p];
+        this._dummy.position.set(c.x + px * bs, c.y + py * bs, c.z + pz * bs);
+        this._dummy.rotation.set(0, 0, 0);
+        this._dummy.scale.set(sx * bs, sy * bs, sz * bs);
+        this._dummy.updateMatrix();
+        this.cloudsInst.setMatrixAt(idx, this._dummy.matrix);
+        idx += 1;
+      }
+    }
+    this.cloudsInst.instanceMatrix.needsUpdate = true;
   }
 
   _buildElevatedHsrTrain() {
@@ -355,41 +375,46 @@ export class CampusDioramaSystem {
     const spanLen = 372.0;
     const cx = -4.0;
 
-    // 1. 高架混凝土橋面、雙側隔音牆與軌道
+    // 1. 高架混凝土橋面、雙側隔音牆、橋墩與軌道（合併為 2 個批次網格，節省 31 次繪製呼叫）
     const concreteMat = new THREE.MeshStandardMaterial({ color: 0xc9ccd1, roughness: 0.86, metalness: 0.05 });
     const railMat = new THREE.MeshStandardMaterial({ color: 0x5b6470, roughness: 0.45, metalness: 0.65 });
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(spanLen, 1.35, 8.2), concreteMat);
-    deck.position.set(cx, deckY - 0.68, trackZ);
-    deck.castShadow = true;
-    deck.receiveShadow = true;
-    this.hsrGroup.add(deck);
+    const concreteGeos = [];
+    const railGeos = [];
+
+    const deckGeo = new THREE.BoxGeometry(spanLen, 1.35, 8.2);
+    deckGeo.translate(cx, deckY - 0.68, trackZ);
+    concreteGeos.push(deckGeo);
 
     for (const sgn of [-1, 1]) {
-      const parapet = new THREE.Mesh(new THREE.BoxGeometry(spanLen, 1.15, 0.36), concreteMat);
-      parapet.position.set(cx, deckY + 0.55, trackZ + sgn * 3.92);
-      this.hsrGroup.add(parapet);
-
-      for (const railOff of [-1.85, -0.85, 0.85, 1.85]) {
-        if (sgn === 1) break;
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(spanLen, 0.16, 0.14), railMat);
-        rail.position.set(cx, deckY + 0.08, trackZ + railOff);
-        this.hsrGroup.add(rail);
-      }
+      const pGeo = new THREE.BoxGeometry(spanLen, 1.15, 0.36);
+      pGeo.translate(cx, deckY + 0.55, trackZ + sgn * 3.92);
+      concreteGeos.push(pGeo);
+    }
+    for (const railOff of [-1.85, -0.85, 0.85, 1.85]) {
+      const rGeo = new THREE.BoxGeometry(spanLen, 0.16, 0.14);
+      rGeo.translate(cx, deckY + 0.08, trackZ + railOff);
+      railGeos.push(rGeo);
     }
 
-    // 高架 T 型橋墩（每 28m 一座）
-    const pillarGeo = new THREE.BoxGeometry(2.4, deckY + 0.4, 3.2);
-    const capGeo = new THREE.BoxGeometry(3.2, 1.1, 7.6);
     for (let px = -170; px <= 166; px += 28) {
-      const p = new THREE.Mesh(pillarGeo, concreteMat);
-      p.position.set(px, (deckY - 1.2) * 0.5, trackZ);
-      p.castShadow = true;
-      p.receiveShadow = true;
-      this.hsrGroup.add(p);
-      const cap = new THREE.Mesh(capGeo, concreteMat);
-      cap.position.set(px, deckY - 1.5, trackZ);
-      this.hsrGroup.add(cap);
+      const pil = new THREE.BoxGeometry(2.4, deckY + 0.4, 3.2);
+      pil.translate(px, (deckY - 1.2) * 0.5, trackZ);
+      concreteGeos.push(pil);
+      const cap = new THREE.BoxGeometry(3.2, 1.1, 7.6);
+      cap.translate(px, deckY - 1.5, trackZ);
+      concreteGeos.push(cap);
     }
+
+    const mergedConcrete = mergeGeometries(concreteGeos, false);
+    concreteGeos.forEach((g) => g.dispose());
+    const viaductConcreteMesh = new THREE.Mesh(mergedConcrete, concreteMat);
+    viaductConcreteMesh.castShadow = true;
+    viaductConcreteMesh.receiveShadow = true;
+    this.hsrGroup.add(viaductConcreteMesh);
+
+    const mergedRails = mergeGeometries(railGeos, false);
+    railGeos.forEach((g) => g.dispose());
+    this.hsrGroup.add(new THREE.Mesh(mergedRails, railMat));
 
     // 2. 台灣高鐵 700T 橘白流線五節列車
     this.hsrTrain = new THREE.Group();
@@ -559,25 +584,36 @@ export class CampusDioramaSystem {
         vg.add(win);
       }
 
-      // 4 顆車輪
+      // 4 顆車輪、雙頭燈與雙尾燈各自合併為單一幾何（每輛車由 11 次呼叫降至 4～5 次）
       const wx = len * 0.32;
+      const wheelParts = [];
       for (const sx of [-wx, wx]) {
         for (const sz of [-wid * 0.48, wid * 0.48]) {
-          const w = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.68, 0.24), wheelMat);
-          w.position.set(sx, 0.36, sz);
-          vg.add(w);
+          const wg = new THREE.BoxGeometry(0.68, 0.68, 0.24);
+          wg.translate(sx, 0.36, sz);
+          wheelParts.push(wg);
         }
       }
+      const wheelsMerged = mergeGeometries(wheelParts, false);
+      wheelParts.forEach((g) => g.dispose());
+      vg.add(new THREE.Mesh(wheelsMerged, wheelMat));
 
-      // 前頭燈與後紅尾燈
+      const hlParts = [];
+      const tlParts = [];
       for (const sz of [-wid * 0.32, wid * 0.32]) {
-        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.34), this.carHeadlightMat);
-        hl.position.set(len * 0.5 + 0.04, 0.76, sz);
-        vg.add(hl);
-        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.34), this.carTaillightMat);
-        tl.position.set(-len * 0.5 - 0.04, 0.76, sz);
-        vg.add(tl);
+        const hlg = new THREE.BoxGeometry(0.14, 0.22, 0.34);
+        hlg.translate(len * 0.5 + 0.04, 0.76, sz);
+        hlParts.push(hlg);
+        const tlg = new THREE.BoxGeometry(0.14, 0.22, 0.34);
+        tlg.translate(-len * 0.5 - 0.04, 0.76, sz);
+        tlParts.push(tlg);
       }
+      const hlMerged = mergeGeometries(hlParts, false);
+      const tlMerged = mergeGeometries(tlParts, false);
+      hlParts.forEach((g) => g.dispose());
+      tlParts.forEach((g) => g.dispose());
+      vg.add(new THREE.Mesh(hlMerged, this.carHeadlightMat));
+      vg.add(new THREE.Mesh(tlMerged, this.carTaillightMat));
 
       const zPos = sp.lane === 1 ? 46.8 : 41.8;
       vg.position.set(sp.x, 0.16, zPos);
@@ -841,23 +877,30 @@ export class CampusDioramaSystem {
     const haloGeo = new THREE.CircleGeometry(3.2, 18);
     haloGeo.rotateX(-Math.PI * 0.5);
 
-    this.lampOrbs = [];
-    this.lampHalos = [];
-    lampCoords.forEach(([lx, lz]) => {
-      const pole = new THREE.Mesh(poleGeo, poleMat);
-      pole.position.set(lx, 2.7, lz);
-      this.root.add(pole);
+    this.lampPoleInst = new THREE.InstancedMesh(poleGeo, poleMat, lampCoords.length);
+    this.lampOrbInst = new THREE.InstancedMesh(orbGeo, this.lampOrbMat, lampCoords.length);
+    this.lampHaloInst = new THREE.InstancedMesh(haloGeo, this.lampHaloMat, lampCoords.length);
 
-      const orb = new THREE.Mesh(orbGeo, this.lampOrbMat);
-      orb.position.set(lx, 5.45, lz);
-      this.root.add(orb);
-      this.lampOrbs.push(orb);
+    lampCoords.forEach(([lx, lz], idx) => {
+      this._dummy.rotation.set(0, 0, 0);
+      this._dummy.scale.set(1, 1, 1);
 
-      const halo = new THREE.Mesh(haloGeo, this.lampHaloMat);
-      halo.position.set(lx, 0.22, lz);
-      this.root.add(halo);
-      this.lampHalos.push(halo);
+      this._dummy.position.set(lx, 2.7, lz);
+      this._dummy.updateMatrix();
+      this.lampPoleInst.setMatrixAt(idx, this._dummy.matrix);
+
+      this._dummy.position.set(lx, 5.45, lz);
+      this._dummy.updateMatrix();
+      this.lampOrbInst.setMatrixAt(idx, this._dummy.matrix);
+
+      this._dummy.position.set(lx, 0.22, lz);
+      this._dummy.updateMatrix();
+      this.lampHaloInst.setMatrixAt(idx, this._dummy.matrix);
     });
+    this.lampPoleInst.instanceMatrix.needsUpdate = true;
+    this.lampOrbInst.instanceMatrix.needsUpdate = true;
+    this.lampHaloInst.instanceMatrix.needsUpdate = true;
+    this.root.add(this.lampPoleInst, this.lampOrbInst, this.lampHaloInst);
 
     // 3. 協調變色夜景燈光秀建築光帶（B 棟鑽石中庭雙垂直燈條 ＋ 屋頂冠帶 ＋ D 棟會館光帶 ＋ 生態池水底彩光）
     this.showStripMats = [];
@@ -1007,11 +1050,17 @@ export class CampusDioramaSystem {
 
   setMode(mode) {
     this.currentMode = mode;
+    const isWalk5F = mode === VIEW_MODES.WALK;
     const isAerial = mode === VIEW_MODES.CAMPUS || mode === VIEW_MODES.DOLLHOUSE;
-    // 漂浮島基座於鳥瞰／掀頂清楚展示微縮模型厚度，1F 街景亦保留（位於 Y=-0.35m 下方不擋視線）
+    // 漂浮島基座與 1F 地面車流／噴泉／路燈於 5F 室內漫遊時自動暫停渲染（保留高鐵、雲朵、夜間對面大樓窗光與窗外雷雨）
     if (this.islandGroup) {
-      this.islandGroup.visible = mode !== VIEW_MODES.WALK;
+      this.islandGroup.visible = !isWalk5F;
     }
+    if (this.trafficGroup) this.trafficGroup.visible = !isWalk5F;
+    if (this.waterLifeGroup) this.waterLifeGroup.visible = !isWalk5F;
+    if (this.lampPoleInst) this.lampPoleInst.visible = !isWalk5F;
+    if (this.lampOrbInst) this.lampOrbInst.visible = !isWalk5F;
+    if (this.lampHaloInst) this.lampHaloInst.visible = !isWalk5F;
     if (this.landmarksLayer) {
       const showPins = this.landmarksEnabled && (isAerial || mode === VIEW_MODES.STREET_1F);
       this.landmarksLayer.classList.toggle('is-hidden', !showPins);
@@ -1103,16 +1152,17 @@ export class CampusDioramaSystem {
   update(dt, elapsed, camera) {
     const safeDt = Math.min(dt, 0.05);
 
-    // 1. 漂浮雲朵緩慢飄移（雷雨天加速）
+    // 1. 漂浮雲朵緩慢飄移（雷雨天加速，單一 InstancedMesh 批次更新）
     const windMult = this.isStormMode ? 2.6 : 1.0;
     for (let i = 0; i < this.clouds.length; i += 1) {
       const c = this.clouds[i];
-      c.group.position.x += c.speed * windMult * safeDt;
-      if (c.group.position.x > 265) {
-        c.group.position.x = -265;
+      c.x += c.speed * windMult * safeDt;
+      if (c.x > 265) {
+        c.x = -265;
       }
-      c.group.position.y = c.baseY + Math.sin(elapsed * 0.45 + c.phase) * 0.9;
+      c.y = c.baseY + Math.sin(elapsed * 0.45 + c.phase) * 0.9;
     }
+    this._syncCloudInstances();
 
     // 2. 台灣高鐵 700T 列車來回平順馳騁
     if (this.hsrTrain) {

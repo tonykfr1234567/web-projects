@@ -533,6 +533,9 @@ export async function bootstrap3D({
     const info = peopleSystem.interactWithAgent(agent, sceneManager.camera.position);
     hud.showPersonDialog(info);
   };
+  peopleSystem.onMaterialsRebuilt = () => {
+    sceneManager.registerCsmMaterials(sceneManager.scene);
+  };
 
   sceneManager.onFpsUpdate = (fps) => hud.updateFps(fps, sceneManager.getRenderResolution());
   sceneManager.onContextStatusChange = (isLost) => hud.setContextLostUI(isLost);
@@ -669,6 +672,7 @@ export async function bootstrap3D({
     await yieldToPaint();
     collisionSystem.updateFromManifest(manifest);
     peopleSystem.configureFromManifest(manifest);
+    sceneManager.registerCsmMaterials(sceneManager.scene);
     await yieldToPaint();
 
     hud.setLoadingProgress(98, '正在建立 3D 防遮擋街景索引與小地圖…');

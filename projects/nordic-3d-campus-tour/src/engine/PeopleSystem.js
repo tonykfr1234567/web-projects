@@ -1004,6 +1004,7 @@ export class PeopleSystem {
     };
 
     this.onBubblePersonClick = null;
+    this.onMaterialsRebuilt = null;
   }
 
   _getCachedMat(key, factory) {
@@ -1480,7 +1481,13 @@ export class PeopleSystem {
       this._disposeAgentOwned(agent);
 
       const built = this._buildAgentRig(agent.spec, agent.idx, agent.isOutdoor);
+      const nextShadowMeshes = [];
+      built.bodyRig.traverse((m) => {
+        if (m.isMesh && m.castShadow) nextShadowMeshes.push(m);
+      });
       agent.bodyRig = built.bodyRig;
+      agent.shadowMeshes = nextShadowMeshes;
+      agent._castsDynamicShadow = true;
       agent.rig = built.rig;
       agent._ownedDisposables = built.ownedDisposables;
       agent.group.name = `${isHeart ? 'HeartIsland' : 'ACNH'}_${agent.spec.gender === 'f' ? 'F' : 'M'}_${agent.spec.empId}_${agent.spec.name}`;
@@ -1492,6 +1499,7 @@ export class PeopleSystem {
       }
     }
 
+    this.onMaterialsRebuilt?.();
     return { changed: true, style: this.characterStyle, count: allAgents.length };
   }
 
@@ -1654,9 +1662,84 @@ export class PeopleSystem {
     this._bubbleElements.clear();
   }
 
+  _coalesceStaticPivotLeafMeshes(rootObj, ownedDisposables = []) {
+    if (!rootObj) return;
+    const visit = (node) => {
+      if (!node || !node.children || node.children.length === 0) return;
+      for (let i = 0; i < node.children.length; i += 1) {
+        visit(node.children[i]);
+      }
+
+      // 若子節點本身是帶有純葉子子網格的道具父網格（如咖啡杯含吸管/咖啡液、開發板含晶片/天線），先攤平至同一剛體樞紐下以便同材質合併
+      const flattened = [];
+      for (let i = 0; i < node.children.length; i += 1) {
+        const ch = node.children[i];
+        if (ch.isMesh && ch.children.length > 0 && ch.children.every((sub) => sub.isMesh && sub.children.length === 0)) {
+          ch.updateMatrix();
+          const subs = [...ch.children];
+          for (const sub of subs) {
+            sub.updateMatrix();
+            sub.applyMatrix4(ch.matrix);
+            ch.remove(sub);
+            flattened.push(sub);
+          }
+        }
+      }
+      for (const f of flattened) node.add(f);
+
+      const buckets = new Map();
+      for (let i = 0; i < node.children.length; i += 1) {
+        const ch = node.children[i];
+        if (!ch.isMesh || ch.children.length > 0 || !ch.geometry || Array.isArray(ch.material) || !ch.material) continue;
+        if (ch.userData?.personId) continue;
+        const attrs = Object.keys(ch.geometry.attributes).sort().join(',');
+        if (!attrs.includes('position')) continue;
+        const key = `${ch.material.uuid}|${ch.geometry.index ? 'idx' : 'non'}|${attrs}`;
+        if (!buckets.has(key)) {
+          buckets.set(key, { material: ch.material, items: [] });
+        }
+        buckets.get(key).items.push(ch);
+      }
+
+      for (const bucket of buckets.values()) {
+        if (bucket.items.length < 2) continue;
+        const geos = [];
+        let castShadow = false;
+        let receiveShadow = false;
+        for (const m of bucket.items) {
+          m.updateMatrix();
+          const g = m.geometry.clone();
+          g.applyMatrix4(m.matrix);
+          geos.push(g);
+          if (m.castShadow) castShadow = true;
+          if (m.receiveShadow) receiveShadow = true;
+        }
+        let merged = null;
+        try {
+          merged = mergeGeometries(geos, false);
+        } catch {
+          merged = null;
+        }
+        geos.forEach((g) => g.dispose());
+        if (!merged) continue;
+
+        ownedDisposables.push(merged);
+        for (const m of bucket.items) {
+          node.remove(m);
+        }
+        const mergedMesh = new THREE.Mesh(merged, bucket.material);
+        mergedMesh.castShadow = castShadow;
+        mergedMesh.receiveShadow = receiveShadow;
+        node.add(mergedMesh);
+      }
+    };
+    visit(rootObj);
+  }
+
   _buildAgentRig(spec, idx, isOutdoor) {
+    let built;
     if (this.characterStyle === CHARACTER_STYLES.HEART_ISLAND) {
-      const built = buildHeartIslandRig({
+      const hi = buildHeartIslandRig({
         spec,
         idx,
         isTouch: this.isTouch,
@@ -1666,9 +1749,12 @@ export class PeopleSystem {
         getCachedMat: (k, f) => this._getCachedMat(k, f),
         attachProps: (s, l, r) => this._attachProps(s, l, r),
       });
-      return { ...built, ownedDisposables: [] };
+      built = { ...hi, ownedDisposables: [] };
+    } else {
+      built = this._buildAcnRig(spec, idx, isOutdoor);
     }
-    return this._buildAcnRig(spec, idx, isOutdoor);
+    this._coalesceStaticPivotLeafMeshes(built.bodyRig, built.ownedDisposables);
+    return built;
   }
 
   _buildAcnRig(spec, idx, isOutdoor = false) {
@@ -1992,6 +2078,10 @@ export class PeopleSystem {
     group.add(shadow);
 
     const built = this._buildAgentRig(spec, idx, isOutdoor);
+    const shadowMeshes = [];
+    built.bodyRig.traverse((m) => {
+      if (m.isMesh && m.castShadow) shadowMeshes.push(m);
+    });
     group.add(built.bodyRig);
 
     const hitMesh = new THREE.Mesh(this._sharedGeo.hitCapsule, this._hitMat);
@@ -2078,6 +2168,8 @@ export class PeopleSystem {
       idx,
       group,
       bodyRig: built.bodyRig,
+      shadowMeshes,
+      _castsDynamicShadow: true,
       hitMesh,
       isOutdoor,
       rig: built.rig,
@@ -2882,11 +2974,61 @@ export class PeopleSystem {
       }
     }
 
-    // 4. 更新目前顯示群組的動森萌系骨架動畫（走路彈跳、打招呼開心小跳躍、搖頭晃腦！）
+    // 4. 更新目前顯示群組的動森萌系骨架動畫，並執行實牆視線／高空遠距智慧裁切（玻璃隔間與門洞保持 100% 通透可見！）
     this._animTick = (this._animTick + 1) % 60;
     const poolToAnimate = this._outdoorHidden ? this.outdoorAgents : this.agents;
+    const isAerialCampus = this._outdoorHidden && !isOutdoor1F;
+    const doCullSweep = (this._animTick % 4) === 0;
     for (let i = 0; i < poolToAnimate.length; i += 1) {
       const agent = poolToAnimate[i];
+      if (camPos && (doCullSweep || agent._cullInit !== this.characterStyle)) {
+        agent._cullInit = this.characterStyle;
+        const ax = agent.group.position.x;
+        const az = agent.group.position.z;
+        const dCam = Math.hypot(ax - camPos.x, az - camPos.z);
+        let shouldShow = true;
+        if (isAerialCampus) {
+          // 園區高空鳥瞰超過 135m 的 1.4m 行人僅約 2 像素，遠處自動收合以省下百次呼叫，拉近園區立即顯現
+          shouldShow = dCam <= 135.0;
+        } else if (isIndoor5F && agent !== this.followingAgent && !agent.isChatting && agent.proxActiveTimer <= 0) {
+          if (dCam > 34.0) {
+            shouldShow = false;
+          } else if (dCam > 3.6) {
+            // 檢查相機與角色（含左右 0.36m 肩寬容差，確保轉角門邊提前平順出現）是否被不透明水泥實牆完全遮擋；玻璃隔間（glass_wall）一律放行！
+            shouldShow =
+              this._hasLineOfSight2D(camPos.x, camPos.z, ax, az, false) ||
+              this._hasLineOfSight2D(camPos.x, camPos.z, ax + 0.36, az, false) ||
+              this._hasLineOfSight2D(camPos.x, camPos.z, ax - 0.36, az, false);
+          }
+        } else if (isOutdoor1F) {
+          shouldShow = dCam <= 95.0;
+        }
+        if (agent.group.visible !== shouldShow) {
+          agent.group.visible = shouldShow;
+        }
+      } else if (!isIndoor5F && !isOutdoor1F && !isAerialCampus && !agent.group.visible) {
+        // 5F 掀頂剖面總覽（DOLLHOUSE）一律顯示全體 69 位同仁
+        agent.group.visible = true;
+      }
+
+      if (!agent.group.visible) continue;
+
+      if (agent.shadowMeshes && agent.shadowMeshes.length > 0) {
+        let wantShadow = true;
+        if (isAerialCampus) {
+          wantShadow = false;
+        } else if (camPos && (isIndoor5F || isOutdoor1F)) {
+          const dCam = Math.hypot(agent.group.position.x - camPos.x, agent.group.position.z - camPos.z);
+          const cutoff = isIndoor5F ? (agent._castsDynamicShadow ? 16.0 : 14.0) : (agent._castsDynamicShadow ? 42.0 : 36.0);
+          wantShadow = dCam <= cutoff;
+        }
+        if (wantShadow !== agent._castsDynamicShadow) {
+          agent._castsDynamicShadow = wantShadow;
+          for (let sm = 0; sm < agent.shadowMeshes.length; sm += 1) {
+            agent.shadowMeshes[sm].castShadow = wantShadow;
+          }
+        }
+      }
       agent.idlePhase += dt;
       if (agent.waveTimer > 0) agent.waveTimer = Math.max(0, agent.waveTimer - dt);
       if (agent.hopTimer > 0) agent.hopTimer = Math.max(0, agent.hopTimer - dt);

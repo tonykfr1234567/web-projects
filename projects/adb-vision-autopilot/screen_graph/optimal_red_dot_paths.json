@@ -322,13 +322,13 @@
           "template_id": "nav_bag",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[最佳路徑吸附] 主城底部「背包」(#06) (nav_bag, 6.9ms)"
+          "reason": "[最佳路徑吸附] 主城底部「背包」(#06) (nav_bag, 16.6ms)"
         }
       ],
-      "clear_count": 772,
+      "clear_count": 862,
       "fail_count": 0,
-      "avg_steps": 1.68,
-      "updated_at": 1797954868.31
+      "avg_steps": 1.92,
+      "updated_at": 1798041363.84
     },
     "main_city:16:42": {
       "dot_key": "main_city:16:42",
@@ -423,10 +423,10 @@
           "reason": "[最佳路徑吸附] 主城左側「佇列總覽」(#09) (btn_left_sidebar_open, 20.2ms)"
         }
       ],
-      "clear_count": 419,
+      "clear_count": 421,
       "fail_count": 0,
       "avg_steps": 2.01,
-      "updated_at": 1797925491.99
+      "updated_at": 1798000145.48
     },
     "main_city:24:36": {
       "dot_key": "main_city:24:36",
@@ -442,10 +442,10 @@
           "reason": "[最佳路徑吸附] 主城右側「郵件」(#03) (btn_mail, 17.5ms)"
         }
       ],
-      "clear_count": 258,
+      "clear_count": 262,
       "fail_count": 0,
       "avg_steps": 3.01,
-      "updated_at": 1797951657.56
+      "updated_at": 1798012856.18
     },
     "main_city:20:19": {
       "dot_key": "main_city:20:19",
@@ -551,7 +551,7 @@
           "template_id": "anchor_main_nav_explore",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[最佳路徑吸附] 主城底部「探險」(#08) (anchor_main_nav_explore, 6.9ms)"
+          "reason": "[最佳路徑吸附] 主城底部「探險」(#08) (anchor_main_nav_explore, 8.5ms)"
         },
         {
           "screen": "explore_screen",
@@ -584,10 +584,10 @@
           "reason": "探險掛機寶箱已領取，點左上「←」(48,44) 返回主城（v6.24 杜絕 BACK 失效與退出彈窗）"
         }
       ],
-      "clear_count": 15,
+      "clear_count": 17,
       "fail_count": 0,
-      "avg_steps": 4.27,
-      "updated_at": 1797866578.7
+      "avg_steps": 4.13,
+      "updated_at": 1797989980.24
     },
     "main_city:24:14": {
       "dot_key": "main_city:24:14",
@@ -607,9 +607,9 @@
         }
       ],
       "clear_count": 16,
-      "fail_count": 0,
+      "fail_count": 19,
       "avg_steps": 3.2,
-      "updated_at": 1797834305.87
+      "updated_at": 1798022013.01
     },
     "main_city:2:6": {
       "dot_key": "main_city:2:6",
@@ -698,10 +698,10 @@
           "reason": "[最佳路徑 #13] 點擊統帥右上「連續登錄日曆」領取每日統帥點數（v6.59 延至 2.2s 防午夜假逾時）"
         }
       ],
-      "clear_count": 17,
+      "clear_count": 18,
       "fail_count": 0,
-      "avg_steps": 3.2,
-      "updated_at": 1797868825.66
+      "avg_steps": 3.44,
+      "updated_at": 1797955236.4
     },
     "main_city:21:22": {
       "dot_key": "main_city:21:22",
@@ -839,10 +839,10 @@
           "reason": "[最佳路徑吸附] 主城左下「每日任務」 (btn_main_missions, 19.4ms)"
         }
       ],
-      "clear_count": 146,
+      "clear_count": 155,
       "fail_count": 0,
-      "avg_steps": 3.31,
-      "updated_at": 1797932819.11
+      "avg_steps": 3.01,
+      "updated_at": 1798000257.41
     },
     "main_city:19:32": {
       "dot_key": "main_city:19:32",
@@ -1218,13 +1218,13 @@
           "screen": "main_city",
           "kind": "tap_xy",
           "target_xy": [
-            597,
-            339
+            596,
+            337
           ],
           "template_id": "",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[深度 0/4] 試探點擊紅點 (613, 323) -> (597, 339)"
+          "reason": "[深度 0/4] 試探點擊紅點 (612, 321) -> (596, 337)"
         },
         {
           "screen": "unknown",
@@ -1239,13 +1239,13 @@
             460
           ],
           "is_claim": false,
-          "reason": "頂部活動分頁列小步向左橫滑 (第 1/4 步)，絕不遺漏中間紅點分頁"
+          "reason": "[最佳路徑重播] 執行已學習滑動步驟 (520, 125, 180, 125, 460)"
         }
       ],
-      "clear_count": 1,
+      "clear_count": 3,
       "fail_count": 0,
       "avg_steps": 2.0,
-      "updated_at": 1796052303.24
+      "updated_at": 1797971647.86
     },
     "main_city:4:25": {
       "dot_key": "main_city:4:25",
@@ -1841,13 +1841,13 @@
           "screen": "main_city",
           "kind": "tap_xy",
           "target_xy": [
-            568,
-            426
+            544,
+            410
           ],
           "template_id": "",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[深度 0/4] 試探點擊紅點 (584, 410) -> (568, 426)"
+          "reason": "[深度 0/4] 試探點擊紅點 (560, 394) -> (544, 410)"
         },
         {
           "screen": "unknown",
@@ -1859,13 +1859,13 @@
           "template_id": "",
           "swipe_coords": null,
           "is_claim": false,
-          "reason": "[最佳路徑重播] 執行已學習最短步驟 (471,1170)：[深度 3/4] 試探點擊紅點 (487, 1154) -> (471, 1170)"
+          "reason": "[最佳路徑重播] 執行已學習最短步驟 (471,1170)：[最佳路徑重播] 執行已學習最短步驟 (471,1170)：[最佳路徑重播] 執行已學習最短步驟 (471,1170)：[最佳路徑重播] 執行已學習最短步驟 (471,1170)：[最佳路徑重播] 執行已學習最短步驟 (471,1170)：[最佳路徑重播] 執行已學習最短步驟 (471,1170)：[最佳路徑重播] 執行已學習最短步驟 (471,1170)：[最佳路徑重播] 執行已學習最短步驟 (471,1170)：[最佳路徑重播] 執行已學習最短步驟 (471,1170)：[最佳路徑重播] 執行已學習最短步驟 (471,1170)：[深度 3/4] 試探點擊紅點 (487, 1154) -> (471, 1170)"
         }
       ],
-      "clear_count": 2,
+      "clear_count": 11,
       "fail_count": 0,
       "avg_steps": 2.0,
-      "updated_at": 1797925208.2
+      "updated_at": 1797973356.33
     },
     "main_city:22:11": {
       "dot_key": "main_city:22:11",
@@ -1884,10 +1884,66 @@
           "reason": "[深度 0/4] 試探點擊紅點 (620, 320) -> (604, 336)"
         }
       ],
+      "clear_count": 12,
+      "fail_count": 0,
+      "avg_steps": 1.0,
+      "updated_at": 1798041508.96
+    },
+    "main_city:5:7": {
+      "dot_key": "main_city:5:7",
+      "label": "主城紅點(157, 200)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            141,
+            216
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (157, 200) -> (141, 216)"
+        }
+      ],
       "clear_count": 1,
       "fail_count": 0,
       "avg_steps": 1.0,
-      "updated_at": 1797951588.15
+      "updated_at": 1797956771.0
+    },
+    "main_city:21:40": {
+      "dot_key": "main_city:21:40",
+      "label": "主城紅點(606, 1136)",
+      "steps": [
+        {
+          "screen": "main_city",
+          "kind": "tap_xy",
+          "target_xy": [
+            590,
+            1152
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[深度 0/4] 試探點擊紅點 (606, 1136) -> (590, 1152)"
+        },
+        {
+          "screen": "unknown",
+          "kind": "tap_xy",
+          "target_xy": [
+            48,
+            40
+          ],
+          "template_id": "",
+          "swipe_coords": null,
+          "is_claim": false,
+          "reason": "[v6.89 聊天室保護] 偵測到「聊天」畫面（禁探私訊／聯盟聊天紅點），點左上「←」(48,40) 一秒退出"
+        }
+      ],
+      "clear_count": 1,
+      "fail_count": 0,
+      "avg_steps": 2.0,
+      "updated_at": 1797989128.07
     }
   }
 }

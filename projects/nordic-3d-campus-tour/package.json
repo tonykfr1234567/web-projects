@@ -19,6 +19,8 @@
     "backup:private": "node scripts/backup-to-github-private.mjs"
   },
   "dependencies": {
+    "n8ao": "^2.1.2",
+    "postprocessing": "^6.39.6",
     "three": "^0.172.0"
   },
   "devDependencies": {
