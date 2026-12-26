@@ -9,7 +9,7 @@
     "floorHeight": 4.2,
     "widthMeters": 104.01,
     "depthMeters": 41.44,
-    "edition": "v9.1 Blender 5.3 雙套日夜 2K 光追烘焙 × 3D 室內視差窗格 × N8AO 與 CSM 級聯陰影版"
+    "edition": "v9.2 P3 終極完滿版（three-mesh-bvh 微秒級射線 × glTF-Transform Meshopt 極速解碼 × 近距微細節質感 × 晨昏窗邊體積光束）"
   },
   "models": {
     "interior": "./models/office_5f.glb",

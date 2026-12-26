@@ -175,7 +175,9 @@ export class CampusDioramaSystem {
     this._buildNightWindowsStreetlightsAndShow();
     // 8. 建構午後雷陣雨 3D 雨絲、地面濺花與雷電光弧
     this._buildThunderstormSystem();
-    // 9. 建構可點擊 3D 地標名牌 DOM 節點
+    // 9. 建構 5F 挑空中庭與交誼廳落地窗晨昏柔和建築體積陽光光束（v9.2 P3 單次繪製呼叫）
+    this._buildArchitecturalSunbeams();
+    // 10. 建構可點擊 3D 地標名牌 DOM 節點
     this._buildLandmarkPins();
 
     this.setLightingState('nordic_day');
@@ -1224,6 +1226,248 @@ float winHash12( vec2 p ) {
     this.root.add(this.stormGroup);
   }
 
+  _buildArchitecturalSunbeams() {
+    // v9.2 P3：5F 挑空中庭天井、2C 迎賓吧台交誼大廳落地窗與 2E 西翼開放研發區西窗之晨昏柔和建築體積陽光光束
+    // 採用單一 InstancedMesh（全場僅 1 次繪製呼叫）＋ 視角邊緣消隱（Grazing-Angle Fresnel）＋ 近距穿行柔化 ＋ 空氣微塵正弦光感
+    this._sbAxisX = new THREE.Vector3();
+    this._sbAxisY = new THREE.Vector3();
+    this._sbAxisZ = new THREE.Vector3();
+    this._sbCenter = new THREE.Vector3();
+    this._sbMat4 = new THREE.Matrix4();
+    this._activeSunbeamProfile = '';
+
+    // 三大關鍵採光區共 18 道立體光束（每道由 2 片正交交叉柔邊光幕組成 = 36 個實例，360° 觀看皆圓潤立體無切邊）
+    this._sunbeamSpecs = [
+      // ① 5F 中央五層挑空中庭天井（x: -3.5..5.2, y: 8.0..32.0, z: -4.2..14.5，自高空斜灑入中庭與北側弧形木欄杆前方）
+      { zone: 'atrium', anchor: 'center', x: -0.55, z: -2.25, topY: 30.8, bottomY: 9.2, width: 2.45, weight: 0.94, falloff: 1.16, subFreq: 11.5, azimuth: 0.16, seed: 3.1 },
+      { zone: 'atrium', anchor: 'center', x: 0.45, z: 0.85, topY: 31.8, bottomY: 8.2, width: 3.15, weight: 1.08, falloff: 1.10, subFreq: 14.0, azimuth: 0.22, seed: 11.7 },
+      { zone: 'atrium', anchor: 'center', x: -0.62, z: 3.65, topY: 31.2, bottomY: 8.8, width: 2.35, weight: 0.88, falloff: 1.18, subFreq: 10.5, azimuth: 0.12, seed: 19.3 },
+      { zone: 'atrium', anchor: 'center', x: 1.28, z: 6.45, topY: 32.0, bottomY: 8.0, width: 3.35, weight: 1.06, falloff: 1.08, subFreq: 15.2, azimuth: 0.20, seed: 29.9 },
+      { zone: 'atrium', anchor: 'center', x: 0.18, z: 9.35, topY: 31.5, bottomY: 8.4, width: 2.90, weight: 0.96, falloff: 1.14, subFreq: 12.8, azimuth: 0.15, seed: 41.2 },
+      { zone: 'atrium', anchor: 'center', x: 1.12, z: 11.85, topY: 31.8, bottomY: 8.2, width: 3.20, weight: 1.02, falloff: 1.10, subFreq: 14.6, azimuth: 0.24, seed: 53.6 },
+      { zone: 'atrium', anchor: 'center', x: -0.28, z: 13.45, topY: 30.6, bottomY: 9.4, width: 2.55, weight: 0.90, falloff: 1.16, subFreq: 11.8, azimuth: 0.18, seed: 67.4 },
+
+      // ②-A 5F 2C 迎賓吧台交誼大廳南向落地窗（x: -18.5..-10.5, y: 19.3..22.3, z: 15.2..19.2，斜射於南側休憩區與橡木地板）
+      { zone: 'lounge_south', anchor: 'top', x: -16.80, z: 19.12, topY: 22.26, bottomY: 19.32, width: 2.15, weight: 0.96, falloff: 1.24, subFreq: 12.0, azimuth: 0.14, seed: 7.8 },
+      { zone: 'lounge_south', anchor: 'top', x: -15.25, z: 19.12, topY: 22.26, bottomY: 19.32, width: 2.35, weight: 1.04, falloff: 1.20, subFreq: 13.5, azimuth: 0.20, seed: 17.5 },
+      { zone: 'lounge_south', anchor: 'top', x: -13.65, z: 19.12, topY: 22.26, bottomY: 19.32, width: 2.25, weight: 1.00, falloff: 1.22, subFreq: 12.6, azimuth: 0.16, seed: 31.1 },
+      { zone: 'lounge_south', anchor: 'top', x: -12.18, z: 19.12, topY: 22.26, bottomY: 19.32, width: 2.05, weight: 0.94, falloff: 1.26, subFreq: 11.4, azimuth: 0.22, seed: 47.9 },
+
+      // ②-B 5F 2C 交誼大廳沙發與橡木地板延伸晨昏採光束（柔和斜灑在鼠尾草綠 U 型沙發與吧台前橡木地板上）
+      { zone: 'lounge_sofa', anchor: 'center', x: -17.05, z: 9.75, topY: 22.22, bottomY: 19.32, width: 2.15, weight: 0.88, falloff: 1.24, subFreq: 11.8, azimuth: 0.42, seed: 59.2 },
+      { zone: 'lounge_sofa', anchor: 'center', x: -15.85, z: 7.85, topY: 22.22, bottomY: 19.32, width: 2.35, weight: 0.92, falloff: 1.20, subFreq: 13.2, azimuth: 0.48, seed: 73.6 },
+      { zone: 'lounge_sofa', anchor: 'center', x: -13.55, z: 9.45, topY: 22.22, bottomY: 19.32, width: 2.25, weight: 0.86, falloff: 1.22, subFreq: 12.4, azimuth: 0.36, seed: 83.1 },
+
+      // ③ 5F 2E 西翼開放研發區西窗（x: -50.2..-45.5, y: 19.3..22.3, z: -13.5..-4.5，下午西曬暖金斜光）
+      { zone: 'west_2e', anchor: 'west_top', x: -50.12, z: -12.55, topY: 22.24, bottomY: 19.32, width: 2.15, weight: 0.96, falloff: 1.24, subFreq: 12.2, azimuth: 1.42, seed: 13.4 },
+      { zone: 'west_2e', anchor: 'west_top', x: -50.12, z: -10.25, topY: 22.24, bottomY: 19.32, width: 2.32, weight: 1.04, falloff: 1.20, subFreq: 13.8, azimuth: 1.50, seed: 23.8 },
+      { zone: 'west_2e', anchor: 'west_top', x: -50.12, z: -7.95, topY: 22.24, bottomY: 19.32, width: 2.15, weight: 0.98, falloff: 1.22, subFreq: 12.5, azimuth: 1.45, seed: 37.7 },
+      { zone: 'west_2e', anchor: 'west_top', x: -50.12, z: -4.75, topY: 22.24, bottomY: 19.32, width: 1.95, weight: 0.90, falloff: 1.26, subFreq: 11.2, azimuth: 1.48, seed: 61.5 },
+    ];
+
+    const instanceCount = this._sunbeamSpecs.length * 2;
+    const planeGeo = new THREE.PlaneGeometry(1, 1, 1, 6);
+    const metaArray = new Float32Array(instanceCount * 4);
+    for (let i = 0; i < this._sunbeamSpecs.length; i += 1) {
+      const sp = this._sunbeamSpecs[i];
+      for (let w = 0; w < 2; w += 1) {
+        const base = (i * 2 + w) * 4;
+        metaArray[base] = sp.seed + w * 17.3;
+        metaArray[base + 1] = sp.weight * (w === 0 ? 1.0 : 0.88);
+        metaArray[base + 2] = sp.falloff;
+        metaArray[base + 3] = sp.subFreq;
+      }
+    }
+    this._sunbeamMetaAttr = new THREE.InstancedBufferAttribute(metaArray, 4);
+    planeGeo.setAttribute('aBeamMeta', this._sunbeamMetaAttr);
+
+    this.sunbeamUniforms = {
+      uColor: { value: new THREE.Color(0xfff6e5) },
+      uOpacity: { value: 0.055 },
+      uTime: { value: 0.0 },
+    };
+
+    this.sunbeamMat = new THREE.ShaderMaterial({
+      uniforms: this.sunbeamUniforms,
+      transparent: true,
+      depthWrite: false,
+      depthTest: true,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      vertexShader: `
+        attribute vec4 aBeamMeta;
+        varying vec2 vUv;
+        varying vec3 vWorldPos;
+        varying vec3 vNormalWorld;
+        varying vec4 vBeamMeta;
+
+        void main() {
+          vUv = uv;
+          vBeamMeta = aBeamMeta;
+
+          vec4 localPos = vec4(position, 1.0);
+          vec3 geomNormal = normal;
+          #ifdef USE_INSTANCING
+            localPos = instanceMatrix * localPos;
+            vec3 axisX = instanceMatrix[0].xyz;
+            vec3 axisY = instanceMatrix[1].xyz;
+            geomNormal = normalize(cross(axisX, axisY));
+          #endif
+
+          vec4 worldPos4 = modelMatrix * localPos;
+          vWorldPos = worldPos4.xyz;
+          vNormalWorld = normalize((modelMatrix * vec4(geomNormal, 0.0)).xyz);
+          gl_Position = projectionMatrix * viewMatrix * worldPos4;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uOpacity;
+        uniform float uTime;
+
+        varying vec2 vUv;
+        varying vec3 vWorldPos;
+        varying vec3 vNormalWorld;
+        varying vec4 vBeamMeta;
+
+        void main() {
+          float seed = vBeamMeta.x;
+          float weight = vBeamMeta.y;
+          float falloff = vBeamMeta.z;
+          float subFreq = vBeamMeta.w;
+
+          // 1. 橫向平滑高斯柔邊（smoothstep 無硬邊）＋ 玻璃帷幕窗櫺柔和分束微紋理
+          float dx = abs(vUv.x - 0.5) * 2.0;
+          float edgeMask = 1.0 - smoothstep(0.0, 1.0, dx);
+          float lateralProfile = edgeMask * edgeMask * exp(-2.25 * dx * dx);
+          float curtain = 0.84 + 0.16 * sin((vUv.x - 0.5) * subFreq + seed * 1.37)
+                                      * cos((vUv.x - 0.5) * (subFreq * 0.57) - seed * 0.83);
+
+          // 2. 縱向由窗頂／天井高空（vUv.y = 1）往地面（vUv.y = 0）自然指數衰減
+          float topSoftIn = smoothstep(1.0, 0.91, vUv.y);
+          float bottomSoftOut = smoothstep(0.0, 0.16, vUv.y);
+          float verticalProfile = topSoftIn * bottomSoftOut * exp(-falloff * (1.0 - vUv.y));
+
+          // 3. 視角邊緣消隱（Grazing-Angle Fresnel Fade）＋ 相機 < 1.4m 自動柔化穿行零切邊
+          vec3 toCam = cameraPosition - vWorldPos;
+          float camDist = length(toCam);
+          vec3 viewDir = toCam / max(camDist, 1e-4);
+          float ndotv = abs(dot(normalize(vNormalWorld), viewDir));
+          float grazingFade = smoothstep(0.06, 0.70, ndotv) * pow(max(ndotv, 1e-4), 0.82);
+          float nearCamFade = smoothstep(0.30, 1.42, camDist);
+          float farCamFade = 1.0 - smoothstep(145.0, 240.0, camDist);
+
+          // 4. 極細微緩慢飄動的空氣微塵丁達爾光感（純數學低頻正弦場，優雅不閃爍）
+          vec3 p1 = vWorldPos * vec3(1.25, 1.75, 1.25) + vec3(uTime * 0.11, -uTime * 0.08, uTime * 0.09) + seed;
+          vec3 p2 = vWorldPos * vec3(2.65, 3.15, 2.55) + vec3(-uTime * 0.15, uTime * 0.12, -uTime * 0.10) - seed * 0.65;
+          float driftWave = 0.6 * sin(p1.x + sin(p1.y * 0.8 + p1.z)) + 0.4 * sin(p2.z + cos(p2.x * 0.85 - p2.y));
+          float dustMotes = pow(max(0.0, 0.5 + 0.5 * sin(p2.x * 1.25 + p2.y * 1.1 + p2.z * 1.2)), 4.0);
+          float airDust = 0.91 + 0.09 * driftWave + 0.12 * dustMotes;
+
+          float alpha = clamp(
+            uOpacity * weight * lateralProfile * curtain * verticalProfile * grazingFade * nearCamFade * farCamFade * airDust,
+            0.0,
+            1.0
+          );
+          if (alpha < 0.0007) discard;
+
+          // 高處靠近採光口略帶清亮晨曦奶白，向下漸層為溫潤飽和暖光（模擬前向米氏散射柔和輝度）
+          vec3 beamColor = mix(uColor, mix(uColor, vec3(1.0, 0.985, 0.94), 0.26), vUv.y * 0.62) * 1.28;
+          gl_FragColor = vec4(beamColor, alpha);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `,
+    });
+    this.sunbeamMat.userData.__skipCsm = true;
+
+    this.sunbeamsMesh = new THREE.InstancedMesh(planeGeo, this.sunbeamMat, instanceCount);
+    this.sunbeamsMesh.name = 'Architectural_Volumetric_Sunbeams';
+    this.sunbeamsMesh.frustumCulled = false;
+    this.sunbeamsMesh.castShadow = false;
+    this.sunbeamsMesh.receiveShadow = false;
+    this.sunbeamsMesh.renderOrder = 12;
+    this.sunbeamsMesh.raycast = () => {};
+
+    this._applySunbeamSlantProfile('nordic_day');
+    this.root.add(this.sunbeamsMesh);
+    this.stats.sunbeamCount = this._sunbeamSpecs.length;
+    this.stats.dioramaMeshes += 1;
+  }
+
+  _applySunbeamSlantProfile(profileKey) {
+    if (!this.sunbeamsMesh || !this._sunbeamSpecs || this._activeSunbeamProfile === profileKey) return;
+    this._activeSunbeamProfile = profileKey;
+
+    // 依天候太陽方位動態切換各採光區斜射方向（夕陽由西向東長斜射、朝陽由東向西斜射、晴晝高仰角微斜射）
+    const profiles = {
+      warm_evening: {
+        atrium: { dx: 5.4, dz: -1.8, mult: 1.06 },
+        lounge_south: { dx: 1.65, dz: -3.55, mult: 1.05 },
+        lounge_sofa: { dx: 2.45, dz: -1.65, mult: 0.95 },
+        west_2e: { dx: 4.25, dz: -0.85, mult: 1.12 },
+      },
+      morning_soft: {
+        atrium: { dx: -5.0, dz: -1.5, mult: 1.02 },
+        lounge_south: { dx: -1.65, dz: -3.35, mult: 1.0 },
+        lounge_sofa: { dx: -2.25, dz: -1.45, mult: 0.88 },
+        west_2e: { dx: 2.35, dz: -0.55, mult: 0.52 },
+      },
+      nordic_day: {
+        atrium: { dx: -1.85, dz: -2.1, mult: 1.0 },
+        lounge_south: { dx: -0.65, dz: -2.25, mult: 1.0 },
+        lounge_sofa: { dx: -0.85, dz: -1.25, mult: 0.82 },
+        west_2e: { dx: 2.1, dz: -0.65, mult: 0.72 },
+      },
+    };
+    const active = profiles[profileKey] || profiles.nordic_day;
+    const metaArr = this._sunbeamMetaAttr.array;
+
+    for (let i = 0; i < this._sunbeamSpecs.length; i += 1) {
+      const sp = this._sunbeamSpecs[i];
+      const zp = active[sp.zone] || active.atrium;
+      const dx = zp.dx;
+      const dz = zp.dz;
+
+      let topX;
+      let botX;
+      let topZ;
+      let botZ;
+      if (sp.anchor === 'center') {
+        topX = sp.x - 0.45 * dx;
+        botX = sp.x + 0.55 * dx;
+        topZ = sp.z - 0.45 * dz;
+        botZ = sp.z + 0.55 * dz;
+      } else {
+        topX = sp.x;
+        botX = sp.x + dx;
+        topZ = sp.z;
+        botZ = sp.z + dz;
+      }
+
+      this._sbCenter.set((topX + botX) * 0.5, (sp.topY + sp.bottomY) * 0.5, (topZ + botZ) * 0.5);
+      // 局部 Y 軸由底端連向頂端（使頂邊與底邊在水平展開軸配合下 100% 水平貼齊窗頂與地板）
+      this._sbAxisY.set(topX - botX, sp.topY - sp.bottomY, topZ - botZ);
+
+      for (let w = 0; w < 2; w += 1) {
+        const instIdx = i * 2 + w;
+        const phi = sp.azimuth + w * (Math.PI * 0.5);
+        const spanW = sp.width * (w === 0 ? 1.0 : 0.92);
+        this._sbAxisX.set(Math.cos(phi) * spanW, 0, Math.sin(phi) * spanW);
+        this._sbAxisZ.crossVectors(this._sbAxisX, this._sbAxisY).normalize();
+
+        this._sbMat4.makeBasis(this._sbAxisX, this._sbAxisY, this._sbAxisZ);
+        this._sbMat4.setPosition(this._sbCenter);
+        this.sunbeamsMesh.setMatrixAt(instIdx, this._sbMat4);
+
+        metaArr[instIdx * 4 + 1] = sp.weight * zp.mult * (w === 0 ? 1.0 : 0.88);
+      }
+    }
+
+    this.sunbeamsMesh.instanceMatrix.needsUpdate = true;
+    this._sunbeamMetaAttr.needsUpdate = true;
+  }
+
   _buildLandmarkPins() {
     this.landmarkItems = [];
     if (!this.landmarksLayer) return;
@@ -1346,6 +1590,28 @@ float winHash12( vec2 p ) {
         this.boltMat.opacity = 0;
       } else {
         this._lightningTimer = 1.6;
+      }
+    }
+
+    // 晨昏窗邊與五層挑空中庭柔和體積陽光光束（夜景與雷陣雨完全關閉零耗能）
+    if (this.sunbeamsMesh && this.sunbeamUniforms) {
+      if (this.isNightMode || this.isStormMode) {
+        this.sunbeamsMesh.visible = false;
+      } else if (isEvening) {
+        this.sunbeamsMesh.visible = true;
+        this.sunbeamUniforms.uColor.value.setHex(0xffb469);
+        this.sunbeamUniforms.uOpacity.value = 0.16;
+        this._applySunbeamSlantProfile('warm_evening');
+      } else if (isMorning) {
+        this.sunbeamsMesh.visible = true;
+        this.sunbeamUniforms.uColor.value.setHex(0xffe0b5);
+        this.sunbeamUniforms.uOpacity.value = 0.13;
+        this._applySunbeamSlantProfile('morning_soft');
+      } else {
+        this.sunbeamsMesh.visible = true;
+        this.sunbeamUniforms.uColor.value.setHex(0xfff6e5);
+        this.sunbeamUniforms.uOpacity.value = 0.055;
+        this._applySunbeamSlantProfile('nordic_day');
       }
     }
   }
@@ -1503,7 +1769,12 @@ float winHash12( vec2 p ) {
       this.fountainMat.emissiveIntensity = this.isStormMode ? 0.35 : 0.18;
     }
 
-    // 9. 午後雷陣雨 3D 傾斜雨絲、濺花波紋與隨機雙閃雷電
+    // 9. 晨昏建築體積陽光光束微塵時間推進（僅開啟時更新單一 float uniform）
+    if (this.sunbeamsMesh && this.sunbeamsMesh.visible && this.sunbeamUniforms) {
+      this.sunbeamUniforms.uTime.value = elapsed;
+    }
+
+    // 10. 午後雷陣雨 3D 傾斜雨絲、濺花波紋與隨機雙閃雷電
     if (this.isStormMode && camera) {
       const cx = camera.position.x;
       const cz = camera.position.z;
