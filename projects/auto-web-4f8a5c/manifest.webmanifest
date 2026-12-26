@@ -1,0 +1,28 @@
+{
+  "name": "智慧健身姿勢教練與體態成果模擬器",
+  "short_name": "健身姿勢教練",
+  "description": "支援身高體重與標準組數處方、訓練前模擬成果照、相機辨識器材與即時骨架姿勢校正、每次練後強制拍照與體重趨勢三方驗收的跨平台離線 PWA。",
+  "lang": "zh-TW",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "categories": ["fitness", "health", "sports", "lifestyle"],
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

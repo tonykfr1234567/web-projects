@@ -1,0 +1,353 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" width="1600" height="960" role="img" aria-labelledby="wf-title wf-desc">
+  <title id="wf-title">AI 健身姿勢教練 PWA — 四階段訓練處方、即時骨架校正與三方體態驗收流程圖</title>
+  <desc id="wf-desc">採用 n8n × Notion 視覺風格繪製的四階段健身訓練流程：步驟一輸入身高體重與四級強度處方，步驟二拍基準照並以本機離線網格雕塑或選填 Gemini API 生成預期成果模擬照，步驟三相機辨識六類器材並透過 MediaPipe 33 點骨架即時調姿勢與合格計次，步驟四每次練完疊加對齊框強制拍照並輸入當日體重，產出三方體態與預期體重曲線驗收報告。</desc>
+
+  <defs>
+    <!-- Notion × n8n 點陣畫布背景 -->
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.35" fill="#CBD5E1" opacity="0.72"/>
+    </pattern>
+
+    <!-- 柔和卡片陰影 -->
+    <filter id="card-shadow" x="-6%" y="-6%" width="112%" height="116%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.07"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+
+    <filter id="pill-shadow" x="-8%" y="-12%" width="116%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+
+    <!-- 箭頭端點標記 -->
+    <marker id="arrow-indigo" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 2 L 10 6 L 1 10 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 2 L 10 6 L 1 10 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 2 L 10 6 L 1 10 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrow-violet" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 2 L 10 6 L 1 10 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 2 L 10 6 L 1 10 z" fill="#EA580C"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 2 L 10 6 L 1 10 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 2 L 10 6 L 1 10 z" fill="#E11D48"/>
+    </marker>
+
+    <style>
+      .font-base { font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', -apple-system, BlinkMacSystemFont, sans-serif; }
+      .title-main { font-size: 24px; font-weight: 800; fill: #0F172A; }
+      .title-sub { font-size: 13.5px; font-weight: 500; fill: #475569; }
+      .node-badge { font-size: 11.5px; font-weight: 700; letter-spacing: 0.4px; }
+      .node-title { font-size: 17px; font-weight: 800; fill: #0F172A; }
+      .node-item { font-size: 13px; font-weight: 500; fill: #334155; }
+      .node-note { font-size: 12px; font-weight: 600; }
+      .edge-label { font-size: 12px; font-weight: 700; }
+      .legend-text { font-size: 12.5px; font-weight: 600; fill: #334155; }
+      .footer-title { font-size: 14px; font-weight: 800; fill: #0F172A; }
+      .footer-text { font-size: 12.5px; font-weight: 500; fill: #475569; }
+    </style>
+  </defs>
+
+  <!-- 畫布底色與點陣網格 -->
+  <rect x="0" y="0" width="1600" height="960" fill="#F8FAFC"/>
+  <rect x="0" y="0" width="1600" height="960" fill="url(#dot-grid)"/>
+
+  <!-- 頂部 Notion 標題與圖例橫幅 -->
+  <g filter="url(#card-shadow)" class="font-base">
+    <rect x="36" y="22" width="1528" height="76" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="54" y="38" width="44" height="44" rx="10" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.2"/>
+    <!-- 槓鈴簡潔向量圖示 -->
+    <line x1="63" y1="60" x2="89" y2="60" stroke="#4F46E5" stroke-width="3" stroke-linecap="round"/>
+    <rect x="61" y="51" width="5" height="18" rx="2" fill="#4F46E5"/>
+    <rect x="86" y="51" width="5" height="18" rx="2" fill="#4F46E5"/>
+
+    <text x="112" y="54" class="title-main">AI 健身姿勢教練 PWA — 四階段處方、即時骨架校正與三方體態驗收流程圖</text>
+    <text x="112" y="77" class="title-sub">離線優先漸進式網頁應用程式（PWA）｜6 大健身器材辨識｜MediaPipe 33 點骨架角度計次｜互補指標 100% 強制驗算</text>
+
+    <!-- 右側圖例 -->
+    <line x1="1060" y1="45" x2="1096" y2="45" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="1078" cy="45" r="4.5" fill="#10B981"/>
+    <text x="1106" y="49" class="legend-text">預設本機離線引擎（零額度・照片不外傳）</text>
+
+    <line x1="1060" y1="72" x2="1096" y2="72" stroke="#7C3AED" stroke-width="2.5" stroke-dasharray="6 4" stroke-linecap="round"/>
+    <circle cx="1078" cy="72" r="4.5" fill="#7C3AED"/>
+    <text x="1106" y="76" class="legend-text">選填 Gemini API 雲端增強（失敗自動降級保底）</text>
+
+    <rect x="1392" y="38" width="154" height="42" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.2"/>
+    <text x="1469" y="56" text-anchor="middle" font-size="11.5" font-weight="800" fill="#15803D">公開庫紅隊零洩漏</text>
+    <text x="1469" y="72" text-anchor="middle" font-size="11" font-weight="600" fill="#166534">本機 IndexedDB 儲存</text>
+  </g>
+
+  <!-- ==================== 連接線層（平滑三次貝茲曲線） ==================== -->
+  <g fill="none" class="font-base">
+    <!-- 0. 啟動節點 -> 步驟 1 -->
+    <path d="M 182 242 C 204 242, 206 242, 226 242" stroke="#4F46E5" stroke-width="2.8" marker-end="url(#arrow-indigo)"/>
+
+    <!-- 1. 步驟 1 -> 步驟 2 -->
+    <path d="M 596 242 C 625 242, 632 242, 660 242" stroke="#4F46E5" stroke-width="2.8" marker-end="url(#arrow-indigo)"/>
+
+    <!-- 2A. 步驟 2 -> 模式 A（本機離線網格雕塑） -->
+    <path d="M 1050 202 C 1084 202, 1088 176, 1124 176" stroke="#10B981" stroke-width="2.8" marker-end="url(#arrow-emerald)"/>
+
+    <!-- 2B. 步驟 2 -> 模式 B（選填 Gemini 生圖 API） -->
+    <path d="M 1050 282 C 1084 282, 1088 312, 1124 312" stroke="#7C3AED" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-violet)"/>
+
+    <!-- 2C. 模式 B 失敗優雅降級 -> 模式 A -->
+    <path d="M 1344 252 L 1344 236" stroke="#7C3AED" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrow-emerald)"/>
+
+    <!-- 3. 跨排 S 型主幹：步驟 2 底部 -> 步驟 3 頂部 -->
+    <path d="M 855 366 C 855 412, 235 402, 235 486" stroke="#0D9488" stroke-width="3" marker-end="url(#arrow-teal)"/>
+
+    <!-- 4. 步驟 3 -> 姿勢合格計次閘門 -->
+    <path d="M 494 636 C 522 636, 526 636, 554 636" stroke="#EA580C" stroke-width="2.8" marker-end="url(#arrow-orange)"/>
+
+    <!-- 5A. 閘門未滿組／姿勢 < 70% 迴圈 -> 步驟 3 -->
+    <path d="M 696 520 C 696 456, 405 456, 405 486" stroke="#E11D48" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arrow-rose)"/>
+
+    <!-- 5B. 閘門標準組數全部完成 -> 步驟 4 -->
+    <path d="M 840 636 C 868 636, 874 636, 902 636" stroke="#2563EB" stroke-width="2.8" marker-end="url(#arrow-blue)"/>
+
+    <!-- 6. 步驟 4 -> 最終三方體態與體重曲線報告 -->
+    <path d="M 1236 636 C 1260 636, 1264 636, 1288 636" stroke="#10B981" stroke-width="2.8" marker-end="url(#arrow-emerald)"/>
+  </g>
+
+  <!-- ==================== 連線分流膠囊標籤層 ==================== -->
+  <g class="font-base" filter="url(#pill-shadow)">
+    <!-- 步驟 1->2 標籤 -->
+    <rect x="598" y="206" width="62" height="22" rx="11" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="1"/>
+    <text x="629" y="221" text-anchor="middle" class="edge-label" fill="#4338CA">處方鎖定</text>
+
+    <!-- 模式 A 標籤 -->
+    <rect x="1053" y="156" width="68" height="22" rx="11" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+    <text x="1087" y="171" text-anchor="middle" class="edge-label" fill="#047857">預設離線</text>
+
+    <!-- 模式 B 標籤 -->
+    <rect x="1053" y="302" width="68" height="22" rx="11" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1"/>
+    <text x="1087" y="317" text-anchor="middle" class="edge-label" fill="#6D28D9">選填金鑰</text>
+
+    <!-- 降級保底標籤 -->
+    <rect x="1354" y="233" width="128" height="21" rx="10.5" fill="#FAF5FF" stroke="#D8B4FE" stroke-width="1"/>
+    <text x="1418" y="247" text-anchor="middle" font-size="11" font-weight="700" fill="#6D28D9">無額度自動降級保底</text>
+
+    <!-- 跨排主幹標籤 -->
+    <rect x="425" y="395" width="300" height="25" rx="12.5" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.2"/>
+    <text x="575" y="412" text-anchor="middle" class="edge-label" fill="#0F766E">載入標準組數×次數與基準輪廓 → 進入實戰訓練</text>
+
+    <!-- 迴圈重做標籤 -->
+    <rect x="454" y="445" width="218" height="23" rx="11.5" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1"/>
+    <text x="563" y="460" text-anchor="middle" font-size="11.5" font-weight="700" fill="#BE123C">分數 &lt; 70% 提示修正／組間休息續練</text>
+
+    <!-- 組數完成強制跳轉標籤 -->
+    <rect x="836" y="596" width="70" height="22" rx="11" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+    <text x="871" y="611" text-anchor="middle" class="edge-label" fill="#1D4ED8">滿組強制</text>
+  </g>
+
+  <!-- ==================== 節點卡片層（上排） ==================== -->
+
+  <!-- [起點觸發器] 使用者啟動 -->
+  <g filter="url(#card-shadow)" class="font-base">
+    <rect x="36" y="182" width="146" height="120" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="36" y="182" width="146" height="32" rx="16" fill="#EEF2FF"/>
+    <rect x="36" y="198" width="146" height="16" fill="#EEF2FF"/>
+    <text x="109" y="203" text-anchor="middle" class="node-badge" fill="#4338CA">TRIGGER｜啟動</text>
+    <text x="109" y="236" text-anchor="middle" font-size="15" font-weight="800" fill="#0F172A">開啟教練 PWA</text>
+    <text x="109" y="258" text-anchor="middle" font-size="12" font-weight="500" fill="#475569">雙擊 INSTALL.bat</text>
+    <text x="109" y="276" text-anchor="middle" font-size="12" font-weight="500" fill="#475569">或手機主畫面啟動</text>
+    <!-- 輸出連接埠 -->
+    <circle cx="182" cy="242" r="6" fill="#4F46E5" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+
+  <!-- [階段 ①] 身高／體重／4級強度與標準組數處方 -->
+  <g filter="url(#card-shadow)" class="font-base">
+    <rect x="230" y="118" width="366" height="248" rx="16" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.6"/>
+    <path d="M 230 134 Q 230 118 246 118 L 580 118 Q 596 118 596 134 L 596 154 L 230 154 Z" fill="#EEF2FF"/>
+    <text x="248" y="141" class="node-badge" fill="#4338CA">STEP 01｜身體參數與標準組數處方</text>
+    <text x="580" y="141" text-anchor="end" font-size="11.5" font-weight="700" fill="#6366F1">prescription-store.js</text>
+
+    <text x="248" y="182" class="node-title">① 輸入身高／體重／4 級訓練強度</text>
+    <text x="248" y="208" class="node-item">• 身體指標：身高(cm)、目前體重(kg)、週數(4/8/12週)</text>
+    <text x="248" y="231" class="node-item">• 4 級強度：輕度入門／標準塑形／高強度燃脂／極限力量</text>
+    <text x="248" y="254" class="node-item">• 選定目標器材動作，明確鎖定「標準組數 × 每組次數」</text>
+    <text x="248" y="277" class="node-item">• 自動精算：BMI、RPE、建議負重(kg)與單次熱量消耗</text>
+    <text x="248" y="300" class="node-item">• 產出逐週預期體重、預估增肌(kg)與減脂(kg)基準軌跡</text>
+
+    <rect x="248" y="318" width="330" height="30" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="413" y="338" text-anchor="middle" class="node-note" fill="#4338CA">輸出：鎖定 activeSets × activeReps 寫入本機設定</text>
+
+    <!-- 左右連接埠 -->
+    <circle cx="230" cy="242" r="6" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.5"/>
+    <circle cx="596" cy="242" r="6" fill="#4F46E5" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+
+  <!-- [階段 ②] 拍基準照＋生成預期成果模擬照 -->
+  <g filter="url(#card-shadow)" class="font-base">
+    <rect x="664" y="118" width="386" height="248" rx="16" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.6"/>
+    <path d="M 664 134 Q 664 118 680 118 L 1034 118 Q 1050 118 1050 134 L 1050 154 L 664 154 Z" fill="#F0FDFA"/>
+    <text x="682" y="141" class="node-badge" fill="#0F766E">STEP 02｜訓練前基準與預期體態視覺化</text>
+    <text x="1034" y="141" text-anchor="end" font-size="11.5" font-weight="700" fill="#0D9488">physique-simulator.js</text>
+
+    <text x="682" y="182" class="node-title">② 拍基準照＋雙模式成果模擬預覽</text>
+    <text x="682" y="208" class="node-item">• 三種來源：相機倒數自拍／上傳照片／標準示範人像</text>
+    <text x="682" y="231" class="node-item">• 依處方週數與增肌減脂量，一鍵合成預期成果模擬照</text>
+    <text x="682" y="254" class="node-item">• 互動拖曳滑桿：Before 基準原圖 ↔ After 模擬成果對比</text>
+    <text x="682" y="277" class="node-item">• 量化預覽：肩寬比例變化 %、腰圍收緊 % 與預期期末體重</text>
+    <text x="682" y="300" class="node-item">• 提取人體輪廓做為練後打卡「半透明基準對齊框」</text>
+
+    <rect x="682" y="318" width="350" height="30" rx="8" fill="#F0FDFA" stroke="#CCFBF1" stroke-width="1"/>
+    <text x="857" y="338" text-anchor="middle" class="node-note" fill="#0F766E">儲存：基準原圖＋模擬成果照寫入本機 IndexedDB</text>
+
+    <!-- 連接埠：左入、右雙出、下出 -->
+    <circle cx="664" cy="242" r="6" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.5"/>
+    <circle cx="1050" cy="202" r="6" fill="#10B981" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="1050" cy="282" r="6" fill="#7C3AED" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="855" cy="366" r="6" fill="#0D9488" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+
+  <!-- [雙模式子節點 A] 本機離線網格體態雕塑 -->
+  <g filter="url(#card-shadow)" class="font-base">
+    <rect x="1128" y="118" width="436" height="116" rx="14" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.6"/>
+    <rect x="1128" y="118" width="10" height="116" rx="5" fill="#10B981"/>
+    <text x="1152" y="143" class="node-badge" fill="#047857">MODE A｜預設本機離線雕塑引擎（local-sculpt）</text>
+    <text x="1152" y="168" font-size="15.5" font-weight="800" fill="#0F172A">Canvas 2D 36×48 雙線性變形網格雕塑</text>
+    <text x="1152" y="192" class="node-item">• 依骨架錨點擴展肩背(+2%~+7.5%)、收緊腰腹(-2.5%~-9.5%)</text>
+    <text x="1152" y="214" class="node-item">• 免網路、免 API 額度、照片 100% 留在本機記憶體運算不外傳</text>
+    <circle cx="1128" cy="176" r="6" fill="#FFFFFF" stroke="#10B981" stroke-width="2.5"/>
+  </g>
+
+  <!-- [雙模式子節點 B] 選填 Gemini 雲端影像生成 API -->
+  <g filter="url(#card-shadow)" class="font-base">
+    <rect x="1128" y="254" width="436" height="116" rx="14" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.6"/>
+    <rect x="1128" y="254" width="10" height="116" rx="5" fill="#7C3AED"/>
+    <text x="1152" y="279" class="node-badge" fill="#6D28D9">MODE B｜選填雲端多模態生圖（gemini-api）</text>
+    <text x="1152" y="304" font-size="15.5" font-weight="800" fill="#0F172A">Gemini 影像生成 API 高擬真體態渲染</text>
+    <text x="1152" y="328" class="node-item">• 使用者自備金鑰（僅存本機 localStorage）生成高擬真肌肉線條成果</text>
+    <text x="1152" y="350" class="node-item">• 具備自動容錯：無網路或配額滿時無縫切回模式 A，流程永不中斷</text>
+    <circle cx="1128" cy="312" r="6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+  </g>
+
+  <!-- ==================== 節點卡片層（下排） ==================== -->
+
+  <!-- [階段 ③] 相機辨識 6 類器材＋MediaPipe 33 點骨架調姿勢 -->
+  <g filter="url(#card-shadow)" class="font-base">
+    <rect x="36" y="490" width="458" height="292" rx="16" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.6"/>
+    <path d="M 36 506 Q 36 490 52 490 L 478 490 Q 494 490 494 506 L 494 526 L 36 526 Z" fill="#FFF7ED"/>
+    <text x="54" y="513" class="node-badge" fill="#C2410C">STEP 03｜器材視覺辨識與即時骨架姿勢教練</text>
+    <text x="478" y="513" text-anchor="end" font-size="11.5" font-weight="700" fill="#EA580C">equipment-pose.js</text>
+
+    <text x="54" y="554" class="node-title">③ 相機辨識 6 類器材＋33 點骨架調姿勢</text>
+    <text x="54" y="580" class="node-item">• 拍器材自動辨識（本機方向直方圖特徵／選填 Gemini Vision）：</text>
+    <text x="66" y="602" font-size="12.5" font-weight="700" fill="#9A3412">啞鈴｜槓鈴深蹲架｜臥推椅｜滑輪下拉機｜坐姿划船機｜徒手訓練</text>
+    <text x="54" y="626" class="node-item">• MediaPipe PoseLandmarker 即時追蹤 33 點骨架與關鍵關節角度</text>
+    <text x="54" y="649" class="node-item">• 無鏡頭電腦支援「互動骨架示範模式」，完整呈現角度與糾正提示</text>
+    <text x="54" y="672" class="node-item">• 即時白話糾正＋語音提醒（例：深蹲深度不足、手肘外翻角度過大）</text>
+    <text x="54" y="695" class="node-item">• 辨識信心度%+其他%=100%｜姿勢標準度%+待修正%=100%</text>
+    <text x="54" y="718" class="node-item">• 左右對稱度%+不對稱度%=100%（大字體面板 2 公尺外清晰可讀）</text>
+
+    <rect x="54" y="736" width="422" height="30" rx="8" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1"/>
+    <text x="265" y="756" text-anchor="middle" class="node-note" fill="#C2410C">狀態機追蹤：起始位(Start) → 峰值位(Peak) → 回到起始位</text>
+
+    <!-- 連接埠：上入、上迴圈入、右出 -->
+    <circle cx="235" cy="490" r="6" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.5"/>
+    <circle cx="405" cy="490" r="5.5" fill="#FFFFFF" stroke="#E11D48" stroke-width="2.2"/>
+    <circle cx="494" cy="636" r="6" fill="#EA580C" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+
+  <!-- [品質檢核閘門] 合格計次與標準組數控管 -->
+  <g filter="url(#card-shadow)" class="font-base">
+    <rect x="558" y="520" width="282" height="232" rx="16" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.6"/>
+    <path d="M 558 536 Q 558 520 574 520 L 824 520 Q 840 520 840 536 L 840 556 L 558 556 Z" fill="#EFF6FF"/>
+    <text x="574" y="543" class="node-badge" fill="#1D4ED8">QUALITY GATE｜嚴格計次閘門</text>
+
+    <text x="574" y="583" class="node-title">姿勢達標 ≥ 70% 才算數</text>
+    <text x="574" y="610" class="node-item">• 姿勢分數 ≥ 70%：計入有效次數</text>
+    <text x="574" y="633" class="node-item">• 姿勢分數 &lt; 70%：記為無效次數</text>
+    <text x="586" y="654" font-size="12" font-weight="600" fill="#BE123C">並即時指出需調整哪個關節幾度</text>
+    <text x="574" y="678" class="node-item">• 每滿 1 組自動啟動組間休息倒數</text>
+    <text x="574" y="701" class="node-item">• 完成全部標準組數自動跳轉步驟 ④</text>
+
+    <rect x="574" y="713" width="250" height="26" rx="7" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+    <text x="699" y="730" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E40AF">杜絕代償偷懶・確保訓練品質達標</text>
+
+    <!-- 連接埠：左入、上迴圈出、右出 -->
+    <circle cx="558" cy="636" r="6" fill="#FFFFFF" stroke="#EA580C" stroke-width="2.5"/>
+    <circle cx="696" cy="520" r="5.5" fill="#E11D48" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="840" cy="636" r="6" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+
+  <!-- [階段 ④] 每次練完強制拍照（疊加對齊框）＋輸入當日體重 -->
+  <g filter="url(#card-shadow)" class="font-base">
+    <rect x="906" y="490" width="330" height="292" rx="16" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.6"/>
+    <path d="M 906 506 Q 906 490 922 490 L 1220 490 Q 1236 490 1236 506 L 1236 526 L 906 526 Z" fill="#EFF6FF"/>
+    <text x="922" y="513" class="node-badge" fill="#1D4ED8">STEP 04｜練後打卡驗收</text>
+    <text x="1220" y="513" text-anchor="end" font-size="11.5" font-weight="700" fill="#2563EB">checkin-compare.js</text>
+
+    <text x="924" y="554" class="node-title">④ 練後對齊拍照＋當日體重</text>
+    <text x="924" y="582" class="node-item">• 每次練完強制開啟練後驗收面板</text>
+    <text x="924" y="606" class="node-item">• 取景窗疊加「半透明基準照對齊框」</text>
+    <text x="936" y="627" font-size="12" font-weight="600" fill="#1E40AF">（Ghost Overlay 固定站位與距離）</text>
+    <text x="924" y="652" class="node-item">• 支援相機實拍／上傳／練後示範人像</text>
+    <text x="924" y="676" class="node-item">• 必填「今日練後實測體重 (kg)」</text>
+    <text x="924" y="700" class="node-item">• 自動帶入本次完成組數與合格率 %</text>
+    <text x="924" y="724" class="node-item">• 比對軀幹輪廓梯度與插值預期體重</text>
+
+    <rect x="924" y="736" width="294" height="30" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+    <text x="1071" y="756" text-anchor="middle" class="node-note" fill="#1D4ED8">打卡紀錄永久寫入本機 IndexedDB 時間軸</text>
+
+    <!-- 連接埠：左入、右出 -->
+    <circle cx="906" cy="636" r="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+    <circle cx="1236" cy="636" r="6" fill="#10B981" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+
+  <!-- [最終驗收輸出] 三方體態與預期體重曲線驗收報告 -->
+  <g filter="url(#card-shadow)" class="font-base">
+    <rect x="1292" y="490" width="272" height="292" rx="16" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.8"/>
+    <path d="M 1292 506 Q 1292 490 1308 490 L 1548 490 Q 1564 490 1564 506 L 1564 526 L 1292 526 Z" fill="#ECFDF5"/>
+    <text x="1308" y="513" class="node-badge" fill="#047857">REPORT｜三方成效驗收</text>
+
+    <text x="1308" y="554" class="node-title">三方體態＆體重曲線報告</text>
+    <text x="1308" y="582" class="node-item">• 並排三方視覺對照圖卡：</text>
+    <text x="1318" y="603" font-size="12" font-weight="700" fill="#065F46">① 基準照 vs ② 模擬照 vs ③ 今日實拍</text>
+    <text x="1308" y="627" class="node-item">• 一鍵下載 PNG 三方對照成果圖卡</text>
+    <text x="1308" y="651" class="node-item">• 預期體重(虛線) vs 實測體重(實線)</text>
+    <text x="1318" y="671" font-size="12" font-weight="600" fill="#047857">高解析度雙折線長期趨勢圖</text>
+    <text x="1308" y="695" class="node-item">• 目標達成%+剩餘%=100%</text>
+    <text x="1308" y="718" class="node-item">• 輪廓貼合%+尚差%=100%</text>
+
+    <rect x="1308" y="736" width="240" height="30" rx="8" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+    <text x="1428" y="756" text-anchor="middle" class="node-note" fill="#047857">前因 → 對策 → 後果白話總結</text>
+
+    <!-- 連接埠：左入 -->
+    <circle cx="1292" cy="636" r="6" fill="#FFFFFF" stroke="#10B981" stroke-width="2.5"/>
+  </g>
+
+  <!-- ==================== 底部本機隱私、儲存與跨平台部署架構列 ==================== -->
+  <g filter="url(#card-shadow)" class="font-base">
+    <rect x="36" y="818" width="1528" height="114" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+    <!-- 分欄 1：一鍵啟動與跨裝置 -->
+    <rect x="56" y="836" width="476" height="78" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="74" y="860" class="footer-title">🚀 零依賴一鍵啟動與跨裝置響應式介面</text>
+    <text x="74" y="882" class="footer-text">Windows 雙擊 ./INSTALL.bat 自動檢查或安裝 Python 3.12 並啟動本機伺服器；</text>
+    <text x="74" y="901" class="footer-text">同時適配電腦寬螢幕（1440×900）與手機直向視窗（440×956，支援加到主畫面）。</text>
+
+    <!-- 分欄 2：本機隱私保護 -->
+    <rect x="552" y="836" width="496" height="78" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="570" y="860" class="footer-title">🔒 隱私優先：照片與金鑰 100% 留存本機瀏覽器</text>
+    <text x="570" y="882" class="footer-text">基準照、模擬照與練後打卡照片皆存於裝置端 IndexedDB（ai_fitness_coach_db）；</text>
+    <text x="570" y="901" class="footer-text">處方與選填 Gemini API Key 僅存本機 localStorage，無外部後端資料庫、零帳號綁定。</text>
+
+    <!-- 分欄 3：數據嚴謹度 -->
+    <rect x="1068" y="836" width="476" height="78" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="1086" y="860" class="footer-title">📐 互補百分比 100% 強制驗算與離線容錯保底</text>
+    <text x="1086" y="882" class="footer-text">姿勢標準度、左右對稱度、器材信心度、組數完成率、目標達成率與輪廓貼合率</text>
+    <text x="1086" y="901" class="footer-text">全數鎖定同一基準驗算加總 = 100.0%；無鏡頭或無網路皆可透過示範模式完整運作。</text>
+  </g>
+</svg>

@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="跨平台智慧健身姿勢教練 PWA：結合身高體重與標準組數處方、訓練前預期成果模擬照、相機辨識健身器材與即時骨架姿勢校正、每次練後強制拍照與體重趨勢三方比對。">
+  <title>智慧健身姿勢教練｜處方組數・成果模擬・相機調姿勢・練後三方體態驗收</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- 頂部導覽與四階段步驟頁籤 -->
+  <header class="app-header">
+    <div class="header-top-bar">
+      <div class="brand-group">
+        <img src="./assets/icon.svg" alt="智慧健身姿勢教練圖示" class="brand-logo" width="42" height="42">
+        <div class="brand-titles">
+          <h1 class="brand-name">智慧健身姿勢教練</h1>
+          <span id="headerEngineBadge" class="engine-badge" title="目前運算引擎與隱私狀態">🟢 本機離線骨架＋體態雕塑（照片不外傳）</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnInstallPwa" class="btn btn-outline btn-sm" aria-label="安裝到主畫面">
+          📲 <span class="btn-label-hide-xs">安裝到主畫面</span>
+        </button>
+        <button type="button" id="btnOpenAiSettings" class="btn btn-secondary btn-sm" aria-label="開啟 AI 引擎與隱私設定">
+          ⚙️ <span>AI 引擎設定</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="stepper-nav" role="tablist" aria-label="四階段健身訓練與驗收流程">
+      <button type="button" id="tab-step-1" class="step-tab active" role="tab" aria-selected="true" aria-controls="panel-step-1" data-step="1">
+        <span class="step-num">①</span>
+        <span class="step-title">處方＆組數設定</span>
+      </button>
+      <button type="button" id="tab-step-2" class="step-tab" role="tab" aria-selected="false" aria-controls="panel-step-2" data-step="2">
+        <span class="step-num">②</span>
+        <span class="step-title">拍基準照＆模擬成果</span>
+      </button>
+      <button type="button" id="tab-step-3" class="step-tab" role="tab" aria-selected="false" aria-controls="panel-step-3" data-step="3">
+        <span class="step-num">③</span>
+        <span class="step-title">相機看器材調姿勢</span>
+      </button>
+      <button type="button" id="tab-step-4" class="step-tab" role="tab" aria-selected="false" aria-controls="panel-step-4" data-step="4">
+        <span class="step-num">④</span>
+        <span class="step-title">練後拍照＆體重驗收</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- 全域即時狀態提示列 -->
+  <div id="globalToast" class="global-toast hidden" role="status" aria-live="polite"></div>
+
+  <main class="app-main">
+    <!-- ==================== 步驟 ①：處方＆標準組數設定 ==================== -->
+    <section id="panel-step-1" class="step-panel active" role="tabpanel" aria-labelledby="tab-step-1" data-step-panel="1">
+      <div class="panel-intro-banner">
+        <div class="intro-main">
+          <h2>步驟 ①：設定身高、體重、訓練強度與標準組數處方</h2>
+          <p>輸入你的基本體態與目標週期，系統會自動換算標準組數、每組次數、建議負重與預期體重變化曲線，也可手動鎖定你要挑戰的組數與次數。</p>
+        </div>
+        <details class="glossary-details">
+          <summary>📖 第一次看運動指標？點此展開白話名詞小抄</summary>
+          <ul class="glossary-list">
+            <li><strong>身體質量指數（Body Mass Index，BMI）</strong>：用身高與體重評估目前體位是否落在標準範圍的基礎指標。</li>
+            <li><strong>自覺運動強度（Rating of Perceived Exertion，RPE）</strong>：運動時自己感覺有多費力的 1～10 分量表，8 分代表做完該組大約還能再勉強多做 2 下。</li>
+            <li><strong>最大肌力（One-Repetition Maximum，1RM）</strong>：在標準姿勢下最多只能舉起 1 下的最大重量，常用來換算適合你的建議訓練負重百分比。</li>
+            <li><strong>漸進式網頁應用程式（Progressive Web App，PWA）</strong>：免去應用商店下載，直接從瀏覽器加到手機或電腦桌面、斷網也能離線使用的網頁應用程式。</li>
+          </ul>
+        </details>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- 左欄：身體數據、強度卡片、器材與標準組數鎖定 -->
+        <div class="card form-card">
+          <h3 class="card-heading">1. 基本身體數據與訓練週期</h3>
+          <div class="input-row-grid">
+            <div class="field-group">
+              <label for="inputHeightCm">身高（cm）</label>
+              <input type="number" id="inputHeightCm" min="120" max="230" step="1" value="176" inputmode="numeric">
+            </div>
+            <div class="field-group">
+              <label for="inputWeightKg">目前體重（kg）</label>
+              <input type="number" id="inputWeightKg" min="30" max="220" step="0.1" value="75.0" inputmode="decimal">
+            </div>
+            <div class="field-group">
+              <label for="selectGoalType">主要訓練目標</label>
+              <select id="selectGoalType">
+                <option value="recomp" selected>增肌減脂體態重塑（同步減脂＋拉出線條）</option>
+                <option value="fat_loss">專注減脂雕塑（優先降低體脂與腰圍）</option>
+                <option value="muscle_gain">專注增肌突破（優先增加肩背胸腿肌肉量）</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="selectTargetWeeks">目標計畫週數</label>
+              <select id="selectTargetWeeks">
+                <option value="4">4 週（短期體態啟動）</option>
+                <option value="8" selected>8 週（標準視覺蛻變週期）</option>
+                <option value="12">12 週（完整季度重塑計畫）</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="selectWeeklyDays">每週訓練天數</label>
+              <select id="selectWeeklyDays">
+                <option value="2">每週 2 天（基礎維持）</option>
+                <option value="3">每週 3 天（穩健進步）</option>
+                <option value="4" selected>每週 4 天（黃金效率推薦）</option>
+                <option value="5">每週 5 天（進階高頻分化）</option>
+                <option value="6">每週 6 天（密集強化課表）</option>
+              </select>
+            </div>
+          </div>
+
+          <h3 class="card-heading mt-lg">2. 選擇預期訓練強度（4 級明確量化）</h3>
+          <div id="intensityCardsGrid" class="intensity-grid" role="radiogroup" aria-label="預期訓練強度等級">
+            <!-- 由 app.js 依 INTENSITY_LEVELS 動態渲染 -->
+          </div>
+
+          <h3 class="card-heading mt-lg">3. 目標健身器材與標準組數控管</h3>
+          <div id="step1EquipmentChips" class="chip-row" aria-label="器材快速選擇">
+            <!-- 6 大類器材晶片 -->
+          </div>
+          <div class="input-row-grid mt-sm">
+            <div class="field-group">
+              <label for="selectEquipment">健身器材類別</label>
+              <select id="selectEquipment"></select>
+            </div>
+            <div class="field-group">
+              <label for="selectExercise">標準訓練動作</label>
+              <select id="selectExercise"></select>
+            </div>
+          </div>
+
+          <div class="sets-control-box mt-md">
+            <div class="sets-control-header">
+              <label class="checkbox-label" for="chkLockCustomSetsReps">
+                <input type="checkbox" id="chkLockCustomSetsReps">
+                <span>🔒 鎖定自訂「標準組數 × 每組標準次數」</span>
+              </label>
+              <button type="button" id="btnApplyRecommendedSetsReps" class="btn btn-ghost btn-xs">
+                ↺ 套用系統建議組數
+              </button>
+            </div>
+            <div class="sets-stepper-grid">
+              <div class="stepper-item">
+                <label for="inputTargetSets">標準組數（Sets）</label>
+                <div class="stepper-ctrl">
+                  <button type="button" id="btnSetsMinus" class="stepper-btn" aria-label="減少組數">−</button>
+                  <input type="number" id="inputTargetSets" min="1" max="15" step="1" value="4" inputmode="numeric">
+                  <button type="button" id="btnSetsPlus" class="stepper-btn" aria-label="增加組數">＋</button>
+                </div>
+              </div>
+              <div class="stepper-item">
+                <label for="inputTargetReps">每組標準次數（Reps）</label>
+                <div class="stepper-ctrl">
+                  <button type="button" id="btnRepsMinus" class="stepper-btn" aria-label="減少每組次數">−</button>
+                  <input type="number" id="inputTargetReps" min="1" max="50" step="1" value="10" inputmode="numeric">
+                  <button type="button" id="btnRepsPlus" class="stepper-btn" aria-label="增加每組次數">＋</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右欄：重點量化處方摘要卡與預期體重預覽曲線 -->
+        <div id="prescriptionSummaryCard" class="card summary-card">
+          <div class="card-header-flex">
+            <h3 class="card-heading">📋 個人化重點量化訓練處方</h3>
+            <span id="rxBmiBadge" class="pill-badge pill-cyan">BMI --</span>
+          </div>
+
+          <div class="metric-tiles-grid">
+            <div class="metric-tile highlight-tile">
+              <span class="metric-label">標準組數 × 每組次數</span>
+              <strong id="rxSetsRepsText" class="metric-value">-- 組 × -- 下</strong>
+              <span id="rxTotalRepsSub" class="metric-sub">單項總標準動作 -- 下</span>
+            </div>
+            <div class="metric-tile highlight-tile">
+              <span class="metric-label">建議訓練負重</span>
+              <strong id="rxSuggestedLoadText" class="metric-value">-- kg</strong>
+              <span id="rxOneRmSub" class="metric-sub">依強度與體重精算</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">預期期末體重</span>
+              <strong id="rxProjectedWeightText" class="metric-value">-- kg</strong>
+              <span id="rxTargetWeeksSub" class="metric-sub">8 週達標預估</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">預估增肌 ／ 減脂量</span>
+              <strong id="rxBodyCompText" class="metric-value">+0.0 / -0.0 kg</strong>
+              <span class="metric-sub">體態淨重塑幅度</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">動作節奏 ＆ 組間休息</span>
+              <strong id="rxTempoRestText" class="metric-value">3-1-1 ｜ 60 秒</strong>
+              <span class="metric-sub">離心-停頓-向心秒數</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">單次預估熱量消耗</span>
+              <strong id="rxSessionKcalText" class="metric-value">-- kcal</strong>
+              <span id="rxWeeklyKcalSub" class="metric-sub">每週累積約 -- kcal</span>
+            </div>
+          </div>
+
+          <!-- 處方計畫配置互補百分比驗算列（計畫組數配置占比） -->
+          <div class="pct-dual-bar-card mt-md" data-pct-pair="rx-plan-allocation">
+            <div class="pct-dual-header">
+              <span>每週訓練日占比 <strong id="rxTrainDayPct" data-pct-primary>57.1%</strong></span>
+              <span>每週恢復日占比 <strong id="rxRestDayPct" data-pct-secondary>42.9%</strong></span>
+            </div>
+            <div class="pct-bar-track">
+              <div id="rxTrainDayBar" class="pct-bar-fill fill-emerald" style="width: 57.1%;"></div>
+            </div>
+          </div>
+
+          <!-- 重點與量化數據先行 ＋ 前因 → 對策 → 後果 -->
+          <div id="rxCauseActionEffectBox" class="cae-report-box mt-md">
+            <!-- 由 app.js 動態更新 -->
+          </div>
+
+          <div class="mini-chart-box mt-md">
+            <div class="mini-chart-title">📈 預期每週體重變化曲線預覽</div>
+            <canvas id="step1MiniChartCanvas" width="640" height="220"></canvas>
+          </div>
+
+          <div class="cta-footer mt-lg">
+            <button type="button" id="btnGoStep2" class="btn btn-primary btn-lg btn-block">
+              下一步：拍訓練前基準照 ＆ 預覽模擬成果照 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 步驟 ②：拍基準照＆模擬成果 ==================== -->
+    <section id="panel-step-2" class="step-panel" role="tabpanel" aria-labelledby="tab-step-2" data-step-panel="2" hidden>
+      <div class="panel-intro-banner">
+        <div class="intro-main">
+          <h2>步驟 ②：拍訓練前基準照 ＆ 一鍵預覽「預期健身成果模擬照」</h2>
+          <p id="step2PrescriptionRecap">載入或拍攝你的正面全身／半身基準照，系統將依據步驟 ① 的身高、體重、強度與目標週數，預先模擬達標後的肩背腰腹體態變化，作為後續每次練完拍照比對的基準。</p>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- 左欄：基準照取得與模擬觸發 -->
+        <div class="card">
+          <h3 class="card-heading">1. 取得訓練前基準照（3 種方式任選）</h3>
+          <div class="action-btn-grid">
+            <button type="button" id="btnBaselineDemo" class="btn btn-secondary">
+              🧍 載入標準示範人像（一鍵體驗）
+            </button>
+            <button type="button" id="btnBaselineCamera" class="btn btn-outline">
+              📷 開啟相機倒數自拍
+            </button>
+            <button type="button" id="btnBaselineUpload" class="btn btn-outline">
+              📁 上傳本機照片
+            </button>
+            <input type="file" id="inputBaselineFile" accept="image/*" class="sr-only">
+          </div>
+
+          <!-- 相機倒數自拍盒 -->
+          <div id="baselineCameraBox" class="camera-capture-box hidden mt-md">
+            <div class="camera-video-wrap">
+              <video id="baselineVideo" playsinline muted></video>
+              <div id="baselineCountdownOverlay" class="countdown-overlay hidden">3</div>
+            </div>
+            <div class="camera-btn-row mt-sm">
+              <button type="button" id="btnBaselineSnap" class="btn btn-primary">⏱️ 3 秒倒數自拍</button>
+              <button type="button" id="btnBaselineSnapNow" class="btn btn-secondary">⚡ 立即快門</button>
+              <button type="button" id="btnBaselineCancelCam" class="btn btn-ghost">✕ 關閉相機</button>
+            </div>
+          </div>
+
+          <div class="baseline-preview-strip mt-md">
+            <img id="imgBaselineThumb" alt="目前訓練前基準照縮圖" class="thumb-preview">
+            <div class="baseline-status-info">
+              <strong id="baselineStatusTitle">已準備好訓練前基準人像</strong>
+              <p id="baselineStatusDesc" class="text-muted">站在光線充足、背景單純的位置拍攝正面全身或半身照，比對效果最準確。</p>
+            </div>
+          </div>
+
+          <h3 class="card-heading mt-lg">2. 生成預期健身成果模擬照</h3>
+          <p class="text-muted mb-sm">預設使用本機離線網格體態雕塑引擎（零額度、照片不離機）；若已在右上角設定選填 Gemini API 金鑰，將自動啟用雲端高擬真體態生成。</p>
+          <button type="button" id="btnRunSimulation" class="btn btn-accent btn-lg btn-block">
+            ✨ 生成預期健身成果模擬照
+          </button>
+
+          <div class="view-toggle-row mt-md" role="group" aria-label="前後對比檢視模式切換">
+            <button type="button" id="btnViewSlider" class="btn btn-sm btn-toggle active">
+              ↔️ 左右滑桿疊圖對比
+            </button>
+            <button type="button" id="btnViewSideBySide" class="btn btn-sm btn-toggle">
+              🖼️ 左右並排完整對照
+            </button>
+          </div>
+        </div>
+
+        <!-- 右欄：Before / After 互動對比舞台與量化摘要 -->
+        <div class="card">
+          <div class="card-header-flex">
+            <h3 class="card-heading">🔍 訓練前基準照 vs 預期成果模擬照</h3>
+            <span id="simUsedModeBadge" class="pill-badge pill-emerald">本機離線雕塑引擎</span>
+          </div>
+
+          <!-- 滑桿前後疊圖比較舞台 -->
+          <div id="simCompareContainer" class="compare-stage-wrap">
+            <div id="simSliderStage" class="ba-slider-stage">
+              <img id="imgSimAfter" alt="預期健身成果模擬照（After）" class="ba-img ba-after-img">
+              <div id="simBeforeClipWrapper" class="ba-before-clip" style="clip-path: inset(0 50% 0 0);">
+                <img id="imgSimBefore" alt="訓練前基準原圖（Before）" class="ba-img ba-before-img">
+              </div>
+              <div id="simDividerLine" class="ba-divider-line" style="left: 50%;">
+                <span class="ba-handle-knob" aria-hidden="true">↔</span>
+              </div>
+              <span class="ba-corner-tag tag-left">訓練前基準原圖（Before）</span>
+              <span class="ba-corner-tag tag-right">預期模擬成果照（After）</span>
+            </div>
+
+            <div id="simSliderControlRow" class="slider-control-row mt-sm">
+              <label for="inputSimSlider" class="slider-label">拖曳滑桿檢視體態線條變化：</label>
+              <input type="range" id="inputSimSlider" min="0" max="100" value="50">
+            </div>
+
+            <!-- 並排檢視舞台 -->
+            <div id="simSideBySideStage" class="side-by-side-stage hidden">
+              <figure class="side-photo-card">
+                <img id="imgSideBefore" alt="訓練前基準原圖">
+                <figcaption>① 訓練前基準原圖（Before）</figcaption>
+              </figure>
+              <figure class="side-photo-card">
+                <img id="imgSideAfter" alt="預期模擬成果照">
+                <figcaption>② 預期模擬成果照（After）</figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <!-- 模擬量化指標與前因後果分析卡 -->
+          <div id="simMetricsCard" class="mt-md">
+            <div class="metric-tiles-grid four-cols">
+              <div class="metric-tile">
+                <span class="metric-label">模擬計畫週數</span>
+                <strong id="simWeeksVal" class="metric-value">8 週</strong>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">預期體重變化</span>
+                <strong id="simWeightDeltaVal" class="metric-value">75.0 → 73.4 kg</strong>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">預估增肌 ／ 減脂</span>
+                <strong id="simMuscleFatVal" class="metric-value">+1.2 / -2.8 kg</strong>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">肩寬 ／ 腰圍比例</span>
+                <strong id="simRatioDeltaVal" class="metric-value">肩 +4.2% / 腰 -5.1%</strong>
+              </div>
+            </div>
+
+            <div id="simNarrativeList" class="cae-report-box mt-md">
+              <!-- 由 app.js 依重點量化數據＋前因→對策→後果渲染 -->
+            </div>
+          </div>
+
+          <div class="cta-footer mt-lg">
+            <button type="button" id="btnGoStep3" class="btn btn-primary btn-lg btn-block">
+              ✅ 已儲存基準檔，前往步驟 ③：相機看器材調姿勢 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 步驟 ③：相機看器材調姿勢＆組數控管 ==================== -->
+    <section id="panel-step-3" class="step-panel" role="tabpanel" aria-labelledby="tab-step-3" data-step-panel="3" hidden>
+      <div class="panel-intro-banner compact-banner">
+        <div class="intro-main">
+          <h2>步驟 ③：透過相機看健身器材 ＆ 即時骨架調整姿勢（標準組數嚴格計次）</h2>
+          <p>內建<strong>即時人體骨架追蹤（MediaPipe Pose Landmarker）</strong>：直接在裝置本機標出全身 33 個關節座標與彎曲角度，只有姿勢標準度達 <strong>70% 以上</strong>才計入有效次數；全部標準組數完成後將自動帶你進入練後拍照與體重驗收。</p>
+        </div>
+      </div>
+
+      <!-- 器材晶片與相機／示範控制列 -->
+      <div class="card toolbar-card">
+        <div class="toolbar-top-row">
+          <div id="poseEquipmentChips" class="chip-row" aria-label="訓練器材切換晶片">
+            <!-- 6 大類器材晶片 -->
+          </div>
+          <div class="exercise-inline-select">
+            <label for="poseExerciseSelect">動作：</label>
+            <select id="poseExerciseSelect"></select>
+          </div>
+        </div>
+
+        <div class="toolbar-actions-row mt-sm">
+          <button type="button" id="btnStartDemoPose" class="btn btn-accent">
+            ▶️ 啟動互動骨架示範訓練
+          </button>
+          <button type="button" id="btnStartCamera" class="btn btn-primary">
+            📹 開啟真實相機訓練
+          </button>
+          <button type="button" id="btnIdentifyEquipment" class="btn btn-secondary">
+            🔍 拍器材自動辨識
+          </button>
+          <button type="button" id="btnUploadEquipmentImg" class="btn btn-outline btn-sm">
+            🖼️ 選器材照辨識
+          </button>
+          <input type="file" id="inputEquipmentFile" accept="image/*" class="sr-only">
+          <button type="button" id="btnSwitchFacing" class="btn btn-outline btn-sm">
+            🔄 切換前後鏡頭
+          </button>
+          <button type="button" id="btnToggleVoice" class="btn btn-outline btn-sm" aria-pressed="false">
+            🔊 語音教練：關
+          </button>
+          <button type="button" id="btnResetSession" class="btn btn-ghost btn-sm">
+            ↺ 重置組數
+          </button>
+          <button type="button" id="btnStopPose" class="btn btn-ghost btn-sm">
+            ⏹️ 停止畫面
+          </button>
+        </div>
+
+        <!-- 器材自動辨識結果橫幅（含信心度 % + 其他可能 % = 100.0%） -->
+        <div id="equipmentDetectBanner" class="equip-detect-banner mt-sm" data-pct-pair="equipment-confidence">
+          <div class="equip-detect-main">
+            <span id="eqDetectTitle" class="equip-detect-title">🏋️ 目前鎖定器材：槓鈴／深蹲架 — 槓鈴背深蹲</span>
+            <span class="equip-pct-group">
+              辨識信心度 <strong id="eqConfidencePct" data-pct-primary>92.0%</strong>
+              ＋ 其他可能 <strong id="eqOtherPct" data-pct-secondary>8.0%</strong>
+            </span>
+          </div>
+          <p id="eqDetectReason" class="equip-detect-sub">可點選上方「🔍 拍器材自動辨識」對準眼前啞鈴、深蹲架、臥推椅、滑輪下拉或坐姿划船機自動套用標準角度規範。</p>
+          <ul id="eqSetupChecklist" class="setup-checklist"></ul>
+        </div>
+      </div>
+
+      <!-- 主訓練雙欄舞台：左大取景窗 ＋ 右遠距大字體訓練儀表板 -->
+      <div class="pose-Cockpit-grid mt-md">
+        <!-- 左側：即時骨架取景窗與大字姿勢提示橫幅 -->
+        <div class="card pose-stage-card">
+          <div id="liveCoachBanner" class="live-coach-banner status-good" role="alert" aria-live="polite">
+            <span id="liveCoachIcon" class="coach-icon">🟢</span>
+            <span id="liveCoachText" class="coach-text">準備開始：點擊「啟動互動骨架示範訓練」或「開啟真實相機訓練」即刻追蹤關節角度</span>
+          </div>
+
+          <div class="pose-viewport">
+            <video id="poseVideo" playsinline muted></video>
+            <canvas id="poseCanvas" width="960" height="720"></canvas>
+
+            <!-- 組間休息大字倒數遮罩 -->
+            <div id="restOverlay" class="rest-overlay hidden">
+              <div class="rest-box">
+                <span class="rest-tag">⏱️ 組間恢復倒數計時</span>
+                <div id="restCountdownNum" class="rest-big-sec">60s</div>
+                <p class="rest-tip">深呼吸調整核心張力，準備進入下一組標準動作</p>
+                <button type="button" id="btnSkipRest" class="btn btn-accent btn-lg">
+                  ⏭️ 略過休息，直接開始下一組
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 該器材動作標準角度要領與常見錯誤 -->
+          <div id="exerciseRulesBox" class="rules-grid mt-md">
+            <div class="rule-col">
+              <h4>✅ 標準姿勢檢核要領</h4>
+              <ul id="listFormRules" class="compact-bullet-list"></ul>
+            </div>
+            <div class="rule-col">
+              <h4>⚠️ 常見扣分錯誤提醒</h4>
+              <ul id="listCommonMistakes" class="compact-bullet-list warn-list"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：遠距 2 公尺清晰可讀超大字體訓練儀表板 -->
+        <div class="card pose-hud-panel">
+          <div class="hud-giant-row">
+            <div class="hud-giant-card">
+              <span class="hud-label">目前標準組數（Sets）</span>
+              <div class="hud-giant-num">
+                <span id="statCurrentSet">1</span>
+                <span class="hud-slash">/</span>
+                <span id="statTargetSets">3</span>
+                <span class="hud-unit">組</span>
+              </div>
+              <div class="hud-mini-pct" data-pct-pair="live-set-progress">
+                已完成 <strong id="hudSetDonePct" data-pct-primary>0.0%</strong> ｜ 剩餘 <strong id="hudSetRemPct" data-pct-secondary>100.0%</strong>
+              </div>
+            </div>
+
+            <div class="hud-giant-card">
+              <span class="hud-label">本組有效次數（Reps）</span>
+              <div class="hud-giant-num">
+                <span id="statCurrentRep">0</span>
+                <span class="hud-slash">/</span>
+                <span id="statTargetReps">10</span>
+                <span class="hud-unit">下</span>
+              </div>
+              <div id="statInvalidRepsBadge" class="hud-invalid-badge">
+                未達標不計次：<strong id="statInvalidReps">0</strong> 下
+              </div>
+            </div>
+          </div>
+
+          <!-- 主要關節角度超大字卡 -->
+          <div class="hud-angle-card mt-md">
+            <div class="hud-angle-header">
+              <span id="hudJointLabel" class="hud-label">主要監測關節角度</span>
+              <span id="hudPhaseBadge" class="pill-badge pill-cyan">待命準備</span>
+            </div>
+            <div class="hud-angle-main">
+              <strong id="statPrimaryAngle" class="hud-angle-num">170°</strong>
+              <div class="hud-angle-target">
+                <span>標準目標角度區間</span>
+                <strong id="statTargetAngleRange">起始 170° → 峰值 90°（±12°）</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- 互補百分比 1：姿勢標準度 % + 待修正度 % = 100.0% -->
+          <div class="pct-dual-bar-card mt-md" data-pct-pair="pose-form-score">
+            <div class="pct-dual-header">
+              <span>姿勢標準度 <strong id="statFormScorePct" class="text-emerald" data-pct-primary>100.0%</strong></span>
+              <span>待修正度 <strong id="statFormPenaltyPct" class="text-amber" data-pct-secondary>0.0%</strong></span>
+            </div>
+            <div class="pct-bar-track">
+              <div id="barFormScore" class="pct-bar-fill fill-emerald" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <!-- 互補百分比 2：左右對稱度 % + 不對稱度 % = 100.0% -->
+          <div class="pct-dual-bar-card mt-sm" data-pct-pair="pose-symmetry-score">
+            <div class="pct-dual-header">
+              <span>左右對稱度 <strong id="statSymmetryPct" class="text-cyan" data-pct-primary>98.0%</strong></span>
+              <span>不對稱度 <strong id="statAsymmetryPct" class="text-amber" data-pct-secondary>2.0%</strong></span>
+            </div>
+            <div class="pct-bar-track">
+              <div id="barSymmetry" class="pct-bar-fill fill-cyan" style="width: 98%;"></div>
+            </div>
+          </div>
+
+          <!-- 本輪累積品質重點摘要 -->
+          <div id="hudSessionSummaryBox" class="cae-report-box compact-cae mt-md">
+            <strong>本輪累積平均姿勢合格率：<span id="statAvgFormScore">100.0%</span></strong>
+            <p class="mt-xs">每次動作標準度 ≥ 70% 自動計入有效次數；組數全部達標後將自動切換至步驟 ④ 進行練後拍照與體重驗收。</p>
+          </div>
+
+          <div class="cta-footer mt-lg">
+            <button type="button" id="btnFinishWorkoutToCheckin" class="btn btn-primary btn-lg btn-block">
+              ✅ 完成訓練，前往步驟 ④ 練後拍照＆體重驗收 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 步驟 ④：練後強制拍照＆體重三方比對驗收 ==================== -->
+    <section id="panel-step-4" class="step-panel" role="tabpanel" aria-labelledby="tab-step-4" data-step-panel="4" hidden>
+      <div id="mandatoryCheckinBanner" class="mandatory-checkin-banner">
+        <span class="mandatory-icon">📸</span>
+        <div class="mandatory-body">
+          <h2>步驟 ④：每次健身完必拍練後照 ＆ 實測體重三方比對驗收</h2>
+          <p id="mandatoryCheckinSub">每次健身完請對齊「半透明基準照輪廓」拍下當下體態並輸入今日實測體重，系統將自動比對「初始基準照 vs 預期模擬成果照 vs 今日練後實拍照」與預期體重曲線！</p>
+        </div>
+      </div>
+
+      <div class="two-col-grid mt-md">
+        <!-- 左欄：Ghost Overlay 半透明基準對齊拍照區 -->
+        <div class="card">
+          <h3 class="card-heading">1. 拍攝或載入今日練後照（附基準輪廓對齊）</h3>
+          <div class="action-btn-grid">
+            <button type="button" id="btnPostDemo" class="btn btn-secondary">
+              🧍 載入練後示範人像
+            </button>
+            <button type="button" id="btnPostCamera" class="btn btn-outline">
+              📷 開啟相機對齊實拍
+            </button>
+            <button type="button" id="btnPostUpload" class="btn btn-outline">
+              📁 上傳練後照片
+            </button>
+            <input type="file" id="inputPostFile" accept="image/*" class="sr-only">
+          </div>
+
+          <div class="ghost-controls-bar mt-sm">
+            <label class="checkbox-label" for="chkGhostOverlay">
+              <input type="checkbox" id="chkGhostOverlay" checked>
+              <span>👻 疊加半透明基準照對齊輪廓（Ghost Overlay）</span>
+            </label>
+            <div class="ghost-opacity-wrap">
+              <label for="inputGhostOpacity">透明度：</label>
+              <input type="range" id="inputGhostOpacity" min="15" max="75" value="35">
+            </div>
+          </div>
+
+          <!-- 取景與對齊舞台 -->
+          <div id="postCaptureStage" class="post-capture-stage mt-sm">
+            <video id="postVideo" class="hidden" playsinline muted></video>
+            <img id="imgPostPreview" alt="今日練後實拍照預覽">
+            <img id="imgGhostOverlay" class="ghost-overlay-img" alt="半透明基準照對齊輪廓" style="opacity: 0.35;">
+            <span class="stage-badge">對齊基準肩線與站位可大幅提升體態比對精準度</span>
+          </div>
+
+          <div id="postCameraControls" class="camera-btn-row hidden mt-sm">
+            <button type="button" id="btnPostSnap" class="btn btn-primary">📸 立即拍下練後照</button>
+            <button type="button" id="btnPostCancelCam" class="btn btn-ghost">✕ 關閉相機</button>
+          </div>
+        </div>
+
+        <!-- 右欄：必填今日體重與本輪訓練統計核對 -->
+        <div class="card">
+          <h3 class="card-heading">2. 輸入今日練後實測體重 ＆ 核對本輪組數</h3>
+          <div class="field-group highlight-input-box">
+            <label for="inputMeasuredWeightKg">⚖️ 今日練後實測體重（kg）【必填】</label>
+            <input type="number" id="inputMeasuredWeightKg" min="30" max="220" step="0.1" value="74.6" inputmode="decimal" required>
+            <span id="weightHintSub" class="field-hint">初始基準體重 75.0 kg ｜ 請填寫剛量測的真實體重</span>
+          </div>
+
+          <div class="session-recap-box mt-md">
+            <div class="recap-header">
+              <strong>🏋️ 本輪帶入之訓練完成紀錄</strong>
+              <span id="checkinExerciseText" class="pill-badge pill-cyan">槓鈴背深蹲</span>
+            </div>
+            <div class="input-row-grid three-cols mt-sm">
+              <div class="field-group">
+                <label for="inputCheckinCompletedSets">完成標準組數</label>
+                <input type="number" id="inputCheckinCompletedSets" min="0" max="30" step="1" value="3">
+              </div>
+              <div class="field-group">
+                <label for="inputCheckinCompletedReps">總有效標準次數</label>
+                <input type="number" id="inputCheckinCompletedReps" min="0" max="500" step="1" value="30">
+              </div>
+              <div class="field-group">
+                <label for="inputCheckinAvgFormPct">平均姿勢合格率（%）</label>
+                <input type="number" id="inputCheckinAvgFormPct" min="0" max="100" step="0.1" value="91.5">
+              </div>
+            </div>
+            <p id="checkinTargetSetsText" class="text-muted mt-xs">處方目標：標準 3 組 × 10 下（共 30 下標準動作）</p>
+          </div>
+
+          <div class="cta-footer mt-lg">
+            <button type="button" id="btnGenerateCheckinReport" class="btn btn-accent btn-lg btn-block">
+              📊 產出三方成效 ＆ 體重比對報告
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 三方比對完整報告結果區 ==================== -->
+      <div id="checkinReportSection" class="report-master-wrap mt-lg">
+        <!-- (a) 三方視覺對照區 -->
+        <div class="card">
+          <div class="card-header-flex">
+            <h3 class="card-heading">🖼️ 三方體態視覺對照（基準原圖 vs 預期模擬成果 vs 今日練後實拍）</h3>
+            <button type="button" id="btnDownloadCompositePng" class="btn btn-primary btn-sm">
+              ⬇️ 下載三方比對成果圖卡 PNG
+            </button>
+          </div>
+
+          <div class="tri-photo-grid">
+            <figure class="tri-photo-card">
+              <span class="tri-step-tag">① 初始基準原圖</span>
+              <img id="triImgBaseline" alt="訓練前初始基準原圖">
+              <figcaption id="triCapBaseline">起始體重：75.0 kg</figcaption>
+            </figure>
+            <figure class="tri-photo-card featured-tri">
+              <span class="tri-step-tag tag-emerald">② 預期模擬成果照</span>
+              <img id="triImgSimulated" alt="預期健身模擬成果照">
+              <figcaption id="triCapSimulated">期末目標體重：73.4 kg</figcaption>
+            </figure>
+            <figure class="tri-photo-card">
+              <span class="tri-step-tag tag-cyan">③ 今日練後實拍照</span>
+              <img id="triImgPost" alt="今日練後實拍照">
+              <figcaption id="triCapPost">今日實測體重：74.6 kg</figcaption>
+            </figure>
+          </div>
+
+          <!-- 滑桿疊圖細節檢視與合成報告卡 -->
+          <div class="two-col-grid mt-md">
+            <div class="sub-panel">
+              <div class="sub-panel-header">
+                <strong>↔️ 滑桿疊圖精細比對</strong>
+                <select id="selectPostCompareBase" aria-label="選擇滑桿左側對照底圖">
+                  <option value="baseline">左：初始基準原圖 ↔ 右：今日練後實拍</option>
+                  <option value="simulated">左：預期模擬成果 ↔ 右：今日練後實拍</option>
+                </select>
+              </div>
+              <div class="ba-slider-stage compact-ba-stage mt-sm">
+                <img id="imgPostCompareRight" alt="今日練後實拍對比圖" class="ba-img">
+                <div id="postCompareClipWrapper" class="ba-before-clip" style="clip-path: inset(0 50% 0 0);">
+                  <img id="imgPostCompareLeft" alt="基準或模擬對照圖" class="ba-img">
+                </div>
+                <div id="postCompareDivider" class="ba-divider-line" style="left: 50%;">
+                  <span class="ba-handle-knob" aria-hidden="true">↔</span>
+                </div>
+              </div>
+              <input type="range" id="inputPostCompareSlider" min="0" max="100" value="50" class="full-range mt-xs" aria-label="練後疊圖比對滑桿">
+            </div>
+
+            <div class="sub-panel">
+              <div class="sub-panel-header">
+                <strong>🪪 可下載保存之三欄合成成果圖卡</strong>
+              </div>
+              <div class="composite-card-preview mt-sm">
+                <img id="imgCompositeReportCard" alt="三方比對合成成果圖卡預覽">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- (b) 重點量化指標與前因後果分析卡（4 組互補百分比嚴格 = 100.0%） -->
+        <div id="checkinAnalysisCard" class="card mt-md">
+          <div class="card-header-flex">
+            <h3 id="verdictHeadline" class="card-heading">📊 練後成效重點驗收與前因後果分析</h3>
+            <span id="checkinSessionBadge" class="pill-badge pill-emerald">第 1 次練後打卡</span>
+          </div>
+
+          <div class="metric-tiles-grid four-cols">
+            <div class="metric-tile highlight-tile">
+              <span class="metric-label">今日實測體重</span>
+              <strong id="valMeasuredWeight" class="metric-value">74.6 kg</strong>
+              <span class="metric-sub">練後實際量測值</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">今日預期體重</span>
+              <strong id="valExpectedTodayWeight" class="metric-value">74.9 kg</strong>
+              <span class="metric-sub">依處方進度插值推算</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">實測 vs 今日預期差值</span>
+              <strong id="valWeightDiff" class="metric-value">-0.3 kg</strong>
+              <span id="valWeightDiffSub" class="metric-sub">進度符合預期軌跡</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">期末目標體重</span>
+              <strong id="valTargetEndWeight" class="metric-value">73.4 kg</strong>
+              <span class="metric-sub">完整週期終點目標</span>
+            </div>
+          </div>
+
+          <!-- 4 組強制驗算 = 100.0% 互補百分比進度條 -->
+          <div class="quad-pct-grid mt-md">
+            <div class="pct-dual-bar-card" data-pct-pair="checkin-goal-progress">
+              <div class="pct-dual-header">
+                <span>目標達成率 <strong id="repGoalProgPct" class="text-emerald" data-pct-primary>25.0%</strong></span>
+                <span>剩餘距離 <strong id="repGoalRemPct" class="text-muted-strong" data-pct-secondary>75.0%</strong></span>
+              </div>
+              <div class="pct-bar-track">
+                <div id="barRepGoal" class="pct-bar-fill fill-emerald" style="width: 25%;"></div>
+              </div>
+            </div>
+
+            <div class="pct-dual-bar-card" data-pct-pair="checkin-contour-alignment">
+              <div class="pct-dual-header">
+                <span>體態輪廓貼合率 <strong id="repContourAlignPct" class="text-cyan" data-pct-primary>84.5%</strong></span>
+                <span>尚差幅度 <strong id="repContourGapPct" class="text-muted-strong" data-pct-secondary>15.5%</strong></span>
+              </div>
+              <div class="pct-bar-track">
+                <div id="barRepContour" class="pct-bar-fill fill-cyan" style="width: 84.5%;"></div>
+              </div>
+            </div>
+
+            <div class="pct-dual-bar-card" data-pct-pair="checkin-set-completion">
+              <div class="pct-dual-header">
+                <span>標準組數完成率 <strong id="repSetCompPct" class="text-emerald" data-pct-primary>100.0%</strong></span>
+                <span>未完成率 <strong id="repSetIncPct" class="text-amber" data-pct-secondary>0.0%</strong></span>
+              </div>
+              <div class="pct-bar-track">
+                <div id="barRepSets" class="pct-bar-fill fill-emerald" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <div class="pct-dual-bar-card" data-pct-pair="checkin-form-pass">
+              <div class="pct-dual-header">
+                <span>動作姿勢合格率 <strong id="repFormPassPct" class="text-cyan" data-pct-primary>91.5%</strong></span>
+                <span>待調整率 <strong id="repFormAdjPct" class="text-amber" data-pct-secondary>8.5%</strong></span>
+              </div>
+              <div class="pct-bar-track">
+                <div id="barRepForm" class="pct-bar-fill fill-cyan" style="width: 91.5%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 重點與量化數據先行 ＋ 前因 → 對策 → 後果 -->
+          <div id="repCauseActionEffectBox" class="cae-report-box mt-md">
+            <!-- 由 app.js 動態渲染 -->
+          </div>
+        </div>
+
+        <!-- (c) 預期體重 vs 每次練後實測體重雙折線趨勢圖與歷史時間軸 -->
+        <div class="card mt-md">
+          <div class="card-header-flex">
+            <h3 class="card-heading">📈 預期體重軌跡 vs 每次練後實測體重雙折線趨勢圖</h3>
+            <button type="button" id="btnClearAllData" class="btn btn-ghost btn-xs">
+              🗑️ 清空本機打卡紀錄
+            </button>
+          </div>
+          <div class="trend-chart-wrap">
+            <canvas id="weightTrendCanvas" width="920" height="360"></canvas>
+          </div>
+
+          <h4 class="sub-heading mt-md">🕒 歷次練後拍照與體重打卡紀錄</h4>
+          <div id="checkinHistoryList" class="history-list mt-sm">
+            <!-- 動態渲染歷史打卡清單 -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 彈窗 1：⚙️ AI 引擎＆隱私設定 ==================== -->
+  <div id="modalAiSettings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalAiTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalAiTitle">⚙️ AI 運算引擎 ＆ 本機隱私設定</h2>
+        <button type="button" id="btnCloseAiSettings" class="icon-close-btn" aria-label="關閉設定視窗">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="mode-option-card">
+          <label class="radio-card-label">
+            <input type="radio" name="aiEngineMode" value="local-sculpt" checked>
+            <div>
+              <strong>🟢 本機離線即時骨架 ＋ Canvas 體態雕塑（預設推薦）</strong>
+              <p class="text-muted">100% 免填金鑰、零 API 額度消耗、斷網可用。所有訓練照片與體重紀錄完全保存在你自己的裝置瀏覽器（IndexedDB）內，絕不上傳任何外部伺服器。</p>
+            </div>
+          </label>
+        </div>
+
+        <div class="mode-option-card mt-sm">
+          <label class="radio-card-label">
+            <input type="radio" name="aiEngineMode" value="auto">
+            <div>
+              <strong>✨ 雲端 Gemini 強化模式（選填自備 API 金鑰，失敗自動降級本機）</strong>
+              <p class="text-muted">填入你自己的 Gemini API 金鑰後，步驟 ② 可呼叫雲端多模態生圖產生高擬真成果照、步驟 ③ 支援雲端器材視覺辨識；金鑰僅存於你本機瀏覽器 `localStorage`，若額度不足會自動無縫退回本機引擎。</p>
+            </div>
+          </label>
+        </div>
+
+        <div class="field-group mt-md">
+          <label for="inputGeminiApiKey">選填 Gemini API 金鑰（僅儲存於本機瀏覽器）</label>
+          <div class="secret-input-row">
+            <input type="password" id="inputGeminiApiKey" placeholder="選填：貼上你的 Gemini API 金鑰（留空即全程使用本機離線引擎）" autocomplete="off">
+            <button type="button" id="btnToggleKeyVisible" class="btn btn-outline btn-sm">顯示</button>
+          </div>
+        </div>
+
+        <div class="field-group mt-sm">
+          <label for="selectGeminiModel">雲端模型偏好</label>
+          <select id="selectGeminiModel">
+            <option value="gemini-2.5-flash" selected>gemini-2.5-flash（預設高速視覺辨識＋多模態）</option>
+            <option value="gemini-2.5-flash-image">gemini-2.5-flash-image（雲端體態影像生成強化）</option>
+            <option value="gemini-2.0-flash-exp-image-generation">gemini-2.0-flash-exp-image-generation（相容生圖模型）</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnClearAiKey" class="btn btn-ghost">清除本機金鑰</button>
+        <button type="button" id="btnSaveAiSettings" class="btn btn-primary">💾 儲存引擎設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 2：📲 PWA 安裝到主畫面指引 ==================== -->
+  <div id="modalInstallGuide" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalInstallTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalInstallTitle">📲 將「智慧健身姿勢教練」安裝到主畫面</h2>
+        <button type="button" id="btnCloseInstallGuide" class="icon-close-btn" aria-label="關閉安裝指引">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-sm">安裝後可全螢幕開啟、離線查看處方與體重趨勢，手機架在健身器材旁看角度更清楚：</p>
+        <ul class="install-steps-list">
+          <li><strong>iPhone / iPad（Safari）</strong>：點選瀏覽器底部的「<strong>分享</strong>」按鈕（方框向上箭頭）→ 往下滑點選「<strong>加入主畫面</strong>」→ 點右上角「新增」。</li>
+          <li><strong>Android 手機（Chrome）</strong>：點選右上角「<strong>⋮</strong>」選單 → 點選「<strong>安裝應用程式</strong>」或「加到主畫面」。</li>
+          <li><strong>Windows / Mac 電腦（Edge / Chrome）</strong>：點選網址列右側的「<strong>安裝圖示（電腦＋向下箭頭）</strong>」即可獨立視窗常駐桌面。</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnConfirmInstallPrompt" class="btn btn-primary hidden">⚡ 立即觸發瀏覽器一鍵安裝</button>
+        <button type="button" id="btnOkInstallGuide" class="btn btn-secondary">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

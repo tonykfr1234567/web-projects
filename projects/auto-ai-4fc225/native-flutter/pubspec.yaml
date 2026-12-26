@@ -1,0 +1,23 @@
+name: ai_camera_coach_native
+description: "光影導師 AI Camera Coach — Flutter + Android Camera2 / iOS AVFoundation 原生硬體相機控參雙軌專案"
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  camera: ^0.11.0+2
+  sensors_plus: ^6.1.0
+  http: ^1.2.2
+  shared_preferences: ^2.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
