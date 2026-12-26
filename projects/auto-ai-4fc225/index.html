@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="光影導師" />
+  <meta name="theme-color" content="#090a0f" />
+  <title>光影導師 AI Camera Coach — 智慧攝影機位、光線與全參數引導</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部專業狀態與工具列 -->
+    <header class="top-bar">
+      <button id="personaBtn" class="persona-pill" type="button" title="切換 AI 攝影師風格">
+        <span class="persona-dot"></span>
+        <span id="personaLabel">Romy · 人像氛圍師</span>
+        <span>▾</span>
+      </button>
+
+      <div class="top-actions">
+        <button id="voiceBtn" class="icon-btn" type="button" title="語音口令導引">🔊 語音</button>
+        <button id="zebraBtn" class="icon-btn" type="button" title="高光過曝斑馬紋警示">🦓 過曝紋</button>
+        <button id="demoSceneBtn" class="icon-btn amber" type="button" title="切換實景光影模擬或上傳照片">🖼️ 模擬景</button>
+        <button id="settingsBtn" class="icon-btn" type="button" title="Gemini 視覺引擎與陀螺儀設定">⚙️</button>
+      </div>
+    </header>
+
+    <!-- 中央取景器與 AR 構圖引導舞台 -->
+    <main class="viewfinder-stage">
+      <div id="viewportFrame" class="viewport-frame">
+        <video id="cameraVideo" playsinline autoplay muted></video>
+        <canvas id="renderCanvas"></canvas>
+        <canvas id="overlayCanvas"></canvas>
+
+        <!-- 點觸對焦與點測光框 -->
+        <div id="focusReticle" class="focus-reticle">
+          <span id="focusLabel" class="focus-label">AE/AF 點測光</span>
+        </div>
+
+        <!-- 快門閃光回饋 -->
+        <div id="flashEffect" class="flash-effect"></div>
+
+        <!-- 左上即時光線測光與右上構圖分數＋直方圖 -->
+        <div class="hud-badges">
+          <div class="telemetry-stack">
+            <div class="hud-chip">
+              <span id="lightDirIcon">☀️</span>
+              <span id="lightStatusText">測光分析中...</span>
+            </div>
+            <div class="hud-chip">
+              <span>機位俯仰</span>
+              <strong id="imuReadout">0.0° · 水平 0.0°</strong>
+            </div>
+          </div>
+
+          <div class="score-ring-box">
+            <div class="score-pill">
+              <span>構圖光影</span>
+              <span id="scoreNum" class="score-num">88</span>
+              <span>分</span>
+            </div>
+            <canvas id="histogramCanvas" width="128" height="52" title="即時 RGB 與亮度直方圖"></canvas>
+          </div>
+        </div>
+
+        <!-- Doka 升級版：毛玻璃機位高度與光線即時引導浮層 -->
+        <section id="coachCard" class="coach-card" aria-live="polite">
+          <div class="phone-level-widget" id="imuPermissionTrigger" title="點擊啟用手機陀螺儀或模擬滑桿">
+            <span class="level-tick-left"></span>
+            <div class="level-target-frame">
+              <div id="levelMovingPhone" class="level-moving-phone"></div>
+            </div>
+            <span class="level-tick-right"></span>
+          </div>
+
+          <div class="coach-body">
+            <div class="coach-meta">
+              <span id="coachRoleTag">Romy · 機位與光線引導</span>
+              <span id="coachStateBadge" class="coach-tag">即時追蹤</span>
+            </div>
+            <div id="coachHeadline" class="coach-headline">穩住當前高度，將人物對準右側黃金點</div>
+            <div id="coachSubline" class="coach-subline">側順光柔和 · 建議 EV -0.3 保留皮膚立體高光</div>
+          </div>
+
+          <button id="aiScanBtn" class="ai-scan-btn" type="button">
+            <span>✨ AI 大師</span>
+          </button>
+        </section>
+
+        <!-- 焦段切換列（綠點代表當前題材 AI 推薦焦段） -->
+        <div id="zoomBar" class="zoom-bar">
+          <button class="zoom-chip" data-zoom="0.5" type="button">0.5x</button>
+          <button class="zoom-chip active" data-zoom="1" type="button">1x</button>
+          <button class="zoom-chip" data-zoom="1.5" type="button">35m</button>
+          <button class="zoom-chip recommended" data-zoom="2" type="button">2x</button>
+          <button class="zoom-chip" data-zoom="3" type="button">3x</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 底部專業攝影機全參數控制艙 -->
+    <footer class="control-deck">
+      <div class="deck-row-top">
+        <button id="schemeBtn" class="scheme-selector-btn" type="button">
+          <span>📐</span>
+          <span id="currentSchemeName">三分法人像站位</span>
+          <span>▾</span>
+        </button>
+
+        <div style="display:flex; gap:6px;">
+          <button id="autoApplyBtn" class="auto-apply-btn" type="button" title="一鍵套用 AI 攝影師推薦的全部曝光與色溫參數">⚡ 一鍵套用 AI 參數</button>
+          <button id="aspectBtn" class="aspect-btn" type="button">3:4</button>
+        </div>
+      </div>
+
+      <!-- 展開式參數微調滑桿抽屜 -->
+      <div id="sliderDrawer" class="slider-drawer">
+        <div class="slider-header">
+          <strong id="drawerTitle">曝光補償（EV）</strong>
+          <span id="drawerReason" class="slider-reason">AI 建議 -0.3 EV：避免臉部與背景高光過曝</span>
+        </div>
+        <div id="sliderControlsWrap" class="slider-row">
+          <input id="paramRangeInput" type="range" min="-2" max="2" step="0.1" value="0" />
+          <button id="snapToRecBtn" class="snap-rec-btn" type="button">套用建議值</button>
+        </div>
+        <div id="filterChipsWrap" class="filter-chips" style="display:none;"></div>
+        <div id="simGyroWrap" style="display:none; flex-direction:column; gap:5px;">
+          <div class="slider-row">
+            <span style="font-size:11px; width:74px;">俯仰角 Pitch</span>
+            <input id="simPitchInput" type="range" min="-35" max="35" step="0.5" value="0" />
+          </div>
+          <div class="slider-row">
+            <span style="font-size:11px; width:74px;">水平角 Roll</span>
+            <input id="simRollInput" type="range" min="-25" max="25" step="0.5" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 大攝影機設定即時面板（顯示目前值與綠色 AI 推薦值） -->
+      <div id="paramStrip" class="param-strip">
+        <button class="param-cell" data-param="ev" type="button">
+          <span class="param-name">曝光 EV</span>
+          <span class="param-val" id="valEv">0.0</span>
+          <span class="param-rec" id="recEv">薦 -0.3</span>
+        </button>
+        <button class="param-cell" data-param="iso" type="button">
+          <span class="param-name">感光 ISO</span>
+          <span class="param-val" id="valIso">100</span>
+          <span class="param-rec" id="recIso">薦 100</span>
+        </button>
+        <button class="param-cell" data-param="shutter" type="button">
+          <span class="param-name">快門 S</span>
+          <span class="param-val" id="valShutter">1/250</span>
+          <span class="param-rec" id="recShutter">薦 1/250</span>
+        </button>
+        <button class="param-cell" data-param="wb" type="button">
+          <span class="param-name">色溫 WB</span>
+          <span class="param-val" id="valWb">5400K</span>
+          <span class="param-rec" id="recWb">薦 5400K</span>
+        </button>
+        <button class="param-cell" data-param="filter" type="button">
+          <span class="param-name">大師色調</span>
+          <span class="param-val" id="valFilter">清透人像</span>
+          <span class="param-rec" id="recFilter">AI 推薦</span>
+        </button>
+        <button class="param-cell" data-param="gyro" type="button">
+          <span class="param-name">機位校正</span>
+          <span class="param-val" id="valGyro">平視 0°</span>
+          <span class="param-rec" id="recGyro">模擬/感測</span>
+        </button>
+      </div>
+
+      <!-- 快門與鏡頭切換列 -->
+      <div class="shutter-bar">
+        <button id="galleryBtn" class="gallery-thumb-btn" type="button" title="檢視拍攝作品與大師參數相框">
+          <span id="galleryPlaceholder">🖼️</span>
+          <img id="galleryThumbImg" alt="最新拍攝縮圖" style="display:none;" />
+        </button>
+
+        <button id="shutterBtn" class="shutter-outer" type="button" aria-label="按下快門拍照">
+          <span id="shutterInnerText" class="shutter-inner">快門</span>
+        </button>
+
+        <button id="flipCamBtn" class="flip-cam-btn" type="button" title="切換前後鏡頭或上傳實景照片">🔄</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 隱藏照片上傳器（支援無鏡頭電腦或匯入現場照片做構圖光線分析） -->
+  <input id="photoUploadInput" type="file" accept="image/*" style="display:none;" />
+
+  <!-- 彈窗 1：切換構圖方案與 AI 攝影師角色 -->
+  <div id="schemeModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="sheet-header">
+        <h3>📐 切換構圖方案與 AI 攝影師</h3>
+        <button class="close-btn" data-close="schemeModal" type="button">完成</button>
+      </div>
+      <div id="schemeGrid" class="scheme-grid"></div>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：Gemini 視覺大師現場深度診斷報告 -->
+  <div id="aiReportModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="sheet-header">
+        <h3>✨ AI 攝影大師現場診斷與擺姿指導</h3>
+        <button class="close-btn" data-close="aiReportModal" type="button">返回取景</button>
+      </div>
+      <div id="aiReportContent" class="ai-report-box"></div>
+      <button id="applyAiReportBtn" class="primary-action-btn" type="button">⚡ 一鍵套用大師機位、構圖框與相機設定</button>
+    </div>
+  </div>
+
+  <!-- 彈窗 3：作品預覽與專業攝影參數浮水印直出 -->
+  <div id="galleryModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="sheet-header">
+        <h3>🎞️ 作品檢視與攝影師參數相框</h3>
+        <button class="close-btn" data-close="galleryModal" type="button">關閉</button>
+      </div>
+      <div class="preview-photo-wrap">
+        <img id="capturedPreviewImg" alt="拍攝成品預覽" />
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; font-size:12px; color:#cbd5e1;">
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input id="watermarkToggle" type="checkbox" checked />
+          <span>附上大師極簡光圈快門參數白邊相框</span>
+        </label>
+        <span id="capturedMetaBadge">構圖 94 分</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="downloadPhotoBtn" class="primary-action-btn" type="button">⬇️ 儲存高畫質成片到手機／電腦</button>
+        <button id="uploadSampleBtn" class="close-btn" style="white-space:nowrap;" type="button">📂 載入照片練構圖</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 4：Gemini 視覺引擎金鑰、模型選擇與手機陀螺儀設定 -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="sheet-header">
+        <h3>⚙️ 雙引擎 AI 設定與實機感測授權</h3>
+        <button class="close-btn" data-close="settingsModal" type="button">儲存關閉</button>
+      </div>
+
+      <div class="report-section">
+        <h4>📱 第一引擎：本機 60fps 零額度即時導引（預設常駐開啟）</h4>
+        <p>離線免費運作：即時分析畫面九宮格曝光直方圖、逆光過曝比、主體視覺重心與手機陀螺儀俯仰／水平角度。</p>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button id="requestGyroPermBtn" class="snap-rec-btn" type="button">🧭 授權 iPhone／手機陀螺儀感測</button>
+          <button id="triggerUploadFromSetBtn" class="close-btn" type="button">🖼️ 匯入照片測試</button>
+        </div>
+      </div>
+
+      <div class="report-section">
+        <h4>☁️ 第二引擎：Gemini 視覺大師按需深度診斷（選填）</h4>
+        <p style="margin-bottom:8px;">金鑰僅儲存於你手機瀏覽器本機儲存空間（localStorage），絕不上傳第三方伺服器；未填寫時仍可使用完整本機端智慧光影與擺姿分析引擎。</p>
+        <div class="form-field" style="margin-bottom:8px;">
+          <label for="apiKeyInput">Gemini API 金鑰（選填）</label>
+          <input id="apiKeyInput" type="password" placeholder="貼上你的 Gemini API 金鑰（僅存本機）" autocomplete="off" />
+        </div>
+        <div class="form-field">
+          <label for="modelSelect">視覺分析模型選擇（依額度與速度切換）</label>
+          <select id="modelSelect">
+            <option value="gemini-helium">gemini-helium（推薦預設：速度快、高詞元效率）</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（超高速極省額度）</option>
+            <option value="gemini-4-neon">gemini-4-neon（高階攝影美學與細節推理）</option>
+            <option value="gemini-4-carbon">gemini-4-carbon（旗艦大師級深度光影診斷）</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

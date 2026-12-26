@@ -29,6 +29,7 @@
 | [`projects/nordic-3d-campus-tour`](projects/nordic-3d-campus-tour/) | **Nordic 3D Campus & Office Tour Engine** — Three.js + Vite + Cloudflare Worker + Blender 4.2 procedural Nordic architecture scripts + 69 synthetic demo avatars. |
 | [`projects/adb-vision-autopilot`](projects/adb-vision-autopilot/) | **ADB Computer-Vision State-Machine Framework** — Python 3.11 + `scrcpy` + OpenCV ROI matcher + JSON screen-graph engine. |
 | [`projects/email-signature-previewer`](projects/email-signature-previewer/) | **Email Signature Light/Dark Mode Previewer** — interactive 625px/420px inbox simulator with clean synthetic SVG demo banners. |
+| [`projects/auto-ai-4fc225`](projects/auto-ai-4fc225/) | Auto-synced sanitized web project (4 files) |
 | [`projects/auto-esp32-iphone-use-af21ae`](projects/auto-esp32-iphone-use-af21ae/) | Auto-synced sanitized web project (38 files) |
 | [`projects/auto-linebot-cd2a0d`](projects/auto-linebot-cd2a0d/) | Auto-synced sanitized web project (12 files) |
 

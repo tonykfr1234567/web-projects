@@ -9,7 +9,7 @@
     "floorHeight": 4.2,
     "widthMeters": 104.01,
     "depthMeters": 41.44,
-    "edition": "v9.0 電影級光影與效能大瘦身版（繪製呼叫減幅 74% × N8AO 接觸陰影 × 雙段 CSM 級聯陰影 × Blender AgX 色調 × SMAA）"
+    "edition": "v9.1 Blender 5.3 雙套日夜 2K 光追烘焙 × 3D 室內視差窗格 × N8AO 與 CSM 級聯陰影版"
   },
   "models": {
     "interior": "./models/office_5f.glb",
@@ -21,18 +21,22 @@
   "lightmaps": [
     {
       "url": "./models/lightmap_floor_ceil.webp",
+      "nightUrl": "./models/lightmap_floor_ceil_night.webp",
       "targets": [
         "B5F_FloorSlab"
       ],
-      "intensity": 1.05
+      "intensity": 1.05,
+      "nightIntensity": 1.15
     },
     {
       "url": "./models/lightmap_walls.webp",
+      "nightUrl": "./models/lightmap_walls_night.webp",
       "targets": [
         "B5F_Walls_SolidAndFrames",
         "B5F_StructuralColumns"
       ],
-      "intensity": 1.05
+      "intensity": 1.05,
+      "nightIntensity": 1.15
     }
   ],
   "gallery4k": [

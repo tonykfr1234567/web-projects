@@ -1,0 +1,20 @@
+{
+  "name": "光影導師 AI Camera Coach",
+  "short_name": "光影導師",
+  "description": "AI 智慧攝影師即時機位高度引導、光線測光診斷與全套相機參數輔助軟體",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090a0f",
+  "theme_color": "#090a0f",
+  "lang": "zh-TW",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

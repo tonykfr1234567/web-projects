@@ -790,7 +790,7 @@ export class CampusDioramaSystem {
     this.nightShowGroup = new THREE.Group();
     this.nightShowGroup.name = 'NightWindows_Streetlights_And_LightShow';
 
-    // 1. B／C／D 三棟大樓夜間辦公室點燈窗格（InstancedMesh 高效能繪製）
+    // 1. B／C／D 三棟大樓夜間辦公室點燈窗格（InstancedMesh 單次繪製呼叫 ＋ 零多邊形 3D Ray-Box Interior Mapping 室內視差著色器）
     const winGeo = new THREE.BoxGeometry(1.85, 1.32, 0.14);
     this.windowMat = new THREE.MeshStandardMaterial({
       color: 0xfff3d1,
@@ -799,6 +799,211 @@ export class CampusDioramaSystem {
       roughness: 0.25,
       metalness: 0.1,
     });
+    this.windowMat.userData.__skipCsm = true;
+    this.windowMat.customProgramCacheKey = () => 'nordic-v91-interior-mapping-win';
+    this.windowMat.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+varying vec3 vWinWorldPos;
+varying vec3 vWinLocalPos;
+varying vec3 vWinLocalNormal;
+varying vec3 vWinCenter;
+varying vec3 vWinInstColor;`
+        )
+        .replace(
+          '#include <worldpos_vertex>',
+          `#include <worldpos_vertex>
+vWinLocalPos = position;
+vWinLocalNormal = normal;
+vec4 winLocal4 = vec4( transformed, 1.0 );
+vec4 winOrigin4 = vec4( 0.0, 0.0, 0.0, 1.0 );
+#ifdef USE_INSTANCING
+  winLocal4 = instanceMatrix * winLocal4;
+  winOrigin4 = instanceMatrix * winOrigin4;
+#endif
+vWinWorldPos = ( modelMatrix * winLocal4 ).xyz;
+vWinCenter = ( modelMatrix * winOrigin4 ).xyz;
+vWinInstColor = vec3( 1.0 );
+#ifdef USE_INSTANCING_COLOR
+  vWinInstColor = instanceColor.xyz;
+#endif`
+        );
+
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+varying vec3 vWinWorldPos;
+varying vec3 vWinLocalPos;
+varying vec3 vWinLocalNormal;
+varying vec3 vWinCenter;
+varying vec3 vWinInstColor;
+
+float winHash12( vec2 p ) {
+  vec3 p3 = fract( vec3( p.xyx ) * 0.1031 );
+  p3 += dot( p3, p3.yzx + 33.33 );
+  return fract( ( p3.x + p3.y ) * p3.z );
+}`
+        )
+        .replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+{
+  vec2 winUV = vec2( vWinLocalPos.x / 0.925, vWinLocalPos.y / 0.66 );
+  float sideFace = step( abs( vWinLocalNormal.z ), 0.5 );
+  float outerBorder = max(
+    smoothstep( 0.90, 0.955, abs( winUV.x ) ),
+    smoothstep( 0.88, 0.945, abs( winUV.y ) )
+  );
+  float transomBar = ( 1.0 - smoothstep( 0.012, 0.028, abs( winUV.y - 0.42 ) ) ) * 0.78;
+  float frameMask = clamp( max( sideFace, max( outerBorder, transomBar ) ), 0.0, 1.0 );
+
+  vec2 roomCell = floor( vec2( vWinCenter.x * 0.5 + vWinCenter.z * 0.37, vWinCenter.y * 0.5 ) + 0.5 );
+  float rHashA = winHash12( roomCell );
+  float rHashB = winHash12( roomCell + vec2( 17.3, 41.7 ) );
+  float rHashC = winHash12( roomCell + vec2( 73.1, 19.9 ) );
+
+  float emStrength = max( max( emissive.r, emissive.g ), max( emissive.b, 0.001 ) );
+  vec3 instTint = mix( vec3( 1.0, 0.91, 0.76 ), vWinInstColor, 0.85 );
+
+  float outSignZ = ( vWinCenter.z >= 0.0 ) ? 1.0 : -1.0;
+  vec3 camToWin = vWinWorldPos - cameraPosition;
+  vec3 viewDirW = camToWin / max( length( camToWin ), 1e-4 );
+  float inwardZ = max( -viewDirW.z * outSignZ, 0.10 );
+  vec3 ro = vec3(
+    clamp( vWinLocalPos.x, -0.923, 0.923 ),
+    clamp( vWinLocalPos.y, -0.658, 0.658 ),
+    0.0
+  );
+  vec3 rd = normalize( vec3( viewDirW.x * outSignZ, viewDirW.y, inwardZ ) );
+
+  float roomDepth = 3.2;
+  float tBack = ( roomDepth - ro.z ) / rd.z;
+  float wallTargetX = ( rd.x >= 0.0 ) ? 0.925 : -0.925;
+  float tSide = ( abs( rd.x ) > 1e-4 ) ? ( ( wallTargetX - ro.x ) / rd.x ) : 1e5;
+  float wallTargetY = ( rd.y >= 0.0 ) ? 0.66 : -0.66;
+  float tVert = ( abs( rd.y ) > 1e-4 ) ? ( ( wallTargetY - ro.y ) / rd.y ) : 1e5;
+
+  float tHit = min( tBack, min( tSide, tVert ) );
+  vec3 hitPos = ro + rd * tHit;
+
+  bool hitCeil = ( tVert <= tBack && tVert <= tSide && rd.y > 0.0 );
+  bool hitFloor = ( tVert <= tBack && tVert <= tSide && rd.y <= 0.0 );
+  bool hitSideWall = ( !hitCeil && !hitFloor && tSide < tBack );
+
+  float depthRatio = clamp( hitPos.z / roomDepth, 0.0, 1.0 );
+  vec3 roomRad = vec3( 0.0 );
+
+  if ( hitCeil ) {
+    float dualStripX = 1.0 - smoothstep( 0.11, 0.17, abs( abs( hitPos.x ) - 0.38 ) );
+    float segZ = smoothstep( 0.08, 0.14, fract( hitPos.z * 0.62 ) ) * ( 1.0 - smoothstep( 0.82, 0.88, fract( hitPos.z * 0.62 ) ) );
+    float louver = 0.82 + 0.18 * sin( hitPos.z * 46.0 );
+    float troffer = dualStripX * segZ * louver;
+    float tileGrid = 0.92 + 0.08 * step( 0.06, fract( hitPos.x * 1.6 ) ) * step( 0.06, fract( hitPos.z * 1.6 ) );
+    vec3 ceilBase = instTint * ( 0.62 - 0.22 * depthRatio ) * tileGrid;
+    vec3 lightColor = mix( instTint, vec3( 1.0, 0.98, 0.94 ), 0.55 ) * 2.15;
+    roomRad = mix( ceilBase, lightColor, troffer );
+  } else if ( hitFloor ) {
+    float plank = 0.90 + 0.10 * sin( hitPos.x * 18.0 + rHashA * 6.0 );
+    roomRad = instTint * ( 0.34 - 0.14 * depthRatio ) * plank;
+  } else if ( hitSideWall ) {
+    float ceilWash = smoothstep( -0.58, 0.64, hitPos.y );
+    float wallPanel = ( hitPos.z > 0.75 && hitPos.z < 2.35 && hitPos.y > -0.18 && hitPos.y < 0.36 )
+      ? ( ( rHashB > 0.5 ) ? 1.16 : 0.78 )
+      : 1.0;
+    float slat = ( rHashB <= 0.5 && hitPos.z > 0.75 && hitPos.z < 2.35 )
+      ? ( 0.92 + 0.08 * sin( hitPos.z * 32.0 ) )
+      : 1.0;
+    roomRad = instTint * ( 0.42 + 0.54 * ceilWash ) * ( 1.0 - 0.34 * depthRatio ) * wallPanel * slat;
+  } else {
+    float backWash = smoothstep( -0.50, 0.62, hitPos.y );
+    float coveBand = smoothstep( 0.36, 0.62, hitPos.y ) * 0.45;
+    float shelves = ( rHashA > 0.42 && abs( hitPos.x ) < 0.68 && hitPos.y > -0.25 && hitPos.y < 0.38 )
+      ? ( 0.80 + 0.24 * step( 0.22, fract( ( hitPos.y + 0.25 ) * 4.8 ) ) )
+      : 1.0;
+    roomRad = instTint * ( ( 0.30 + 0.42 * backWash ) * shelves + coveBand );
+  }
+
+  float edgeX = clamp( ( 0.925 - abs( hitPos.x ) ) / 0.24, 0.0, 1.0 );
+  float edgeY = clamp( ( 0.66 - abs( hitPos.y ) ) / 0.22, 0.0, 1.0 );
+  float edgeZ = clamp( ( roomDepth - hitPos.z ) / 0.32, 0.0, 1.0 );
+  float cornerAO = ( 0.70 + 0.30 * min( edgeX, edgeY ) ) * ( 0.74 + 0.26 * min( edgeX, edgeZ ) );
+  roomRad *= cornerAO;
+
+  if ( abs( rd.y ) > 1e-4 ) {
+    float tPendant = ( 0.38 - ro.y ) / rd.y;
+    if ( tPendant > 0.0 && tPendant < tHit ) {
+      vec3 pPos = ro + rd * tPendant;
+      float inBarX = 1.0 - smoothstep( 0.50, 0.58, abs( pPos.x ) );
+      float inBarZ1 = 1.0 - smoothstep( 0.08, 0.14, abs( pPos.z - 1.08 ) );
+      float inBarZ2 = 1.0 - smoothstep( 0.08, 0.14, abs( pPos.z - 2.18 ) );
+      float barMask = inBarX * max( inBarZ1, inBarZ2 );
+      if ( barMask > 0.01 ) {
+        float grill = 0.86 + 0.14 * sin( pPos.x * 38.0 );
+        vec3 barGlow = mix( instTint, vec3( 1.0, 0.99, 0.95 ), 0.62 ) * 2.05 * grill;
+        roomRad = mix( roomRad, barGlow, barMask * 0.92 );
+      }
+    }
+
+    float tDesk = ( -0.34 - ro.y ) / rd.y;
+    if ( tDesk > 0.0 && tDesk < tHit ) {
+      vec3 dPos = ro + rd * tDesk;
+      if ( abs( dPos.x ) < 0.78 && dPos.z > 1.12 && dPos.z < 1.86 ) {
+        float monX = ( rHashA - 0.5 ) * 0.52;
+        float monSpill = exp( -5.5 * ( ( dPos.x - monX ) * ( dPos.x - monX ) + ( dPos.z - 1.48 ) * ( dPos.z - 1.48 ) ) );
+        vec3 deskCol = instTint * 0.42 + vec3( 0.42, 0.72, 1.0 ) * ( 0.34 * monSpill );
+        roomRad = deskCol;
+        tHit = tDesk;
+      }
+    }
+  }
+
+  float monCenterX = ( rHashA - 0.5 ) * 0.52;
+  float tMon = ( 1.52 - ro.z ) / rd.z;
+  if ( tMon > 0.0 && tMon < tHit ) {
+    vec3 mPos = ro + rd * tMon;
+    float mx = abs( mPos.x - monCenterX );
+    if ( mx < 0.27 && mPos.y > -0.30 && mPos.y < 0.03 ) {
+      bool isBezel = ( mx > 0.245 || mPos.y > 0.006 || mPos.y < -0.275 );
+      vec3 scrHue = mix( vec3( 0.56, 0.84, 1.0 ), instTint, 0.32 );
+      float codeLines = 0.84 + 0.16 * step( 0.35, fract( mPos.y * 26.0 ) );
+      roomRad = isBezel ? ( instTint * 0.12 ) : ( scrHue * 1.48 * codeLines );
+      tHit = tMon;
+    } else if ( mx < 0.035 && mPos.y >= -0.35 && mPos.y <= -0.30 ) {
+      roomRad = instTint * 0.14;
+      tHit = tMon;
+    }
+  }
+
+  float tChair = ( 1.06 - ro.z ) / rd.z;
+  if ( rHashB > 0.28 && tChair > 0.0 && tChair < tHit ) {
+    vec3 cPos = ro + rd * tChair;
+    float cx = ( cPos.x - monCenterX * 0.85 ) / 0.19;
+    float cy = ( cPos.y + 0.36 ) / 0.26;
+    if ( cx * cx + cy * cy < 1.0 && cPos.y < -0.12 ) {
+      roomRad = instTint * 0.13;
+    }
+  }
+
+  float blindDropY = mix( 0.22, -0.24, fract( rHashB * 3.17 ) );
+  if ( rHashC > 0.58 && winUV.y > blindDropY ) {
+    float slatPhase = fract( ( winUV.y - blindDropY ) * 14.0 );
+    float openGap = smoothstep( 0.06, 0.32, slatPhase ) * ( 1.0 - 0.62 * smoothstep( 0.45, 0.90, slatPhase ) );
+    vec3 slatLit = instTint * 0.36;
+    roomRad = mix( slatLit, roomRad, openGap );
+  }
+
+  float glassFresnel = pow( 1.0 - clamp( inwardZ, 0.0, 1.0 ), 3.0 ) * 0.16;
+  vec3 glassInterior = roomRad * emStrength + vec3( 0.55, 0.72, 0.92 ) * ( glassFresnel * emStrength );
+  vec3 frameCol = vec3( 0.11, 0.13, 0.16 );
+
+  diffuseColor.rgb = mix( diffuseColor.rgb * 0.22, frameCol, frameMask );
+  totalEmissiveRadiance = mix( glassInterior, frameCol * ( 0.08 * emStrength ), frameMask );
+}`
+        );
+    };
 
     const winTransforms = [];
     let wSeed = 4242;

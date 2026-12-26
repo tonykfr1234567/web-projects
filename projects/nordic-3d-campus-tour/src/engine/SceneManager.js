@@ -268,6 +268,7 @@ export class SceneManager {
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       for (const m of mats) {
         if (!m || m.isMeshBasicMaterial || m.isShaderMaterial || m.isRawShaderMaterial) continue;
+        if (m.userData?.__skipCsm) continue;
         if (!this.csm.shaders.has(m)) {
           this.csm.setupMaterial(m);
         }
@@ -611,11 +612,27 @@ export class SceneManager {
       mat.emissiveIntensity = base * emMult;
     }
 
-    // 夜晚適度壓暗日間烘焙之 GI 光照貼圖，讓 5F 呈現溫馨低照度的北歐深夜暖光氛圍（白天還原 100%）
+    // 夜晚優先無縫切換 Blender Cycles 烘焙之 5F 專屬夜間 2K 光照貼圖；若尚未載入夜間貼圖則安全回退壓暗 0.30 倍，切回白天或雷雨時自動還原日間貼圖
     const lmNightMult = this.isNightMode ? 0.30 : this.isStormMode ? 0.62 : 1.0;
     for (const mat of this._lightmapMaterials) {
+      if (!mat.userData.__dayLightMap && mat.lightMap) {
+        mat.userData.__dayLightMap = mat.lightMap;
+      }
       const baseLm = mat.userData.__baseLightMapIntensity ?? 1.0;
-      mat.lightMapIntensity = baseLm * lmNightMult;
+      if (this.isNightMode && mat.userData.__nightLightMap) {
+        if (mat.lightMap !== mat.userData.__nightLightMap) {
+          mat.lightMap = mat.userData.__nightLightMap;
+          mat.needsUpdate = true;
+        }
+        mat.lightMapIntensity = mat.userData.__nightLightMapIntensity ?? 1.15;
+      } else {
+        const dayMap = mat.userData.__dayLightMap || mat.lightMap;
+        if (dayMap && mat.lightMap !== dayMap) {
+          mat.lightMap = dayMap;
+          mat.needsUpdate = true;
+        }
+        mat.lightMapIntensity = baseLm * lmNightMult;
+      }
     }
 
     this._rebuildComposerStack();
@@ -930,6 +947,9 @@ export class SceneManager {
               }
               if (!seenLightmaps.has(m) && m.lightMap) {
                 seenLightmaps.add(m);
+                if (m.userData.__dayLightMap === undefined) {
+                  m.userData.__dayLightMap = m.lightMap;
+                }
                 if (m.userData.__baseLightMapIntensity === undefined) {
                   m.userData.__baseLightMapIntensity = m.lightMapIntensity ?? 1.0;
                 }

@@ -216,10 +216,18 @@ export class ModelLoader {
     if (Array.isArray(raw)) {
       for (const item of raw) {
         if (item?.url) {
+          const rawNightUrl =
+            typeof item.nightUrl === 'string' && item.nightUrl.trim() ? item.nightUrl.trim() : null;
           specs.push({
             url: item.url.startsWith('./') ? `/${item.url.slice(2)}` : item.url,
+            nightUrl: rawNightUrl
+              ? rawNightUrl.startsWith('./')
+                ? `/${rawNightUrl.slice(2)}`
+                : rawNightUrl
+              : null,
             targets: Array.isArray(item.targets) ? item.targets : ['*'],
             intensity: Number.isFinite(Number(item.intensity)) ? Number(item.intensity) : 1.05,
+            nightIntensity: Number.isFinite(Number(item.nightIntensity)) ? Number(item.nightIntensity) : 1.15,
           });
         }
       }
@@ -229,11 +237,11 @@ export class ModelLoader {
         if (key === 'intensity' || typeof val !== 'string') continue;
         const url = val.startsWith('./') ? `/${val.slice(2)}` : val;
         if (key === 'floorCeil') {
-          specs.push({ url, targets: ['Floor', 'Slab', 'Ceiling', 'B_UpperFloors'], intensity: baseIntensity });
+          specs.push({ url, nightUrl: null, targets: ['Floor', 'Slab', 'Ceiling', 'B_UpperFloors'], intensity: baseIntensity, nightIntensity: 1.15 });
         } else if (key === 'walls') {
-          specs.push({ url, targets: ['Wall', 'Column', 'Core'], intensity: baseIntensity });
+          specs.push({ url, nightUrl: null, targets: ['Wall', 'Column', 'Core'], intensity: baseIntensity, nightIntensity: 1.15 });
         } else {
-          specs.push({ url, targets: [key], intensity: baseIntensity });
+          specs.push({ url, nightUrl: null, targets: [key], intensity: baseIntensity, nightIntensity: 1.15 });
         }
       }
     }
@@ -251,6 +259,15 @@ export class ModelLoader {
       }
       if (!tex) continue;
 
+      let nightTex = null;
+      if (spec.nightUrl) {
+        const mobileNightUrl = useMobileAssets ? deriveMobileAssetUrl(spec.nightUrl) : null;
+        nightTex = mobileNightUrl ? await this._tryLoadLightmapTexture(loader, mobileNightUrl) : null;
+        if (!nightTex) {
+          nightTex = await this._tryLoadLightmapTexture(loader, spec.nightUrl);
+        }
+      }
+
       const applyToRoot = (root) => {
         root.traverse((obj) => {
           if (!obj.isMesh || !obj.geometry?.attributes?.uv1) return;
@@ -266,6 +283,12 @@ export class ModelLoader {
             if ('lightMap' in m) {
               m.lightMap = tex;
               m.lightMapIntensity = spec.intensity;
+              m.userData.__dayLightMap = tex;
+              m.userData.__baseLightMapIntensity = spec.intensity;
+              if (nightTex) {
+                m.userData.__nightLightMap = nightTex;
+                m.userData.__nightLightMapIntensity = spec.nightIntensity || 1.15;
+              }
               m.needsUpdate = true;
               appliedMeshes += 1;
             }
