@@ -17,15 +17,23 @@ function normalizeAngleDelta(from, to) {
 // 依據 campus_spec.json：B 棟正北於本機 XZ 方位角為 54.64°（+X 向東北 35.36°、+Z 向東南 125.36°）
 const TRUE_NORTH_OFFSET_DEG = 54.64;
 
+export const VIEW_PERSON_MODES = {
+  FIRST_PERSON: '1p',
+  THIRD_PERSON: '3p',
+  SELFIE: 'selfie',
+  FRONT_SELFIE: 'selfie',
+};
+
+const VALID_VIEW_PERSON_MODES = ['1p', '3p', 'selfie'];
+
 /**
- * Google Maps 實景街景統一相機控制器（v3）：
- * - 5F 室內實景（WALK）與 1F 北歐示範園區方圓 100m 實景（STREET_1F）統一採用正宗 Google Maps Street View 操作：
- *   1. 左鍵／單指「抓曳環視」＋絲滑慣性（往哪拖畫面就跟手拉動，完全零學習門檻）
- *   2. 單擊地板／白色地面箭頭（Chevrons）直接平滑飛移（含微妙 Street View 焦距推進感）
- *   3. 滾輪／雙指 Pinch／右下 +- 鈕無段縮放焦距（FOV 24°～78°）
- *   4. 鍵盤方向鍵 ↑↓ 前進後退、←→ 左右轉向（亦相容 WASD）
- *   5. 支援 4K 電影級自動導覽與即時地理指北針回正北方
- * - 5F 掀頂鳥瞰（DOLLHOUSE）與 園區全景鳥瞰（CAMPUS）採 OrbitControls 自由環繞
+ * Google Maps 實景街景 × 麥塊全身視角與跳蹲物理統一相機控制器（v10.0）：
+ * - 5F 室內實景（WALK）與 1F 北歐示範園區方圓 100m 實景（STREET_1F）支援：
+ *   1. 第一人稱（'1p'）、背後第三人稱（'3p'）與正面全身自拍熱舞視角（'selfie'）一鍵／按 V 切換
+ *   2. 走廊轉角智慧防穿牆拉近（cameraClipResolver + 內建碰撞步進雙重保護，牆前保留 0.22m）
+ *   3. 真實重力跳躍（Space／手機跳躍鍵，支援 0.12s 離地緩衝與 5F 天花板防穿頂）與方塊平台踩踏（platformHeightResolver）
+ *   4. 蹲下潛行（按住 Ctrl／按 C 切換／滑鼠右鍵按下或短按切換），降低 0.56m、移速 0.62×，並支援高台邊緣「潛行防跌落保護」
+ *   5. 保留完整左鍵／單指抓曳環視、點擊地板平滑飛移、滾輪／雙指 Pinch 縮放、4K 自動導覽與鳥瞰 OrbitControls
  */
 export class CameraRig {
   constructor(camera, domElement, sceneManager, collisionSystem) {
@@ -52,6 +60,38 @@ export class CameraRig {
     this.yawVel = 0;
     this.pitchVel = 0;
     this.walkVelocity = new THREE.Vector3();
+
+    // v10.0 玩家物理座標、視角模式（1P / 3P / 正面自拍）與跳蹲物理狀態
+    this.playerX = 0;
+    this.playerZ = 0;
+    this.playerFootY = 0;
+    this.groundY = 0;
+    this.extraPlatformY = 0;
+    this.jumpOffsetY = 0;
+    this.verticalVelocity = 0;
+    this.isGrounded = true;
+    this._coyoteTimer = 0;
+
+    this.isCrouching = false;
+    this.crouchBlend = 0;
+    this._ctrlHoldCrouch = false;
+    this._rightBtnDownAt = 0;
+    this._rightBtnWasCrouching = false;
+
+    this.speedMultiplier = 1.0;
+    this.jumpMultiplier = 1.0;
+    this._impulseVx = 0;
+    this._impulseVz = 0;
+
+    this.viewPersonMode = '1p';
+    this.platformHeightResolver = null;
+    this.cameraClipResolver = null;
+
+    this._clipOriginVec = new THREE.Vector3();
+    this._clipTargetVec = new THREE.Vector3();
+    this._clipResultVec = new THREE.Vector3();
+    this._lookTargetVec = new THREE.Vector3();
+    this._glideAnchorVec = new THREE.Vector3();
 
     this.autoPointerLock = false;
     this.isPointerLocked = false;
@@ -109,12 +149,301 @@ export class CameraRig {
     this.onManualTakeover = null;
     this.onAutoTourUpdate = null;
     this.onFovChange = null;
+    this.onViewPersonChange = null;
+    this.onPlayerJump = null;
+    this.onPlayerCrouchChange = null;
+    this.onPortalInteract = null;
+    this.onResolveOutdoorPoint = null;
 
     this._bindEvents();
   }
 
   isStreetMode(mode = this.mode) {
     return mode === VIEW_MODES.WALK || mode === VIEW_MODES.STREET_1F;
+  }
+
+  _getBaseEyeOffset(mode = this.mode) {
+    if (mode === VIEW_MODES.STREET_1F) return 1.58;
+    return this.manifest?.meta?.eyeHeight ?? 1.48;
+  }
+
+  _getBaseFloorY(x = this.playerX, z = this.playerZ, mode = this.mode) {
+    if (mode === VIEW_MODES.STREET_1F) return getOutdoorGroundY(x, z);
+    return this.manifest?.meta?.floorElevationY ?? 19.2;
+  }
+
+  _getCurrentPlayerEyeAnchor() {
+    const eyeOffset = this._getBaseEyeOffset(this.mode) - this.crouchBlend * 0.56;
+    return new THREE.Vector3(this.playerX, this.playerFootY + eyeOffset, this.playerZ);
+  }
+
+  _syncPlayerHorizontalAndGround(x, z, mode = this.mode) {
+    this.playerX = x;
+    this.playerZ = z;
+    const baseFloor = this._getBaseFloorY(x, z, mode);
+    const extra =
+      typeof this.platformHeightResolver === 'function'
+        ? Math.max(0, Number(this.platformHeightResolver(x, z, mode, baseFloor + 0.08)) || 0)
+        : 0;
+    this.extraPlatformY = extra;
+    this.groundY = baseFloor + extra;
+    this.playerFootY = this.groundY;
+    this.jumpOffsetY = 0;
+    this.verticalVelocity = 0;
+    this.isGrounded = true;
+    this._coyoteTimer = 0;
+    this._impulseVx = 0;
+    this._impulseVz = 0;
+  }
+
+  // ---------- v10.0 視角切換（1P / 3P / 正面自拍）與跳蹲物理 API ----------
+  setViewPersonMode(mode) {
+    if (!VALID_VIEW_PERSON_MODES.includes(mode)) return this.viewPersonMode;
+    const changed = this.viewPersonMode !== mode;
+    this.viewPersonMode = mode;
+    if (this.isStreetMode() && !this.transition) {
+      const eyeY = this.playerFootY + this._getBaseEyeOffset(this.mode) - this.crouchBlend * 0.56;
+      this._applyViewPersonCamera(eyeY);
+    }
+    if (changed) {
+      this.onViewPersonChange?.(this.viewPersonMode);
+    }
+    return this.viewPersonMode;
+  }
+
+  cycleViewPersonMode() {
+    const idx = VALID_VIEW_PERSON_MODES.indexOf(this.viewPersonMode);
+    const next = VALID_VIEW_PERSON_MODES[(idx + 1) % VALID_VIEW_PERSON_MODES.length];
+    return this.setViewPersonMode(next);
+  }
+
+  getViewPersonMode() {
+    return this.viewPersonMode;
+  }
+
+  triggerJump() {
+    if (!this.isStreetMode()) return false;
+    if (this.autoTour) this.stopAutoTour();
+    if (this.transition && this.transition.type === 'street') {
+      this.transition = null;
+    }
+    const canJump = this.isGrounded || this._coyoteTimer <= 0.12;
+    if (!canJump) return false;
+
+    const is1F = this.mode === VIEW_MODES.STREET_1F;
+    const baseVel = is1F ? 6.4 : 4.3;
+    this.verticalVelocity = baseVel * this.jumpMultiplier;
+    this.isGrounded = false;
+    this._coyoteTimer = 99;
+    this.playerFootY += 0.02;
+    this.jumpOffsetY = Math.max(0.02, this.playerFootY - this.groundY);
+    this.onPlayerJump?.();
+    return true;
+  }
+
+  setCrouch(active) {
+    const next = Boolean(active);
+    if (this.isCrouching === next) return this.isCrouching;
+    this.isCrouching = next;
+    this.onPlayerCrouchChange?.(this.isCrouching);
+    return this.isCrouching;
+  }
+
+  toggleCrouch() {
+    return this.setCrouch(!this.isCrouching);
+  }
+
+  setMovementMultipliers({ speed = 1.0, jump = 1.0 } = {}) {
+    if (Number.isFinite(speed)) {
+      this.speedMultiplier = THREE.MathUtils.clamp(speed, 0.25, 3.5);
+    }
+    if (Number.isFinite(jump)) {
+      this.jumpMultiplier = THREE.MathUtils.clamp(jump, 0.35, 3.0);
+    }
+  }
+
+  applyVerticalBounce(velY = 8.8) {
+    if (!this.isStreetMode()) return;
+    if (this.transition && this.transition.type === 'street') {
+      this.transition = null;
+    }
+    this.verticalVelocity = Math.max(2.0, Number(velY) || 8.8);
+    this.isGrounded = false;
+    this._coyoteTimer = 99;
+    this.playerFootY += 0.03;
+    this.jumpOffsetY = Math.max(0.03, this.playerFootY - this.groundY);
+    this.onPlayerJump?.();
+  }
+
+  applyKnockbackImpulse(vx, vz, vy = 3.6) {
+    if (!this.isStreetMode()) return;
+    if (this.transition && this.transition.type === 'street') {
+      this.transition = null;
+    }
+    this._impulseVx = Number(vx) || 0;
+    this._impulseVz = Number(vz) || 0;
+    if (Number.isFinite(vy) && vy > 0) {
+      this.verticalVelocity = Math.max(this.verticalVelocity, vy);
+      this.isGrounded = false;
+      this._coyoteTimer = 99;
+      this.playerFootY += 0.02;
+      this.jumpOffsetY = Math.max(0.02, this.playerFootY - this.groundY);
+    }
+  }
+
+  _resolveClippedCameraPos(originVec3, targetCamVec3) {
+    const out = this._clipResultVec.copy(targetCamVec3);
+    const fullDx = targetCamVec3.x - originVec3.x;
+    const fullDy = targetCamVec3.y - originVec3.y;
+    const fullDz = targetCamVec3.z - originVec3.z;
+    const fullDist = Math.hypot(fullDx, fullDy, fullDz);
+    if (fullDist < 0.05) return out;
+
+    const wallClearance = 0.22;
+    const minKeepDist = 0.32;
+
+    if (typeof this.cameraClipResolver === 'function') {
+      const resolved = this.cameraClipResolver(originVec3, targetCamVec3, this.mode);
+      if (typeof resolved === 'number' && Number.isFinite(resolved)) {
+        const hitDist = resolved <= 1.0 && fullDist > 1.05 ? resolved * fullDist : resolved;
+        const safeDist = THREE.MathUtils.clamp(hitDist - wallClearance, minKeepDist, fullDist);
+        const ratio = safeDist / fullDist;
+        out.set(
+          originVec3.x + fullDx * ratio,
+          originVec3.y + fullDy * ratio,
+          originVec3.z + fullDz * ratio
+        );
+      } else if (resolved && typeof resolved === 'object') {
+        if (Number.isFinite(resolved.distance)) {
+          const safeDist = THREE.MathUtils.clamp(resolved.distance - wallClearance, minKeepDist, fullDist);
+          const ratio = safeDist / fullDist;
+          out.set(
+            originVec3.x + fullDx * ratio,
+            originVec3.y + fullDy * ratio,
+            originVec3.z + fullDz * ratio
+          );
+        } else if (Number.isFinite(resolved.x) && Number.isFinite(resolved.z)) {
+          out.set(
+            resolved.x,
+            Number.isFinite(resolved.y) ? resolved.y : targetCamVec3.y,
+            resolved.z
+          );
+        }
+      }
+    }
+
+    // 5F 室內走廊轉角 AABB 與欄杆雙重防穿牆步進保護（確保距離牆面恆有 0.22m 淨空）
+    if (this.mode === VIEW_MODES.WALK && this.collision) {
+      const curDx = out.x - originVec3.x;
+      const curDy = out.y - originVec3.y;
+      const curDz = out.z - originVec3.z;
+      const curDist = Math.hypot(curDx, curDy, curDz);
+      if (curDist > minKeepDist) {
+        const steps = Math.max(8, Math.ceil(curDist / 0.12));
+        let lastSafeT = minKeepDist / curDist;
+        let prevX = originVec3.x;
+        let prevZ = originVec3.z;
+        for (let i = 1; i <= steps; i += 1) {
+          const t = i / steps;
+          const px = originVec3.x + curDx * t;
+          const pz = originVec3.z + curDz * t;
+          if (
+            this.collision.hitsCollider(px, pz, wallClearance) ||
+            this.collision.crossesRailingOrVoid(prevX, prevZ, px, pz, 0.14)
+          ) {
+            out.set(
+              originVec3.x + curDx * lastSafeT,
+              originVec3.y + curDy * lastSafeT,
+              originVec3.z + curDz * lastSafeT
+            );
+            break;
+          }
+          lastSafeT = t;
+          prevX = px;
+          prevZ = pz;
+        }
+      }
+    }
+
+    return out;
+  }
+
+  _applyViewPersonCamera(eyeY) {
+    this.camera.up.set(0, 1, 0);
+    if (!this.isStreetMode() || this.viewPersonMode === '1p') {
+      this.camera.position.set(this.playerX, eyeY, this.playerZ);
+      this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+      return;
+    }
+
+    const is1F = this.mode === VIEW_MODES.STREET_1F;
+    const crouchDrop = this.crouchBlend * 0.56;
+    const minCamY = this.groundY + 0.26;
+    const maxCamY = is1F
+      ? this.groundY + 14.0
+      : (this.manifest?.meta?.floorElevationY ?? 19.2) + 3.02;
+
+    const origin = this._clipOriginVec.set(
+      this.playerX,
+      this.playerFootY + 1.28 - crouchDrop * 0.72,
+      this.playerZ
+    );
+
+    if (this.viewPersonMode === '3p') {
+      const baseDist = is1F ? 3.1 : 2.25;
+      const orbitPitch = THREE.MathUtils.clamp(-this.pitch * 0.62, -0.42, 0.82);
+      const horizDist = baseDist * Math.cos(orbitPitch);
+      const idealY = THREE.MathUtils.clamp(
+        eyeY + 0.45 + Math.sin(orbitPitch) * baseDist * 0.72,
+        minCamY,
+        maxCamY
+      );
+      const idealCam = this._clipTargetVec.set(
+        this.playerX + Math.sin(this.yaw) * horizDist,
+        idealY,
+        this.playerZ + Math.cos(this.yaw) * horizDist
+      );
+      const finalCam = this._resolveClippedCameraPos(origin, idealCam);
+      finalCam.y = THREE.MathUtils.clamp(finalCam.y, minCamY, maxCamY);
+      this.camera.position.copy(finalCam);
+
+      const lookY = THREE.MathUtils.clamp(
+        this.playerFootY + 1.26 - crouchDrop * 0.72 + Math.sin(this.pitch) * 1.15,
+        this.groundY + 0.35,
+        maxCamY + 0.5
+      );
+      this._lookTargetVec.set(
+        this.playerX - Math.sin(this.yaw) * 0.35,
+        lookY,
+        this.playerZ - Math.cos(this.yaw) * 0.35
+      );
+      this.camera.lookAt(this._lookTargetVec);
+      return;
+    }
+
+    // 'selfie'：正面全身舞台視角（拉開至 2.65~3.25m 完整呈現頭頂皇冠名牌、臉部表情、藍白拖腳步、K-Pop 霓虹舞台與後方伴舞團）
+    const selfieDist = is1F ? 3.28 : 2.65;
+    const selfiePitchOffset = THREE.MathUtils.clamp(this.pitch * 0.55, -0.45, 0.55);
+    const idealSelfieY = THREE.MathUtils.clamp(
+      this.playerFootY + 1.26 - crouchDrop * 0.55 - selfiePitchOffset * 0.85,
+      minCamY,
+      maxCamY
+    );
+    const idealSelfieCam = this._clipTargetVec.set(
+      this.playerX - Math.sin(this.yaw) * selfieDist,
+      idealSelfieY,
+      this.playerZ - Math.cos(this.yaw) * selfieDist
+    );
+    const finalSelfieCam = this._resolveClippedCameraPos(origin, idealSelfieCam);
+    finalSelfieCam.y = THREE.MathUtils.clamp(finalSelfieCam.y, minCamY, maxCamY);
+    this.camera.position.copy(finalSelfieCam);
+
+    this._lookTargetVec.set(
+      this.playerX,
+      this.playerFootY + 0.92 - crouchDrop * 0.58,
+      this.playerZ
+    );
+    this.camera.lookAt(this._lookTargetVec);
   }
 
   setFollowProvider(providerFn) {
@@ -125,14 +454,11 @@ export class CameraRig {
     this.manifest = manifest;
     const spawn = manifest.defaultSpawn;
     const safe = this.collision.sanitizeTeleportTarget(spawn.pos[0], spawn.pos[2]);
-    this.camera.position.set(
-      safe.x,
-      manifest.meta.floorElevationY + manifest.meta.eyeHeight,
-      safe.z
-    );
+    this._syncPlayerHorizontalAndGround(safe.x, safe.z, VIEW_MODES.WALK);
+    const eyeY = this.playerFootY + manifest.meta.eyeHeight;
     this.yaw = spawn.yaw || 0;
     this.pitch = spawn.pitch ?? -0.03;
-    this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+    this._applyViewPersonCamera(eyeY);
 
     this.setMode(VIEW_MODES.WALK, { immediate: true });
   }
@@ -259,15 +585,24 @@ export class CameraRig {
   setMode(nextMode, options = {}) {
     if (!this.manifest) return;
     const { immediate = false, customSpawn = null, aerialPreset = null } = options;
+    const prevWasStreet = this.isStreetMode(this.mode);
 
     this.mode = nextMode;
     this.walkVelocity.set(0, 0, 0);
+    this._impulseVx = 0;
+    this._impulseVz = 0;
     this.yawVel = 0;
     this.pitchVel = 0;
     this.sceneManager.setViewLightingMode(nextMode);
 
-    if (!this.isStreetMode(nextMode) && this.isMouseLookLocked()) {
-      this.releaseWasdLookLock('mode');
+    if (!this.isStreetMode(nextMode)) {
+      if (this.isMouseLookLocked()) {
+        this.releaseWasdLookLock('mode');
+      }
+      if (this.isCrouching) {
+        this.setCrouch(false);
+      }
+      this.crouchBlend = 0;
     }
 
     if (nextMode === VIEW_MODES.WALK) {
@@ -292,12 +627,15 @@ export class CameraRig {
 
       if (immediate) {
         this.transition = null;
-        this.camera.position.copy(targetPos);
+        this._syncPlayerHorizontalAndGround(safe.x, safe.z, VIEW_MODES.WALK);
         this.yaw = targetYaw;
         this.pitch = targetPitch;
-        this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+        this._applyViewPersonCamera(targetPos.y - this.crouchBlend * 0.56);
       } else {
-        this._startStreetGlide(targetPos, targetYaw, targetPitch, { zoomRush: false });
+        this._startStreetGlide(targetPos, targetYaw, targetPitch, {
+          zoomRush: false,
+          fromOrbit: !prevWasStreet,
+        });
       }
     } else if (nextMode === VIEW_MODES.STREET_1F) {
       this.orbit.enabled = false;
@@ -321,12 +659,15 @@ export class CameraRig {
 
       if (immediate) {
         this.transition = null;
-        this.camera.position.copy(targetPos);
+        this._syncPlayerHorizontalAndGround(spawn.pos[0], spawn.pos[2], VIEW_MODES.STREET_1F);
         this.yaw = targetYaw;
         this.pitch = targetPitch;
-        this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+        this._applyViewPersonCamera(targetPos.y - this.crouchBlend * 0.56);
       } else {
-        this._startStreetGlide(targetPos, targetYaw, targetPitch, { zoomRush: false });
+        this._startStreetGlide(targetPos, targetYaw, targetPitch, {
+          zoomRush: false,
+          fromOrbit: !prevWasStreet,
+        });
       }
     } else if (nextMode === VIEW_MODES.DOLLHOUSE) {
       this.sceneManager.setDollhouseRoofHidden(true);
@@ -375,16 +716,21 @@ export class CameraRig {
   glideToStreetPoint(worldX, worldZ, { lookTowardMove = false, keepYaw = true, waypoints = null } = {}) {
     if (!this.manifest) return;
     const is1F = this.mode === VIEW_MODES.STREET_1F;
-    const targetY = is1F
-      ? getOutdoorGroundY(worldX, worldZ) + 1.58
-      : this.manifest.meta.floorElevationY + this.manifest.meta.eyeHeight;
+    const extraEnd =
+      typeof this.platformHeightResolver === 'function'
+        ? Math.max(0, Number(this.platformHeightResolver(worldX, worldZ, this.mode, this.playerFootY + 0.2)) || 0)
+        : 0;
+    const targetY =
+      (is1F ? getOutdoorGroundY(worldX, worldZ) + 1.58 : this.manifest.meta.floorElevationY + this.manifest.meta.eyeHeight) +
+      extraEnd;
     const targetPos = new THREE.Vector3(worldX, targetY, worldZ);
 
+    const startAnchor = this._getCurrentPlayerEyeAnchor();
     let pathPoints = null;
     if (Array.isArray(waypoints) && waypoints.length > 1) {
-      pathPoints = [this.camera.position.clone()];
+      pathPoints = [startAnchor.clone()];
       for (const wp of waypoints) {
-        const wy = is1F ? getOutdoorGroundY(wp.x, wp.z) + 1.58 : targetY;
+        const wy = is1F ? getOutdoorGroundY(wp.x, wp.z) + 1.58 : this.manifest.meta.floorElevationY + this.manifest.meta.eyeHeight;
         pathPoints.push(new THREE.Vector3(wp.x, wy, wp.z));
       }
       // 確保終點精準為 targetPos
@@ -393,8 +739,8 @@ export class CameraRig {
 
     let targetYaw = this.yaw;
     if (lookTowardMove && !keepYaw) {
-      const dx = worldX - this.camera.position.x;
-      const dz = worldZ - this.camera.position.z;
+      const dx = worldX - this.playerX;
+      const dz = worldZ - this.playerZ;
       if (Math.hypot(dx, dz) > 0.6) {
         targetYaw = Math.atan2(-dx, -dz);
       }
@@ -515,34 +861,60 @@ export class CameraRig {
   rotateByDeg(deltaDeg) {
     if (!this.isStreetMode()) return;
     const endYaw = this.yaw + THREE.MathUtils.degToRad(deltaDeg);
-    this._startStreetGlide(this.camera.position.clone(), endYaw, this.pitch, { zoomRush: false, customDuration: 0.36 });
+    this._startStreetGlide(this._getCurrentPlayerEyeAnchor(), endYaw, this.pitch, {
+      zoomRush: false,
+      customDuration: 0.36,
+    });
   }
 
   alignNorth() {
     if (!this.isStreetMode()) return;
     // 本機正北方向對應 yaw = -54.64°（面對地理北方）
     const northYaw = THREE.MathUtils.degToRad(-TRUE_NORTH_OFFSET_DEG);
-    this._startStreetGlide(this.camera.position.clone(), northYaw, -0.02, { zoomRush: false, customDuration: 0.45 });
+    this._startStreetGlide(this._getCurrentPlayerEyeAnchor(), northYaw, -0.02, {
+      zoomRush: false,
+      customDuration: 0.45,
+    });
   }
 
   /**
-   * 回傳目前相機朝向相對於地理正北的順時針角度（0° = 正北，90° = 東，180° = 南，270° = 西）。
+   * 回傳目前玩家／相機朝向相對於地理正北的順時針角度（0° = 正北，90° = 東，180° = 南，270° = 西）。
    */
   getCompassBearingDeg() {
-    const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion);
-    const localAzDeg = THREE.MathUtils.radToDeg(Math.atan2(forward.x, -forward.z));
-    // 本機 -Z (localAz=0) 為方位角 305.36°（西北），+X (localAz=90) 為東北 35.36°
+    let fx;
+    let fz;
+    if (this.isStreetMode()) {
+      fx = -Math.sin(this.yaw);
+      fz = -Math.cos(this.yaw);
+    } else {
+      const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion);
+      fx = forward.x;
+      fz = forward.z;
+    }
+    const localAzDeg = THREE.MathUtils.radToDeg(Math.atan2(fx, -fz));
     return ((localAzDeg - TRUE_NORTH_OFFSET_DEG) % 360 + 360) % 360;
   }
 
-  _startStreetGlide(endPos, endYaw, endPitch, { zoomRush = true, customDuration = null, pathPoints = null } = {}) {
-    const currentEuler = new THREE.Euler().setFromQuaternion(this.camera.quaternion, 'YXZ');
-    const startYaw = currentEuler.y;
-    const startPitch = THREE.MathUtils.clamp(currentEuler.x, -1.35, 1.35);
+  _startStreetGlide(
+    endPos,
+    endYaw,
+    endPitch,
+    { zoomRush = true, customDuration = null, pathPoints = null, fromOrbit = false } = {}
+  ) {
+    const useCamStart = fromOrbit || this.orbit.enabled;
+    let startYaw = this.yaw;
+    let startPitch = THREE.MathUtils.clamp(this.pitch, -1.35, 1.35);
+    if (useCamStart) {
+      const currentEuler = new THREE.Euler().setFromQuaternion(this.camera.quaternion, 'YXZ');
+      startYaw = currentEuler.y;
+      startPitch = THREE.MathUtils.clamp(currentEuler.x, -1.35, 1.35);
+    }
+
+    const startAnchor = useCamStart ? this.camera.position.clone() : this._getCurrentPlayerEyeAnchor();
 
     // 若帶有轉角繞行折線，依累積弧長等速平滑過彎，絕不視覺穿切牆角！
     let pathCumLen = null;
-    let totalPathLen = this.camera.position.distanceTo(endPos);
+    let totalPathLen = startAnchor.distanceTo(endPos);
     if (Array.isArray(pathPoints) && pathPoints.length >= 3) {
       pathCumLen = [0];
       let acc = 0;
@@ -556,7 +928,6 @@ export class CameraRig {
       pathPoints = null;
     }
 
-    // v6.7 真實 1:1 比例明快步速平滑滑移：點擊地板依距離俐落前行（~3.8~5.5 m/s，上限 2.1s），所見即所達！
     const duration =
       customDuration ??
       (zoomRush
@@ -570,7 +941,7 @@ export class CameraRig {
       type: 'street',
       startTime: performance.now(),
       duration,
-      startPos: this.camera.position.clone(),
+      startPos: startAnchor,
       endPos: endPos.clone(),
       pathPoints,
       pathCumLen,
@@ -614,13 +985,45 @@ export class CameraRig {
   }
 
   getPlayerPose2D() {
+    if (this.isStreetMode()) {
+      return {
+        x: this.playerX,
+        y: this.playerFootY,
+        z: this.playerZ,
+        headingRad: Math.atan2(-Math.sin(this.yaw), -Math.cos(this.yaw)),
+        compassDeg: this.getCompassBearingDeg(),
+        mode: this.mode,
+        viewPersonMode: this.viewPersonMode,
+      };
+    }
     const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion);
     return {
       x: this.camera.position.x,
+      y: this.camera.position.y,
       z: this.camera.position.z,
       headingRad: Math.atan2(forward.x, forward.z),
       compassDeg: this.getCompassBearingDeg(),
       mode: this.mode,
+      viewPersonMode: this.viewPersonMode,
+    };
+  }
+
+  getPlayerState() {
+    return {
+      x: this.playerX,
+      y: this.playerFootY,
+      z: this.playerZ,
+      groundY: this.groundY,
+      extraPlatformY: this.extraPlatformY,
+      jumpOffsetY: this.jumpOffsetY,
+      isGrounded: this.isGrounded,
+      isCrouching: this.isCrouching,
+      crouchBlend: this.crouchBlend,
+      speed: Math.hypot(this.walkVelocity.x, this.walkVelocity.z),
+      yaw: this.yaw,
+      pitch: this.pitch,
+      mode: this.mode,
+      viewPersonMode: this.viewPersonMode,
     };
   }
 
@@ -628,7 +1031,20 @@ export class CameraRig {
     return new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion);
   }
 
+  getPlayerForwardVector() {
+    return new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+  }
+
   update(dt) {
+    // 0. 平滑更新蹲下潛行混合權重（0 -> 1）
+    const targetCrouch = this.isCrouching && this.isStreetMode() ? 1 : 0;
+    if (Math.abs(this.crouchBlend - targetCrouch) > 0.001) {
+      this.crouchBlend += (targetCrouch - this.crouchBlend) * Math.min(1, dt * 14.0);
+      if (Math.abs(this.crouchBlend - targetCrouch) <= 0.001) {
+        this.crouchBlend = targetCrouch;
+      }
+    }
+
     // 1. 平滑 FOV 焦距縮放
     if (!this.transition?.zoomRush && Math.abs(this.camera.fov - this.targetFov) > 0.04) {
       this.camera.fov += (this.targetFov - this.camera.fov) * Math.min(1, dt * 11.0);
@@ -642,6 +1058,7 @@ export class CameraRig {
       const rawT = Math.min(1, Math.max(0, elapsedSec / this.transition.duration));
       const t = easeInOutCubic(rawT);
 
+      const anchor = this._glideAnchorVec;
       if (this.transition.pathPoints && this.transition.pathCumLen) {
         const targetDist = t * this.transition.totalPathLen;
         const pts = this.transition.pathPoints;
@@ -652,17 +1069,28 @@ export class CameraRig {
         }
         const segLen = Math.max(1e-5, cum[segIdx + 1] - cum[segIdx]);
         const localT = THREE.MathUtils.clamp((targetDist - cum[segIdx]) / segLen, 0, 1);
-        this.camera.position.lerpVectors(pts[segIdx], pts[segIdx + 1], localT);
+        anchor.lerpVectors(pts[segIdx], pts[segIdx + 1], localT);
       } else {
-        this.camera.position.lerpVectors(this.transition.startPos, this.transition.endPos, t);
+        anchor.lerpVectors(this.transition.startPos, this.transition.endPos, t);
       }
 
       if (this.transition.type === 'street') {
         this.yaw = this.transition.startYaw + this.transition.deltaYaw * t;
         this.pitch = THREE.MathUtils.lerp(this.transition.startPitch, this.transition.endPitch, t);
-        this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
 
-        // 步行點擊滑移加入極柔和 1.1cm 自然步伐微幅起伏（電影錄影模式自動關閉，零暈眩！）
+        // 同步更新玩家物理座標與地面高度
+        this.playerX = anchor.x;
+        this.playerZ = anchor.z;
+        const eyeBase = this._getBaseEyeOffset(this.mode);
+        this.playerFootY = anchor.y - eyeBase;
+        this.groundY = this.playerFootY;
+        this.extraPlatformY = Math.max(0, this.groundY - this._getBaseFloorY(this.playerX, this.playerZ, this.mode));
+        this.jumpOffsetY = 0;
+        this.verticalVelocity = 0;
+        this.isGrounded = true;
+        this._coyoteTimer = 0;
+
+        let stepBob = 0;
         if (
           this.transition.isStepWalk &&
           typeof document !== 'undefined' &&
@@ -670,15 +1098,18 @@ export class CameraRig {
         ) {
           const walkedM = t * this.transition.totalPathLen;
           const env = Math.sin(rawT * Math.PI);
-          this.camera.position.y += Math.sin(walkedM * Math.PI * 1.15) * 0.011 * env;
+          stepBob = Math.sin(walkedM * Math.PI * 1.15) * 0.011 * env;
         }
+        this._applyViewPersonCamera(anchor.y - this.crouchBlend * 0.56 + stepBob);
       } else {
+        this.camera.position.copy(anchor);
         const tempTarget = new THREE.Vector3().lerpVectors(
           this.transition.startTarget,
           this.transition.endTarget,
           t
         );
         this.orbit.target.copy(tempTarget);
+        this.camera.up.set(0, 1, 0);
         this.camera.lookAt(tempTarget);
       }
 
@@ -689,7 +1120,12 @@ export class CameraRig {
           this.camera.fov = this.targetFov;
           this.camera.updateProjectionMatrix();
         }
-        if (finished.type === 'orbit') {
+        if (finished.type === 'street') {
+          this._syncPlayerHorizontalAndGround(this.playerX, this.playerZ, this.mode);
+          this._applyViewPersonCamera(
+            this.playerFootY + this._getBaseEyeOffset(this.mode) - this.crouchBlend * 0.56
+          );
+        } else if (finished.type === 'orbit') {
           this.orbit.enabled = true;
           this.orbit.update();
         }
@@ -701,8 +1137,14 @@ export class CameraRig {
     if (this.autoTour) {
       const stop = this.autoTour.stops[this.autoTour.index];
       this.autoTour.dwellElapsed += dt;
-      this.yaw += this.autoTour.panDir * 0.14 * dt;
-      this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+      if (this.isStreetMode()) {
+        this.yaw += this.autoTour.panDir * 0.14 * dt;
+        this._applyViewPersonCamera(
+          this.playerFootY + this._getBaseEyeOffset(this.mode) - this.crouchBlend * 0.56
+        );
+      } else {
+        this.orbit.update();
+      }
       if (this.autoTour.dwellElapsed >= (stop.dwellSec || 5.5)) {
         this.nextAutoTourStop();
       }
@@ -756,19 +1198,23 @@ export class CameraRig {
         const pose = this.followProvider();
         if (pose) {
           const lerpPos = Math.min(1, dt * 3.6);
-          this.camera.position.x += (pose.x - this.camera.position.x) * lerpPos;
-          this.camera.position.y = pose.y;
-          this.camera.position.z += (pose.z - this.camera.position.z) * lerpPos;
+          this.playerX += (pose.x - this.playerX) * lerpPos;
+          this.playerZ += (pose.z - this.playerZ) * lerpPos;
+          const baseEye = this._getBaseEyeOffset(this.mode);
+          this.playerFootY = pose.y - baseEye;
+          this.groundY = this.playerFootY;
+          this.jumpOffsetY = 0;
+          this.isGrounded = true;
           const yawDiff = normalizeAngleDelta(this.yaw, pose.yaw);
           this.yaw += yawDiff * Math.min(1, dt * 3.2);
           this.pitch += (pose.pitch - this.pitch) * Math.min(1, dt * 3.2);
-          this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+          this._applyViewPersonCamera(pose.y - this.crouchBlend * 0.56);
           return;
         }
       }
     }
 
-    // Google Maps Street View 鍵盤直覺：←/→ 轉向、Q/E 轉向、↑/↓ 或 W/S 前後移動、A/D 左右平移
+    // 鍵盤轉向與 WASD / 虛擬搖桿 360° 移動
     const turnSpeed = THREE.MathUtils.degToRad(92);
     if (this.keys.has('ArrowLeft') || this.keys.has('KeyQ')) this.yaw += turnSpeed * dt;
     if (this.keys.has('ArrowRight') || this.keys.has('KeyE')) this.yaw -= turnSpeed * dt;
@@ -790,9 +1236,10 @@ export class CameraRig {
     }
 
     const is1F = this.mode === VIEW_MODES.STREET_1F;
-    const isSprint = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
-    // v6.7 升級更輕快俐落的 WASD 移動手感：5F 室內 3.20 m/s（Shift 快跑 5.80 m/s）；1F 戶外 4.80 m/s（Shift 9.20 m/s）
-    const maxSpeed = is1F ? (isSprint ? 9.2 : 4.8) : (isSprint ? 5.8 : 3.2);
+    const isSprint = !this.isCrouching && (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight'));
+    const baseMaxSpeed = is1F ? (isSprint ? 9.2 : 4.8) : (isSprint ? 5.8 : 3.2);
+    const crouchSpeedFactor = THREE.MathUtils.lerp(1.0, 0.62, this.crouchBlend);
+    const maxSpeed = baseMaxSpeed * this.speedMultiplier * crouchSpeedFactor;
 
     const forwardX = -Math.sin(this.yaw);
     const forwardZ = -Math.cos(this.yaw);
@@ -807,30 +1254,132 @@ export class CameraRig {
     this.walkVelocity.x += (targetVx - this.walkVelocity.x) * lerpFactor;
     this.walkVelocity.z += (targetVz - this.walkVelocity.z) * lerpFactor;
 
-    if (Math.hypot(this.walkVelocity.x, this.walkVelocity.z) > 0.005) {
-      const nx = this.camera.position.x + this.walkVelocity.x * dt;
-      const nz = this.camera.position.z + this.walkVelocity.z * dt;
+    const totalVx = this.walkVelocity.x + this._impulseVx;
+    const totalVz = this.walkVelocity.z + this._impulseVz;
+
+    if (Math.hypot(this._impulseVx, this._impulseVz) > 0.001) {
+      const kbDamp = Math.exp(-7.5 * dt);
+      this._impulseVx *= kbDamp;
+      this._impulseVz *= kbDamp;
+      if (Math.hypot(this._impulseVx, this._impulseVz) < 0.02) {
+        this._impulseVx = 0;
+        this._impulseVz = 0;
+      }
+    }
+
+    if (Math.hypot(totalVx, totalVz) > 0.005) {
+      let candX;
+      let candZ;
+      const nx = this.playerX + totalVx * dt;
+      const nz = this.playerZ + totalVz * dt;
       if (is1F) {
         const clamped = this.onResolveOutdoorPoint
           ? this.onResolveOutdoorPoint(nx, nz)
           : { x: THREE.MathUtils.clamp(nx, -134, 124), z: THREE.MathUtils.clamp(nz, -64, 123) };
-        this.camera.position.x = clamped.x;
-        this.camera.position.z = clamped.z;
+        candX = clamped.x;
+        candZ = clamped.z;
       } else {
         const next = this.collision.resolveMovement(
-          this.camera.position.x,
-          this.camera.position.z,
-          this.walkVelocity.x * dt,
-          this.walkVelocity.z * dt
+          this.playerX,
+          this.playerZ,
+          totalVx * dt,
+          totalVz * dt
         );
-        this.camera.position.x = next.x;
-        this.camera.position.z = next.z;
+        candX = next.x;
+        candZ = next.z;
+      }
+
+      // 麥塊經典「潛行防跌落保護」：站在高起方塊平台上（extraPlatformY > 0.15）蹲下時，阻止走出方塊邊緣跌落
+      if (
+        this.isCrouching &&
+        this.isGrounded &&
+        this.extraPlatformY > 0.15 &&
+        typeof this.platformHeightResolver === 'function'
+      ) {
+        const checkExtra = (tx, tz) =>
+          Math.max(0, Number(this.platformHeightResolver(tx, tz, this.mode, this.playerFootY + 0.06)) || 0);
+        const dropThreshold = 0.24;
+        if (this.extraPlatformY - checkExtra(candX, candZ) > dropThreshold) {
+          const safeOnX = this.extraPlatformY - checkExtra(candX, this.playerZ) <= dropThreshold;
+          const safeOnZ = this.extraPlatformY - checkExtra(this.playerX, candZ) <= dropThreshold;
+          if (safeOnX && !safeOnZ) {
+            candZ = this.playerZ;
+            this.walkVelocity.z = 0;
+          } else if (safeOnZ && !safeOnX) {
+            candX = this.playerX;
+            this.walkVelocity.x = 0;
+          } else {
+            candX = this.playerX;
+            candZ = this.playerZ;
+            this.walkVelocity.x = 0;
+            this.walkVelocity.z = 0;
+          }
+        }
+      }
+
+      this.playerX = candX;
+      this.playerZ = candZ;
+    }
+
+    // ---------- 垂直重力、跳躍、天花板夾緊與方塊平台踩踏物理 ----------
+    const baseFloorY = this._getBaseFloorY(this.playerX, this.playerZ, this.mode);
+    const rawExtraY =
+      typeof this.platformHeightResolver === 'function'
+        ? Number(this.platformHeightResolver(this.playerX, this.playerZ, this.mode, this.playerFootY)) || 0
+        : 0;
+    this.extraPlatformY = Math.max(0, rawExtraY);
+    const supportY = baseFloorY + this.extraPlatformY;
+    this.groundY = supportY;
+
+    if (this.isGrounded && this.verticalVelocity <= 0) {
+      const stepDiff = supportY - this.playerFootY;
+      if (stepDiff >= -0.14 && stepDiff <= 0.40) {
+        // 地形微幅起伏或低矮台階平滑貼合
+        this.playerFootY += (supportY - this.playerFootY) * Math.min(1, dt * 18.0);
+        if (Math.abs(supportY - this.playerFootY) < 0.004) {
+          this.playerFootY = supportY;
+        }
+        this._coyoteTimer = 0;
+      } else if (stepDiff < -0.14) {
+        // 走出高台邊緣進入自由落下（啟動 0.12s 離地起跳緩衝）
+        this.isGrounded = false;
+        this._coyoteTimer = 0;
       }
     }
 
+    if (!this.isGrounded || this.verticalVelocity > 0) {
+      this._coyoteTimer += dt;
+      const gravity = is1F ? 16.8 : 14.8;
+      this.verticalVelocity -= gravity * dt;
+      this.playerFootY += this.verticalVelocity * dt;
+
+      // 5F 室內最大頭頂高度夾緊於天花板 floorY + 3.15m 下方，絕不穿頂
+      if (!is1F) {
+        const headHeightFromFoot = this._getBaseEyeOffset(VIEW_MODES.WALK) + 0.18 - this.crouchBlend * 0.56;
+        const maxFootY = baseFloorY + 3.15 - headHeightFromFoot;
+        if (this.playerFootY > maxFootY) {
+          this.playerFootY = maxFootY;
+          if (this.verticalVelocity > 0) {
+            this.verticalVelocity = 0;
+          }
+        }
+      }
+
+      if (this.verticalVelocity <= 0 && this.playerFootY <= supportY) {
+        this.playerFootY = supportY;
+        this.verticalVelocity = 0;
+        this.isGrounded = true;
+        this._coyoteTimer = 0;
+      }
+    }
+
+    this.jumpOffsetY = Math.max(0, this.playerFootY - this.groundY);
+
+    // 步行自然呼吸微幅擺動（空中跳躍時自動收斂歸零）
     const curSpeed = Math.hypot(this.walkVelocity.x, this.walkVelocity.z);
     const allowBob =
-      typeof document === 'undefined' || !document.body.classList.contains('is-cinema-mode');
+      this.isGrounded &&
+      (typeof document === 'undefined' || !document.body.classList.contains('is-cinema-mode'));
     if (allowBob && curSpeed > 0.15) {
       this._walkBobPhase += curSpeed * dt * Math.PI * 1.2;
       this._walkBobAmp += (Math.min(1, curSpeed / 2.2) - this._walkBobAmp) * Math.min(1, dt * 8.0);
@@ -839,13 +1388,9 @@ export class CameraRig {
     }
     const bobOffset = Math.sin(this._walkBobPhase) * 0.011 * this._walkBobAmp;
 
-    if (is1F) {
-      const targetEyeY = getOutdoorGroundY(this.camera.position.x, this.camera.position.z) + 1.58 + bobOffset;
-      this.camera.position.y += (targetEyeY - this.camera.position.y) * Math.min(1, dt * 10.0);
-    } else {
-      this.camera.position.y = this.manifest.meta.floorElevationY + this.manifest.meta.eyeHeight + bobOffset;
-    }
-    this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+    const targetEyeY =
+      this.playerFootY + this._getBaseEyeOffset(this.mode) - this.crouchBlend * 0.56 + bobOffset;
+    this._applyViewPersonCamera(targetEyeY);
   }
 
   /**
@@ -853,7 +1398,6 @@ export class CameraRig {
    * - 往右拖（dx > 0）畫面跟手往右拉（yaw += dx）
    * - 往下拖（dy > 0）畫面跟手往下拉（pitch += dy）
    * - 焦距放大（FOV 變小）時自動按比例微調靈敏度，細看遠方不飄移！
-   * - 以真實事件間隔 dtSec 換算慣性角速度，確保 60Hz 桌機與 120Hz iPhone 16 Pro Max 手感一致。
    */
   _applyStreetGrabDelta(dx, dy, baseSens, recordVelocity = true) {
     const now = performance.now();
@@ -882,10 +1426,10 @@ export class CameraRig {
     this._onKeyDown = (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
 
-      // 1. 在 WASD 滑鼠置中視角鎖定模式下，按鍵盤 Alt / Tab / C / M / ` / Esc 立即解除鎖定，切換回「點地板移動＋點 2D 小地圖移動」！
+      // 1. 在 WASD 滑鼠置中視角鎖定模式下，按鍵盤 Alt / Tab / M / ` / Esc 解除鎖定（保留 KeyC 供順暢蹲下！）
       if (
         this.isMouseLookLocked() &&
-        ['Escape', 'AltLeft', 'AltRight', 'Tab', 'KeyC', 'KeyM', 'Backquote'].includes(e.code)
+        ['Escape', 'AltLeft', 'AltRight', 'Tab', 'KeyM', 'Backquote'].includes(e.code)
       ) {
         if (e.code !== 'Escape') {
           e.preventDefault();
@@ -898,6 +1442,23 @@ export class CameraRig {
       if (this.isStreetMode() && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         e.preventDefault();
       }
+
+      // v10.0 跳躍（Space）、蹲下（按住 Ctrl 或按 C 切換）、視角切換（按 V 切換 1P / 3P / 自拍）
+      if (this.isStreetMode()) {
+        if (e.code === 'Space' && !e.repeat) {
+          this.triggerJump();
+        } else if ((e.code === 'ControlLeft' || e.code === 'ControlRight') && !e.repeat) {
+          this._ctrlHoldCrouch = true;
+          this.setCrouch(true);
+        } else if (e.code === 'KeyC' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          this.toggleCrouch();
+        } else if (e.code === 'KeyV' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          this.cycleViewPersonMode();
+        }
+      }
+
       if (e.key === '+' || e.key === '=') this.zoomIn(6);
       if (e.key === '-' || e.key === '_') this.zoomOut(6);
       if (this.isStreetMode() && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -937,6 +1498,15 @@ export class CameraRig {
 
     this._onKeyUp = (e) => {
       this.keys.delete(e.code);
+      if (
+        (e.code === 'ControlLeft' || e.code === 'ControlRight') &&
+        this._ctrlHoldCrouch &&
+        !this.keys.has('ControlLeft') &&
+        !this.keys.has('ControlRight')
+      ) {
+        this._ctrlHoldCrouch = false;
+        this.setCrouch(false);
+      }
     };
 
     this._onBlur = () => {
@@ -944,8 +1514,19 @@ export class CameraRig {
       this._mouseDragActive = false;
       this._touchLookPointerId = null;
       this._activeTouches.clear();
+      this._rightBtnDownAt = 0;
+      if (this._ctrlHoldCrouch) {
+        this._ctrlHoldCrouch = false;
+        this.setCrouch(false);
+      }
       if (this.isMouseLookLocked()) {
         this.releaseWasdLookLock('blur');
+      }
+    };
+
+    this._onContextMenu = (e) => {
+      if (this.isStreetMode()) {
+        e.preventDefault();
       }
     };
 
@@ -991,7 +1572,18 @@ export class CameraRig {
         this.onManualTakeover?.();
       }
 
-      // 若目前已處於 WASD 滑鼠置中視角鎖定模式，點擊滑鼠不再觸發點地板移動（必須按鍵盤解除才切回點地板模式！）
+      // v10.0 滑鼠右鍵蹲下（支援長按蹲下放開起身，以及短按一下切換蹲下／站起，鎖定滑鼠模式下同樣即時生效！）
+      if (this.isStreetMode() && e.button === 2 && e.pointerType !== 'touch') {
+        e.preventDefault?.();
+        this._rightBtnDownAt = performance.now();
+        this._rightBtnWasCrouching = this.isCrouching;
+        if (!this.isCrouching) {
+          this.setCrouch(true);
+        }
+        return;
+      }
+
+      // 若目前已處於 WASD 滑鼠置中視角鎖定模式，點擊滑鼠不再觸發點地板移動
       if (this.isMouseLookLocked() && e.pointerType !== 'touch') {
         this._downPos = null;
         this._mouseDragActive = false;
@@ -1005,8 +1597,8 @@ export class CameraRig {
         this._downPos = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
         this._downTime = performance.now();
         this._dragExceededDeadzone = false;
-        this._downCamX = this.camera.position.x;
-        this._downCamZ = this.camera.position.z;
+        this._downCamX = this.isStreetMode() ? this.playerX : this.camera.position.x;
+        this._downCamZ = this.isStreetMode() ? this.playerZ : this.camera.position.z;
         this._downCamYaw = this.yaw;
         this._downDuringTransition = Boolean(this.transition);
       }
@@ -1016,7 +1608,6 @@ export class CameraRig {
       if (e.pointerType === 'touch') {
         this._activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (this._activeTouches.size === 2) {
-          // 雙指 Pinch 縮放焦距！
           const pts = Array.from(this._activeTouches.values());
           this._pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
           this._pinchStartFov = this.targetFov;
@@ -1056,7 +1647,6 @@ export class CameraRig {
     this._onPointerMove = (e) => {
       if (!this.isStreetMode()) return;
 
-      // 雙指 Pinch 焦距縮放在任何時候（含平滑飛移中）皆即時響應
       if (e.pointerType === 'touch') {
         if (this._activeTouches.has(e.pointerId)) {
           this._activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1070,7 +1660,6 @@ export class CameraRig {
         }
       }
 
-      // WASD 置中視角鎖定模式：滑鼠固定正中央，視角方向高靈敏跟隨滑鼠移動（免按左鍵，且暫停地板點擊游標）
       if (this.isMouseLookLocked() && e.pointerType !== 'touch') {
         let dx = 0;
         let dy = 0;
@@ -1108,19 +1697,18 @@ export class CameraRig {
             THREE.MathUtils.degToRad(72)
           );
           if (!this.transition) {
-            this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+            const eyeY = this.playerFootY + this._getBaseEyeOffset(this.mode) - this.crouchBlend * 0.56;
+            this._applyViewPersonCamera(eyeY);
           }
         }
         return;
       }
 
-      // 未按住滑鼠且處於游標點選模式時，提供即時地板白色橢圓游標與同仁懸停提示
       if (e.pointerType === 'mouse' && !this._mouseDragActive && !this.isMouseLookLocked() && !this.transition) {
         this.onPointerHover?.(e.clientX, e.clientY);
         return;
       }
 
-      // 若在飛行滑移途中按住拖曳超過防手震死區，立即記錄拖曳並平順接管鏡頭旋轉（杜絕放開滑鼠誤觸亂飛！）
       if (this.transition) {
         if (this._mouseDragActive && e.pointerType === 'mouse' && this._downPos) {
           const moved = Math.hypot(e.clientX - this._downPos.x, e.clientY - this._downPos.y);
@@ -1153,7 +1741,6 @@ export class CameraRig {
         if (!this._dragExceededDeadzone && this._downPos) {
           const moved = Math.hypot(e.clientX - this._downPos.x, e.clientY - this._downPos.y);
           if (moved < 7) return;
-          // 超過 7px 防手震死區才開始旋轉視角，確保單擊地板瞬間鏡頭 100% 靜止且不誤吞微晃點擊！
           this._dragExceededDeadzone = true;
           this._lastMouseX = e.clientX;
           this._lastMouseY = e.clientY;
@@ -1188,6 +1775,21 @@ export class CameraRig {
     };
 
     this._onPointerUp = (e) => {
+      if (e.button === 2 && this._rightBtnDownAt > 0) {
+        const heldMs = performance.now() - this._rightBtnDownAt;
+        this._rightBtnDownAt = 0;
+        if (heldMs < 260) {
+          // 短按右鍵：若按下前原本已蹲下則切換站起；若按下前為站立則維持剛切換的蹲下狀態
+          if (this._rightBtnWasCrouching) {
+            this.setCrouch(false);
+          }
+        } else {
+          // 長按右鍵潛行：放開右鍵即起身
+          this.setCrouch(false);
+        }
+        return;
+      }
+
       if (e.pointerType === 'touch') {
         this._activeTouches.delete(e.pointerId);
         if (this._activeTouches.size < 2) this._pinchStartDist = 0;
@@ -1203,15 +1805,13 @@ export class CameraRig {
         const dist = Math.hypot(e.clientX - this._downPos.x, e.clientY - this._downPos.y);
         const elapsedMs = performance.now() - this._downTime;
         const tapMaxPx = e.pointerType === 'touch' || this.isTouch ? 11 : 7;
-        const camMoved = Math.hypot(
-          this.camera.position.x - this._downCamX,
-          this.camera.position.z - this._downCamZ
-        );
+        const curRefX = this.isStreetMode() ? this.playerX : this.camera.position.x;
+        const curRefZ = this.isStreetMode() ? this.playerZ : this.camera.position.z;
+        const camMoved = Math.hypot(curRefX - this._downCamX, curRefZ - this._downCamZ);
         const yawMoved = Math.abs(normalizeAngleDelta(this._downCamYaw, this.yaw));
         const staleMidFlightTap =
           this._downDuringTransition && (camMoved > 0.22 || yawMoved > 0.05) && elapsedMs > 220;
         if (dist < tapMaxPx && elapsedMs < 450 && !staleMidFlightTap) {
-          // 若點擊瞬間相機仍在滑移中，改用放開當下最新游標座標對齊當前畫面，避免舊視角射線偏差
           const tapX = camMoved > 0.05 || yawMoved > 0.02 ? e.clientX : this._downPos.x;
           const tapY = camMoved > 0.05 || yawMoved > 0.02 ? e.clientY : this._downPos.y;
           this.onCanvasTap(tapX, tapY);
@@ -1232,8 +1832,8 @@ export class CameraRig {
       }
     };
 
-    // 手勢中斷（如 iOS 邊緣滑動或系統打斷）絕不可誤觸地板點擊飛行！
     this._onPointerCancel = (e) => {
+      this._rightBtnDownAt = 0;
       if (e.pointerType === 'touch') {
         this._activeTouches.delete(e.pointerId);
         if (this._activeTouches.size < 2) this._pinchStartDist = 0;
@@ -1253,7 +1853,6 @@ export class CameraRig {
       }
     };
 
-    // 防止 iOS Safari 雙指 Pinch 觸發原生整頁縮放，讓 3D 焦距縮放絲滑接管
     this._onGesturePrevent = (e) => {
       if (this.isStreetMode()) {
         e.preventDefault();
@@ -1264,6 +1863,7 @@ export class CameraRig {
     window.addEventListener('keyup', this._onKeyUp);
     window.addEventListener('blur', this._onBlur);
     document.addEventListener('pointerlockchange', this._onPointerLockChange);
+    this.domElement.addEventListener('contextmenu', this._onContextMenu);
     this.domElement.addEventListener('wheel', this._onWheel, { passive: false });
     this.domElement.addEventListener('pointerdown', this._onPointerDown);
     this.domElement.addEventListener('gesturestart', this._onGesturePrevent, { passive: false });
@@ -1278,6 +1878,7 @@ export class CameraRig {
     window.removeEventListener('keyup', this._onKeyUp);
     window.removeEventListener('blur', this._onBlur);
     document.removeEventListener('pointerlockchange', this._onPointerLockChange);
+    this.domElement.removeEventListener('contextmenu', this._onContextMenu);
     this.domElement.removeEventListener('wheel', this._onWheel);
     this.domElement.removeEventListener('pointerdown', this._onPointerDown);
     this.domElement.removeEventListener('gesturestart', this._onGesturePrevent);

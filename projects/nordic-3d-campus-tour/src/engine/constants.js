@@ -8,6 +8,7 @@ export const VIEW_MODES = {
 export const CHARACTER_STYLES = {
   HEART_ISLAND: 'heart_island', // HEART 政策島霧面黏土公仔風（預設優先）
   ACNH: 'acnh',                 // 動物森友會經典 Q 版風
+  MINECRAFT: 'minecraft',       // 麥塊立體像素方塊人風（v10.0 闖關互動與熱舞推薦）
 };
 
 export const CHARACTER_STYLE_META = {
@@ -24,6 +25,13 @@ export const CHARACTER_STYLE_META = {
     fullLabel: '動物森友會 Q 版風',
     badgeIcon: '🌿',
     hint: '經典風格：動物森友會麻糬臉頰、立體三角紅鼻、星光大眼睫毛與分股瀏海蝴蝶結穿搭。',
+  },
+  [CHARACTER_STYLES.MINECRAFT]: {
+    id: CHARACTER_STYLES.MINECRAFT,
+    shortLabel: '麥塊風',
+    fullLabel: '麥塊像素方塊人風',
+    badgeIcon: '⛏️',
+    hint: '闖關推薦：立體像素方塊關節角色（64×64 像素臉龐、雙層立體髮帽、支援手持泡棉劍、皇冠與韓國舞曲全身律動）。',
   },
 };
 

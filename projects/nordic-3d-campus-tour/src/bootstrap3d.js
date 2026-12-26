@@ -10,7 +10,7 @@ import {
 import { SceneManager } from './engine/SceneManager.js';
 import { ModelLoader } from './engine/ModelLoader.js';
 import { CollisionSystem } from './engine/CollisionSystem.js';
-import { CameraRig } from './engine/CameraRig.js';
+import { CameraRig, VIEW_PERSON_MODES } from './engine/CameraRig.js';
 import { RoomLabels } from './engine/RoomLabels.js';
 import { Minimap } from './engine/Minimap.js';
 import { VirtualJoystick } from './engine/VirtualJoystick.js';
@@ -20,6 +20,10 @@ import { StreetViewSystem, getOutdoorGroundY } from './engine/StreetViewSystem.j
 import { WaterAnimator } from './engine/WaterShader.js';
 import { AudioController } from './engine/AudioController.js';
 import { CampusDioramaSystem, CAMPUS_LANDMARKS } from './engine/CampusDioramaSystem.js';
+import { EMPLOYEE_ROSTER } from './data/employeeRoster.js';
+import { AVATAR_EMOTES, PlayerAvatarSystem } from './engine/PlayerAvatarSystem.js';
+import { GameAudioSfx } from './engine/GameAudioSfx.js';
+import { GAME_STAGES, SHOP_ITEMS, CampusGameSystem } from './engine/CampusGameSystem.js';
 
 function get1FNodeDefaultYaw(node) {
   if (!node) return 0;
@@ -147,9 +151,51 @@ export async function bootstrap3D({
 
   let manifest = null;
   let mobileOverlayBlocksJoystick = false;
+  let hud = null;
+  let gameSfx = null;
+  let playerAvatar = null;
+  let campusGame = null;
+  const _camClipRaycaster = new THREE.Raycaster();
+  const _camClipDir = new THREE.Vector3();
+
+  const buildProfileKey = (summary) => {
+    if (!summary) return 'guest';
+    if (summary.email) return `g_${summary.email.toLowerCase()}`;
+    if (summary.empId) return `emp_${summary.empId}`;
+    if (summary.isGoogleLinked && summary.displayName) return `hero_${summary.displayName.toLowerCase()}`;
+    return 'guest';
+  };
+
+  const toHudProfile = (summary) => ({
+    isGuest: !summary?.isGoogleLinked,
+    email: summary?.email || '',
+    pictureUrl: summary?.pictureUrl || '',
+    name: summary?.displayName || '園區冒險家',
+    englishName: summary?.englishName || '',
+    empId: summary?.empId || '',
+    role: summary?.badgeTitle || '',
+    outfitLabel: summary?.outfitLabel || '',
+    style: summary?.style || playerAvatar?.getAvatarStyle() || CHARACTER_STYLES.MINECRAFT,
+  });
 
   const syncJoystickVisibility = () => {
-    joystick.setVisible(false);
+    if (isCinemaMode) {
+      joystick.setVisible(false);
+      hud?.el?.actionPad?.classList.add('hidden');
+      return;
+    }
+    const isStreet = cameraRig.isStreetMode();
+    const compact = Boolean(isTouch || hud?._isCompactViewport?.());
+    const purePad = Boolean(hud?.isPureGamepad);
+    const inGame = Boolean(campusGame?.gameMode);
+    const showJoy = isStreet && (purePad || compact || inGame) && (!mobileOverlayBlocksJoystick || purePad);
+    joystick.setVisible(showJoy);
+
+    const showActionPad =
+      isStreet &&
+      (purePad || compact || inGame || cameraRig.getViewPersonMode() !== VIEW_PERSON_MODES.FIRST_PERSON) &&
+      (!mobileOverlayBlocksJoystick || purePad);
+    hud?.el?.actionPad?.classList.toggle('hidden', !showActionPad);
   };
 
   const stopGuidedTour = () => {
@@ -248,6 +294,19 @@ export async function bootstrap3D({
   });
 
   const setCharacterStyle = (nextStyle) => {
+    if (nextStyle === CHARACTER_STYLES.MINECRAFT) {
+      playerAvatar?.setAvatarStyle(CHARACTER_STYLES.MINECRAFT);
+      if (cameraRig.isStreetMode() && cameraRig.getViewPersonMode() === VIEW_PERSON_MODES.FIRST_PERSON) {
+        cameraRig.setViewPersonMode(VIEW_PERSON_MODES.THIRD_PERSON);
+      }
+      hud.updateCharacterStyleUI(CHARACTER_STYLES.MINECRAFT, peopleSystem.getAllAgentsMeta(), null);
+      if (playerAvatar) {
+        hud.updatePlayerProfileUI(toHudProfile(playerAvatar.getProfileSummary()));
+      }
+      syncJoystickVisibility();
+      return { changed: true, style: CHARACTER_STYLES.MINECRAFT, count: peopleSystem.agents.length };
+    }
+    playerAvatar?.setAvatarStyle(nextStyle);
     const res = peopleSystem.setCharacterStyle(nextStyle);
     const activeOutfit = hud.activePersonInfo
       ? (() => {
@@ -256,6 +315,9 @@ export async function bootstrap3D({
         })()
       : null;
     hud.updateCharacterStyleUI(res.style, peopleSystem.getAllAgentsMeta(), activeOutfit);
+    if (playerAvatar) {
+      hud.updatePlayerProfileUI(toHudProfile(playerAvatar.getProfileSummary()));
+    }
     return res;
   };
 
@@ -319,7 +381,7 @@ export async function bootstrap3D({
     cameraRig.setMode(t.mode || VIEW_MODES.CAMPUS);
   };
 
-  const hud = new HudController(
+  hud = new HudController(
     {
       onModeSelect: (mode) => {
         cameraRig.stopAutoTour();
@@ -511,8 +573,158 @@ export async function bootstrap3D({
         requestAnimationFrame(() => minimap.resize());
       },
       onOverlayChange: ({ drawerOpen, minimapOpen, dialogOpen }) => {
-        mobileOverlayBlocksJoystick = Boolean(drawerOpen || minimapOpen || dialogOpen);
+        // 手機展開小地圖時不阻擋左下搖桿與右下跳蹲鍵，僅全幅抽屜或彈窗時避讓
+        mobileOverlayBlocksJoystick = Boolean(drawerOpen || dialogOpen);
         syncJoystickVisibility();
+      },
+      onPureGamepadChange: (enabled) => {
+        if (enabled && !cameraRig.isStreetMode()) {
+          cameraRig.setMode(VIEW_MODES.WALK);
+        }
+        syncJoystickVisibility();
+        if (enabled) {
+          hud.showActivityToast('🕹️ 純搖桿模式：已隱藏選單，左搖桿 360° 移動、右鍵蹲下與跳躍！', 'day');
+        }
+      },
+      onPlayerJump: () => {
+        if (!cameraRig.isStreetMode()) return;
+        cameraRig.triggerJump();
+      },
+      onPlayerCrouch: (nextState) => {
+        if (!cameraRig.isStreetMode()) return;
+        if (typeof nextState === 'boolean') {
+          cameraRig.setCrouch(nextState);
+        } else {
+          cameraRig.toggleCrouch();
+        }
+      },
+      onPlayerAttack: () => {
+        if (!cameraRig.isStreetMode()) return;
+        playerAvatar?.stopEmote();
+        playerAvatar?.triggerAttackSwing();
+        campusGame?.handlePlayerAttack(cameraRig.getPlayerState());
+      },
+      onPlayerEmote: (emoteId) => {
+        if (!playerAvatar) return;
+        if (!cameraRig.isStreetMode()) {
+          cameraRig.setMode(VIEW_MODES.WALK);
+        }
+        if (cameraRig.getViewPersonMode() === VIEW_PERSON_MODES.FIRST_PERSON) {
+          cameraRig.setViewPersonMode(VIEW_PERSON_MODES.FRONT_SELFIE);
+        }
+        const currentDance = playerAvatar.getActiveDanceInfo();
+        if (currentDance.activeEmote === emoteId) {
+          playerAvatar.stopEmote();
+          document.querySelectorAll('#emote-wheel-bar [data-emote]').forEach((b) => b.classList.remove('is-active'));
+          return;
+        }
+        playerAvatar.triggerEmote(emoteId);
+        document.querySelectorAll('#emote-wheel-bar [data-emote]').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-emote') === emoteId);
+        });
+        const meta = AVATAR_EMOTES.find((x) => x.id === emoteId);
+        if (meta) {
+          hud.showActivityToast(
+            meta.isDance
+              ? `${meta.fullLabel} 開跳！周圍小夥伴與同事一起跟著韓國節拍伴舞囉！`
+              : `✨ 執行動作：${meta.fullLabel}`,
+            'music'
+          );
+        }
+      },
+      onCycleViewPerson: () => {
+        if (!cameraRig.isStreetMode()) {
+          cameraRig.setMode(VIEW_MODES.WALK);
+        }
+        const nextVp = cameraRig.cycleViewPersonMode();
+        const labelMap = {
+          [VIEW_PERSON_MODES.FIRST_PERSON]: '👁️ 第一人稱實景視角',
+          [VIEW_PERSON_MODES.THIRD_PERSON]: '🧱 第三人稱背後全身視角（可看見自己的人物與裝備！）',
+          [VIEW_PERSON_MODES.FRONT_SELFIE]: '🤳 正面全身舞台視角（看自己跳韓國舞曲超清楚！）',
+        };
+        hud.showActivityToast(labelMap[nextVp] || '已切換人物視角', 'day');
+      },
+      onToggleGameMode: (nextEnabled) => {
+        if (!campusGame) return;
+        const enabled = typeof nextEnabled === 'boolean' ? nextEnabled : !campusGame.gameMode;
+        campusGame.setGameMode(enabled);
+        if (enabled) {
+          if (!cameraRig.isStreetMode()) {
+            cameraRig.setMode(VIEW_MODES.STREET_1F);
+          }
+          if (cameraRig.getViewPersonMode() === VIEW_PERSON_MODES.FIRST_PERSON) {
+            cameraRig.setViewPersonMode(VIEW_PERSON_MODES.THIRD_PERSON);
+          }
+          hud.openStageModal(campusGame.getStagesState(), campusGame.getWalletState());
+        }
+        syncJoystickVisibility();
+      },
+      onOpenStages: () => {
+        if (!campusGame) return;
+        hud.openStageModal(campusGame.getStagesState(), campusGame.getWalletState());
+      },
+      onStartStage: (stageId) => {
+        if (!campusGame) return;
+        if (!campusGame.gameMode) {
+          campusGame.setGameMode(true);
+        }
+        if (cameraRig.getViewPersonMode() === VIEW_PERSON_MODES.FIRST_PERSON) {
+          cameraRig.setViewPersonMode(VIEW_PERSON_MODES.THIRD_PERSON);
+        }
+        playerAvatar?.stopEmote();
+        campusGame.startStage(stageId);
+        syncJoystickVisibility();
+      },
+      onAbortStage: () => {
+        campusGame?.abortStage();
+      },
+      onOpenShop: () => {
+        if (!campusGame) return;
+        hud.openShopModal(campusGame.getShopCatalog(), campusGame.getWalletState());
+      },
+      onShopAction: (itemId, action) => {
+        if (!campusGame) return null;
+        const ps = cameraRig.getPlayerState();
+        const res = campusGame.handleShopAction(itemId, action, ps);
+        if (res?.wallet?.equipped) {
+          playerAvatar?.setEquippedGear(res.wallet.equipped);
+        }
+        if (action === 'use' && itemId === 'firework_wand') {
+          campusGame.spawnFireworkBurst(ps.x, ps.y + 4.5, ps.z, ps.mode);
+        }
+        return res;
+      },
+      onToggleSfx: () => {
+        if (!gameSfx) return;
+        const muted = gameSfx.toggleMute();
+        hud.updateSfxUI(muted);
+        hud.showActivityToast(muted ? '🔇 已將遊戲互動音效靜音' : '🔊 已開啟遊戲互動音效與 K-Pop 節拍', 'music');
+      },
+      onOpenGoogleProfile: () => {
+        hud.openGoogleModal(playerAvatar ? toHudProfile(playerAvatar.getProfileSummary()) : null);
+      },
+      onGoogleProfileChange: (profile) => {
+        if (!playerAvatar) return;
+        const summary =
+          profile && !profile.isGuest
+            ? playerAvatar.setGoogleProfile(profile)
+            : (() => {
+                if (profile?.style) playerAvatar.setAvatarStyle(profile.style);
+                return playerAvatar.clearGoogleProfile();
+              })();
+        if (profile?.style) {
+          hud.updateCharacterStyleUI(profile.style, peopleSystem.getAllAgentsMeta(), null);
+        }
+        if (cameraRig.isStreetMode() && cameraRig.getViewPersonMode() === VIEW_PERSON_MODES.FIRST_PERSON) {
+          cameraRig.setViewPersonMode(VIEW_PERSON_MODES.THIRD_PERSON);
+        }
+        syncJoystickVisibility();
+        hud.showActivityToast(
+          summary.isGoogleLinked
+            ? `🟢 已取用專屬人物：${summary.displayName}${summary.empId ? `（#${summary.empId}）` : ''}`
+            : '🧱 已切換為訪客麥塊冒險家',
+          'day'
+        );
       },
     },
     {
@@ -527,6 +739,154 @@ export async function bootstrap3D({
     onStateChange: (state) => hud.updateMusicUI(state, false),
   });
   hud.updateMusicUI(audioController.getState(), false);
+
+  // v10.0：初始化零版權合成遊戲音效、Google 連動全身方塊角色與麥塊園區闖關系統
+  gameSfx = new GameAudioSfx({
+    initialVolume: 0.48,
+    onMuteChange: (muted) => hud.updateSfxUI(muted),
+  });
+  hud.updateSfxUI(gameSfx.isMuted());
+
+  const syncGameStateToSystems = (gState) => {
+    if (!gState) return;
+    if (gState.multipliers) {
+      cameraRig.setMovementMultipliers(gState.multipliers);
+    }
+    if (gState.wallet?.equipped) {
+      playerAvatar?.setEquippedGear(gState.wallet.equipped);
+    }
+    hud.updateGameHud({
+      ...gState,
+      visible: Boolean(gState.gameMode || gState.activeStage || (gState.buffs && gState.buffs.length > 0)),
+      sfxMuted: gameSfx?.isMuted() ?? false,
+      viewPersonMode: cameraRig.getViewPersonMode(),
+      isCrouching: cameraRig.isCrouching,
+    });
+  };
+
+  playerAvatar = new PlayerAvatarSystem(sceneManager.scene, EMPLOYEE_ROSTER, {
+    initialStyle: CHARACTER_STYLES.MINECRAFT,
+    isTouch,
+    onMaterialsChanged: (root) => sceneManager.registerCsmMaterials(root),
+    onProfileChange: (summary) => {
+      hud.updatePlayerProfileUI(toHudProfile(summary));
+      campusGame?.setProfileKey(buildProfileKey(summary));
+    },
+    onEmoteChange: (danceInfo) => {
+      if (danceInfo?.isDancing && danceInfo.emoteId) {
+        gameSfx?.startDanceMusic(danceInfo.emoteId);
+      } else {
+        gameSfx?.stopDanceMusic();
+        if (!danceInfo?.activeEmote) {
+          document.querySelectorAll('#emote-wheel-bar [data-emote]').forEach((b) => b.classList.remove('is-active'));
+        }
+      }
+    },
+  });
+
+  campusGame = new CampusGameSystem(sceneManager.scene, {
+    sfx: gameSfx,
+    collisionSystem,
+    peopleSystem,
+    getColleaguePositions: (mode) => {
+      const list = mode === VIEW_MODES.STREET_1F ? peopleSystem.outdoorAgents : peopleSystem.agents;
+      return list.map((a) => ({
+        id: a.spec.id,
+        empId: a.spec.empId,
+        name: a.spec.name,
+        x: a.group.position.x,
+        z: a.group.position.z,
+        agent: a,
+      }));
+    },
+    onStateChange: (gState) => syncGameStateToSystems(gState),
+    onToast: (msg) => hud.showActivityToast(msg, 'day'),
+    onBouncePlayer: (velY) => cameraRig.applyVerticalBounce(velY),
+    onKnockbackPlayer: (vx, vz, vy) => {
+      cameraRig.applyKnockbackImpulse(vx, vz, vy);
+      playerAvatar?.triggerHitFlash();
+    },
+    onTeleportPlayer: (spawn) => {
+      if (!spawn) return;
+      stopGuidedTour();
+      cameraRig.stopAutoTour();
+      if (spawn.mode && cameraRig.mode !== spawn.mode) {
+        cameraRig.setMode(spawn.mode, {
+          immediate: true,
+          customSpawn: {
+            pos: spawn.pos,
+            yaw: spawn.yaw ?? 0,
+            pitch: spawn.pitch ?? -0.04,
+          },
+        });
+      } else {
+        cameraRig.flyToCustomPose(
+          spawn.mode || cameraRig.mode,
+          spawn.pos,
+          spawn.yaw ?? cameraRig.yaw,
+          spawn.pitch ?? -0.04
+        );
+      }
+    },
+    onMaterialsCreated: (root) => sceneManager.registerCsmMaterials(root),
+  });
+
+  campusGame.setProfileKey(buildProfileKey(playerAvatar.getProfileSummary()));
+  playerAvatar.setEquippedGear(campusGame.getWalletState().equipped);
+  hud.updatePlayerProfileUI(toHudProfile(playerAvatar.getProfileSummary()));
+  hud.updateViewPersonUI(cameraRig.getViewPersonMode());
+  syncGameStateToSystems(campusGame.getHudState());
+
+  cameraRig.platformHeightResolver = (x, z, mode, currentFootY) =>
+    campusGame ? campusGame.resolvePlatformHeight(x, z, mode, currentFootY) : 0;
+
+  cameraRig.cameraClipResolver = (originVec3, targetCamVec3, mode) => {
+    const rootTarget = mode === VIEW_MODES.WALK ? sceneManager.officeGroup : sceneManager.campusGroup;
+    if (!rootTarget) return null;
+    _camClipDir.subVectors(targetCamVec3, originVec3);
+    const maxDist = _camClipDir.length();
+    if (maxDist < 0.05) return null;
+    _camClipDir.divideScalar(maxDist);
+    _camClipRaycaster.set(originVec3, _camClipDir);
+    _camClipRaycaster.near = 0.08;
+    _camClipRaycaster.far = maxDist;
+    const hits = _camClipRaycaster.intersectObject(rootTarget, true);
+    for (let i = 0; i < hits.length; i += 1) {
+      const obj = hits[i].object;
+      if (!obj || !obj.visible || obj.userData?.__skipStreetRaycast) continue;
+      let cur = obj;
+      let skip = false;
+      while (cur) {
+        if (
+          cur === peopleSystem.root ||
+          cur === peopleSystem.outdoorRoot ||
+          cur === playerAvatar?.root ||
+          cur === campusGame?.root
+        ) {
+          skip = true;
+          break;
+        }
+        cur = cur.parent;
+      }
+      if (!skip) {
+        return { distance: Math.max(0.45, hits[i].distance - 0.22) };
+      }
+    }
+    return null;
+  };
+
+  cameraRig.onPlayerJump = () => {
+    gameSfx?.playJump();
+    playerAvatar?.stopEmote();
+  };
+  cameraRig.onPlayerCrouchChange = (isCrouching) => {
+    gameSfx?.playCrouch();
+    hud.setCrouchButtonActive(isCrouching);
+  };
+  cameraRig.onViewPersonChange = (vpMode) => {
+    hud.updateViewPersonUI(vpMode);
+    syncJoystickVisibility();
+  };
 
   peopleSystem.onBubblePersonClick = (agent) => {
     if (!agent) return;
@@ -693,7 +1053,7 @@ export async function bootstrap3D({
     campusDiorama?.setLightingState(sceneManager.lightingMode);
     campusDiorama?.setMode(cameraRig.mode);
 
-    // 快捷鍵：H 切換純淨錄影隱藏全部 UI、I 切換即時效能統計面板
+    // 快捷鍵：H 純淨錄影、I 效能統計、G 純搖桿模式、V 切換 1P/3P/自拍視角、J 揮泡棉劍、1~6 韓國熱舞與動作
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -704,6 +1064,25 @@ export async function bootstrap3D({
         e.preventDefault();
         hud.setPerfStatsVisible(!hud.perfStatsVisible);
         refreshPerfStatsNow();
+      } else if (e.code === 'KeyG') {
+        e.preventDefault();
+        hud.setPureGamepadMode(!hud.isPureGamepad);
+      } else if (e.code === 'KeyJ') {
+        if (cameraRig.isStreetMode()) {
+          e.preventDefault();
+          playerAvatar?.stopEmote();
+          playerAvatar?.triggerAttackSwing();
+          campusGame?.handlePlayerAttack(cameraRig.getPlayerState());
+        }
+      } else if (['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'].includes(e.code)) {
+        if (cameraRig.isStreetMode()) {
+          const idx = Number(e.code.replace('Digit', '')) - 1;
+          const em = AVATAR_EMOTES[idx];
+          if (em) {
+            e.preventDefault();
+            hud.cb.onPlayerEmote?.(em.id);
+          }
+        }
       }
     });
     hud.configureFromManifest(manifest, loaded.usedFallback, peopleSystem.getAllAgentsMeta());
@@ -712,6 +1091,7 @@ export async function bootstrap3D({
     hud.updateDayNightUI(sceneManager.isNightMode, sceneManager.lightingMode, sceneManager.sunTimeHour, false);
     hud.updateRayTracingUI(sceneManager.getRayTracingStatus());
     hud.updateQualityUI(sceneManager.qualityMode, sceneManager.getRenderResolution());
+    syncJoystickVisibility();
 
     window.__NORDIC_3D__ = {
       sceneManager,
@@ -721,12 +1101,26 @@ export async function bootstrap3D({
       campusDiorama,
       minimap,
       hud,
+      joystick,
+      playerAvatar,
+      gameSfx,
+      campusGame,
       focusEmployee,
       toggleAutoTour4K,
       setCharacterStyle,
       setOfficeActivityMode,
       setDayNightMode,
       setWeatherLighting,
+      setPureGamepadMode: (enabled) => hud.setPureGamepadMode(enabled),
+      setViewPersonMode: (mode) => cameraRig.setViewPersonMode(mode),
+      setGameMode: (enabled) => {
+        campusGame.setGameMode(enabled);
+        syncJoystickVisibility();
+      },
+      startGameStage: (stageId) => hud.cb.onStartStage?.(stageId),
+      triggerPlayerEmote: (emoteId) => hud.cb.onPlayerEmote?.(emoteId),
+      triggerPlayerAttack: () => hud.cb.onPlayerAttack?.(),
+      setGoogleProfile: (profile) => hud.cb.onGoogleProfileChange?.(profile),
       toggleAutoRotate: () => cameraRig.toggleAutoRotate(),
       toggleCleanRecordUI: (force) => hud.setCleanRecordUI(typeof force === 'boolean' ? force : !hud.isUiHidden),
       togglePerfStats: (force) => {
@@ -814,6 +1208,36 @@ export async function bootstrap3D({
     if (!cinemaManualMode) {
       cameraRig.update(dt);
     }
+    const playerState = cameraRig.getPlayerState();
+    if (!isCinemaMode) {
+      playerAvatar?.update(dt, elapsed, playerState);
+      const danceInfo = playerAvatar ? playerAvatar.getActiveDanceInfo() : { isDancing: false };
+      campusGame?.update(dt, elapsed, playerState, danceInfo);
+
+      // 當玩家大跳韓國舞曲時，周圍 6.8 公尺內的同仁與戶外行人也一起開心揮手蹦跳伴舞！
+      if (danceInfo.isDancing && (isIndoor5F || isOutdoor1F)) {
+        const nearbyList = isOutdoor1F ? peopleSystem.outdoorAgents : peopleSystem.agents;
+        for (let i = 0; i < nearbyList.length; i += 1) {
+          const ag = nearbyList[i];
+          const d = Math.hypot(ag.group.position.x - playerState.x, ag.group.position.z - playerState.z);
+          if (d <= 6.8) {
+            ag.waveTimer = Math.max(ag.waveTimer || 0, 0.35);
+            if ((ag.hopTimer || 0) <= 0.02 && Math.sin(danceInfo.beatPhase * Math.PI) > 0.85) {
+              ag.hopTimer = 0.32;
+            }
+            if (!peopleSystem._proxBubbles.has(ag.spec.id)) {
+              peopleSystem._proxBubbles.set(ag.spec.id, {
+                agent: ag,
+                kind: 'greet',
+                header: `🎵 ${ag.spec.name}`,
+                text: '哇！韓國舞曲節奏超嗨，一起跳起來！💃✨',
+                ttl: 2.6,
+              });
+            }
+          }
+        }
+      }
+    }
     if (!isCinemaMode && !cinemaManualMode) {
       streetView.updateChevrons(sceneManager.camera, elapsed);
     }
@@ -824,10 +1248,23 @@ export async function bootstrap3D({
 
     const vw = canvasContainer.clientWidth;
     const vh = canvasContainer.clientHeight;
+    const suppressScenePins = Boolean(
+      cameraRig.getViewPersonMode() === VIEW_PERSON_MODES.SELFIE ||
+        playerAvatar?.getActiveDanceInfo()?.isDancing ||
+        campusGame?.activeStage
+    );
+    if (campusLandmarksLayer) {
+      campusLandmarksLayer.style.visibility = suppressScenePins ? 'hidden' : '';
+    }
+    if (portalsLayer) {
+      portalsLayer.style.visibility = suppressScenePins ? 'hidden' : '';
+    }
     roomLabels.update(sceneManager.camera, vw, vh);
-    campusDiorama?.renderLandmarks(sceneManager.camera, vw, vh);
+    if (!suppressScenePins) {
+      campusDiorama?.renderLandmarks(sceneManager.camera, vw, vh);
+      streetView.renderPortalBadges(sceneManager.camera, vw, vh);
+    }
     peopleSystem.renderBubbles(sceneManager.camera, vw, vh, isIndoor5F || isOutdoor1F);
-    streetView.renderPortalBadges(sceneManager.camera, vw, vh);
 
     uiFrameTick += 1;
     if (uiFrameTick % 8 === 0 && hud.perfStatsVisible) {

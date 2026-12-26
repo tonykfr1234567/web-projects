@@ -76,42 +76,54 @@
         </nav>
 
         <div class="top-actions">
-          <button type="button" id="btn-open-people" class="icon-btn glass-card" title="搜尋並互動全公司 69 位同仁" aria-label="搜尋全公司69位同仁">
+          <button type="button" id="btn-google-profile" class="icon-btn core-top-btn glass-card" title="Google 帳號登入與取用專屬 3D 人物" aria-label="Google帳號與專屬角色">
+            <span id="top-profile-icon" aria-hidden="true">👤</span>
+            <span class="btn-text" id="top-profile-label">角色</span>
+          </button>
+          <button type="button" id="btn-toggle-game" class="icon-btn core-top-btn glass-card" title="開啟或關閉園區麥塊闖關與金幣互動模式" aria-label="麥塊闖關模式" aria-pressed="false">
+            <span aria-hidden="true">🎮</span>
+            <span class="btn-text">闖關</span>
+          </button>
+          <button type="button" id="btn-pure-gamepad" class="icon-btn core-top-btn glass-card" title="切換純 360° 搖桿＋右鍵蹲跳清爽模式（快捷鍵 G）" aria-label="純搖桿模式" aria-pressed="false">
+            <span aria-hidden="true">🕹️</span>
+            <span class="btn-text">純搖桿</span>
+          </button>
+          <button type="button" id="btn-open-people" class="icon-btn top-secondary-btn glass-card" title="搜尋並互動全公司 69 位同仁" aria-label="搜尋全公司69位同仁">
             <span aria-hidden="true">👥</span>
             <span class="btn-text">69 同仁</span>
           </button>
-          <button type="button" id="btn-auto-tour-4k" class="icon-btn glass-card" title="啟動 4K 畫質自動導覽（1F 園區＋5F 辦公全區）" aria-label="啟動4K自動導覽">
+          <button type="button" id="btn-auto-tour-4k" class="icon-btn top-secondary-btn glass-card" title="啟動 4K 畫質自動導覽（1F 園區＋5F 辦公全區）" aria-label="啟動4K自動導覽">
             <span aria-hidden="true">🎬</span>
             <span class="btn-text">4K 導覽</span>
           </button>
-          <button type="button" id="btn-toggle-rt" class="icon-btn glass-card" title="開關即時光影追蹤（SSR 反射＋GTAO 遮蔽＋動態反射探針）" aria-label="開關光影追蹤">
+          <button type="button" id="btn-toggle-rt" class="icon-btn top-secondary-btn glass-card" title="開關即時光影追蹤（SSR 反射＋GTAO 遮蔽＋動態反射探針）" aria-label="開關光影追蹤">
             <span aria-hidden="true">✨</span>
             <span class="btn-text">光影追蹤</span>
           </button>
-          <button type="button" id="btn-open-gallery" class="icon-btn glass-card" title="檢視 4K Cycles 光追實景模擬圖庫" aria-label="檢視4K實景圖庫">
+          <button type="button" id="btn-open-gallery" class="icon-btn top-secondary-btn glass-card" title="檢視 4K Cycles 光追實景模擬圖庫" aria-label="檢視4K實景圖庫">
             <span aria-hidden="true">📸</span>
             <span class="btn-text">4K 圖庫</span>
           </button>
-          <button type="button" id="btn-toggle-music" class="icon-btn glass-card" title="開關 Google Flow Music（Lyria 3.5）原創北歐配樂" aria-label="開關背景配樂" aria-pressed="false">
+          <button type="button" id="btn-toggle-music" class="icon-btn top-secondary-btn glass-card" title="開關 Google Flow Music（Lyria 3.5）原創北歐配樂" aria-label="開關背景配樂" aria-pressed="false">
             <span id="music-btn-icon" aria-hidden="true">🎵</span>
             <span class="btn-text">配樂</span>
           </button>
-          <button type="button" id="btn-toggle-settings" class="icon-btn glass-card" title="4K 畫質、光影追蹤與日照時間設定" aria-label="光影與畫質設定">
-            <span aria-hidden="true">☀️</span>
-            <span class="btn-text">設定</span>
-          </button>
-          <button type="button" id="btn-clean-record" class="icon-btn glass-card" title="一鍵隱藏全部介面進入純淨錄影／模型展示模式（快捷鍵 H）" aria-label="純淨錄影模式" aria-pressed="false">
+          <button type="button" id="btn-clean-record" class="icon-btn top-secondary-btn glass-card" title="一鍵隱藏全部介面進入純淨錄影／模型展示模式（快捷鍵 H）" aria-label="純淨錄影模式" aria-pressed="false">
             <span aria-hidden="true">🎥</span>
             <span class="btn-text">純淨</span>
           </button>
-          <button type="button" id="btn-toggle-help" class="icon-btn glass-card" title="Google Maps 實景操作說明" aria-label="操作說明">
+          <button type="button" id="btn-toggle-help" class="icon-btn top-secondary-btn glass-card" title="Google Maps 實景操作說明" aria-label="操作說明">
             <span class="help-glyph" aria-hidden="true">?</span>
             <span class="btn-text">說明</span>
+          </button>
+          <button type="button" id="btn-toggle-settings" class="icon-btn core-top-btn glass-card" title="行動快捷功能、4K 畫質、光影追蹤與日照時間選單" aria-label="選單與畫質設定">
+            <span aria-hidden="true">⚙️</span>
+            <span class="btn-text">選單</span>
           </button>
         </div>
       </header>
 
-      <!-- 快速切換列：人物風格（政策島預設↔動森風）＋ 辦公狀態（全員回位辦公↔自由時間走動） -->
+      <!-- 快速切換列：人物風格（政策島預設↔動森風↔麥塊風）＋ 辦公狀態（全員回位辦公↔自由時間走動） -->
       <div id="quick-pills-row" class="quick-pills-row" aria-label="人物風格與辦公狀態快速切換">
         <div id="char-style-bar" class="char-style-bar glass-card" role="group" aria-label="人物風格切換">
           <span class="char-style-prefix">風格</span>
@@ -122,6 +134,10 @@
           <button type="button" class="char-style-btn" data-char-style="acnh" aria-pressed="false" title="切換為動物森友會經典 Q 版風格（全體 83 位角色即時套用）">
             <span aria-hidden="true">🌿</span>
             <span>動森風</span>
+          </button>
+          <button type="button" class="char-style-btn" data-char-style="minecraft" aria-pressed="false" title="切換為麥塊（Minecraft）立體像素方塊人風格">
+            <span aria-hidden="true">🧱</span>
+            <span>麥塊風</span>
           </button>
         </div>
 
@@ -164,6 +180,31 @@
         <button type="button" id="btn-collapse-quick" class="collapse-quick-btn glass-card" aria-expanded="true" title="收合或展開快速控制列" aria-label="收合快速控制列">
           ▲
         </button>
+      </div>
+
+      <!-- 麥塊園區闖關與玩家狀態條（頂部中央偏下、精巧不擋路） -->
+      <div id="game-hud-strip" class="game-hud-strip glass-card" aria-label="角色金幣與闖關狀態條">
+        <button type="button" id="game-player-chip" class="game-player-chip" title="點擊登入 Google 帳號或切換專屬 3D 人物">
+          <span id="game-player-avatar" class="game-player-avatar" aria-hidden="true">🧱</span>
+          <span id="game-player-name" class="game-player-name">訪客勇者</span>
+        </button>
+        <div class="game-stat-pill is-coins" title="目前擁有方塊金幣">
+          <span aria-hidden="true">🪙</span>
+          <span id="game-coins-val">120</span>
+        </div>
+        <div id="game-hearts-val" class="game-hearts-pill" aria-label="角色活力愛心">❤️❤️❤️❤️❤️</div>
+        <div id="game-buff-pills" class="game-buff-pills" aria-live="polite"></div>
+        <div id="game-stage-banner" class="game-stage-banner hidden" role="status" aria-live="polite">
+          <span id="game-stage-title" class="game-stage-title">闖關進行中</span>
+          <span id="game-stage-progress" class="game-stage-progress">0 / 10</span>
+          <span id="game-stage-timer" class="game-stage-timer">⏱️ --s</span>
+          <button type="button" id="btn-abort-stage" class="game-abort-btn" title="離開目前關卡回到自由探索">離開關卡</button>
+        </div>
+        <div class="game-strip-actions">
+          <button type="button" id="btn-toggle-sfx" class="game-mini-btn" title="開關遊戲合成音效與 K-Pop 舞曲節拍" aria-label="開關遊戲音效" aria-pressed="false">🔊</button>
+          <button type="button" id="btn-open-stages" class="game-mini-btn is-stage" title="選擇五大園區麥塊趣味關卡">🏁 選關</button>
+          <button type="button" id="btn-strip-shop" class="game-mini-btn is-shop" title="打開麥塊方塊道具商店">🏪 商店</button>
+        </div>
       </div>
 
       <!-- 辦公狀態切換即時浮動提示膠囊 -->
@@ -214,8 +255,25 @@
       <!-- 光影追蹤、日照時間與 4K 畫質設定浮動面板 -->
       <aside id="settings-popover" class="settings-popover glass-card hidden" aria-label="光影追蹤與4K畫質設定">
         <div class="popover-header">
-          <h2>4K 畫質與光影追蹤設定</h2>
+          <h2>選單、4K 畫質與光影設定</h2>
           <button type="button" class="close-mini-btn" data-close="settings-popover" aria-label="關閉設定">✕</button>
+        </div>
+
+        <div id="mobile-quick-actions-group" class="setting-group mobile-quick-actions-group">
+          <div class="setting-label">
+            <span>📱 行動快捷功能格</span>
+            <span class="fps-pill">一鍵直達</span>
+          </div>
+          <div class="mobile-quick-grid">
+            <button type="button" class="mobile-quick-tile" data-quick-trigger="btn-open-people">👥 69 同仁</button>
+            <button type="button" class="mobile-quick-tile" data-quick-trigger="btn-auto-tour-4k">🎬 4K 導覽</button>
+            <button type="button" class="mobile-quick-tile" data-quick-trigger="btn-toggle-rt">✨ 光影追蹤</button>
+            <button type="button" class="mobile-quick-tile" data-quick-trigger="btn-open-gallery">📸 4K 圖庫</button>
+            <button type="button" class="mobile-quick-tile" data-quick-trigger="btn-toggle-music">🎵 背景配樂</button>
+            <button type="button" class="mobile-quick-tile" data-quick-trigger="btn-mobile-minimap">🗺️ 實景地圖</button>
+            <button type="button" class="mobile-quick-tile" data-quick-trigger="btn-clean-record">🎥 純淨展示</button>
+            <button type="button" class="mobile-quick-tile" data-quick-trigger="btn-toggle-help">❓ 操作說明</button>
+          </div>
         </div>
 
         <div class="setting-group">
@@ -223,11 +281,12 @@
             <span>人物公仔風格（83 位即時切換）</span>
             <span id="char-style-badge" class="fps-pill">政策島預設</span>
           </div>
-          <div class="segmented-control segmented-two" id="char-style-settings">
-            <button type="button" class="seg-btn is-active" data-char-style="heart_island">🏝️ 政策島（預設）</button>
-            <button type="button" class="seg-btn" data-char-style="acnh">🌿 動物森友會</button>
+          <div class="segmented-control" id="char-style-settings">
+            <button type="button" class="seg-btn is-active" data-char-style="heart_island">🏝️ 政策島</button>
+            <button type="button" class="seg-btn" data-char-style="acnh">🌿 動森風</button>
+            <button type="button" class="seg-btn" data-char-style="minecraft">🧱 麥塊風</button>
           </div>
-          <p class="setting-hint" id="char-style-hint">預設採用 HEART 政策島霧面黏土公仔，點選即可零重整秒切動物森友會風。</p>
+          <p class="setting-hint" id="char-style-hint">預設採用 HEART 政策島霧面黏土公仔，點選即可零重整秒切動森風或麥塊方塊人。</p>
         </div>
 
         <div class="setting-group">
@@ -461,7 +520,7 @@
         </button>
         <button type="button" id="btn-mobile-minimap" class="capsule-btn glass-card mobile-only" aria-label="開啟或關閉實景小地圖">
           <span aria-hidden="true">🗺️</span>
-          <span>小地圖</span>
+          <span>地圖</span>
         </button>
         <button type="button" id="btn-exit-outdoor" class="capsule-btn capsule-outdoor glass-card" title="搭電梯走出 B 棟 1F 戶外園區，於方圓 100 公尺自由走動">
           <span aria-hidden="true">🌳</span>
@@ -473,13 +532,70 @@
         </button>
       </div>
 
-      <!-- 觸控操作提示微膠囊（Google Maps 街景直覺提示，不需虛擬搖桿擋畫面！） -->
-      <div id="touch-look-hint" class="touch-look-hint glass-card hidden">
-        單指拖曳 360° 環視 · 輕點地板或白色箭頭前進 · 雙指縮放
+      <!-- K-Pop 韓國熱舞與全身特技動作快捷列 -->
+      <div id="emote-wheel-bar" class="emote-wheel-bar glass-card hidden" role="group" aria-label="韓國熱舞與角色動作快捷列">
+        <button type="button" class="emote-pill-btn" data-emote="kpop_gangnam">🐴 江南騎馬舞</button>
+        <button type="button" class="emote-pill-btn" data-emote="kpop_apt">⚡ APT.交叉舞</button>
+        <button type="button" class="emote-pill-btn" data-emote="kpop_idol">✨ 偶像活力舞</button>
+        <button type="button" class="emote-pill-btn" data-emote="backflip">🤸 後空翻</button>
+        <button type="button" class="emote-pill-btn" data-emote="wave_heart">👋 愛心招呼</button>
+        <button type="button" class="emote-pill-btn" data-emote="victory_spin">🏆 勝利旋轉</button>
+        <button type="button" id="btn-close-emote-wheel" class="close-mini-btn" title="收合舞步列" aria-label="收合舞步列">✕</button>
       </div>
-      <!-- 保留相容隱藏節點供內部參考 -->
-      <div id="joystick-zone" class="joystick-zone hidden" aria-hidden="true">
-        <div class="joystick-base"><div class="joystick-knob" id="joystick-knob"></div></div>
+
+      <!-- 觸控操作提示微膠囊 -->
+      <div id="touch-look-hint" class="touch-look-hint glass-card hidden">
+        左手推 360° 搖桿前進 · 右手滑動環視並按跳躍／蹲下
+      </div>
+
+      <!-- 左下角 360° 獨立多指虛擬雙軸搖桿 -->
+      <div id="joystick-zone" class="joystick-zone hidden" aria-hidden="true" aria-label="360度移動虛擬搖桿">
+        <div class="joystick-base">
+          <div class="joystick-ring" aria-hidden="true"></div>
+          <div class="joystick-ticks" aria-hidden="true">
+            <span class="joy-tick is-n" data-joy-dir="n">▲</span>
+            <span class="joy-tick is-ne"></span>
+            <span class="joy-tick is-e" data-joy-dir="e">▶</span>
+            <span class="joy-tick is-se"></span>
+            <span class="joy-tick is-s" data-joy-dir="s">▼</span>
+            <span class="joy-tick is-sw"></span>
+            <span class="joy-tick is-w" data-joy-dir="w">◀</span>
+            <span class="joy-tick is-nw"></span>
+          </div>
+          <div class="joystick-knob" id="joystick-knob"></div>
+        </div>
+      </div>
+
+      <!-- 右下角半透明磨砂動作控制區（蹲下／跳躍主雙鍵 ＋ 視角／商店／舞步／揮劍副鍵） -->
+      <div id="action-pad" class="action-pad" aria-label="角色動作與視角控制區">
+        <div class="action-sub-row">
+          <button type="button" id="btn-toggle-view-person" class="act-sub-btn glass-card" title="切換第一人稱 / 第三人稱全身 / 正面自拍視角（快捷鍵 V）" aria-label="切換人稱視角">
+            <span id="view-person-icon" aria-hidden="true">👁️</span>
+            <span id="view-person-label">1P</span>
+          </button>
+          <button type="button" id="btn-open-shop" class="act-sub-btn glass-card" title="開啟麥塊方塊道具商店" aria-label="開啟道具商店">
+            <span aria-hidden="true">🏪</span>
+            <span>商店</span>
+          </button>
+          <button type="button" id="btn-act-dance" class="act-sub-btn glass-card" title="展開 K-Pop 韓國熱舞與動作輪盤" aria-label="展開舞步選單" aria-expanded="false">
+            <span aria-hidden="true">💃</span>
+            <span>舞步</span>
+          </button>
+          <button type="button" id="btn-act-attack" class="act-sub-btn is-attack glass-card" title="揮動泡棉方塊劍敲幸運方塊或歡樂過招" aria-label="揮劍互動">
+            <span aria-hidden="true">⚔️</span>
+            <span>揮劍</span>
+          </button>
+        </div>
+        <div class="action-main-row">
+          <button type="button" id="btn-act-crouch" class="act-main-btn is-crouch glass-card" title="按住潛行蹲下，或短按切換蹲下狀態（鍵盤 C / Ctrl / 滑鼠右鍵）" aria-label="蹲下潛行" aria-pressed="false">
+            <span class="act-glyph" aria-hidden="true">⬇️</span>
+            <span class="act-label">蹲下</span>
+          </button>
+          <button type="button" id="btn-act-jump" class="act-main-btn is-jump glass-card" title="跳躍跨欄與跳上方塊平台（鍵盤 Space）" aria-label="跳躍">
+            <span class="act-glyph" aria-hidden="true">⬆️</span>
+            <span class="act-label">跳躍</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -525,7 +641,7 @@
         <div class="modal-header">
           <div>
             <h2 id="help-modal-title">Google Maps 實景操作導覽指南</h2>
-            <p id="device-mode-label" class="modal-subtitle">自動偵測您的操作裝置</p>
+            <p id="device-mode-label" class="modal-subtitle">自動偵測操作裝置</p>
           </div>
           <button type="button" class="close-mini-btn" data-close="help-modal" aria-label="關閉說明">✕</button>
         </div>
@@ -570,6 +686,106 @@
         </div>
       </div>
     </div>
+
+    <!-- Google 帳號登入＆取用專屬 3D 人物彈窗 -->
+    <div id="google-profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="google-modal-title">
+      <div class="modal-card game-modal-card glass-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="google-modal-title">👤 Google 帳號登入 ＆ 專屬 3D 人物選角</h2>
+            <p class="modal-subtitle">登入或綁定 Google 信箱自動換上專屬穿搭，亦可一鍵取用麥塊英雄或同仁名冊角色</p>
+          </div>
+          <button type="button" class="close-mini-btn" data-close="google-profile-modal" aria-label="關閉角色視窗">✕</button>
+        </div>
+
+        <div id="google-current-card" class="google-current-card">
+          <div id="google-current-avatar" class="google-current-avatar" aria-hidden="true">🧱</div>
+          <div class="google-current-meta">
+            <strong id="google-current-name">訪客勇者</strong>
+            <span id="google-current-sub">目前以訪客身分漫遊 · 預設贈送 120 金幣與木質泡棉劍</span>
+          </div>
+          <button type="button" id="btn-google-logout" class="secondary-btn small-btn">切換訪客</button>
+        </div>
+
+        <div class="google-auth-section">
+          <div id="gis-button-mount" class="gis-button-mount" aria-label="Google 官方快速登入掛載區"></div>
+          <form id="google-bind-form" class="google-bind-form" novalidate>
+            <div class="google-input-grid">
+              <label class="google-field">
+                <span>Google 帳號信箱（免金鑰即開即用）</span>
+                <input type="email" id="google-email-input" placeholder="player@example.com" autocomplete="email" />
+              </label>
+              <label class="google-field">
+                <span>角色顯示暱稱（選填）</span>
+                <input type="text" id="google-name-input" placeholder="例如：方塊小隊長" autocomplete="nickname" />
+              </label>
+            </div>
+            <div class="google-style-row">
+              <span class="google-style-label">角色外觀風格：</span>
+              <div id="google-style-picker" class="segmented-control">
+                <button type="button" class="seg-btn is-active" data-profile-style="minecraft">🧱 麥塊方塊人</button>
+                <button type="button" class="seg-btn" data-profile-style="heart_island">🏝️ 政策島公仔</button>
+                <button type="button" class="seg-btn" data-profile-style="acnh">🌿 動森 Q 版</button>
+              </div>
+            </div>
+            <button type="submit" id="btn-google-bind-submit" class="primary-btn google-submit-btn">🔗 綁定 Google 信箱並套用專屬人物</button>
+          </form>
+        </div>
+
+        <div class="google-roster-section">
+          <div class="google-roster-head">
+            <strong>⚡ 從麥塊英雄／全公司名冊快速取用角色</strong>
+            <input
+              type="search"
+              id="google-profile-search"
+              class="drawer-search-input google-search-input"
+              placeholder="搜尋姓名、英文名、工號、部門或英雄名稱…"
+              autocomplete="off"
+            />
+          </div>
+          <div id="google-quick-profiles" class="google-quick-profiles" aria-label="快速取用角色清單"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 園區麥塊趣味闖關選單彈窗 -->
+    <div id="game-stage-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stage-modal-title">
+      <div class="modal-card game-modal-card is-wide glass-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="stage-modal-title">🏁 園區麥塊五大趣味闖關挑戰</h2>
+            <p class="modal-subtitle">跑酷尋寶、閃電衝刺、5F 蹲跳特工、歡樂泡棉劍擂台與 123 木頭人搶寶箱！</p>
+          </div>
+          <div class="game-modal-top-right">
+            <span id="stage-modal-stats" class="game-wallet-badge">🪙 120 金幣 · ⭐ 0 星</span>
+            <button type="button" class="close-mini-btn" data-close="game-stage-modal" aria-label="關閉闖關選單">✕</button>
+          </div>
+        </div>
+        <div id="game-stage-list" class="game-stage-list" aria-label="五大闖關清單"></div>
+      </div>
+    </div>
+
+    <!-- 麥塊方塊道具商店彈窗 -->
+    <div id="game-shop-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shop-modal-title">
+      <div class="modal-card game-modal-card is-wide glass-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="shop-modal-title">🏪 麥塊方塊道具與裝備商店</h2>
+            <p class="modal-subtitle">路上撿金幣或闖關賺賞金，解鎖鑽石泡棉神劍、渦輪加速靴、煙火魔杖與 K-Pop 霓虹舞台！</p>
+          </div>
+          <div class="game-modal-top-right">
+            <span id="shop-wallet-coins" class="game-wallet-badge">🪙 120 金幣</span>
+            <button type="button" class="close-mini-btn" data-close="game-shop-modal" aria-label="關閉道具商店">✕</button>
+          </div>
+        </div>
+        <div id="game-shop-list" class="game-shop-list" aria-label="道具商店清單"></div>
+      </div>
+    </div>
+
+    <!-- 純搖桿模式下保留於右上角的極小半透明恢復按鍵（隨時一鍵恢復完整介面） -->
+    <button type="button" id="btn-exit-pure-gamepad" class="exit-pure-gamepad-btn glass-card hidden" title="退出純搖桿模式並恢復完整操作按鍵（快捷鍵 G）" aria-label="顯示完整按鍵">
+      ☰ 顯示按鍵
+    </button>
 
     <!-- 純淨錄影模式下保留於右下角的微透明恢復膠囊（滑鼠移近清晰顯示，或直接按鍵盤 H 恢復） -->
     <button type="button" id="btn-restore-ui" class="restore-ui-pill glass-card hidden" title="恢復顯示所有控制介面（快捷鍵 H）" aria-label="恢復介面">

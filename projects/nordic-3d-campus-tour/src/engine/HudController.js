@@ -64,6 +64,29 @@ export class HudController {
     this.galleryIndex = 0;
     this.galleryZoomed = false;
 
+    this.isPureGamepad = false;
+    this.isGameModeActive = false;
+    this.isBattleStage = false;
+    this.isCrouchActive = false;
+    this.isSfxMuted = false;
+    this.isEmoteWheelOpen = false;
+    this.activeEmoteId = null;
+    this.viewPersonMode = '1p';
+    this.selectedGoogleStyle = CHARACTER_STYLES.MINECRAFT || 'minecraft';
+    this.googleSearchKeyword = '';
+    this.playerProfile = {
+      email: '',
+      name: '訪客勇者',
+      empId: '',
+      style: CHARACTER_STYLES.HEART_ISLAND,
+      isGuest: true,
+    };
+    this._cachedStages = null;
+    this._cachedShopItems = null;
+    this._cachedWallet = { coins: 120, ownedIds: ['wooden_foam_sword'], equipped: {} };
+    this._lastBuffHtml = '';
+    this._wasCompactViewport = null;
+
     this.el = {
       brandFloorLabel: document.getElementById('brand-floor-label'),
       rtStatusChip: document.getElementById('rt-status-chip'),
@@ -214,6 +237,59 @@ export class HudController {
       nordicHeroSvg: document.getElementById('nordic-hero-svg'),
       btnSkipIntro: document.getElementById('btn-skip-intro'),
       btnReplayIntro: document.getElementById('btn-replay-intro'),
+      btnGoogleProfile: document.getElementById('btn-google-profile'),
+      topProfileIcon: document.getElementById('top-profile-icon'),
+      topProfileLabel: document.getElementById('top-profile-label'),
+      btnToggleGame: document.getElementById('btn-toggle-game'),
+      btnPureGamepad: document.getElementById('btn-pure-gamepad'),
+      btnExitPureGamepad: document.getElementById('btn-exit-pure-gamepad'),
+      mobileQuickTiles: Array.from(document.querySelectorAll('[data-quick-trigger]')),
+      gameHudStrip: document.getElementById('game-hud-strip'),
+      gamePlayerChip: document.getElementById('game-player-chip'),
+      gamePlayerAvatar: document.getElementById('game-player-avatar'),
+      gamePlayerName: document.getElementById('game-player-name'),
+      gameCoinsVal: document.getElementById('game-coins-val'),
+      gameHeartsVal: document.getElementById('game-hearts-val'),
+      gameBuffPills: document.getElementById('game-buff-pills'),
+      gameStageBanner: document.getElementById('game-stage-banner'),
+      gameStageTitle: document.getElementById('game-stage-title'),
+      gameStageProgress: document.getElementById('game-stage-progress'),
+      gameStageTimer: document.getElementById('game-stage-timer'),
+      btnAbortStage: document.getElementById('btn-abort-stage'),
+      btnToggleSfx: document.getElementById('btn-toggle-sfx'),
+      btnOpenStages: document.getElementById('btn-open-stages'),
+      btnStripShop: document.getElementById('btn-strip-shop'),
+      emoteWheelBar: document.getElementById('emote-wheel-bar'),
+      emoteButtons: Array.from(document.querySelectorAll('#emote-wheel-bar [data-emote]')),
+      btnCloseEmoteWheel: document.getElementById('btn-close-emote-wheel'),
+      actionPad: document.getElementById('action-pad'),
+      btnToggleViewPerson: document.getElementById('btn-toggle-view-person'),
+      viewPersonIcon: document.getElementById('view-person-icon'),
+      viewPersonLabel: document.getElementById('view-person-label'),
+      btnOpenShop: document.getElementById('btn-open-shop'),
+      btnActDance: document.getElementById('btn-act-dance'),
+      btnActAttack: document.getElementById('btn-act-attack'),
+      btnActCrouch: document.getElementById('btn-act-crouch'),
+      btnActJump: document.getElementById('btn-act-jump'),
+      googleProfileModal: document.getElementById('google-profile-modal'),
+      googleCurrentAvatar: document.getElementById('google-current-avatar'),
+      googleCurrentName: document.getElementById('google-current-name'),
+      googleCurrentSub: document.getElementById('google-current-sub'),
+      btnGoogleLogout: document.getElementById('btn-google-logout'),
+      gisButtonMount: document.getElementById('gis-button-mount'),
+      googleBindForm: document.getElementById('google-bind-form'),
+      googleEmailInput: document.getElementById('google-email-input'),
+      googleNameInput: document.getElementById('google-name-input'),
+      googleStyleButtons: Array.from(document.querySelectorAll('#google-style-picker [data-profile-style]')),
+      btnGoogleBindSubmit: document.getElementById('btn-google-bind-submit'),
+      googleProfileSearch: document.getElementById('google-profile-search'),
+      googleQuickProfiles: document.getElementById('google-quick-profiles'),
+      gameStageModal: document.getElementById('game-stage-modal'),
+      stageModalStats: document.getElementById('stage-modal-stats'),
+      gameStageList: document.getElementById('game-stage-list'),
+      gameShopModal: document.getElementById('game-shop-modal'),
+      shopWalletCoins: document.getElementById('shop-wallet-coins'),
+      gameShopList: document.getElementById('game-shop-list'),
     };
 
     this._initDeviceDefaults();
@@ -246,12 +322,27 @@ export class HudController {
   }
 
   _isCompactViewport() {
-    return this.isTouch || (typeof window !== 'undefined' && window.innerWidth <= 820);
+    return (
+      this.isTouch ||
+      (typeof window !== 'undefined' && (window.innerWidth <= 960 || window.innerHeight <= 540))
+    );
+  }
+
+  _syncQuickCollapseLabel() {
+    if (!this.el.btnCollapseQuick || !this.el.quickPillsRow) return;
+    const collapsed = this.el.quickPillsRow.classList.contains('is-collapsed');
+    const compact = this._isCompactViewport();
+    if (compact) {
+      this.el.btnCollapseQuick.textContent = collapsed ? '🎛️ 快捷 ▾' : '🎛️ 收合 ▴';
+    } else {
+      this.el.btnCollapseQuick.textContent = collapsed ? '🎛️ 快捷 ▾' : '▲';
+    }
+    this.el.btnCollapseQuick.setAttribute('aria-expanded', String(!collapsed));
   }
 
   _initDeviceDefaults() {
     if (this.isTouch) {
-      this.el.deviceModeLabel.textContent = '已偵測為行動觸控裝置（iPhone 16 Pro Max Google 街景手勢模式）';
+      this.el.deviceModeLabel.textContent = '已偵測為行動觸控裝置（360° 雙指分工搖桿 × Google 街景手勢模式）';
       this.el.helpDesktop.classList.add('hidden');
       this.el.helpTouch.classList.remove('hidden');
     } else {
@@ -259,15 +350,32 @@ export class HudController {
       this.el.helpDesktop.classList.remove('hidden');
       this.el.helpTouch.classList.add('hidden');
     }
-    if (this._isCompactViewport()) {
-      this.el.minimapCard.classList.add('is-mobile-hidden');
+    const compact = this._isCompactViewport();
+    this._wasCompactViewport = compact;
+    document.body?.classList.toggle('is-compact-hud', compact);
+    if (compact) {
+      this.el.minimapCard?.classList.add('is-mobile-hidden');
+      this.el.quickPillsRow?.classList.add('is-collapsed');
     }
+    this._syncQuickCollapseLabel();
     this._updateQualityHint('balanced');
     this._emitOverlayState();
   }
 
   syncResponsiveLayout() {
     const compact = this._isCompactViewport();
+    document.body?.classList.toggle('is-compact-hud', compact);
+    if (compact && this._wasCompactViewport !== true) {
+      this.el.minimapCard?.classList.add('is-mobile-hidden');
+      this.el.btnMobileMinimap?.classList.remove('is-active');
+      this.el.quickPillsRow?.classList.add('is-collapsed');
+    } else if (!compact && this._wasCompactViewport === true) {
+      this.el.minimapCard?.classList.remove('is-mobile-hidden');
+      this.el.quickPillsRow?.classList.remove('is-collapsed');
+    }
+    this._wasCompactViewport = compact;
+    this._syncQuickCollapseLabel();
+
     const floorShort = this.manifest?.meta?.floorShort || '5F';
     if (this.el.enterLobbyLabel) {
       this.el.enterLobbyLabel.textContent = compact ? `回 ${floorShort}` : `回 ${floorShort} 辦公室`;
@@ -323,6 +431,7 @@ export class HudController {
     this._renderRoomList();
     this._renderCampusPresets();
     this._renderGalleryThumbs();
+    this._renderGoogleQuickProfiles();
   }
 
   _stopProgressSyncLoop() {
@@ -557,7 +666,7 @@ export class HudController {
   setPortalPrompt(portal) {
     if (!this.el.portalPromptBanner) return;
     const mobileOverlayBusy =
-      (this.isTouch || window.innerWidth <= 820) &&
+      this._isCompactViewport() &&
       (!this.el.minimapCard.classList.contains('is-mobile-hidden') ||
         !this.el.spacesDrawer.classList.contains('is-collapsed') ||
         !this.el.personDialog.classList.contains('hidden'));
@@ -596,7 +705,13 @@ export class HudController {
   }
 
   updateCharacterStyleUI(style, refreshedEmployees = null, refreshedActiveOutfit = null) {
-    const valid = style === CHARACTER_STYLES.ACNH ? CHARACTER_STYLES.ACNH : CHARACTER_STYLES.HEART_ISLAND;
+    const mcStyle = CHARACTER_STYLES.MINECRAFT || 'minecraft';
+    const valid =
+      style === mcStyle
+        ? mcStyle
+        : style === CHARACTER_STYLES.ACNH
+          ? CHARACTER_STYLES.ACNH
+          : CHARACTER_STYLES.HEART_ISLAND;
     this.characterStyle = valid;
     const meta = CHARACTER_STYLE_META[valid];
 
@@ -611,15 +726,26 @@ export class HudController {
     if (this.el.charStyleBar) {
       this.el.charStyleBar.dataset.activeStyle = valid;
     }
-    if (this.el.charStyleBadge && meta) {
-      this.el.charStyleBadge.textContent = valid === CHARACTER_STYLES.HEART_ISLAND ? '政策島預設' : '動物森友會';
+    if (this.el.charStyleBadge) {
+      if (valid === mcStyle) {
+        this.el.charStyleBadge.textContent = '麥塊方塊風';
+      } else if (valid === CHARACTER_STYLES.HEART_ISLAND) {
+        this.el.charStyleBadge.textContent = '政策島預設';
+      } else {
+        this.el.charStyleBadge.textContent = '動物森友會';
+      }
     }
-    if (this.el.charStyleHint && meta) {
-      this.el.charStyleHint.textContent = meta.hint;
+    if (this.el.charStyleHint) {
+      this.el.charStyleHint.textContent =
+        meta?.hint ||
+        (valid === mcStyle
+          ? '麥塊立體像素方塊人風格：支援泡棉劍揮擊、潛行蹲下防跌落與 K-Pop 韓國熱舞動作。'
+          : '');
     }
     if (Array.isArray(refreshedEmployees) && refreshedEmployees.length > 0) {
       this.employees = refreshedEmployees;
       this._renderPeopleList();
+      this._renderGoogleQuickProfiles();
     }
     if (refreshedActiveOutfit && this.activePersonInfo && this.el.personOutfit) {
       this.activePersonInfo.outfitLabel = refreshedActiveOutfit;
@@ -829,27 +955,28 @@ export class HudController {
     this.el.btnWalkEnterLobby.classList.toggle('hidden', mode === VIEW_MODES.WALK);
 
     const floorShort = this.manifest?.meta?.floorShort || '5F';
+    const compact = this._isCompactViewport();
     if (mode === VIEW_MODES.STREET_1F) {
-      this.el.brandFloorLabel.textContent = '1F 示範園區方圓 100m 實景';
+      this.el.brandFloorLabel.textContent = compact ? '1F 園區' : '1F 示範園區方圓 100m 實景';
       this.el.locationSubtitle.textContent = '示範科技園區創新大道 100 號 · 點擊地面或白色箭頭漫遊';
       this.el.minimapTitleLabel.textContent = '1F 示範園區 100m 實景地圖';
       if (this.el.minimapLegendText) this.el.minimapLegendText.textContent = '小黃人位置 · 創新大道 / 7-11 / 北歐咖啡館 / 生態池';
-      this.el.currentRoomPill.textContent = this.isTouch ? '找同事/地標' : '1F 示範園區 · 找同事/地標';
+      this.el.currentRoomPill.textContent = compact ? '找同事/地標' : '1F 示範園區 · 找同事/地標';
       this.hidePersonDialog();
     } else if (mode === VIEW_MODES.DOLLHOUSE) {
-      this.el.brandFloorLabel.textContent = `B 棟 ${this.manifest?.meta?.floorLabel || '5F（2A～2H）'}`;
+      this.el.brandFloorLabel.textContent = compact ? `B 棟 ${floorShort}` : `B 棟 ${this.manifest?.meta?.floorLabel || '5F（2A～2H）'}`;
       this.el.locationSubtitle.textContent = `目前視角：${floorShort} 全層掀頂鳥瞰（點標籤飛入實景）`;
       this.el.minimapTitleLabel.textContent = `${floorShort} 實景小地圖`;
-      this.el.currentRoomPill.textContent = this.isTouch ? `${floorShort} 掀頂` : `${floorShort} 掀頂鳥瞰 · 空間傳送`;
+      this.el.currentRoomPill.textContent = compact ? `${floorShort} 掀頂` : `${floorShort} 掀頂鳥瞰 · 空間傳送`;
       this.hidePersonDialog();
     } else if (mode === VIEW_MODES.CAMPUS) {
-      this.el.brandFloorLabel.textContent = '北歐智慧科技園區';
+      this.el.brandFloorLabel.textContent = compact ? '示範園區' : '北歐智慧科技園區';
       this.el.locationSubtitle.textContent = '目前視角：北歐示範園區全景 3D 鳥瞰（含方圓 100m 實景）';
       this.el.minimapTitleLabel.textContent = '1F 示範園區 100m 實景地圖';
-      this.el.currentRoomPill.textContent = this.isTouch ? '園區鳥瞰' : '園區全景鳥瞰 · 找同事/地標';
+      this.el.currentRoomPill.textContent = compact ? '園區鳥瞰' : '園區全景鳥瞰 · 找同事/地標';
       this.hidePersonDialog();
     } else {
-      this.el.brandFloorLabel.textContent = `B 棟 ${this.manifest?.meta?.floorLabel || '5F（2A～2H）'}`;
+      this.el.brandFloorLabel.textContent = compact ? `B 棟 ${floorShort}` : `B 棟 ${this.manifest?.meta?.floorLabel || '5F（2A～2H）'}`;
       this.el.minimapTitleLabel.textContent = `${floorShort} 實景小地圖`;
       if (this.el.minimapLegendText) this.el.minimapLegendText.textContent = '小黃人位置 · 69 位同仁即時點位 · 點擊秒飛';
       this.currentRoomId = null;
@@ -999,9 +1126,744 @@ export class HudController {
   _emitOverlayState() {
     const drawerOpen = !this.el.spacesDrawer.classList.contains('is-collapsed');
     const minimapOpen = !this.el.minimapCard.classList.contains('is-mobile-hidden');
-    const dialogOpen = !this.el.personDialog.classList.contains('hidden');
-    this.el.gsvControls?.classList.toggle('is-shifted', (this.isTouch || window.innerWidth <= 820) && minimapOpen);
-    this.cb.onOverlayChange?.({ drawerOpen, minimapOpen, dialogOpen });
+    const googleModalOpen = Boolean(this.el.googleProfileModal && !this.el.googleProfileModal.classList.contains('hidden'));
+    const stageModalOpen = Boolean(this.el.gameStageModal && !this.el.gameStageModal.classList.contains('hidden'));
+    const shopModalOpen = Boolean(this.el.gameShopModal && !this.el.gameShopModal.classList.contains('hidden'));
+    const dialogOpen =
+      !this.el.personDialog.classList.contains('hidden') ||
+      googleModalOpen ||
+      stageModalOpen ||
+      shopModalOpen;
+    this.el.gsvControls?.classList.toggle('is-shifted', this._isCompactViewport() && minimapOpen);
+    this._syncMobileQuickTileStates();
+    this.cb.onOverlayChange?.({
+      drawerOpen,
+      minimapOpen,
+      dialogOpen,
+      pureGamepad: this.isPureGamepad,
+    });
+  }
+
+  _syncMobileQuickTileStates() {
+    if (!this.el.mobileQuickTiles?.length) return;
+    for (const tile of this.el.mobileQuickTiles) {
+      const targetId = tile.dataset.quickTrigger;
+      const targetBtn = targetId ? document.getElementById(targetId) : null;
+      if (!targetBtn) continue;
+      const active =
+        targetBtn.classList.contains('is-active') ||
+        targetBtn.classList.contains('is-playing');
+      tile.classList.toggle('is-active', active);
+    }
+  }
+
+  setPureGamepadMode(enabled) {
+    const next = Boolean(enabled);
+    this.isPureGamepad = next;
+    document.body?.classList.toggle('is-pure-gamepad', next);
+    if (this.el.btnPureGamepad) {
+      this.el.btnPureGamepad.classList.toggle('is-active', next);
+      this.el.btnPureGamepad.setAttribute('aria-pressed', String(next));
+    }
+    this.el.btnExitPureGamepad?.classList.toggle('hidden', !next);
+
+    if (next) {
+      this.el.settingsPopover?.classList.add('hidden');
+      this.el.btnToggleSettings?.classList.remove('is-active');
+      this.setEmoteWheelOpen(false);
+      this.setDrawerOpen(false);
+      this.hidePersonDialog();
+      this.hideLandmarkCard();
+      if (this._isCompactViewport()) {
+        this.el.minimapCard?.classList.add('is-mobile-hidden');
+        this.el.btnMobileMinimap?.classList.remove('is-active');
+      }
+    }
+
+    this.cb.onPureGamepadChange?.(next);
+    this._emitOverlayState();
+  }
+
+  setCrouchButtonActive(active) {
+    this.isCrouchActive = Boolean(active);
+    if (this.el.btnActCrouch) {
+      this.el.btnActCrouch.classList.toggle('is-active', this.isCrouchActive);
+      this.el.btnActCrouch.setAttribute('aria-pressed', String(this.isCrouchActive));
+    }
+  }
+
+  updateViewPersonUI(mode) {
+    const valid = mode === '3p' || mode === 'selfie' ? mode : '1p';
+    this.viewPersonMode = valid;
+    if (this.el.viewPersonIcon && this.el.viewPersonLabel) {
+      if (valid === '3p') {
+        this.el.viewPersonIcon.textContent = '👁️';
+        this.el.viewPersonIcon.classList.remove('hidden');
+        this.el.viewPersonLabel.textContent = '3P全身';
+      } else if (valid === 'selfie') {
+        this.el.viewPersonIcon.textContent = '';
+        this.el.viewPersonIcon.classList.add('hidden');
+        this.el.viewPersonLabel.textContent = '🤳正面';
+      } else {
+        this.el.viewPersonIcon.textContent = '👁️';
+        this.el.viewPersonIcon.classList.remove('hidden');
+        this.el.viewPersonLabel.textContent = '1P';
+      }
+    }
+    this.el.btnToggleViewPerson?.classList.toggle('is-active', valid !== '1p');
+  }
+
+  updateSfxUI(muted) {
+    this.isSfxMuted = Boolean(muted);
+    if (this.el.btnToggleSfx) {
+      this.el.btnToggleSfx.textContent = this.isSfxMuted ? '🔇' : '🔊';
+      this.el.btnToggleSfx.classList.toggle('is-muted', this.isSfxMuted);
+      this.el.btnToggleSfx.setAttribute('aria-pressed', String(this.isSfxMuted));
+    }
+  }
+
+  setEmoteWheelOpen(open) {
+    this.isEmoteWheelOpen = Boolean(open);
+    this.el.emoteWheelBar?.classList.toggle('hidden', !this.isEmoteWheelOpen);
+    if (this.el.btnActDance) {
+      this.el.btnActDance.classList.toggle('is-active', this.isEmoteWheelOpen);
+      this.el.btnActDance.setAttribute('aria-expanded', String(this.isEmoteWheelOpen));
+    }
+  }
+
+  updatePlayerProfileUI(profile) {
+    if (!profile) return;
+    const isGuest = Boolean(profile.isGuest && !profile.email && !profile.empId);
+    const displayName = (profile.name || profile.displayName || '訪客勇者').trim() || '訪客勇者';
+    const style = profile.style || this.selectedGoogleStyle || this.characterStyle;
+    this.playerProfile = {
+      ...this.playerProfile,
+      ...profile,
+      name: displayName,
+      style,
+      isGuest,
+    };
+    this.selectedGoogleStyle = style;
+
+    const badgeGlyph = profile.icon || (isGuest ? '🧱' : displayName.slice(0, 1).toUpperCase());
+
+    const applyAvatarEl = (container, fallbackGlyph) => {
+      if (!container) return;
+      container.innerHTML = '';
+      if (profile.pictureUrl) {
+        const img = document.createElement('img');
+        img.src = profile.pictureUrl;
+        img.alt = displayName;
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = () => {
+          container.textContent = fallbackGlyph;
+        };
+        container.appendChild(img);
+      } else {
+        container.textContent = fallbackGlyph;
+      }
+    };
+
+    applyAvatarEl(this.el.gamePlayerAvatar, badgeGlyph);
+    applyAvatarEl(this.el.googleCurrentAvatar, badgeGlyph);
+
+    if (this.el.gamePlayerName) {
+      this.el.gamePlayerName.textContent = displayName;
+    }
+    if (this.el.topProfileLabel) {
+      this.el.topProfileLabel.textContent = isGuest ? '角色' : displayName.slice(0, 5);
+    }
+    if (this.el.topProfileIcon) {
+      this.el.topProfileIcon.textContent = isGuest ? '👤' : '🟢';
+    }
+    this.el.btnGoogleProfile?.classList.toggle('is-active', !isGuest);
+
+    if (this.el.googleCurrentName) {
+      this.el.googleCurrentName.textContent = displayName;
+    }
+    if (this.el.googleCurrentSub) {
+      const details = [];
+      if (profile.empId) details.push(`工號 #${profile.empId}`);
+      if (profile.role || profile.deptName) details.push(profile.role || profile.deptName);
+      if (profile.email) details.push(`已綁定 ${profile.email}`);
+      const styleLabel =
+        style === 'minecraft' ? '🧱 麥塊方塊人' : style === 'acnh' ? '🌿 動森 Q 版' : '🏝️ 政策島公仔';
+      details.push(styleLabel);
+      this.el.googleCurrentSub.textContent = isGuest
+        ? `訪客漫遊中 · ${styleLabel} · 隨時可綁定 Google 信箱或取用名冊角色`
+        : details.join(' · ');
+    }
+    if (this.el.btnGoogleLogout) {
+      this.el.btnGoogleLogout.classList.toggle('hidden', isGuest);
+    }
+    this.el.googleStyleButtons?.forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.profileStyle === style);
+    });
+  }
+
+  updateGameHud(state) {
+    if (!state) return;
+
+    if (state.wallet) this._cachedWallet = state.wallet;
+    if (Array.isArray(state.stages)) this._cachedStages = state.stages;
+    if (Array.isArray(state.shopItems)) this._cachedShopItems = state.shopItems;
+
+    if ('enabled' in state || 'gameMode' in state) {
+      this.isGameModeActive = Boolean(state.enabled ?? state.gameMode);
+      this.el.btnToggleGame?.classList.toggle('is-active', this.isGameModeActive);
+      this.el.btnToggleGame?.setAttribute('aria-pressed', String(this.isGameModeActive));
+      document.body?.classList.toggle('is-game-mode', this.isGameModeActive);
+    }
+    if ('visible' in state && this.el.gameHudStrip) {
+      this.el.gameHudStrip.classList.toggle('hidden', !state.visible);
+    }
+
+    const coins = state.coins ?? state.wallet?.coins;
+    if (Number.isFinite(coins) && this.el.gameCoinsVal) {
+      const coinText = String(Math.max(0, Math.floor(coins)));
+      this.el.gameCoinsVal.textContent = coinText;
+      if (this._cachedWallet) this._cachedWallet.coins = Math.max(0, Math.floor(coins));
+    }
+
+    if (this.el.gameHeartsVal && state.hearts !== undefined) {
+      if (typeof state.hearts === 'string') {
+        this.el.gameHeartsVal.textContent = state.hearts;
+      } else if (Number.isFinite(state.hearts)) {
+        const maxH = Math.max(1, Math.min(10, Math.round(state.maxHearts || 5)));
+        const curH = Math.max(0, Math.min(maxH, Math.round(state.hearts)));
+        this.el.gameHeartsVal.textContent = `${'❤️'.repeat(curH)}${'🤍'.repeat(maxH - curH)}`;
+      }
+    }
+
+    if (this.el.gameBuffPills) {
+      const pills = [];
+      if (Array.isArray(state.buffs)) {
+        for (const b of state.buffs) {
+          if (!b) continue;
+          if (typeof b === 'string') {
+            pills.push(`<span class="game-buff-chip">${this._esc(b)}</span>`);
+          } else {
+            const sec = Number.isFinite(b.remainingSec ?? b.timer)
+              ? ` ${Math.ceil(b.remainingSec ?? b.timer)}s`
+              : '';
+            pills.push(
+              `<span class="game-buff-chip">${this._esc(b.icon || '✨')} ${this._esc(b.label || b.name || '')}${sec}</span>`
+            );
+          }
+        }
+      } else {
+        const speedSec = state.speedBuffSec ?? state.turboRemaining ?? state.speedTimer ?? 0;
+        const jumpSec = state.jumpBuffSec ?? state.bounceRemaining ?? state.jumpTimer ?? 0;
+        const shieldSec = state.shieldSec ?? state.shieldRemaining ?? state.shieldTimer ?? 0;
+        const combo = state.combo ?? 0;
+        if (speedSec > 0.1) {
+          pills.push(`<span class="game-buff-chip is-turbo">⚡ 衝刺 ${Math.ceil(speedSec)}s</span>`);
+        }
+        if (jumpSec > 0.1) {
+          pills.push(`<span class="game-buff-chip is-jump">🟢 彈跳 ${Math.ceil(jumpSec)}s</span>`);
+        }
+        if (shieldSec > 0.1) {
+          pills.push(`<span class="game-buff-chip is-shield">🛡️ 護盾 ${Math.ceil(shieldSec)}s</span>`);
+        }
+        if (combo >= 2) {
+          pills.push(`<span class="game-buff-chip is-combo">🔥 連擊 ×${combo}</span>`);
+        }
+      }
+      const nextHtml = pills.join('');
+      if (nextHtml !== this._lastBuffHtml) {
+        this._lastBuffHtml = nextHtml;
+        this.el.gameBuffPills.innerHTML = nextHtml;
+      }
+    }
+
+    const stg = state.activeStage || state.currentStage || state.stage || null;
+    if (this.el.gameStageBanner) {
+      if (stg && stg.active !== false) {
+        this.el.gameStageBanner.classList.remove('hidden');
+        const lightState = stg.lightState || state.lightState || '';
+        this.el.gameStageBanner.classList.toggle('is-redlight', lightState === 'red');
+        this.el.gameStageBanner.classList.toggle('is-greenlight', lightState === 'green');
+
+        if (this.el.gameStageTitle) {
+          const prefix =
+            lightState === 'red' ? '🔴 紅燈請蹲下定格！' : lightState === 'green' ? '🟢 綠燈快衝！' : '';
+          this.el.gameStageTitle.textContent = prefix || stg.statusText || stg.title || stg.name || '闖關進行中';
+        }
+        if (this.el.gameStageProgress) {
+          const progTxt =
+            stg.progressText ??
+            (Number.isFinite(stg.target) ? `${stg.current ?? stg.progress ?? 0} / ${stg.target}` : stg.objective || '');
+          this.el.gameStageProgress.textContent = progTxt;
+          this.el.gameStageProgress.classList.toggle('hidden', !progTxt);
+        }
+        if (this.el.gameStageTimer) {
+          const sec = stg.timeLeft ?? stg.remainingSec ?? stg.elapsedSec;
+          const timerTxt = stg.timerText || (Number.isFinite(sec) ? `⏱️ ${Math.max(0, Math.ceil(sec))}s` : '');
+          this.el.gameStageTimer.textContent = timerTxt;
+          this.el.gameStageTimer.classList.toggle('hidden', !timerTxt);
+        }
+
+        const stgId = String(stg.id || stg.stageId || '');
+        const isBattle = Boolean(state.isBattleStage || stg.isBattle || stgId.includes('battle'));
+        if (this.isBattleStage !== isBattle) {
+          this.isBattleStage = isBattle;
+          document.body?.classList.toggle('is-battle-stage', isBattle);
+          this.el.actionPad?.classList.toggle('is-battle-stage', isBattle);
+        }
+      } else {
+        this.el.gameStageBanner.classList.add('hidden');
+        this.el.gameStageBanner.classList.remove('is-redlight', 'is-greenlight');
+        if (this.isBattleStage) {
+          this.isBattleStage = false;
+          document.body?.classList.remove('is-battle-stage');
+          this.el.actionPad?.classList.remove('is-battle-stage');
+        }
+      }
+    }
+
+    if (typeof state.sfxMuted === 'boolean') {
+      this.updateSfxUI(state.sfxMuted);
+    }
+    if (state.viewPersonMode) {
+      this.updateViewPersonUI(state.viewPersonMode);
+    }
+    if (typeof state.isCrouching === 'boolean') {
+      this.setCrouchButtonActive(state.isCrouching);
+    }
+    if (state.profile) {
+      this.updatePlayerProfileUI(state.profile);
+    }
+  }
+
+  _renderGoogleQuickProfiles() {
+    if (!this.el.googleQuickProfiles) return;
+    this.el.googleQuickProfiles.innerHTML = '';
+    const kw = this.googleSearchKeyword.trim().toLowerCase();
+
+    const heroPresets = [
+      {
+        id: 'hero_voxel_explorer',
+        icon: '🧱',
+        name: '麥塊方塊探險家',
+        sub: '經典青藍方塊勇者 · 適合園區跑酷與尋寶',
+        style: 'minecraft',
+      },
+      {
+        id: 'hero_turbo_captain',
+        icon: '⚡',
+        name: '閃電衝刺小隊長',
+        sub: '活力亮金運動風 · 創新大道競速人氣角色',
+        style: 'minecraft',
+      },
+      {
+        id: 'hero_kpop_star',
+        icon: '💃',
+        name: 'K-Pop 舞台之星',
+        sub: '潮流舞台穿搭 · 跳江南騎馬舞與 APT. 最吸睛',
+        style: 'minecraft',
+      },
+      {
+        id: 'hero_crown_guardian',
+        icon: '👑',
+        name: '黃金方塊守護者',
+        sub: '皇家披風造型 · 歡樂泡棉劍擂台人氣王',
+        style: 'minecraft',
+      },
+    ];
+
+    for (const hero of heroPresets) {
+      if (kw && !hero.name.toLowerCase().includes(kw) && !hero.sub.toLowerCase().includes(kw)) {
+        continue;
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quick-profile-card is-hero';
+      btn.innerHTML = `
+        <span class="qp-avatar is-hero" aria-hidden="true">${hero.icon}</span>
+        <span class="qp-copy">
+          <strong>${this._esc(hero.name)}</strong>
+          <small>${this._esc(hero.sub)}</small>
+        </span>
+        <span class="qp-action-tag">選用</span>
+      `;
+      btn.addEventListener('click', () => {
+        const chosenStyle = this.selectedGoogleStyle || hero.style || 'minecraft';
+        const nextProfile = {
+          email: '',
+          name: hero.name,
+          empId: '',
+          heroId: hero.id,
+          icon: hero.icon,
+          style: chosenStyle,
+          isGuest: false,
+          source: 'hero',
+        };
+        this.updatePlayerProfileUI(nextProfile);
+        this.cb.onGoogleProfileChange?.(nextProfile);
+        this.closeGoogleModal();
+      });
+      this.el.googleQuickProfiles.appendChild(btn);
+    }
+
+    const matchedEmployees = this.employees.filter((emp) => {
+      if (!kw) return true;
+      return (
+        emp.name.toLowerCase().includes(kw) ||
+        (emp.englishName || '').toLowerCase().includes(kw) ||
+        (emp.empId || '').toLowerCase().includes(kw) ||
+        (emp.deptName || '').toLowerCase().includes(kw) ||
+        (emp.outfitLabel || '').toLowerCase().includes(kw)
+      );
+    });
+
+    for (const emp of matchedEmployees) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `quick-profile-card${this.playerProfile?.empId === emp.empId ? ' is-selected' : ''}`;
+      btn.innerHTML = `
+        <span class="qp-avatar ${emp.gender === 'f' ? 'is-female' : 'is-male'}" aria-hidden="true">${this._esc(emp.name.slice(0, 1))}</span>
+        <span class="qp-copy">
+          <strong>${this._esc(emp.name)} <em class="qp-en">${this._esc(emp.englishName || '')}</em></strong>
+          <small>#${this._esc(emp.empId)} · ${this._esc(emp.deptName || '')} · ${this._esc(emp.outfitLabel || '')}</small>
+        </span>
+        <span class="qp-action-tag">化身</span>
+      `;
+      btn.addEventListener('click', () => {
+        const chosenStyle = this.selectedGoogleStyle || this.characterStyle || 'minecraft';
+        const nextProfile = {
+          email: '',
+          name: emp.name,
+          englishName: emp.englishName || '',
+          empId: emp.empId,
+          deptName: emp.deptName || '',
+          style: chosenStyle,
+          isGuest: false,
+          source: 'roster',
+        };
+        this.updatePlayerProfileUI(nextProfile);
+        this.cb.onGoogleProfileChange?.(nextProfile);
+        this.closeGoogleModal();
+      });
+      this.el.googleQuickProfiles.appendChild(btn);
+    }
+
+    if (this.el.googleQuickProfiles.children.length === 0) {
+      this.el.googleQuickProfiles.innerHTML =
+        '<div class="room-empty">找不到相符的角色名稱或工號，請換個關鍵字試試。</div>';
+    }
+  }
+
+  openGoogleModal(profile = null) {
+    if (profile) {
+      this.updatePlayerProfileUI(profile);
+    }
+    if (this.el.googleEmailInput && this.playerProfile?.email) {
+      this.el.googleEmailInput.value = this.playerProfile.email;
+    }
+    if (this.el.googleNameInput && !this.playerProfile?.isGuest) {
+      this.el.googleNameInput.value = this.playerProfile.name || '';
+    }
+    this._renderGoogleQuickProfiles();
+    this.el.settingsPopover?.classList.add('hidden');
+    this.el.btnToggleSettings?.classList.remove('is-active');
+    this.setDrawerOpen(false);
+    this.el.googleProfileModal?.classList.remove('hidden');
+    this._emitOverlayState();
+  }
+
+  closeGoogleModal() {
+    this.el.googleProfileModal?.classList.add('hidden');
+    this._emitOverlayState();
+  }
+
+  _getFallbackStages() {
+    return [
+      {
+        id: 'stage_1f_pond_parkour',
+        icon: '🌳',
+        title: '關卡 1｜水岸麥塊草方塊跑酷尋寶',
+        mode: 'street_1f',
+        description: '沿 1F 生態水池木棧道跳上漂浮麥塊草方塊階梯與史萊姆彈跳墊，收集 12 枚跑酷金幣抵達終點黃金信標！',
+        reward: 120,
+        stars: 0,
+      },
+      {
+        id: 'stage_1f_turbo_rush',
+        icon: '⚡',
+        title: '關卡 2｜創新大道閃電衝刺金幣賽',
+        mode: 'street_1f',
+        description: '沿大馬路與南側森林公園穿越 8 道發光方塊拱門，吃閃電加速方塊限時 75 秒完賽！',
+        reward: 150,
+        stars: 0,
+      },
+      {
+        id: 'stage_5f_crouch_maze',
+        icon: '🏢',
+        title: '關卡 3｜5F 總部蹲跳特工能量搜查',
+        mode: 'walk',
+        description: '按「⬇️ 蹲下」潛行鑽過低矮紅石光束門、按「⬆️ 跳躍」跨過泡棉矮欄，收集 10 顆 Wi-Fi 7 能量方塊！',
+        reward: 160,
+        stars: 0,
+      },
+      {
+        id: 'stage_1f_battle_arena',
+        icon: '⚔️',
+        title: '關卡 4｜廣場歡樂泡棉劍方塊擂台',
+        mode: 'street_1f',
+        description: '在 1F 正門廣場與 4 位可愛方塊小勇士拿泡棉劍歡樂比武，累積擊退彈飛 6 次放勝利煙火！',
+        reward: 180,
+        stars: 0,
+      },
+      {
+        id: 'stage_1f_redlight',
+        icon: '🚦',
+        title: '關卡 5｜123 木頭人多人搶寶箱派對',
+        mode: 'street_1f',
+        description: '綠燈全力衝向南側公園黃金大寶箱，娃娃轉頭亮紅燈時按住「⬇️ 蹲下」就 100% 安全定格過關！',
+        reward: 200,
+        stars: 0,
+      },
+    ];
+  }
+
+  openStageModal(stages = null, wallet = null) {
+    if (Array.isArray(stages) && stages.length > 0) {
+      this._cachedStages = stages;
+    }
+    if (wallet) {
+      this._cachedWallet = wallet;
+    }
+    const list = this._cachedStages?.length ? this._cachedStages : this._getFallbackStages();
+    const coins = wallet?.coins ?? wallet?.totalCoins ?? this._cachedWallet?.coins ?? 120;
+    const totalStars =
+      wallet?.totalStars ??
+      list.reduce((sum, s) => sum + Math.max(0, Number(s.stars ?? s.bestStars ?? 0)), 0);
+    const maxStars = list.length * 3;
+
+    if (this.el.stageModalStats) {
+      this.el.stageModalStats.textContent = `🪙 ${Math.floor(coins)} 金幣 · ⭐ ${totalStars} / ${maxStars} 星`;
+    }
+
+    if (this.el.gameStageList) {
+      this.el.gameStageList.innerHTML = '';
+      for (const stg of list) {
+        const stgId = stg.id || stg.stageId;
+        const stars = Math.max(0, Math.min(3, Number(stg.stars ?? stg.bestStars ?? 0)));
+        const starStr = `${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}`;
+        const reward = stg.reward ?? stg.bounty ?? stg.rewardCoins ?? 120;
+        const floorTag = stg.mode === 'walk' ? '🏢 5F 室內總部' : '🌳 1F 戶外園區';
+        const desc = stg.description || stg.desc || stg.subtitle || '';
+        const isCurrent = Boolean(stg.active || stg.isCurrent);
+
+        const card = document.createElement('div');
+        card.className = `stage-card${isCurrent ? ' is-current' : ''}`;
+        card.innerHTML = `
+          <div class="stage-card-head">
+            <span class="stage-floor-tag">${this._esc(floorTag)}</span>
+            <span class="stage-stars" aria-label="過關星級">${starStr}</span>
+            <span class="stage-bounty">🪙 +${this._esc(reward)}</span>
+          </div>
+          <h3 class="stage-card-title">${stg.icon ? `${this._esc(stg.icon)} ` : ''}${this._esc(stg.title || stg.name)}</h3>
+          <p class="stage-card-desc">${this._esc(desc)}</p>
+          <div class="stage-card-foot">
+            <button type="button" class="primary-btn stage-start-btn" data-stage-id="${this._esc(stgId)}">
+              ${isCurrent ? '🔄 重新挑戰此關' : '🚀 開始闖關'}
+            </button>
+          </div>
+        `;
+        const startBtn = card.querySelector('.stage-start-btn');
+        startBtn?.addEventListener('click', () => {
+          this.closeStageModal();
+          this.cb.onStartStage?.(stgId);
+        });
+        this.el.gameStageList.appendChild(card);
+      }
+    }
+
+    this.el.settingsPopover?.classList.add('hidden');
+    this.el.btnToggleSettings?.classList.remove('is-active');
+    this.setDrawerOpen(false);
+    this.el.gameStageModal?.classList.remove('hidden');
+    this._emitOverlayState();
+  }
+
+  closeStageModal() {
+    this.el.gameStageModal?.classList.add('hidden');
+    this._emitOverlayState();
+  }
+
+  _getFallbackShopItems() {
+    return [
+      {
+        id: 'wooden_foam_sword',
+        icon: '🗡️',
+        name: '木質泡棉方塊劍',
+        description: '新手免費配備！可敲開半空問號幸運方塊，也能跟方塊小夥伴歡樂比武擊退。',
+        price: 0,
+        owned: true,
+        equipped: true,
+      },
+      {
+        id: 'foam_diamond_sword',
+        icon: '💎',
+        name: '鑽石泡棉神劍',
+        description: '揮擊範圍擴大、擊退彈飛力 1.6 倍，每次揮砍爆出絢麗彩虹方塊星星！',
+        price: 80,
+      },
+      {
+        id: 'turbo_boots',
+        icon: '👟',
+        name: '渦輪閃電加速靴',
+        description: '腳踝閃耀金色飛翼，常駐移動速度提升 +35%，跑遍 100m 園區超輕快！',
+        price: 100,
+      },
+      {
+        id: 'slime_boots',
+        icon: '🚀',
+        name: '史萊姆彈簧靴',
+        description: '翠綠彈性方塊鞋底，常駐跳躍高度提升 +40%，輕鬆跳上高階草方塊平台！',
+        price: 100,
+      },
+      {
+        id: 'firework_wand',
+        icon: '🎆',
+        name: '繽紛煙火魔杖',
+        description: '裝備或點擊立即施放，在 3D 園區天空炸開璀璨彩色體素煙火秀！',
+        price: 120,
+        usable: true,
+      },
+      {
+        id: 'kpop_spotlight',
+        icon: '🪩',
+        name: 'K-Pop 巨星霓虹舞台',
+        description: '跳韓國熱舞時，腳下自動展開七彩霓虹方塊燈盤與漫天彩紙粒子！',
+        price: 150,
+      },
+      {
+        id: 'golden_crown',
+        icon: '👑',
+        name: '麥塊黃金國王皇冠',
+        description: '戴在頭頂閃耀奪目，並將自動吸附金幣磁鐵範圍擴大 2.5 倍！',
+        price: 200,
+      },
+    ];
+  }
+
+  _renderShopItems(items, wallet) {
+    if (!this.el.gameShopList) return;
+    const coins = Number(wallet?.coins ?? wallet?.balance ?? this._cachedWallet?.coins ?? 120);
+    if (this.el.shopWalletCoins) {
+      this.el.shopWalletCoins.textContent = `🪙 ${Math.max(0, Math.floor(coins))} 金幣`;
+    }
+
+    const ownedSet = new Set(
+      Array.isArray(wallet?.ownedIds)
+        ? wallet.ownedIds
+        : Array.isArray(wallet?.ownedItems)
+          ? wallet.ownedItems
+          : Array.isArray(wallet?.inventory)
+            ? wallet.inventory
+            : []
+    );
+    const equippedValues = new Set();
+    if (Array.isArray(wallet?.equippedIds)) {
+      wallet.equippedIds.forEach((id) => equippedValues.add(id));
+    } else if (wallet?.equipped && typeof wallet.equipped === 'object') {
+      Object.entries(wallet.equipped).forEach(([k, v]) => {
+        if (typeof v === 'string') equippedValues.add(v);
+        else if (v === true) equippedValues.add(k);
+      });
+    }
+
+    this.el.gameShopList.innerHTML = '';
+    for (const item of items) {
+      const itemId = item.id || item.itemId;
+      const price = Number(item.price ?? item.cost ?? 0);
+      const isOwned = Boolean(item.owned ?? item.isOwned ?? (price === 0 || ownedSet.has(itemId)));
+      const isEquipped = Boolean(item.equipped ?? item.isEquipped ?? equippedValues.has(itemId));
+      const isUsable = Boolean(item.usable ?? item.canUse ?? itemId === 'firework_wand');
+      const canAfford = coins >= price;
+
+      const card = document.createElement('div');
+      card.className = `shop-item-card${isOwned ? ' is-owned' : ''}${isEquipped ? ' is-equipped' : ''}`;
+
+      let actionsHtml = '';
+      if (!isOwned) {
+        actionsHtml = `
+          <button type="button" class="primary-btn shop-act-btn${canAfford ? '' : ' is-disabled'}" data-shop-action="buy">
+            ${canAfford ? `🪙 購買 (${price})` : `🔒 金幣不足 (${price})`}
+          </button>
+        `;
+      } else {
+        actionsHtml = `
+          <button type="button" class="secondary-btn shop-act-btn${isEquipped ? ' is-equipped-btn' : ''}" data-shop-action="equip">
+            ${isEquipped ? '✅ 已裝備' : '🛡️ 裝備'}
+          </button>
+          ${
+            isUsable
+              ? '<button type="button" class="primary-btn shop-act-btn is-use-btn" data-shop-action="use">🎆 使用</button>'
+              : ''
+          }
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="shop-card-top">
+          <span class="shop-item-icon" aria-hidden="true">${this._esc(item.icon || item.emoji || '🎁')}</span>
+          <div class="shop-item-title-wrap">
+            <strong>${this._esc(item.name || item.title)}</strong>
+            <span class="shop-price-tag">${price === 0 ? '免費贈送' : `🪙 ${price} 金幣`}</span>
+          </div>
+        </div>
+        <p class="shop-item-desc">${this._esc(item.description || item.desc || item.effect || '')}</p>
+        <div class="shop-card-actions">${actionsHtml}</div>
+      `;
+
+      card.querySelectorAll('[data-shop-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const action = btn.getAttribute('data-shop-action');
+          const res = this.cb.onShopAction?.(itemId, action);
+          if (res && typeof res === 'object') {
+            const nextItems = Array.isArray(res.items)
+              ? res.items
+              : Array.isArray(res.catalog)
+                ? res.catalog
+                : this._cachedShopItems || items;
+            const nextWallet = res.wallet || wallet;
+            this._cachedShopItems = nextItems;
+            if (nextWallet) this._cachedWallet = nextWallet;
+            this._renderShopItems(nextItems, this._cachedWallet);
+          }
+          if (action === 'use') {
+            this.closeShopModal();
+          }
+        });
+      });
+
+      this.el.gameShopList.appendChild(card);
+    }
+  }
+
+  openShopModal(items = null, wallet = null) {
+    if (Array.isArray(items) && items.length > 0) {
+      this._cachedShopItems = items;
+    }
+    if (wallet) {
+      this._cachedWallet = wallet;
+    }
+    const list = this._cachedShopItems?.length ? this._cachedShopItems : this._getFallbackShopItems();
+    this._renderShopItems(list, this._cachedWallet);
+
+    this.el.settingsPopover?.classList.add('hidden');
+    this.el.btnToggleSettings?.classList.remove('is-active');
+    this.setDrawerOpen(false);
+    this.el.gameShopModal?.classList.remove('hidden');
+    this._emitOverlayState();
+  }
+
+  closeShopModal() {
+    this.el.gameShopModal?.classList.add('hidden');
+    this._emitOverlayState();
   }
 
   setMobileMinimapOpen(open) {
@@ -1375,10 +2237,335 @@ export class HudController {
     });
 
     this.el.btnCollapseQuick?.addEventListener('click', () => {
-      const collapsed = this.el.quickPillsRow?.classList.toggle('is-collapsed');
-      if (this.el.btnCollapseQuick) {
-        this.el.btnCollapseQuick.textContent = collapsed ? '▼' : '▲';
-        this.el.btnCollapseQuick.setAttribute('aria-expanded', String(!collapsed));
+      this.el.quickPillsRow?.classList.toggle('is-collapsed');
+      this._syncQuickCollapseLabel();
+    });
+
+    // 行動快捷功能格轉發點擊（收納於選單面板頂部）
+    this.el.mobileQuickTiles?.forEach((tile) => {
+      tile.addEventListener('click', () => {
+        const targetId = tile.dataset.quickTrigger;
+        const targetBtn = targetId ? document.getElementById(targetId) : null;
+        if (!targetBtn) return;
+        const closePopoverIds = new Set([
+          'btn-open-people',
+          'btn-auto-tour-4k',
+          'btn-open-gallery',
+          'btn-mobile-minimap',
+          'btn-clean-record',
+          'btn-toggle-help',
+        ]);
+        if (closePopoverIds.has(targetId)) {
+          this.el.settingsPopover?.classList.add('hidden');
+          this.el.btnToggleSettings?.classList.remove('is-active');
+        }
+        targetBtn.click();
+        this._syncMobileQuickTileStates();
+      });
+    });
+
+    // 頂部核心 4 鈕與遊戲狀態條互動
+    this.el.btnGoogleProfile?.addEventListener('click', () => {
+      if (this.cb.onOpenGoogleProfile) {
+        this.cb.onOpenGoogleProfile();
+      } else {
+        this.openGoogleModal();
+      }
+    });
+
+    this.el.gamePlayerChip?.addEventListener('click', () => {
+      if (this.cb.onOpenGoogleProfile) {
+        this.cb.onOpenGoogleProfile();
+      } else {
+        this.openGoogleModal();
+      }
+    });
+
+    this.el.btnToggleGame?.addEventListener('click', () => {
+      if (this.cb.onToggleGameMode) {
+        this.cb.onToggleGameMode(!this.isGameModeActive);
+      } else {
+        this.openStageModal();
+      }
+    });
+
+    this.el.btnPureGamepad?.addEventListener('click', () => {
+      this.setPureGamepadMode(!this.isPureGamepad);
+    });
+
+    this.el.btnExitPureGamepad?.addEventListener('click', () => {
+      this.setPureGamepadMode(false);
+    });
+
+    this.el.btnAbortStage?.addEventListener('click', () => {
+      this.cb.onAbortStage?.();
+    });
+
+    this.el.btnToggleSfx?.addEventListener('click', () => {
+      this.cb.onToggleSfx?.();
+    });
+
+    this.el.btnOpenStages?.addEventListener('click', () => {
+      if (this.cb.onOpenStages) {
+        this.cb.onOpenStages();
+      } else {
+        this.openStageModal();
+      }
+    });
+
+    const handleOpenShop = () => {
+      if (this.cb.onOpenShop) {
+        this.cb.onOpenShop();
+      } else {
+        this.openShopModal();
+      }
+    };
+    this.el.btnStripShop?.addEventListener('click', handleOpenShop);
+    this.el.btnOpenShop?.addEventListener('click', handleOpenShop);
+
+    // 右下角動作控制區：蹲下（支援長按潛行＋短按切換）、跳躍、揮劍、舞步、視角
+    if (this.el.btnActCrouch) {
+      let crouchPointerId = null;
+      let crouchDownAt = 0;
+      let wasCrouchingBeforeDown = false;
+      let suppressNextCrouchClick = false;
+
+      this.el.btnActCrouch.addEventListener('pointerdown', (e) => {
+        if (crouchPointerId !== null) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        crouchPointerId = e.pointerId;
+        crouchDownAt = performance.now();
+        wasCrouchingBeforeDown = this.isCrouchActive;
+        suppressNextCrouchClick = true;
+        try {
+          this.el.btnActCrouch.setPointerCapture?.(e.pointerId);
+        } catch {
+          // 安全略過
+        }
+        if (!wasCrouchingBeforeDown) {
+          this.setCrouchButtonActive(true);
+          this.cb.onPlayerCrouch?.(true, 'hold');
+        }
+      });
+
+      const finishCrouchPointer = (e) => {
+        if (e.pointerId !== crouchPointerId) return;
+        const heldMs = performance.now() - crouchDownAt;
+        crouchPointerId = null;
+        if (heldMs >= 260) {
+          this.setCrouchButtonActive(false);
+          this.cb.onPlayerCrouch?.(false, 'hold');
+        } else if (wasCrouchingBeforeDown) {
+          this.setCrouchButtonActive(false);
+          this.cb.onPlayerCrouch?.(false, 'toggle');
+        } else {
+          this.setCrouchButtonActive(true);
+          this.cb.onPlayerCrouch?.(true, 'toggle');
+        }
+        window.setTimeout(() => {
+          suppressNextCrouchClick = false;
+        }, 80);
+      };
+
+      this.el.btnActCrouch.addEventListener('pointerup', finishCrouchPointer);
+      this.el.btnActCrouch.addEventListener('pointercancel', finishCrouchPointer);
+      this.el.btnActCrouch.addEventListener('click', () => {
+        if (suppressNextCrouchClick) {
+          suppressNextCrouchClick = false;
+          return;
+        }
+        const nextState = !this.isCrouchActive;
+        this.setCrouchButtonActive(nextState);
+        this.cb.onPlayerCrouch?.(nextState, 'toggle');
+      });
+    }
+
+    if (this.el.btnActJump) {
+      let suppressNextJumpClick = false;
+      this.el.btnActJump.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        suppressNextJumpClick = true;
+        this.cb.onPlayerJump?.();
+        window.setTimeout(() => {
+          suppressNextJumpClick = false;
+        }, 120);
+      });
+      this.el.btnActJump.addEventListener('click', () => {
+        if (suppressNextJumpClick) {
+          suppressNextJumpClick = false;
+          return;
+        }
+        this.cb.onPlayerJump?.();
+      });
+    }
+
+    if (this.el.btnActAttack) {
+      let suppressNextAttackClick = false;
+      this.el.btnActAttack.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        suppressNextAttackClick = true;
+        this.cb.onPlayerAttack?.();
+        window.setTimeout(() => {
+          suppressNextAttackClick = false;
+        }, 120);
+      });
+      this.el.btnActAttack.addEventListener('click', () => {
+        if (suppressNextAttackClick) {
+          suppressNextAttackClick = false;
+          return;
+        }
+        this.cb.onPlayerAttack?.();
+      });
+    }
+
+    this.el.btnActDance?.addEventListener('click', () => {
+      this.setEmoteWheelOpen(!this.isEmoteWheelOpen);
+    });
+
+    this.el.btnCloseEmoteWheel?.addEventListener('click', () => {
+      this.setEmoteWheelOpen(false);
+    });
+
+    this.el.emoteButtons?.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const emoteId = btn.dataset.emote;
+        if (!emoteId) return;
+        this.activeEmoteId = emoteId;
+        this.el.emoteButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+        this.cb.onPlayerEmote?.(emoteId);
+      });
+    });
+
+    this.el.btnToggleViewPerson?.addEventListener('click', () => {
+      this.cb.onCycleViewPerson?.();
+    });
+
+    // Google 帳號綁定與角色快速取用表單
+    this.el.googleStyleButtons?.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.selectedGoogleStyle = btn.dataset.profileStyle || 'minecraft';
+        this.el.googleStyleButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      });
+    });
+
+    this.el.googleProfileSearch?.addEventListener('input', () => {
+      this.googleSearchKeyword = this.el.googleProfileSearch.value;
+      this._renderGoogleQuickProfiles();
+    });
+
+    this.el.googleBindForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawEmail = (this.el.googleEmailInput?.value || '').trim();
+      const rawName = (this.el.googleNameInput?.value || '').trim();
+      if (!rawEmail && !rawName) {
+        this.el.googleEmailInput?.focus();
+        return;
+      }
+      const prefix = rawEmail.includes('@') ? rawEmail.split('@')[0].trim().toLowerCase() : rawEmail.toLowerCase();
+      const matchedEmp = prefix
+        ? this.employees.find((emp) => {
+            const en = (emp.englishName || '').toLowerCase().replace(/\s+/g, '.');
+            const enRaw = (emp.englishName || '').toLowerCase();
+            return (
+              en === prefix ||
+              enRaw === prefix ||
+              emp.name.toLowerCase() === prefix ||
+              (emp.empId || '').toLowerCase() === prefix
+            );
+          })
+        : null;
+
+      const finalName =
+        rawName ||
+        matchedEmp?.name ||
+        (rawEmail.includes('@') ? rawEmail.split('@')[0] : rawEmail) ||
+        '方塊探險家';
+      const nextProfile = {
+        email: rawEmail,
+        name: finalName,
+        empId: matchedEmp?.empId || '',
+        englishName: matchedEmp?.englishName || '',
+        deptName: matchedEmp?.deptName || '',
+        style: this.selectedGoogleStyle || 'minecraft',
+        isGuest: false,
+        source: 'google_email',
+      };
+      this.updatePlayerProfileUI(nextProfile);
+      this.cb.onGoogleProfileChange?.(nextProfile);
+      this.closeGoogleModal();
+    });
+
+    this.el.btnGoogleLogout?.addEventListener('click', () => {
+      const guestProfile = {
+        email: '',
+        name: '訪客勇者',
+        empId: '',
+        style: this.characterStyle || CHARACTER_STYLES.HEART_ISLAND,
+        isGuest: true,
+        source: 'guest',
+      };
+      if (this.el.googleEmailInput) this.el.googleEmailInput.value = '';
+      if (this.el.googleNameInput) this.el.googleNameInput.value = '';
+      this.updatePlayerProfileUI(guestProfile);
+      this.cb.onGoogleProfileChange?.(guestProfile);
+      this.closeGoogleModal();
+    });
+
+    this.el.googleProfileModal?.addEventListener('click', (e) => {
+      if (e.target === this.el.googleProfileModal) this.closeGoogleModal();
+    });
+    this.el.gameStageModal?.addEventListener('click', (e) => {
+      if (e.target === this.el.gameStageModal) this.closeStageModal();
+    });
+    this.el.gameShopModal?.addEventListener('click', (e) => {
+      if (e.target === this.el.gameShopModal) this.closeShopModal();
+    });
+
+    window.addEventListener('resize', () => {
+      this.syncResponsiveLayout();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+        if (e.key === 'Escape') {
+          document.activeElement.blur();
+        }
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (this.el.googleProfileModal && !this.el.googleProfileModal.classList.contains('hidden')) {
+          this.closeGoogleModal();
+          return;
+        }
+        if (this.el.gameStageModal && !this.el.gameStageModal.classList.contains('hidden')) {
+          this.closeStageModal();
+          return;
+        }
+        if (this.el.gameShopModal && !this.el.gameShopModal.classList.contains('hidden')) {
+          this.closeShopModal();
+          return;
+        }
+        if (this.isEmoteWheelOpen) {
+          this.setEmoteWheelOpen(false);
+        }
+      } else if ((e.code === 'KeyG' || e.key === 'g' || e.key === 'G') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const anyModalOpen =
+          !this.el.galleryModal.classList.contains('hidden') ||
+          !this.el.helpModal.classList.contains('hidden') ||
+          Boolean(this.el.googleProfileModal && !this.el.googleProfileModal.classList.contains('hidden')) ||
+          Boolean(this.el.gameStageModal && !this.el.gameStageModal.classList.contains('hidden')) ||
+          Boolean(this.el.gameShopModal && !this.el.gameShopModal.classList.contains('hidden'));
+        if (!anyModalOpen) {
+          e.preventDefault();
+          this.setPureGamepadMode(!this.isPureGamepad);
+        }
       }
     });
 
@@ -1566,6 +2753,18 @@ export class HudController {
           this.closeGallery();
           return;
         }
+        if (targetId === 'google-profile-modal') {
+          this.closeGoogleModal();
+          return;
+        }
+        if (targetId === 'game-stage-modal') {
+          this.closeStageModal();
+          return;
+        }
+        if (targetId === 'game-shop-modal') {
+          this.closeShopModal();
+          return;
+        }
         const target = document.getElementById(targetId);
         target?.classList.add('hidden');
         if (targetId === 'settings-popover') {
@@ -1587,7 +2786,7 @@ export class HudController {
     this.el.btnCloseDrawer.addEventListener('click', () => this.setDrawerOpen(false));
 
     this.el.btnToggleMinimapSize.addEventListener('click', () => {
-      if (this.isTouch || window.innerWidth <= 768) {
+      if (this._isCompactViewport()) {
         this.setMobileMinimapOpen(false);
       } else {
         const minimized = this.el.minimapCard.classList.toggle('is-minimized');

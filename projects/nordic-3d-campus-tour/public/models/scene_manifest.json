@@ -9,7 +9,7 @@
     "floorHeight": 4.2,
     "widthMeters": 104.01,
     "depthMeters": 41.44,
-    "edition": "v9.2 P3 終極完滿版（three-mesh-bvh 微秒級射線 × glTF-Transform Meshopt 極速解碼 × 近距微細節質感 × 晨昏窗邊體積光束）"
+    "edition": "v10.0 手機清爽純搖桿 × 麥塊園區闖關 × 全身角色＆Google 連動 × K-Pop 熱舞對戰版"
   },
   "models": {
     "interior": "./models/office_5f.glb",
