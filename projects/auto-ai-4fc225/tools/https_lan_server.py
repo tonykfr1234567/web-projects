@@ -297,36 +297,55 @@ class CoachRequestHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         if self.path.startswith('/lan-connect'):
-            qr_svg = build_qr_svg(self.lan_https_url)
+            cloud_url = 'https://ai-camera-coach.pages.dev'
+            cloud_qr_svg = build_qr_svg(cloud_url)
+            lan_qr_svg = build_qr_svg(self.lan_https_url)
             html = f"""<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>光影導師 — 手機區網掃碼開拍控制台</title>
+<title>光影導師 — 全球雲端 5G 與本機區網雙模掃碼開拍控制台</title>
 <style>
-  body {{ margin:0; background:#090b10; color:#f8fafc; font-family:"Segoe UI","Microsoft JhengHei",sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }}
-  .card {{ max-width:520px; width:100%; background:#121723; border:1px solid rgba(52,211,153,0.35); border-radius:22px; padding:26px; box-shadow:0 20px 50px rgba(0,0,0,0.6); text-align:center; }}
-  h1 {{ font-size:18.5px; margin:0 0 8px; color:#34d399; white-space:nowrap; }}
-  p {{ font-size:13.5px; color:#cbd5e1; line-height:1.6; }}
-  .qr-box {{ margin:18px auto; padding:14px; background:#fff; border-radius:16px; width:fit-content; }}
-  .url-pill {{ display:inline-block; padding:8px 14px; border-radius:10px; background:#0a0d14; border:1px solid rgba(255,255,255,0.14); color:#fde68a; font-weight:700; font-size:14px; word-break:break-all; margin-bottom:14px; text-decoration:none; }}
-  .steps {{ text-align:left; background:rgba(255,255,255,0.04); padding:14px 18px; border-radius:14px; font-size:13px; line-height:1.65; color:#e2e8f0; }}
-  .btn {{ display:inline-block; margin-top:16px; padding:11px 20px; border-radius:12px; background:linear-gradient(135deg,#10b981,#0ea5e9); color:#fff; text-decoration:none; font-weight:700; font-size:14px; }}
+  body {{ margin:0; background:#090b10; color:#f8fafc; font-family:"Segoe UI","Microsoft JhengHei",sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:18px; }}
+  .card {{ max-width:680px; width:100%; background:#121723; border:1px solid rgba(52,211,153,0.35); border-radius:22px; padding:24px; box-shadow:0 20px 50px rgba(0,0,0,0.6); text-align:center; }}
+  h1 {{ font-size:19px; margin:0 0 6px; color:#34d399; }}
+  p {{ font-size:13px; color:#cbd5e1; line-height:1.55; margin:0 0 14px; }}
+  .dual-grid {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; margin-bottom:14px; }}
+  .mode-box {{ background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:16px; padding:14px; }}
+  .mode-box.cloud {{ border-color:rgba(52,211,153,0.55); background:rgba(16,185,129,0.06); }}
+  .mode-title {{ font-size:13.5px; font-weight:700; margin-bottom:8px; color:#fef3c7; }}
+  .qr-box {{ margin:8px auto; padding:10px; background:#fff; border-radius:14px; width:fit-content; }}
+  .qr-box svg {{ width:168px; height:168px; display:block; }}
+  .url-pill {{ display:inline-block; padding:6px 10px; border-radius:8px; background:#0a0d14; border:1px solid rgba(255,255,255,0.14); color:#fde68a; font-weight:700; font-size:12px; word-break:break-all; text-decoration:none; margin-top:4px; }}
+  .steps {{ text-align:left; background:rgba(255,255,255,0.04); padding:12px 16px; border-radius:14px; font-size:12.5px; line-height:1.6; color:#e2e8f0; }}
+  .btn {{ display:inline-block; margin-top:14px; padding:10px 18px; border-radius:12px; background:linear-gradient(135deg,#10b981,#0ea5e9); color:#fff; text-decoration:none; font-weight:700; font-size:13.5px; }}
 </style>
 </head>
 <body>
   <div class="card">
-    <h1>📸 光影導師 AI Camera Coach 已啟動</h1>
-    <p>請確保你的 iPhone 或 Android 手機與這台電腦連在同一個 Wi-Fi，用手機相機掃描下方條碼：</p>
-    <div class="qr-box">{qr_svg}</div>
-    <div><a class="url-pill" href="{self.lan_https_url}">{self.lan_https_url}</a></div>
+    <h1>📸 光影導師 AI Camera Coach v2.0 雙模控制台</h1>
+    <p>支援「全球 5G 免開電腦正式加密版」與「本機區網離線加密版」，手機相機一掃即拍：</p>
+    <div class="dual-grid">
+      <div class="mode-box cloud">
+        <div class="mode-title">☁️ 推薦：全球 5G／免開電腦直連版</div>
+        <div class="qr-box">{cloud_qr_svg}</div>
+        <a class="url-pill" href="{cloud_url}" target="_blank" rel="noopener">{cloud_url}</a>
+        <div style="font-size:11.5px; color:#a7f3d0; margin-top:6px;">正式憑證免警告 · 出門在外隨時開拍</div>
+      </div>
+      <div class="mode-box">
+        <div class="mode-title">🏠 備援：本機區網離線 HTTPS 版</div>
+        <div class="qr-box">{lan_qr_svg}</div>
+        <a class="url-pill" href="{self.lan_https_url}">{self.lan_https_url}</a>
+        <div style="font-size:11.5px; color:#94a3b8; margin-top:6px;">同 Wi-Fi 純內網 · 無外網環境可用</div>
+      </div>
+    </div>
     <div class="steps">
-      <strong>📱 iPhone / Android 首次開啟 3 步驟：</strong>
-      <ol style="margin:6px 0 0; padding-left:20px;">
-        <li>掃碼打開後，若瀏覽器提示「此網站安全憑證為區網自簽」，請點選 <strong>「顯示詳細資訊／進階」→「繼續前往網站」</strong>。</li>
-        <li>點選允許開啟相機，並在畫面點一下左下水平儀或右上 <code>⚙️</code> 點 <strong>「授權陀螺儀感測」</strong>。</li>
-        <li>iPhone Safari 點底部 <strong>「分享」→「加入主畫面」</strong>，即刻變身全螢幕無邊框 AI 相機 App！</li>
+      <strong>📱 iPhone / Android 安裝到桌面 3 步驟：</strong>
+      <ol style="margin:4px 0 0; padding-left:20px;">
+        <li>優先掃描左側 <strong>☁️ 全球直連版</strong>（若掃右側區網自簽版，首次請點「顯示詳細資訊／進階 → 繼續前往」）。</li>
+        <li>允許開啟相機，並點一下左下角水平儀（或右上 <code>⚙️</code>）授權 <strong>陀螺儀感測</strong>。</li>
+        <li>iPhone Safari 點底部 <strong>「分享」→「加入主畫面」</strong>，即刻變身全螢幕無邊框 AI 攝影師 App！</li>
       </ol>
     </div>
     <a class="btn" href="./index.html">🖥️ 直接在本機電腦預覽與模擬調光</a>
