@@ -26,7 +26,7 @@
 | [`projects/auto-ai-4fc225`](projects/auto-ai-4fc225/) | 自動偵測同步之去敏網頁專案（16 檔） |
 | [`projects/auto-esp32-iphone-use-af21ae`](projects/auto-esp32-iphone-use-af21ae/) | 自動偵測同步之去敏網頁專案（38 檔） |
 | [`projects/auto-linebot-cd2a0d`](projects/auto-linebot-cd2a0d/) | 自動偵測同步之去敏網頁專案（12 檔） |
-| [`projects/auto-web-4f8a5c`](projects/auto-web-4f8a5c/) | 自動偵測同步之去敏網頁專案（15 檔） |
+| [`projects/auto-web-4f8a5c`](projects/auto-web-4f8a5c/) | 自動偵測同步之去敏網頁專案（16 檔） |
 
 ## 自動去敏與同步架構
 

@@ -6,6 +6,25 @@
 
 ---
 
+## 📱 免開電腦手機直接用（HTTPS 線上安全網址 ＆ 掃碼加入主畫面）
+
+不用開電腦、不用架伺服器，帶手機去健身房打開瀏覽器就能直接啟動**前後鏡頭拍器材、MediaPipe 33 點即時骨架姿勢校正與練後對齊自拍**！本網站透過**超文本傳輸安全協定（Hypertext Transfer Protocol Secure，HTTPS：替網頁加上加密安全鎖，讓手機瀏覽器允許直接開啟即時相機串流的標準安全連線）**自動同步發布：
+
+- 🔗 **手機／電腦免安裝線上直連網址**：
+  [**`https://tonykfr1234567.github.io/web-projects/projects/auto-web-4f8a5c/`**](https://tonykfr1234567.github.io/web-projects/projects/auto-web-4f8a5c/)
+
+![手機掃碼直接開啟 AI 健身姿勢教練 HTTPS 安全網址](./assets/mobile-https-qrcode.svg)
+
+### 手機 30 秒開練與加入主畫面步驟
+1. **掃碼開啟**：拿起 iPhone 或 Android 手機打開內建相機，對準上方條碼（或直接點上方 `https://` 連結），以 **iPhone Safari** 或 **Android Chrome** 開啟網頁。
+2. **授權相機**：進到步驟 ②、③、④ 點擊開啟相機時，於瀏覽器跳出的提示框點選 **「允許（Allow）」**，即可直接用手機鏡頭拍器材辨識並即時追蹤 33 點運動骨架。
+3. **加入主畫面（離線也能秒開）**：
+   - **iPhone（Safari）**：點擊底部中央「分享圖示（方框向上箭頭）」→ 往下滑點選 **「加入主畫面」** → 右上角點「新增」。
+   - **Android（Chrome）**：點擊右上角「`⋮` 選單」→ 點選 **「加到主畫面」**（或「安裝應用程式」）。
+   - 完成後手機桌面就會出現「健身姿勢教練」專屬圖示，就算健身房地下室收訊不佳也能全螢幕離線開啟！
+
+---
+
 ## 一、重點成果與量化規格（前因 → 對策 → 後果）
 
 - **4 級量化訓練強度與標準組數精確鎖定（支援 4／8／12 週週期、每週 2～6 天處方試算）**：
@@ -175,6 +194,7 @@ python ./installer/launch_server.py --lan --port 8765
 │   └── checkin-compare.js              # 練後三方體態輪廓對照圖卡合成與雙折線體重趨勢圖引擎
 └── assets/
     ├── icon.svg                        # PWA 向量應用程式圖示
+    ├── mobile-https-qrcode.svg         # 手機免開電腦 HTTPS 線上直連向量掃碼圖卡
     ├── workflow-diagram.svg            # n8n × Notion 風格高解析度四階段視覺流程圖
     └── screenshots/                    # 真實瀏覽器端到端實測畫面截圖
         ├── step1-prescription.png

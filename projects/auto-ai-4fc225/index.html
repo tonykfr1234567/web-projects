@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="光影導師" />
   <meta name="theme-color" content="#090a0f" />
-  <title>光影導師 AI Camera Coach — 智慧攝影機位、光線與全參數引導</title>
+  <title>光影導師 AI Camera Coach — 智慧攝影機位、擺姿骨架、光線測光與全參數引導</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icon.svg" />
@@ -25,8 +25,10 @@
 
       <div class="top-actions">
         <button id="voiceBtn" class="icon-btn" type="button" title="語音口令導引">🔊 語音</button>
-        <button id="zebraBtn" class="icon-btn" type="button" title="高光過曝斑馬紋警示">🦓 過曝紋</button>
-        <button id="demoSceneBtn" class="icon-btn amber" type="button" title="切換實景光影模擬或上傳照片">🖼️ 模擬景</button>
+        <button id="peakingBtn" class="icon-btn" type="button" title="MF 峰值對焦清晰邊緣綠線">🎯 峰值</button>
+        <button id="zebraBtn" class="icon-btn" type="button" title="高光過曝斑馬紋警示">🦓 過曝</button>
+        <button id="fillLightBtn" class="icon-btn" type="button" title="補光燈與螢幕暖膚柔光環">💡 補光</button>
+        <button id="demoSceneBtn" class="icon-btn amber" type="button" title="切換實景光影模擬或上傳照片">🖼️ 模擬</button>
         <button id="settingsBtn" class="icon-btn" type="button" title="Gemini 視覺引擎與陀螺儀設定">⚙️</button>
       </div>
     </header>
@@ -37,6 +39,12 @@
         <video id="cameraVideo" playsinline autoplay muted></video>
         <canvas id="renderCanvas"></canvas>
         <canvas id="overlayCanvas"></canvas>
+
+        <!-- 前鏡頭／暗處物理螢幕暖膚柔光補光環 -->
+        <div id="selfieRingLight" class="selfie-ring-light"></div>
+
+        <!-- 對準自動快門 3-2-1 倒數大字提示 -->
+        <div id="autoCountdownBadge" class="auto-countdown-badge">3</div>
 
         <!-- 點觸對焦與點測光框 -->
         <div id="focusReticle" class="focus-reticle">
@@ -56,6 +64,10 @@
             <div class="hud-chip">
               <span>機位俯仰</span>
               <strong id="imuReadout">0.0° · 水平 0.0°</strong>
+            </div>
+            <div class="hud-chip" id="poseHintChip">
+              <span>🕺 擺姿</span>
+              <strong id="poseChipLabel">側靠回眸</strong>
             </div>
           </div>
 
@@ -85,7 +97,7 @@
               <span id="coachStateBadge" class="coach-tag">即時追蹤</span>
             </div>
             <div id="coachHeadline" class="coach-headline">穩住當前高度，將人物對準右側黃金點</div>
-            <div id="coachSubline" class="coach-subline">側順光柔和 · 建議 EV -0.3 保留皮膚立體高光</div>
+            <div id="coachSubline" class="coach-subline">側順光柔和 · 建議 f/1.8 · EV -0.3 · ISO 100</div>
           </div>
 
           <button id="aiScanBtn" class="ai-scan-btn" type="button">
@@ -107,14 +119,18 @@
     <!-- 底部專業攝影機全參數控制艙 -->
     <footer class="control-deck">
       <div class="deck-row-top">
-        <button id="schemeBtn" class="scheme-selector-btn" type="button">
-          <span>📐</span>
-          <span id="currentSchemeName">三分法人像站位</span>
-          <span>▾</span>
-        </button>
+        <div style="display:flex; gap:5px; align-items:center; min-width:0;">
+          <button id="schemeBtn" class="scheme-selector-btn" type="button">
+            <span>📐</span>
+            <span id="currentSchemeName">三分法人像站位</span>
+            <span>▾</span>
+          </button>
+          <button id="poseCycleBtn" class="aspect-btn" type="button" title="切換畫面上的模特兒擺姿 AR 骨架模版">🕺 擺姿</button>
+        </div>
 
-        <div style="display:flex; gap:6px;">
-          <button id="autoApplyBtn" class="auto-apply-btn" type="button" title="一鍵套用 AI 攝影師推薦的全部曝光與色溫參數">⚡ 一鍵套用 AI 參數</button>
+        <div style="display:flex; gap:5px; flex-shrink:0;">
+          <button id="autoShutterBtn" class="aspect-btn" type="button" title="對準完美機位後自動倒數 3 秒按快門">⏱️ 對準自拍</button>
+          <button id="autoApplyBtn" class="auto-apply-btn" type="button" title="一鍵套用 AI 攝影師推薦的全部光圈、曝光與色溫參數">⚡ 一鍵套用</button>
           <button id="aspectBtn" class="aspect-btn" type="button">3:4</button>
         </div>
       </div>
@@ -142,11 +158,16 @@
         </div>
       </div>
 
-      <!-- 6 大攝影機設定即時面板（顯示目前值與綠色 AI 推薦值） -->
+      <!-- 7 大攝影機設定即時面板（光圈 f/、曝光 EV、感光 ISO、快門 S、色溫 WB、大師色調、機位校正） -->
       <div id="paramStrip" class="param-strip">
+        <button class="param-cell" data-param="aperture" type="button">
+          <span class="param-name">光圈 f/</span>
+          <span class="param-val" id="valAperture">f/1.8</span>
+          <span class="param-rec" id="recAperture">薦 f/1.8</span>
+        </button>
         <button class="param-cell" data-param="ev" type="button">
           <span class="param-name">曝光 EV</span>
-          <span class="param-val" id="valEv">0.0</span>
+          <span class="param-val" id="valEv">+0.0</span>
           <span class="param-rec" id="recEv">薦 -0.3</span>
         </button>
         <button class="param-cell" data-param="iso" type="button">
@@ -165,14 +186,14 @@
           <span class="param-rec" id="recWb">薦 5400K</span>
         </button>
         <button class="param-cell" data-param="filter" type="button">
-          <span class="param-name">大師色調</span>
-          <span class="param-val" id="valFilter">清透人像</span>
-          <span class="param-rec" id="recFilter">AI 推薦</span>
+          <span class="param-name">色調</span>
+          <span class="param-val" id="valFilter">清透</span>
+          <span class="param-rec" id="recFilter">薦 日系</span>
         </button>
         <button class="param-cell" data-param="gyro" type="button">
-          <span class="param-name">機位校正</span>
-          <span class="param-val" id="valGyro">平視 0°</span>
-          <span class="param-rec" id="recGyro">模擬/感測</span>
+          <span class="param-name">機位</span>
+          <span class="param-val" id="valGyro">0°</span>
+          <span class="param-rec" id="recGyro">標 +4°</span>
         </button>
       </div>
 
@@ -192,10 +213,10 @@
     </footer>
   </div>
 
-  <!-- 隱藏照片上傳器（支援無鏡頭電腦或匯入現場照片做構圖光線分析） -->
+  <!-- 隱藏照片上傳器 -->
   <input id="photoUploadInput" type="file" accept="image/*" style="display:none;" />
 
-  <!-- 彈窗 1：切換構圖方案與 AI 攝影師角色 -->
+  <!-- 彈窗 1：切換構圖方案與擺姿骨架 -->
   <div id="schemeModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="sheet-header">
@@ -214,7 +235,7 @@
         <button class="close-btn" data-close="aiReportModal" type="button">返回取景</button>
       </div>
       <div id="aiReportContent" class="ai-report-box"></div>
-      <button id="applyAiReportBtn" class="primary-action-btn" type="button">⚡ 一鍵套用大師機位、構圖框與相機設定</button>
+      <button id="applyAiReportBtn" class="primary-action-btn" type="button">⚡ 一鍵套用大師機位、構圖框與全套相機設定</button>
     </div>
   </div>
 
@@ -252,7 +273,7 @@
 
       <div class="report-section">
         <h4>📱 第一引擎：本機 60fps 零額度即時導引（預設常駐開啟）</h4>
-        <p>離線免費運作：即時分析畫面九宮格曝光直方圖、逆光過曝比、主體視覺重心與手機陀螺儀俯仰／水平角度。</p>
+        <p>離線免費運作：即時分析畫面九宮格曝光直方圖、逆光過曝比、峰值對焦邊緣、主體視覺重心與手機陀螺儀俯仰／水平角度。</p>
         <div style="display:flex; gap:8px; margin-top:8px;">
           <button id="requestGyroPermBtn" class="snap-rec-btn" type="button">🧭 授權 iPhone／手機陀螺儀感測</button>
           <button id="triggerUploadFromSetBtn" class="close-btn" type="button">🖼️ 匯入照片測試</button>

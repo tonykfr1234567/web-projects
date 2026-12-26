@@ -201,6 +201,17 @@ export class LocalVisionCoachEngine {
       shutterReason = '1/800 秒高速快門壓制強光，保留天空與高光層次';
     }
 
+    // 推薦光圈 Aperture (f/1.4 ~ f/16) 與景深白話原因
+    const recAperture = scheme.recAperture || 1.8;
+    let apertureReason = `f/${recAperture.toFixed(1)} 大光圈可柔和虛化背景雜物，突顯主角眼神與立體感`;
+    if (recAperture >= 5.0) {
+      apertureReason = `f/${recAperture.toFixed(1)} 中小光圈可加深景深，確保前景人物與遠方建築線條都清晰銳利`;
+    } else if (recAperture >= 3.5) {
+      apertureReason = `f/${recAperture.toFixed(1)} 適中光圈可確保雙人前後站位都在清晰合焦範圍內`;
+    } else if (scheme.id === 'food_45deg') {
+      apertureReason = `f/${recAperture.toFixed(1)} 微淺景深讓前排主菜清晰誘人、後排杯盤自然柔化`;
+    }
+
     // 推薦大師色調濾鏡
     let recFilter = 'clean_portrait';
     if (scheme.id === 'backlight_glow' || rbRatio > 1.25) recFilter = 'warm_gold';
@@ -248,7 +259,7 @@ export class LocalVisionCoachEngine {
       headline = '穩住當前高度 · 機位與黃金構圖已完美鎖定！';
     }
 
-    const subline = `${lightDirection} · 建議 EV ${recEv >= 0 ? '+' : ''}${recEv.toFixed(1)} / ISO ${recIso} / ${recWb}K`;
+    const subline = `${lightDirection} · 建議 f/${recAperture.toFixed(1)} / EV ${recEv >= 0 ? '+' : ''}${recEv.toFixed(1)} / ISO ${recIso} / ${recWb}K`;
 
     return {
       score,
@@ -264,6 +275,7 @@ export class LocalVisionCoachEngine {
       subjectPos: { ...this.smoothSubject },
       histograms: { histLuma, histR, histB },
       recommendations: {
+        aperture: recAperture,
         ev: recEv,
         iso: recIso,
         shutter: recShutter,
@@ -271,6 +283,7 @@ export class LocalVisionCoachEngine {
         zoom: scheme.recZoom,
         filter: recFilter,
         reasons: {
+          aperture: apertureReason,
           ev: evReason,
           iso: isoReason,
           shutter: shutterReason,

@@ -32,7 +32,7 @@
 | [`projects/auto-ai-4fc225`](projects/auto-ai-4fc225/) | Auto-synced sanitized web project (16 files) |
 | [`projects/auto-esp32-iphone-use-af21ae`](projects/auto-esp32-iphone-use-af21ae/) | Auto-synced sanitized web project (38 files) |
 | [`projects/auto-linebot-cd2a0d`](projects/auto-linebot-cd2a0d/) | Auto-synced sanitized web project (12 files) |
-| [`projects/auto-web-4f8a5c`](projects/auto-web-4f8a5c/) | Auto-synced sanitized web project (15 files) |
+| [`projects/auto-web-4f8a5c`](projects/auto-web-4f8a5c/) | Auto-synced sanitized web project (16 files) |
 
 ## Architecture & Automated Zero-Leak Sync
 

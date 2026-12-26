@@ -1,5 +1,11 @@
 import * as THREE from 'three';
+import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { VIEW_MODES } from './constants.js';
+
+// v9.2 P3：掛載 three-mesh-bvh 空間加速樹與微秒級射線相交
+THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
+THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
+THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 export const WORLD_SCALE_XY = 1.0;
 const _sc = (v) => Math.round(v * WORLD_SCALE_XY * 1000) / 1000;
@@ -374,6 +380,7 @@ export class StreetViewSystem {
     this.activeMode = VIEW_MODES.WALK;
 
     this._raycaster = new THREE.Raycaster();
+    this._raycaster.firstHitOnly = true;
     this._raycaster.layers.enable(2);
     this._ndc = new THREE.Vector2();
     this._floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -19.2);
@@ -466,6 +473,7 @@ export class StreetViewSystem {
     this._tmpBoxHit = new THREE.Vector3();
     this._tmpNormal = new THREE.Vector3();
     this._waistRay = new THREE.Raycaster();
+    this._waistRay.firstHitOnly = true;
     this._waistRay.layers.enable(2);
     this._waistOrigin = new THREE.Vector3();
     this._waistDir = new THREE.Vector3();
@@ -539,6 +547,15 @@ export class StreetViewSystem {
             WALKABLE_1F_MATERIALS.has(matName) &&
             box.max.y <= 0.62 &&
             (box.max.x - box.min.x > 1.2 || box.max.z - box.min.z > 1.2);
+        }
+
+        // v9.2 P3：對所有納入 _officeIndex 與 _campusIndex 的靜態幾何預建 BVH 加速樹
+        if (
+          !obj.geometry.boundsTree &&
+          typeof obj.geometry.computeBoundsTree === 'function' &&
+          obj.geometry.attributes?.position?.count > 0
+        ) {
+          obj.geometry.computeBoundsTree();
         }
 
         const entry = { mesh: obj, box, isWalkableFloor, name, matName };
@@ -1689,5 +1706,16 @@ export class StreetViewSystem {
       }
     }
     return best ? best.label : '';
+  }
+
+  disposeBoundsTrees() {
+    for (const list of [this._officeIndex, this._campusIndex]) {
+      if (!Array.isArray(list)) continue;
+      for (const entry of list) {
+        if (entry?.mesh?.geometry?.boundsTree && typeof entry.mesh.geometry.disposeBoundsTree === 'function') {
+          entry.mesh.geometry.disposeBoundsTree();
+        }
+      }
+    }
   }
 }

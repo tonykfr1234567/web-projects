@@ -1,6 +1,14 @@
-// 光影導師 AI Camera Coach — 主控制器（真實相機 WebRTC + 陀螺儀 IMU + 即時光影色彩渲染 + AR 構圖引導 + 成片大師相框）
+// 光影導師 AI Camera Coach v2.0 — 主控制器
+// 整合 WebRTC 硬體相機 + 陀螺儀 IMU + 8 組擺姿骨架 AR + 光圈淺景深 + MF 峰值對焦 + 柔光補光 + 對準自動倒數快門
 
-import { COMPOSITION_SCHEMES, FILM_FILTERS, DEMO_SCENES, drawSyntheticScene } from './presets.js';
+import {
+  COMPOSITION_SCHEMES,
+  POSE_TEMPLATES,
+  APERTURE_STEPS,
+  FILM_FILTERS,
+  DEMO_SCENES,
+  drawSyntheticScene
+} from './presets.js';
 import { LocalVisionCoachEngine } from './vision_engine.js';
 import { runAiMasterDiagnosis } from './gemini_coach.js';
 
@@ -16,11 +24,13 @@ const state = {
   trackCaps: {},
 
   schemeIndex: 0,
+  poseIndex: 1,
   demoSceneIndex: 0,
   uploadedImg: null,
   demoSubjectOffset: { x: 0, y: 0 },
 
-  // 相機手動與 AI 設定值
+  // 全套攝影機控制設定
+  aperture: 1.8,
   zoom: 1.0,
   ev: 0.0,
   iso: 100,
@@ -29,19 +39,23 @@ const state = {
   filterId: 'clean_portrait',
   aspect: '3:4',
 
-  // 輔助功能開關
+  // 專業輔助開關
+  peakingOn: false,
   zebraOn: false,
+  fillLightOn: false,
   voiceOn: false,
+  autoShutterOn: false,
+  alignedSinceMs: 0,
+  autoShutterCooldownUntil: 0,
+
   lastSpokenText: '',
   lastSpokenAt: 0,
-  spotPoint: null, // { x: 0~1, y: 0~1 }
+  spotPoint: null,
   activeDrawerParam: null,
 
-  // 陀螺儀（真實感測或滑桿模擬）
   hasHardwareGyro: false,
   imu: { pitch: 0.0, roll: 0.0 },
 
-  // 最新測光與 AI 診斷結果
   latestTelemetry: null,
   latestAiReport: null,
   lastCapturedRawCanvas: null,
@@ -50,13 +64,14 @@ const state = {
 
 const visionEngine = new LocalVisionCoachEngine();
 
-// DOM 元件快取
 const el = {
   viewportFrame: document.getElementById('viewportFrame'),
   video: document.getElementById('cameraVideo'),
   renderCanvas: document.getElementById('renderCanvas'),
   overlayCanvas: document.getElementById('overlayCanvas'),
   histogramCanvas: document.getElementById('histogramCanvas'),
+  selfieRingLight: document.getElementById('selfieRingLight'),
+  autoCountdownBadge: document.getElementById('autoCountdownBadge'),
   focusReticle: document.getElementById('focusReticle'),
   focusLabel: document.getElementById('focusLabel'),
   flashEffect: document.getElementById('flashEffect'),
@@ -64,13 +79,16 @@ const el = {
   personaBtn: document.getElementById('personaBtn'),
   personaLabel: document.getElementById('personaLabel'),
   voiceBtn: document.getElementById('voiceBtn'),
+  peakingBtn: document.getElementById('peakingBtn'),
   zebraBtn: document.getElementById('zebraBtn'),
+  fillLightBtn: document.getElementById('fillLightBtn'),
   demoSceneBtn: document.getElementById('demoSceneBtn'),
   settingsBtn: document.getElementById('settingsBtn'),
 
   lightDirIcon: document.getElementById('lightDirIcon'),
   lightStatusText: document.getElementById('lightStatusText'),
   imuReadout: document.getElementById('imuReadout'),
+  poseChipLabel: document.getElementById('poseChipLabel'),
   scoreNum: document.getElementById('scoreNum'),
 
   coachCard: document.getElementById('coachCard'),
@@ -85,6 +103,8 @@ const el = {
   zoomBar: document.getElementById('zoomBar'),
   schemeBtn: document.getElementById('schemeBtn'),
   currentSchemeName: document.getElementById('currentSchemeName'),
+  poseCycleBtn: document.getElementById('poseCycleBtn'),
+  autoShutterBtn: document.getElementById('autoShutterBtn'),
   autoApplyBtn: document.getElementById('autoApplyBtn'),
   aspectBtn: document.getElementById('aspectBtn'),
 
@@ -100,6 +120,8 @@ const el = {
   simRollInput: document.getElementById('simRollInput'),
 
   paramStrip: document.getElementById('paramStrip'),
+  valAperture: document.getElementById('valAperture'),
+  recAperture: document.getElementById('recAperture'),
   valEv: document.getElementById('valEv'),
   recEv: document.getElementById('recEv'),
   valIso: document.getElementById('valIso'),
@@ -141,9 +163,15 @@ const el = {
 
 const sourceBufferCanvas = document.createElement('canvas');
 const sourceBufferCtx = sourceBufferCanvas.getContext('2d', { willReadFrequently: true });
+const bokehBufferCanvas = document.createElement('canvas');
+const bokehBufferCtx = bokehBufferCanvas.getContext('2d');
 
 function currentScheme() {
   return COMPOSITION_SCHEMES[state.schemeIndex];
+}
+
+function currentPose() {
+  return POSE_TEMPLATES[state.poseIndex] || POSE_TEMPLATES[0];
 }
 
 function currentFilter() {
@@ -180,7 +208,6 @@ async function initCamera(facing = state.facingMode) {
     el.demoSceneBtn.classList.remove('active');
     applyHardwareConstraintsIfSupported();
   } catch (_err) {
-    // 電腦無鏡頭或尚未走 HTTPS 時，自動無縫進入高擬真光影實景模擬器
     switchToDemoMode();
   }
 }
@@ -192,17 +219,13 @@ function switchToDemoMode(nextScene = false) {
   state.mode = 'demo';
   el.demoSceneBtn.classList.add('active');
   const scene = DEMO_SCENES[state.demoSceneIndex];
-  el.demoSceneBtn.textContent = `🖼️ ${scene.title.slice(0, 4)}`;
-  // 預設將模擬陀螺儀設在稍微需要微調的角度，讓使用者立即體驗動態引導效果
+  el.demoSceneBtn.textContent = `🖼️ ${scene.title.slice(0, 2)}`;
   if (!state.hasHardwareGyro && state.imu.pitch === 0 && state.imu.roll === 0) {
     state.imu.pitch = currentScheme().targetPitch;
     el.simPitchInput.value = String(state.imu.pitch);
   }
 }
 
-/**
- * 若手機瀏覽器支援底層 WebRTC ImageCapture 硬體約束（如 Android Chrome），同步寫入真實鏡頭感光參數
- */
 async function applyHardwareConstraintsIfSupported() {
   if (!state.videoTrack || !state.videoTrack.applyConstraints) return;
   const caps = state.trackCaps || {};
@@ -229,19 +252,19 @@ async function applyHardwareConstraintsIfSupported() {
   if (caps.iso) {
     adv.iso = Math.max(caps.iso.min, Math.min(caps.iso.max, state.iso));
   }
+  if (caps.torch && state.facingMode === 'environment') {
+    adv.torch = Boolean(state.fillLightOn);
+  }
 
   if (Object.keys(adv).length > 0) {
     try {
       await state.videoTrack.applyConstraints({ advanced: [adv] });
     } catch (_e) {
-      // iOS Safari 等不支援的欄位由軟體光影引擎無縫接管
+      // 不支援硬體直寫時由光學渲染管線自動接手
     }
   }
 }
 
-/**
- * 啟用手機陀螺儀（支援 iOS 13+ DeviceOrientationEvent.requestPermission）
- */
 async function enableHardwareGyro() {
   try {
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -251,7 +274,6 @@ async function enableHardwareGyro() {
     window.addEventListener('deviceorientation', (ev) => {
       if (ev.beta === null || ev.gamma === null) return;
       state.hasHardwareGyro = true;
-      // 直立握持手機時，beta 約 90 度為平視 0 度；大於 90 為仰拍(+)，小於 90 為俯拍(-)
       const rawPitch = ev.beta - 86;
       const rawRoll = ev.gamma;
       state.imu.pitch = state.imu.pitch * 0.75 + Math.max(-65, Math.min(65, rawPitch)) * 0.25;
@@ -274,19 +296,17 @@ function resizeCanvases() {
     el.overlayCanvas.height = h;
     sourceBufferCanvas.width = w;
     sourceBufferCanvas.height = h;
+    bokehBufferCanvas.width = w;
+    bokehBufferCanvas.height = h;
   }
 }
 
-/**
- * 將原始畫面加上焦段倍率裁切、曝光 EV、色溫 WB、大師底片色調與高光過曝斑馬紋渲染到主取景畫布
- */
 function renderProcessedFrame(timeMs) {
   resizeCanvases();
   const w = el.renderCanvas.width;
   const h = el.renderCanvas.height;
   const rCtx = el.renderCanvas.getContext('2d', { willReadFrequently: true });
 
-  // 1. 先取得未套用濾鏡的原始環境光影畫面（供測光引擎客觀分析現場光線）
   sourceBufferCtx.clearRect(0, 0, w, h);
   const effectiveZoom = state.mode === 'camera' && state.trackCaps.zoom ? 1.0 : Math.max(1.0, state.zoom);
 
@@ -308,19 +328,59 @@ function renderProcessedFrame(timeMs) {
     sourceBufferCtx.restore();
   }
 
-  // 2. 將曝光補償 EV、感光度與快門亮度聯動、色溫 WB 與大師底片濾鏡即時渲染至顯示畫布
+  // 若開啟柔光補光，模擬正面柔光提亮暗部主體
+  if (state.fillLightOn) {
+    const fx = w * (state.spotPoint ? state.spotPoint.x : currentScheme().anchor.x);
+    const fy = h * (state.spotPoint ? state.spotPoint.y : currentScheme().anchor.y);
+    const fillGrad = sourceBufferCtx.createRadialGradient(fx, fy, 10, fx, fy, w * 0.52);
+    fillGrad.addColorStop(0, 'rgba(255, 240, 218, 0.22)');
+    fillGrad.addColorStop(1, 'rgba(255, 240, 218, 0)');
+    sourceBufferCtx.fillStyle = fillGrad;
+    sourceBufferCtx.fillRect(0, 0, w, h);
+  }
+
   const filter = currentFilter();
   const evGain = Math.pow(2, state.ev * 0.58);
   const brightnessPct = Math.max(45, Math.min(185, Math.round(100 * evGain)));
   const contrastPct = Math.round(100 * filter.contrast);
   const saturatePct = Math.round(100 * filter.saturate);
+  const colorFilterCss = `brightness(${brightnessPct}%) contrast(${contrastPct}%) saturate(${saturatePct}%)`;
 
   rCtx.save();
-  rCtx.filter = `brightness(${brightnessPct}%) contrast(${contrastPct}%) saturate(${saturatePct}%)`;
-  rCtx.drawImage(sourceBufferCanvas, 0, 0, w, h);
-  rCtx.filter = 'none';
 
-  // 白平衡色溫 Kelvin 暖冷光學疊加補償（以 5400K 為基準）
+  // 光圈淺景深奶油散景模擬（當光圈 < f/4.0 時，背景外圍柔化、主體對焦區保持銳利）
+  if (state.aperture < 3.6) {
+    const blurPx = Math.max(1.5, ((4.0 - state.aperture) / 2.6) * 6.5);
+    rCtx.filter = `${colorFilterCss} blur(${blurPx.toFixed(1)}px)`;
+    rCtx.drawImage(sourceBufferCanvas, 0, 0, w, h);
+
+    // 在離屏畫布繪製清晰合焦主體並透過放射漸層羽化合成
+    bokehBufferCtx.clearRect(0, 0, w, h);
+    bokehBufferCtx.filter = colorFilterCss;
+    bokehBufferCtx.drawImage(sourceBufferCanvas, 0, 0, w, h);
+    bokehBufferCtx.filter = 'none';
+
+    const focusX = w * (state.spotPoint ? state.spotPoint.x : (state.latestTelemetry ? state.latestTelemetry.subjectPos.x : currentScheme().anchor.x));
+    const focusY = h * (state.spotPoint ? state.spotPoint.y : (state.latestTelemetry ? state.latestTelemetry.subjectPos.y : currentScheme().anchor.y));
+    const sharpRadius = w * (0.24 + state.aperture * 0.05);
+
+    bokehBufferCtx.globalCompositeOperation = 'destination-in';
+    const maskGrad = bokehBufferCtx.createRadialGradient(focusX, focusY, sharpRadius * 0.55, focusX, focusY, sharpRadius * 1.45);
+    maskGrad.addColorStop(0, 'rgba(0,0,0,1)');
+    maskGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    bokehBufferCtx.fillStyle = maskGrad;
+    bokehBufferCtx.fillRect(0, 0, w, h);
+    bokehBufferCtx.globalCompositeOperation = 'source-over';
+
+    rCtx.filter = 'none';
+    rCtx.drawImage(bokehBufferCanvas, 0, 0);
+  } else {
+    rCtx.filter = colorFilterCss;
+    rCtx.drawImage(sourceBufferCanvas, 0, 0, w, h);
+    rCtx.filter = 'none';
+  }
+
+  // 白平衡色溫 Kelvin 暖冷補償
   const wbDelta = (state.wb - 5400) / 1600 + filter.warmShift / 40;
   if (Math.abs(wbDelta) > 0.04) {
     rCtx.globalCompositeOperation = 'soft-light';
@@ -333,12 +393,10 @@ function renderProcessedFrame(timeMs) {
     rCtx.globalCompositeOperation = 'source-over';
   }
 
-  // 比例遮幅（3:4 / 4:5 / 16:9 / 1:1）
   drawAspectMask(rCtx, w, h, state.aspect);
 
-  // 高光過曝斑馬紋（Zebra Stripes）即時警示
-  if (state.zebraOn) {
-    drawZebraStripes(rCtx, w, h, timeMs);
+  if (state.zebraOn || state.peakingOn) {
+    drawZebraAndFocusPeaking(rCtx, w, h, timeMs, state.zebraOn, state.peakingOn);
   }
   rCtx.restore();
 }
@@ -349,11 +407,8 @@ function drawCoverWithZoom(ctx, media, mw, mh, cw, ch, zoom, mirror) {
   const canvasRatio = cw / ch;
   let sw = mw;
   let sh = mh;
-  if (mediaRatio > canvasRatio) {
-    sw = mh * canvasRatio;
-  } else {
-    sh = mw / canvasRatio;
-  }
+  if (mediaRatio > canvasRatio) sw = mh * canvasRatio;
+  else sh = mw / canvasRatio;
   sw /= zoom;
   sh /= zoom;
   const sx = (mw - sw) * 0.5;
@@ -369,13 +424,7 @@ function drawCoverWithZoom(ctx, media, mw, mh, cw, ch, zoom, mirror) {
 }
 
 function drawAspectMask(ctx, w, h, aspect) {
-  let targetRatio = 3 / 4;
-  if (aspect === '4:5') targetRatio = 4 / 5;
-  else if (aspect === '1:1') targetRatio = 1;
-  else if (aspect === '16:9') targetRatio = 9 / 16; // 直式 9:16 滿版或電影橫幅
-
   if (aspect === '16:9') {
-    // 電影寬銀幕上下遮幅
     const activeH = w * (9 / 16);
     const bar = Math.max(0, (h - activeH) * 0.5);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.82)';
@@ -383,6 +432,10 @@ function drawAspectMask(ctx, w, h, aspect) {
     ctx.fillRect(0, h - bar, w, bar);
     return;
   }
+
+  let targetRatio = 3 / 4;
+  if (aspect === '4:5') targetRatio = 4 / 5;
+  else if (aspect === '1:1') targetRatio = 1;
 
   const currentRatio = w / h;
   if (currentRatio < targetRatio) {
@@ -396,20 +449,35 @@ function drawAspectMask(ctx, w, h, aspect) {
   }
 }
 
-function drawZebraStripes(ctx, w, h, timeMs) {
-  const step = 6;
+/**
+ * 單次掃描同時完成高光過曝斑馬紋 (Zebra) 與 MF 峰值對焦合焦邊緣描線 (Focus Peaking)
+ */
+function drawZebraAndFocusPeaking(ctx, w, h, timeMs, zebraOn, peakingOn) {
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
   const phase = Math.floor(timeMs / 90) % 12;
+  const step = 6;
 
-  for (let y = 0; y < h; y += 2) {
-    for (let x = 0; x < w; x += 2) {
+  for (let y = 2; y < h - 2; y += 2) {
+    for (let x = 2; x < w - 2; x += 2) {
       const i = (y * w + x) * 4;
-      if (d[i] > 247 && d[i + 1] > 247 && d[i + 2] > 245) {
+      if (zebraOn && d[i] > 247 && d[i + 1] > 247 && d[i + 2] > 245) {
         if (((x + y + phase) % (step * 2)) < step) {
           d[i] = 255;
           d[i + 1] = 64;
           d[i + 2] = 64;
+          continue;
+        }
+      }
+      if (peakingOn) {
+        const iRight = i + 8;
+        const iDown = i + w * 8;
+        const gx = Math.abs(d[i + 1] - d[iRight + 1]);
+        const gy = Math.abs(d[i + 1] - d[iDown + 1]);
+        if (gx + gy > 54) {
+          d[i] = 16;
+          d[i + 1] = 245;
+          d[i + 2] = 158;
         }
       }
     }
@@ -418,7 +486,7 @@ function drawZebraStripes(ctx, w, h, timeMs) {
 }
 
 /**
- * 繪製 AR 構圖網格、人像站位輪廓、電子水平儀與主體對位動態導引箭頭
+ * 繪製 AR 構圖網格、8 組模特兒擺姿骨架模版、電子水平儀與主體對位動態導引箭頭
  */
 function renderArOverlay(telemetry, timeMs) {
   const canvas = el.overlayCanvas;
@@ -429,17 +497,15 @@ function renderArOverlay(telemetry, timeMs) {
 
   const scheme = currentScheme();
   const isAligned = telemetry.aligned;
-  const guideColor = isAligned ? 'rgba(52, 211, 153, 0.88)' : 'rgba(255, 255, 255, 0.36)';
+  const guideColor = isAligned ? 'rgba(52, 211, 153, 0.88)' : 'rgba(255, 255, 255, 0.34)';
   const accentColor = isAligned ? '#34d399' : '#fbbf24';
 
   ctx.save();
-
-  // 1. 基礎構圖輔助線（依當前構圖方案切換）
   ctx.strokeStyle = guideColor;
   ctx.lineWidth = 1.4;
 
-  if (scheme.id === 'thirds_portrait' || scheme.id === 'backlight_glow') {
-    // 三分線
+  // 1. 幾何構圖輔助線
+  if (scheme.id === 'thirds_portrait' || scheme.id === 'backlight_glow' || scheme.id === 'fullbody_legs') {
     for (const frac of [1 / 3, 2 / 3]) {
       ctx.beginPath();
       ctx.moveTo(w * frac, 0);
@@ -448,30 +514,21 @@ function renderArOverlay(telemetry, timeMs) {
       ctx.lineTo(w, h * frac);
       ctx.stroke();
     }
-    // 人像頭部與肩膀優雅站位虛線輪廓
-    const ax = w * scheme.anchor.x;
-    const ay = h * scheme.anchor.y;
-    ctx.save();
-    ctx.setLineDash([7, 6]);
-    ctx.strokeStyle = isAligned ? 'rgba(52, 211, 153, 0.92)' : 'rgba(251, 191, 36, 0.72)';
-    ctx.lineWidth = 2.2;
-    // 頭部圓廓
-    ctx.beginPath();
-    ctx.ellipse(ax, ay - h * 0.08, w * 0.085, h * 0.062, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    // 半身肩腰引導弧線
-    ctx.beginPath();
-    ctx.moveTo(ax - w * 0.17, ay + h * 0.28);
-    ctx.quadraticCurveTo(ax - w * 0.16, ay + h * 0.01, ax, ay + h * 0.01);
-    ctx.quadraticCurveTo(ax + w * 0.16, ay + h * 0.01, ax + w * 0.17, ay + h * 0.28);
-    ctx.stroke();
-    ctx.restore();
+    if (scheme.id === 'fullbody_legs') {
+      // 全身腳底黃金留白基準線
+      ctx.save();
+      ctx.setLineDash([8, 5]);
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.72)';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.12, h * 0.91);
+      ctx.lineTo(w * 0.88, h * 0.91);
+      ctx.stroke();
+      ctx.restore();
+    }
   } else if (scheme.id === 'street_perspective') {
-    // 透視消失點放射線 + 建築垂直矯正線
     const vx = w * scheme.anchor.x;
     const vy = h * scheme.anchor.y;
-    const corners = [[0, 0], [w, 0], [0, h], [w, h], [0, h * 0.5], [w, h * 0.5]];
-    for (const [cx, cy] of corners) {
+    for (const [cx, cy] of [[0, 0], [w, 0], [0, h], [w, h], [0, h * 0.5], [w, h * 0.5]]) {
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.lineTo(vx, vy);
@@ -487,7 +544,6 @@ function renderArOverlay(telemetry, timeMs) {
     ctx.stroke();
     ctx.setLineDash([]);
   } else if (scheme.id === 'golden_spiral') {
-    // 斐波那契黃金螺旋弧線與焦點框
     const ax = w * scheme.anchor.x;
     const ay = h * scheme.anchor.y;
     ctx.strokeStyle = isAligned ? 'rgba(52, 211, 153, 0.9)' : 'rgba(251, 191, 36, 0.68)';
@@ -502,7 +558,6 @@ function renderArOverlay(telemetry, timeMs) {
     }
     ctx.stroke();
   } else if (scheme.id === 'cinema_symmetry') {
-    // 嚴謹中心對稱十字軸
     ctx.strokeStyle = isAligned ? 'rgba(52, 211, 153, 0.85)' : 'rgba(255, 255, 255, 0.55)';
     ctx.beginPath();
     ctx.moveTo(w * 0.5, h * 0.12);
@@ -511,7 +566,6 @@ function renderArOverlay(telemetry, timeMs) {
     ctx.lineTo(w * 0.94, h * 0.5);
     ctx.stroke();
   } else if (scheme.id === 'food_45deg') {
-    // 餐桌主菜＋對角配角雙圓環三角構圖
     const mx = w * scheme.anchor.x;
     const my = h * scheme.anchor.y;
     ctx.setLineDash([8, 5]);
@@ -526,7 +580,10 @@ function renderArOverlay(telemetry, timeMs) {
     ctx.setLineDash([]);
   }
 
-  // 2. 中央電子陀螺儀水平準星
+  // 2. 繪製模特兒擺姿 AR 骨架模版 (Pose Ghost Overlay)
+  drawPoseSkeletonOverlay(ctx, w, h, scheme.anchor, currentPose(), isAligned);
+
+  // 3. 中央電子陀螺儀水平準星
   const cx = w * 0.5;
   const cy = h * 0.5;
   const rollRad = (-state.imu.roll * Math.PI) / 180;
@@ -544,7 +601,7 @@ function renderArOverlay(telemetry, timeMs) {
   ctx.stroke();
   ctx.restore();
 
-  // 3. 目標黃金甜蜜點呼吸圓環 + 目前主體位置動態導引箭頭
+  // 4. 目標黃金甜蜜點呼吸圓環 + 主體移動箭頭
   const pulse = 1 + Math.sin(timeMs / 240) * 0.08;
   const tx = w * scheme.anchor.x;
   const ty = h * scheme.anchor.y;
@@ -564,7 +621,6 @@ function renderArOverlay(telemetry, timeMs) {
 
   const distPx = Math.hypot(tx - sx, ty - sy);
   if (distPx > w * 0.09) {
-    // 畫出從目前主體中心指向黃金點的導引箭頭
     ctx.strokeStyle = 'rgba(251, 191, 36, 0.9)';
     ctx.lineWidth = 2.5;
     ctx.setLineDash([5, 4]);
@@ -587,19 +643,94 @@ function renderArOverlay(telemetry, timeMs) {
   ctx.restore();
 }
 
-/**
- * 更新所有 UI 儀表數據、Doka 風格機位高度膠囊與相機參數推薦燈號
- */
-function syncHudAndDeck(telemetry) {
+function drawPoseSkeletonOverlay(ctx, w, h, anchor, pose, isAligned) {
+  if (!pose || pose.id === 'none') return;
+  ctx.save();
+  const ax = w * anchor.x;
+  const ay = h * anchor.y;
+  const strokeCol = isAligned ? 'rgba(52, 211, 153, 0.9)' : 'rgba(56, 189, 248, 0.78)';
+  ctx.strokeStyle = strokeCol;
+  ctx.fillStyle = strokeCol;
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.setLineDash([7, 5]);
+
+  if (pose.head) {
+    const [hx, hy, hr] = pose.head;
+    ctx.beginPath();
+    ctx.ellipse(ax + hx * w, ay + hy * h, hr * w, hr * w * 1.22, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (pose.head2) {
+    const [hx, hy, hr] = pose.head2;
+    ctx.beginPath();
+    ctx.ellipse(ax + hx * w, ay + hy * h, hr * w, hr * w * 1.22, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  if (Array.isArray(pose.joints)) {
+    for (const chain of pose.joints) {
+      ctx.beginPath();
+      chain.forEach(([dx, dy], idx) => {
+        const px = ax + dx * w;
+        const py = ay + dy * h;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      chain.forEach(([dx, dy]) => {
+        ctx.beginPath();
+        ctx.arc(ax + dx * w, ay + dy * h, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.setLineDash([7, 5]);
+    }
+  }
+  ctx.restore();
+}
+
+function handleAutoShutterCheck(telemetry, nowMs) {
+  if (!state.autoShutterOn || nowMs < state.autoShutterCooldownUntil) {
+    state.alignedSinceMs = 0;
+    el.autoCountdownBadge.classList.remove('show');
+    return;
+  }
+
+  if (!telemetry.aligned) {
+    state.alignedSinceMs = 0;
+    el.autoCountdownBadge.classList.remove('show');
+    return;
+  }
+
+  if (state.alignedSinceMs === 0) {
+    state.alignedSinceMs = nowMs;
+  }
+  const elapsed = (nowMs - state.alignedSinceMs) / 1000;
+  if (elapsed >= 0.4 && elapsed < 3.4) {
+    const remain = Math.max(1, 3 - Math.floor(elapsed - 0.4));
+    el.autoCountdownBadge.textContent = String(remain);
+    el.autoCountdownBadge.classList.add('show');
+  } else if (elapsed >= 3.4) {
+    el.autoCountdownBadge.classList.remove('show');
+    state.alignedSinceMs = 0;
+    state.autoShutterCooldownUntil = nowMs + 3500;
+    capturePhoto();
+  }
+}
+
+function syncHudAndDeck(telemetry, nowMs) {
   const scheme = currentScheme();
   const rec = telemetry.recommendations;
 
   el.lightDirIcon.textContent = telemetry.lightIcon;
   el.lightStatusText.textContent = telemetry.lightDirection;
   el.imuReadout.textContent = `${state.imu.pitch >= 0 ? '+' : ''}${state.imu.pitch.toFixed(1)}° · 水平 ${state.imu.roll.toFixed(1)}°`;
+  el.poseChipLabel.textContent = currentPose().name;
   el.scoreNum.textContent = String(telemetry.score);
 
-  // 左下機位高度水平儀動態偏移與綠框鎖定動畫
   const dy = Math.max(-10, Math.min(10, (state.imu.pitch - scheme.targetPitch) * 0.8));
   const rot = Math.max(-22, Math.min(22, -state.imu.roll));
   el.levelMovingPhone.style.transform = `translateY(${dy.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
@@ -612,12 +743,13 @@ function syncHudAndDeck(telemetry) {
   el.coachHeadline.textContent = telemetry.headline;
   el.coachSubline.textContent = telemetry.subline;
 
-  // 語音導引播報（每 4.5 秒節流，不重複唸同一句）
+  handleAutoShutterCheck(telemetry, nowMs);
+
   if (state.voiceOn && 'speechSynthesis' in window) {
-    const now = Date.now();
-    if (telemetry.headline !== state.lastSpokenText && now - state.lastSpokenAt > 4500) {
+    const wallNow = Date.now();
+    if (telemetry.headline !== state.lastSpokenText && wallNow - state.lastSpokenAt > 4500) {
       state.lastSpokenText = telemetry.headline;
-      state.lastSpokenAt = now;
+      state.lastSpokenAt = wallNow;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(telemetry.headline);
       utter.lang = 'zh-TW';
@@ -626,7 +758,10 @@ function syncHudAndDeck(telemetry) {
     }
   }
 
-  // 更新底部 6 格攝影機設定面板與偏差提示邊框
+  // 更新底部 7 格全套攝影機參數面板
+  el.valAperture.textContent = `f/${state.aperture.toFixed(1)}`;
+  el.recAperture.textContent = `薦 f/${rec.aperture.toFixed(1)}`;
+
   el.valEv.textContent = `${state.ev >= 0 ? '+' : ''}${state.ev.toFixed(1)}`;
   el.recEv.textContent = `薦 ${rec.ev >= 0 ? '+' : ''}${rec.ev.toFixed(1)}`;
 
@@ -639,25 +774,23 @@ function syncHudAndDeck(telemetry) {
   el.valWb.textContent = `${state.wb}K`;
   el.recWb.textContent = `薦 ${rec.wb}K`;
 
-  el.valFilter.textContent = currentFilter().name;
+  el.valFilter.textContent = currentFilter().name.slice(0, 4);
   const recFilterObj = FILM_FILTERS.find((f) => f.id === rec.filter);
-  el.recFilter.textContent = recFilterObj ? `薦 ${recFilterObj.name.slice(0, 4)}` : 'AI 推薦';
+  el.recFilter.textContent = recFilterObj ? `薦 ${recFilterObj.name.slice(0, 2)}` : '推薦';
 
   el.valGyro.textContent = `${state.imu.pitch >= 0 ? '+' : ''}${state.imu.pitch.toFixed(0)}°`;
   el.recGyro.textContent = `標 ${scheme.targetPitch >= 0 ? '+' : ''}${scheme.targetPitch.toFixed(0)}°`;
 
-  // 標示尚未對齊推薦值的參數格
-  const cells = el.paramStrip.querySelectorAll('.param-cell');
-  cells.forEach((cell) => {
+  el.paramStrip.querySelectorAll('.param-cell').forEach((cell) => {
     const p = cell.dataset.param;
     let diff = false;
-    if (p === 'ev') diff = Math.abs(state.ev - rec.ev) >= 0.3;
+    if (p === 'aperture') diff = Math.abs(state.aperture - rec.aperture) >= 0.8;
+    else if (p === 'ev') diff = Math.abs(state.ev - rec.ev) >= 0.3;
     else if (p === 'iso') diff = Math.abs(state.iso - rec.iso) >= 150;
     else if (p === 'wb') diff = Math.abs(state.wb - rec.wb) >= 450;
     cell.classList.toggle('needs-adjust', diff);
   });
 
-  // 標示推薦焦段綠點
   el.zoomBar.querySelectorAll('.zoom-chip').forEach((btn) => {
     const z = parseFloat(btn.dataset.zoom);
     btn.classList.toggle('recommended', Math.abs(z - rec.zoom) < 0.05);
@@ -672,7 +805,6 @@ function syncHudAndDeck(telemetry) {
 let frameCount = 0;
 function mainLoop(timeMs) {
   renderProcessedFrame(timeMs);
-  // 每 2 幀運算一次測光直方圖與主體追蹤（維持 60fps 絲滑取景且極省電）
   if (frameCount % 2 === 0 || !state.latestTelemetry) {
     state.latestTelemetry = visionEngine.analyzeFrame(
       sourceBufferCanvas,
@@ -681,16 +813,13 @@ function mainLoop(timeMs) {
       state.spotPoint
     );
     visionEngine.drawHistogram(el.histogramCanvas, state.latestTelemetry.histograms);
-    syncHudAndDeck(state.latestTelemetry);
+    syncHudAndDeck(state.latestTelemetry, timeMs);
   }
   renderArOverlay(state.latestTelemetry, timeMs);
   frameCount++;
   requestAnimationFrame(mainLoop);
 }
 
-/**
- * 展開單項攝影機參數微調滑桿抽屜
- */
 function toggleParamDrawer(param) {
   if (state.activeDrawerParam === param) {
     state.activeDrawerParam = null;
@@ -718,7 +847,13 @@ function toggleParamDrawer(param) {
     el.simRollInput.value = String(state.imu.roll);
   } else {
     el.sliderControlsWrap.style.display = 'flex';
-    if (param === 'ev') {
+    if (param === 'aperture') {
+      el.paramRangeInput.min = '0';
+      el.paramRangeInput.max = String(APERTURE_STEPS.length - 1);
+      el.paramRangeInput.step = '1';
+      const idx = APERTURE_STEPS.findIndex((a) => Math.abs(a - state.aperture) < 0.15);
+      el.paramRangeInput.value = String(Math.max(0, idx));
+    } else if (param === 'ev') {
       el.paramRangeInput.min = '-2.0';
       el.paramRangeInput.max = '2.0';
       el.paramRangeInput.step = '0.1';
@@ -732,8 +867,7 @@ function toggleParamDrawer(param) {
       el.paramRangeInput.min = '0';
       el.paramRangeInput.max = String(SHUTTER_STEPS.length - 1);
       el.paramRangeInput.step = '1';
-      const idx = Math.max(0, SHUTTER_STEPS.indexOf(state.shutter));
-      el.paramRangeInput.value = String(idx);
+      el.paramRangeInput.value = String(Math.max(0, SHUTTER_STEPS.indexOf(state.shutter)));
     } else if (param === 'wb') {
       el.paramRangeInput.min = '2800';
       el.paramRangeInput.max = '7500';
@@ -747,7 +881,10 @@ function toggleParamDrawer(param) {
 function updateDrawerCopy(param) {
   const rec = state.latestTelemetry ? state.latestTelemetry.recommendations : null;
   if (!rec) return;
-  if (param === 'ev') {
+  if (param === 'aperture') {
+    el.drawerTitle.textContent = `光圈景深（Aperture）：目前 f/${state.aperture.toFixed(1)}`;
+    el.drawerReason.textContent = rec.reasons.aperture;
+  } else if (param === 'ev') {
     el.drawerTitle.textContent = `曝光補償（EV）：目前 ${state.ev >= 0 ? '+' : ''}${state.ev.toFixed(1)}`;
     el.drawerReason.textContent = rec.reasons.ev;
   } else if (param === 'iso') {
@@ -786,6 +923,7 @@ function renderFilterChips() {
 function applyAllRecommendedParams() {
   if (!state.latestTelemetry) return;
   const rec = state.latestTelemetry.recommendations;
+  state.aperture = rec.aperture;
   state.ev = rec.ev;
   state.iso = rec.iso;
   state.shutter = rec.shutter;
@@ -795,18 +933,15 @@ function applyAllRecommendedParams() {
   applyHardwareConstraintsIfSupported();
 
   el.autoApplyBtn.classList.add('on');
-  el.autoApplyBtn.textContent = '✓ 已鎖定 AI 最佳參數';
+  el.autoApplyBtn.textContent = '✓ 已鎖定最佳參數';
   setTimeout(() => {
     el.autoApplyBtn.classList.remove('on');
-    el.autoApplyBtn.textContent = '⚡ 一鍵套用 AI 參數';
+    el.autoApplyBtn.textContent = '⚡ 一鍵套用';
   }, 1600);
 
   if (navigator.vibrate) navigator.vibrate(25);
 }
 
-/**
- * 拍照並合成「大師極簡光圈快門參數白邊相框」
- */
 function capturePhoto() {
   el.flashEffect.classList.add('fire');
   setTimeout(() => el.flashEffect.classList.remove('fire'), 160);
@@ -822,13 +957,13 @@ function capturePhoto() {
     schemeName: currentScheme().name,
     persona: currentScheme().persona,
     score: state.latestTelemetry ? state.latestTelemetry.score : 92,
+    aperture: state.aperture,
     zoom: state.zoom,
     ev: state.ev,
     iso: state.iso,
     shutter: state.shutter,
     wb: state.wb,
-    filterName: currentFilter().name,
-    timestamp: new Date().toLocaleString('zh-TW', { hour12: false })
+    filterName: currentFilter().name
   };
 
   refreshCapturedPreview();
@@ -865,8 +1000,8 @@ function refreshCapturedPreview() {
   ctx.fillText(`AI CAMERA COACH  ·  ${meta.filterName}`, pad, raw.height + pad + footerH * 0.44);
 
   ctx.fillStyle = '#4b5563';
-  ctx.font = `500 ${Math.round(out.width * 0.024)}px -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif`;
-  const specText = `${eqMm}mm  f/1.8  ${meta.shutter}s  ISO ${meta.iso}  EV ${meta.ev >= 0 ? '+' : ''}${meta.ev.toFixed(1)}  ${meta.wb}K`;
+  ctx.font = `500 ${Math.round(out.width * 0.0235)}px -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif`;
+  const specText = `${eqMm}mm  f/${meta.aperture.toFixed(1)}  ${meta.shutter}s  ISO ${meta.iso}  EV ${meta.ev >= 0 ? '+' : ''}${meta.ev.toFixed(1)}  ${meta.wb}K`;
   ctx.fillText(specText, pad, raw.height + pad + footerH * 0.76);
 
   ctx.textAlign = 'right';
@@ -882,6 +1017,8 @@ function selectScheme(index) {
   state.schemeIndex = index;
   const s = currentScheme();
   state.aspect = s.aspect;
+  const defaultPoseIdx = POSE_TEMPLATES.findIndex((p) => p.id === s.defaultPoseId);
+  if (defaultPoseIdx >= 0) state.poseIndex = defaultPoseIdx;
   el.aspectBtn.textContent = s.aspect;
   el.personaLabel.textContent = s.persona;
   el.coachRoleTag.textContent = s.roleTag;
@@ -897,7 +1034,7 @@ function renderSchemeModalCards() {
     card.className = `scheme-card ${idx === state.schemeIndex ? 'active' : ''}`;
     card.innerHTML = `
       <h4>${s.name}</h4>
-      <p style="color:#6ee7b7; margin-bottom:3px; font-weight:600;">${s.persona} · 推薦 ${s.recZoom}x</p>
+      <p style="color:#6ee7b7; margin-bottom:3px; font-weight:600;">${s.persona} · ${s.recZoom}x · f/${s.recAperture}</p>
       <p>${s.desc}</p>
     `;
     card.addEventListener('click', () => {
@@ -953,7 +1090,7 @@ function renderAiReportModal(r) {
     </div>
     <div class="report-section">
       <h4>🎛️ 大師建議相機設定一覽</h4>
-      <p>焦段 <strong>${r.rec_zoom}x</strong> ｜ 曝光 <strong>${r.rec_ev >= 0 ? '+' : ''}${Number(r.rec_ev).toFixed(1)} EV</strong> ｜ 感光 <strong>ISO ${r.rec_iso}</strong> ｜ 快門 <strong>${escapeHtml(r.rec_shutter)}s</strong> ｜ 色溫 <strong>${r.rec_wb_kelvin}K</strong></p>
+      <p>焦段 <strong>${r.rec_zoom}x</strong> ｜ 光圈 <strong>f/${currentScheme().recAperture.toFixed(1)}</strong> ｜ 曝光 <strong>${r.rec_ev >= 0 ? '+' : ''}${Number(r.rec_ev).toFixed(1)} EV</strong> ｜ 感光 <strong>ISO ${r.rec_iso}</strong> ｜ 快門 <strong>${escapeHtml(r.rec_shutter)}s</strong> ｜ 色溫 <strong>${r.rec_wb_kelvin}K</strong></p>
     </div>
   `;
 }
@@ -967,7 +1104,6 @@ function escapeHtml(str) {
 }
 
 function bindEvents() {
-  // 點擊取景畫面任意處：設定 AE/AF 點測光與對焦框（在模擬模式下長按拖曳也可移動模擬人物測試構圖箭頭）
   let draggingDemo = false;
   el.overlayCanvas.addEventListener('pointerdown', (ev) => {
     const rect = el.overlayCanvas.getBoundingClientRect();
@@ -982,9 +1118,7 @@ function bindEvents() {
     clearTimeout(el.focusReticle._hideTimer);
     el.focusReticle._hideTimer = setTimeout(() => el.focusReticle.classList.remove('visible'), 2200);
 
-    if (state.mode === 'demo') {
-      draggingDemo = true;
-    }
+    if (state.mode === 'demo') draggingDemo = true;
   });
 
   window.addEventListener('pointermove', (ev) => {
@@ -997,13 +1131,24 @@ function bindEvents() {
     state.demoSubjectOffset.y = Math.max(-0.22, Math.min(0.25, ny - base.y));
   });
 
-  window.addEventListener('pointerup', () => {
-    draggingDemo = false;
-  });
+  window.addEventListener('pointerup', () => { draggingDemo = false; });
 
-  // 頂部按鈕列
   el.personaBtn.addEventListener('click', () => el.schemeModal.classList.add('open'));
   el.schemeBtn.addEventListener('click', () => el.schemeModal.classList.add('open'));
+
+  el.poseCycleBtn.addEventListener('click', () => {
+    state.poseIndex = (state.poseIndex + 1) % POSE_TEMPLATES.length;
+    const p = currentPose();
+    el.poseChipLabel.textContent = p.name;
+    el.coachHeadline.textContent = `擺姿引導：${p.tip}`;
+  });
+
+  el.autoShutterBtn.addEventListener('click', () => {
+    state.autoShutterOn = !state.autoShutterOn;
+    el.autoShutterBtn.classList.toggle('on', state.autoShutterOn);
+    el.autoShutterBtn.style.borderColor = state.autoShutterOn ? '#34d399' : '';
+    el.autoShutterBtn.style.color = state.autoShutterOn ? '#34d399' : '';
+  });
 
   el.voiceBtn.addEventListener('click', () => {
     state.voiceOn = !state.voiceOn;
@@ -1011,9 +1156,21 @@ function bindEvents() {
     if (!state.voiceOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
   });
 
+  el.peakingBtn.addEventListener('click', () => {
+    state.peakingOn = !state.peakingOn;
+    el.peakingBtn.classList.toggle('active', state.peakingOn);
+  });
+
   el.zebraBtn.addEventListener('click', () => {
     state.zebraOn = !state.zebraOn;
     el.zebraBtn.classList.toggle('active', state.zebraOn);
+  });
+
+  el.fillLightBtn.addEventListener('click', () => {
+    state.fillLightOn = !state.fillLightOn;
+    el.fillLightBtn.classList.toggle('active', state.fillLightOn);
+    el.selfieRingLight.classList.toggle('on', state.fillLightOn);
+    applyHardwareConstraintsIfSupported();
   });
 
   el.demoSceneBtn.addEventListener('click', () => {
@@ -1027,7 +1184,6 @@ function bindEvents() {
     el.settingsModal.classList.add('open');
   });
 
-  // 焦段切換
   el.zoomBar.querySelectorAll('.zoom-chip').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.zoom = parseFloat(btn.dataset.zoom);
@@ -1035,7 +1191,6 @@ function bindEvents() {
     });
   });
 
-  // 比例切換
   const aspects = ['3:4', '4:5', '1:1', '16:9'];
   el.aspectBtn.addEventListener('click', () => {
     const idx = (aspects.indexOf(state.aspect) + 1) % aspects.length;
@@ -1043,10 +1198,8 @@ function bindEvents() {
     el.aspectBtn.textContent = state.aspect;
   });
 
-  // 一鍵套用全部 AI 參數
   el.autoApplyBtn.addEventListener('click', applyAllRecommendedParams);
 
-  // 底部 6 大參數格展開抽屜
   el.paramStrip.querySelectorAll('.param-cell').forEach((cell) => {
     cell.addEventListener('click', () => toggleParamDrawer(cell.dataset.param));
   });
@@ -1054,7 +1207,8 @@ function bindEvents() {
   el.paramRangeInput.addEventListener('input', () => {
     const p = state.activeDrawerParam;
     const v = parseFloat(el.paramRangeInput.value);
-    if (p === 'ev') state.ev = v;
+    if (p === 'aperture') state.aperture = APERTURE_STEPS[Math.round(v)] || 1.8;
+    else if (p === 'ev') state.ev = v;
     else if (p === 'iso') state.iso = Math.round(v);
     else if (p === 'shutter') state.shutter = SHUTTER_STEPS[Math.round(v)] || '1/250';
     else if (p === 'wb') state.wb = Math.round(v);
@@ -1065,7 +1219,10 @@ function bindEvents() {
     if (!state.latestTelemetry) return;
     const rec = state.latestTelemetry.recommendations;
     const p = state.activeDrawerParam;
-    if (p === 'ev') {
+    if (p === 'aperture') {
+      state.aperture = rec.aperture;
+      el.paramRangeInput.value = String(Math.max(0, APERTURE_STEPS.findIndex((a) => Math.abs(a - rec.aperture) < 0.15)));
+    } else if (p === 'ev') {
       state.ev = rec.ev;
       el.paramRangeInput.value = String(rec.ev);
     } else if (p === 'iso') {
@@ -1081,23 +1238,19 @@ function bindEvents() {
     applyHardwareConstraintsIfSupported();
   });
 
-  el.simPitchInput.addEventListener('input', () => {
-    state.imu.pitch = parseFloat(el.simPitchInput.value);
-  });
-  el.simRollInput.addEventListener('input', () => {
-    state.imu.roll = parseFloat(el.simRollInput.value);
-  });
+  el.simPitchInput.addEventListener('input', () => { state.imu.pitch = parseFloat(el.simPitchInput.value); });
+  el.simRollInput.addEventListener('input', () => { state.imu.roll = parseFloat(el.simRollInput.value); });
 
   el.imuPermissionTrigger.addEventListener('click', () => {
     enableHardwareGyro();
     toggleParamDrawer('gyro');
   });
 
-  // AI 大師診斷與一鍵套用大師報告
   el.aiScanBtn.addEventListener('click', handleAiMasterDiagnosis);
   el.applyAiReportBtn.addEventListener('click', () => {
     const r = state.latestAiReport;
     if (r) {
+      state.aperture = currentScheme().recAperture;
       state.zoom = Number(r.rec_zoom) || state.zoom;
       state.ev = Number(r.rec_ev) || 0;
       state.iso = Number(r.rec_iso) || 100;
@@ -1113,7 +1266,6 @@ function bindEvents() {
     el.aiReportModal.classList.remove('open');
   });
 
-  // 快門、相簿與前後鏡頭切換
   el.shutterBtn.addEventListener('click', capturePhoto);
 
   el.galleryBtn.addEventListener('click', () => {
@@ -1140,7 +1292,6 @@ function bindEvents() {
     }
   });
 
-  // 匯入任意實景照片練習構圖與調光
   const triggerUpload = () => el.photoUploadInput.click();
   el.uploadSampleBtn.addEventListener('click', triggerUpload);
   el.triggerUploadFromSetBtn.addEventListener('click', triggerUpload);
@@ -1164,7 +1315,6 @@ function bindEvents() {
 
   el.requestGyroPermBtn.addEventListener('click', enableHardwareGyro);
 
-  // 關閉彈窗並自動儲存金鑰設定於本機
   document.querySelectorAll('[data-close]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-close');
@@ -1177,7 +1327,6 @@ function bindEvents() {
   });
 }
 
-// 啟動初始化
 selectScheme(0);
 bindEvents();
 enableHardwareGyro();

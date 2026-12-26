@@ -1,9 +1,97 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { FALLBACK_MANIFEST, normalizeManifest } from '../data/fallbackManifest.js';
 import { detectMobileDevice } from './constants.js';
+
+/**
+ * v9.2 P3：建立 128×128 可無縫平鋪（RepeatWrapping）的程序化微顆粒法線 DataTexture，
+ * 供近距 30 公分貼近觀看原本無 normalMap 的室內灰泥牆／門框／櫃體霧面材質時呈現細膩真實觸感。
+ */
+function createSeamlessMicroGrainNormalMap(size = 128) {
+  const mask = size - 1;
+  const hash2D = (ix, iy, seed) => {
+    const x = ix & mask;
+    const y = iy & mask;
+    let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041);
+    n = (n ^ (n >>> 13)) >>> 0;
+    n = Math.imul(n, 1274126177) >>> 0;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  };
+
+  const samplePeriodicValueNoise = (fx, fy, cellStep, seed) => {
+    const period = Math.max(1, Math.floor(size / cellStep));
+    const gx = fx / cellStep;
+    const gy = fy / cellStep;
+    const x0 = Math.floor(gx);
+    const y0 = Math.floor(gy);
+    const tx = gx - x0;
+    const ty = gy - y0;
+    const sx = tx * tx * (3 - 2 * tx);
+    const sy = ty * ty * (3 - 2 * ty);
+
+    const ix0 = ((x0 % period) + period) % period;
+    const iy0 = ((y0 % period) + period) % period;
+    const ix1 = (ix0 + 1) % period;
+    const iy1 = (iy0 + 1) % period;
+
+    const v00 = hash2D(ix0, iy0, seed);
+    const v10 = hash2D(ix1, iy0, seed);
+    const v01 = hash2D(ix0, iy1, seed);
+    const v11 = hash2D(ix1, iy1, seed);
+
+    const nx0 = v00 + (v10 - v00) * sx;
+    const nx1 = v01 + (v11 - v01) * sx;
+    return nx0 + (nx1 - nx0) * sy;
+  };
+
+  // 三頻段疊加：高頻微砂粒 + 中頻礦物灰泥肌理 + 平緩塗層微起伏（邊界 100% 週期無縫）
+  const heights = new Float32Array(size * size);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const fine = hash2D(x, y, 17) * 0.46;
+      const mid = samplePeriodicValueNoise(x, y, 2, 53) * 0.36;
+      const soft = samplePeriodicValueNoise(x, y, 4, 97) * 0.18;
+      heights[y * size + x] = fine + mid + soft;
+    }
+  }
+
+  const data = new Uint8Array(size * size * 4);
+  const bumpGain = 0.85;
+  for (let y = 0; y < size; y += 1) {
+    const ym1 = (y - 1 + size) & mask;
+    const yp1 = (y + 1) & mask;
+    for (let x = 0; x < size; x += 1) {
+      const xm1 = (x - 1 + size) & mask;
+      const xp1 = (x + 1) & mask;
+      const dhx = (heights[y * size + xp1] - heights[y * size + xm1]) * bumpGain;
+      const dhy = (heights[yp1 * size + x] - heights[ym1 * size + x]) * bumpGain;
+      const nx = -dhx;
+      const ny = -dhy;
+      const nz = 1.0;
+      const invLen = 1.0 / Math.hypot(nx, ny, nz);
+      const offset = (y * size + x) * 4;
+      data[offset] = Math.max(0, Math.min(255, Math.round((nx * invLen * 0.5 + 0.5) * 255)));
+      data[offset + 1] = Math.max(0, Math.min(255, Math.round((ny * invLen * 0.5 + 0.5) * 255)));
+      data[offset + 2] = Math.max(0, Math.min(255, Math.round((nz * invLen * 0.5 + 0.5) * 255)));
+      data[offset + 3] = 255;
+    }
+  }
+
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat, THREE.UnsignedByteType);
+  tex.name = 'Procedural_MicroPlaster_Normal128';
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(16, 16);
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
 
 function yieldToPaint() {
   return new Promise((resolve) => {
@@ -48,6 +136,16 @@ export class ModelLoader {
 
     this.gltfLoader = new GLTFLoader();
     this.gltfLoader.setDRACOLoader(this.dracoLoader);
+    this.gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+    this._microDetailNormalMap = null;
+  }
+
+  _getMicroDetailNormalMap(maxAnisotropy = 4) {
+    if (!this._microDetailNormalMap) {
+      this._microDetailNormalMap = createSeamlessMicroGrainNormalMap(128);
+      this._microDetailNormalMap.anisotropy = Math.min(maxAnisotropy, 4);
+    }
+    return this._microDetailNormalMap;
   }
 
   async loadAll(sceneManager, onProgress = () => {}, waterAnimator = null) {
@@ -95,7 +193,7 @@ export class ModelLoader {
     }
 
     if (interiorResult) {
-      this._prepareLoadedModel(interiorResult.scene, useMobileAssets, maxAnisotropy);
+      this._prepareLoadedModel(interiorResult.scene, useMobileAssets, maxAnisotropy, true);
       sceneManager.officeGroup.add(interiorResult.scene);
       interiorResult = null;
       interiorLoaded = true;
@@ -106,7 +204,9 @@ export class ModelLoader {
       }
     } else {
       onProgress(52, '尚未偵測到正式室內 GLB，正在建立北歐測試場景…');
-      sceneManager.officeGroup.add(this._buildFallbackInterior(manifest));
+      const fallbackInterior = this._buildFallbackInterior(manifest);
+      this._prepareLoadedModel(fallbackInterior, useMobileAssets, maxAnisotropy, true);
+      sceneManager.officeGroup.add(fallbackInterior);
     }
 
     // 階段二：載入北歐智慧科技園區戶外模型（行動端優先載入 1.03 MB / 34.8 MB VRAM 行動輕量版）
@@ -271,7 +371,13 @@ export class ModelLoader {
       const applyToRoot = (root) => {
         root.traverse((obj) => {
           if (!obj.isMesh || !obj.geometry?.attributes?.uv1) return;
-          const nameLower = `${obj.name || ''} ${obj.parent?.name || ''}`.toLowerCase();
+          const lineageParts = [];
+          let cur = obj;
+          while (cur && cur !== root) {
+            if (cur.name) lineageParts.push(cur.name);
+            cur = cur.parent;
+          }
+          const nameLower = lineageParts.join(' ').toLowerCase();
           const matched = spec.targets.some(
             (t) => t === '*' || nameLower.includes(String(t).toLowerCase())
           );
@@ -357,8 +463,12 @@ export class ModelLoader {
     }
   }
 
-  _prepareLoadedModel(root, isMobile = false, maxAnisotropy = 8) {
+  _prepareLoadedModel(root, isMobile = false, maxAnisotropy = 8, isInterior = false) {
     const texKeys = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap'];
+    const microNormalTex = isInterior ? this._getMicroDetailNormalMap(isMobile ? 2 : maxAnisotropy) : null;
+    const oakNormalRe = /(natural_oak|oak_wallpanel|oak_trim|nordicoak|wood_slat|wood_wallpanel|plank|parquet)/i;
+    const skipMicroNormalRe = /(glass|curtain|highlight|screen|light|led|tv|whiteboard|mirror|chrome|collider|water)/i;
+
     root.traverse((obj) => {
       if (String(obj.name || '').startsWith('Collider_') || String(obj.parent?.name || '').startsWith('Collider_')) {
         obj.visible = false;
@@ -367,6 +477,7 @@ export class ModelLoader {
         return;
       }
       if (!obj.isMesh) return;
+      const hasUv0 = Boolean(obj.geometry?.attributes?.uv);
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       let isTranslucentGlass = false;
       mats.forEach((m) => {
@@ -390,6 +501,40 @@ export class ModelLoader {
           isTranslucentGlass = true;
           if (m.opacity < 0.9) {
             m.depthWrite = false;
+          }
+        }
+
+        // v9.2 P3 近距 30cm 微細節表面法線質感：
+        // 1. 已有專屬 PBR normalMap 的原木地板與原木護牆板，微調 normalScale 至清晰溫潤的 1.12
+        // 2. 原本沒有 normalMap 的室內灰泥牆／門框／櫃體霧面標準材質，自動補掛 128×128 無縫微顆粒法線 (0.08, 0.08)
+        if (isInterior && m.isMeshStandardMaterial && !isGlass) {
+          if (m.normalMap) {
+            if (
+              m.normalMap !== microNormalTex &&
+              (oakNormalRe.test(name) || (/oak|wood/i.test(name) && /floor|wall|panel|trim|door|slat/i.test(name)))
+            ) {
+              if (m.normalScale) {
+                m.normalScale.set(1.12, 1.12);
+              } else {
+                m.normalScale = new THREE.Vector2(1.12, 1.12);
+              }
+            }
+          } else if (
+            microNormalTex &&
+            hasUv0 &&
+            !m.transparent &&
+            (m.opacity === undefined || m.opacity >= 0.95) &&
+            (m.roughness === undefined || m.roughness >= 0.35) &&
+            (m.metalness === undefined || m.metalness < 0.72) &&
+            !skipMicroNormalRe.test(name)
+          ) {
+            m.normalMap = microNormalTex;
+            if (m.normalScale) {
+              m.normalScale.set(0.08, 0.08);
+            } else {
+              m.normalScale = new THREE.Vector2(0.08, 0.08);
+            }
+            m.needsUpdate = true;
           }
         }
 
@@ -439,11 +584,31 @@ export class ModelLoader {
 
     const created = [];
     const relMat = new THREE.Matrix4();
+    const ensureFloat32Attributes = (geo) => {
+      for (const [attrName, attr] of Object.entries(geo.attributes)) {
+        if (!attr || (!attr.normalized && attr.array instanceof Float32Array)) continue;
+        if (attr.isInterleavedBufferAttribute || attr.normalized || !(attr.array instanceof Float32Array)) {
+          const itemSize = attr.itemSize;
+          const count = attr.count;
+          const out = new Float32Array(count * itemSize);
+          for (let i = 0; i < count; i += 1) {
+            const base = i * itemSize;
+            out[base] = attr.getX(i);
+            if (itemSize > 1) out[base + 1] = attr.getY(i);
+            if (itemSize > 2) out[base + 2] = attr.getZ(i);
+            if (itemSize > 3) out[base + 3] = attr.getW(i);
+          }
+          geo.setAttribute(attrName, new THREE.BufferAttribute(out, itemSize, false));
+        }
+      }
+    };
+
     for (const bucket of buckets.values()) {
       if (bucket.items.length < 2) continue;
       const clones = [];
       for (const m of bucket.items) {
         const g = m.geometry.clone();
+        ensureFloat32Attributes(g);
         relMat.multiplyMatrices(invParent, m.matrixWorld);
         g.applyMatrix4(relMat);
         clones.push({ geo: g, source: m });
@@ -868,5 +1033,9 @@ export class ModelLoader {
 
   dispose() {
     this.dracoLoader.dispose();
+    if (this._microDetailNormalMap) {
+      this._microDetailNormalMap.dispose();
+      this._microDetailNormalMap = null;
+    }
   }
 }
