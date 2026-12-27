@@ -59,7 +59,9 @@ const state = {
   latestTelemetry: null,
   latestAiReport: null,
   lastCapturedRawCanvas: null,
-  lastCapturedMeta: null
+  lastCapturedMeta: null,
+  shotHistory: [],
+  activeHistoryIdx: -1
 };
 
 const visionEngine = new LocalVisionCoachEngine();
@@ -150,7 +152,16 @@ const el = {
   applyAiReportBtn: document.getElementById('applyAiReportBtn'),
   galleryModal: document.getElementById('galleryModal'),
   capturedPreviewImg: document.getElementById('capturedPreviewImg'),
+  metricImu: document.getElementById('metricImu'),
+  metricComp: document.getElementById('metricComp'),
+  metricExp: document.getElementById('metricExp'),
+  metricLight: document.getElementById('metricLight'),
+  cheatSheetText: document.getElementById('cheatSheetText'),
+  copyCheatSheetBtn: document.getElementById('copyCheatSheetBtn'),
+  filmstripRow: document.getElementById('filmstripRow'),
   watermarkToggle: document.getElementById('watermarkToggle'),
+  autoEnhanceToggle: document.getElementById('autoEnhanceToggle'),
+  deleteShotBtn: document.getElementById('deleteShotBtn'),
   capturedMetaBadge: document.getElementById('capturedMetaBadge'),
   downloadPhotoBtn: document.getElementById('downloadPhotoBtn'),
   uploadSampleBtn: document.getElementById('uploadSampleBtn'),
@@ -952,11 +963,19 @@ function capturePhoto() {
   raw.height = el.renderCanvas.height;
   raw.getContext('2d').drawImage(el.renderCanvas, 0, 0);
 
+  const t = state.latestTelemetry;
+  const imuScore = Math.max(55, Math.min(99, Math.round(98 - Math.abs(state.imu.roll) * 3 - Math.abs(state.imu.pitch - currentScheme().targetPitch) * 1.8)));
+  const expScore = t ? Math.max(60, Math.min(99, Math.round(97 - t.overPct * 1.4 - (t.underPct > 35 ? 12 : 0)))) : 92;
+  const lightScore = t ? (t.backlightRatio > 1.42 ? 88 : 95) : 93;
+  const compScore = t ? t.score : 92;
+
   state.lastCapturedRawCanvas = raw;
   state.lastCapturedMeta = {
     schemeName: currentScheme().name,
     persona: currentScheme().persona,
-    score: state.latestTelemetry ? state.latestTelemetry.score : 92,
+    score: compScore,
+    metrics: { imu: imuScore, comp: compScore, exp: expScore, light: lightScore },
+    lightDirection: t ? t.lightDirection : '自然柔光',
     aperture: state.aperture,
     zoom: state.zoom,
     ev: state.ev,
@@ -966,10 +985,38 @@ function capturePhoto() {
     filterName: currentFilter().name
   };
 
+  state.shotHistory.unshift({
+    rawCanvas: raw,
+    meta: state.lastCapturedMeta,
+    thumbUrl: raw.toDataURL('image/jpeg', 0.55)
+  });
+  if (state.shotHistory.length > 10) state.shotHistory.pop();
+  state.activeHistoryIdx = 0;
+
   refreshCapturedPreview();
+  renderFilmstrip();
   el.galleryPlaceholder.style.display = 'none';
   el.galleryThumbImg.style.display = 'block';
   el.galleryThumbImg.src = el.capturedPreviewImg.src;
+}
+
+function renderFilmstrip() {
+  if (!el.filmstripRow) return;
+  el.filmstripRow.innerHTML = '';
+  state.shotHistory.forEach((item, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `filmstrip-item ${idx === state.activeHistoryIdx ? 'active' : ''}`;
+    btn.innerHTML = `<img src="${item.thumbUrl}" alt="作品 ${idx + 1}" />`;
+    btn.addEventListener('click', () => {
+      state.activeHistoryIdx = idx;
+      state.lastCapturedRawCanvas = item.rawCanvas;
+      state.lastCapturedMeta = item.meta;
+      refreshCapturedPreview();
+      renderFilmstrip();
+    });
+    el.filmstripRow.appendChild(btn);
+  });
 }
 
 function refreshCapturedPreview() {
@@ -977,37 +1024,64 @@ function refreshCapturedPreview() {
   const raw = state.lastCapturedRawCanvas;
   const meta = state.lastCapturedMeta;
   const withFrame = el.watermarkToggle.checked;
+  const withEnhance = el.autoEnhanceToggle && el.autoEnhanceToggle.checked;
+
+  // 若啟用「一鍵大師精修調色」，先於暫存畫布套用立體對比、微暖與通透度優化
+  const sourceCanvas = document.createElement('canvas');
+  sourceCanvas.width = raw.width;
+  sourceCanvas.height = raw.height;
+  const sCtx = sourceCanvas.getContext('2d');
+  if (withEnhance) {
+    sCtx.filter = 'contrast(1.10) brightness(1.04) saturate(1.12)';
+  }
+  sCtx.drawImage(raw, 0, 0);
+  if (withEnhance) {
+    sCtx.filter = 'none';
+    sCtx.globalCompositeOperation = 'soft-light';
+    sCtx.fillStyle = 'rgba(255, 224, 186, 0.14)';
+    sCtx.fillRect(0, 0, sourceCanvas.width, sourceCanvas.height);
+    sCtx.globalCompositeOperation = 'source-over';
+  }
+
+  if (meta.metrics) {
+    el.metricImu.textContent = String(meta.metrics.imu);
+    el.metricComp.textContent = String(meta.metrics.comp);
+    el.metricExp.textContent = String(meta.metrics.exp);
+    el.metricLight.textContent = String(meta.metrics.light);
+  }
+  el.cheatSheetText.textContent =
+    `原廠相機／單眼照抄：切至 ${meta.zoom}x 焦段、光圈 f/${meta.aperture.toFixed(1)}、快門 ${meta.shutter}s、ISO ${meta.iso}、色溫 ${meta.wb}K，點擊主角臉部將曝光微調至 ${meta.ev >= 0 ? '+' : ''}${meta.ev.toFixed(1)} EV（現場：${meta.lightDirection}）。`;
 
   if (!withFrame) {
-    el.capturedPreviewImg.src = raw.toDataURL('image/jpeg', 0.94);
+    el.capturedPreviewImg.src = sourceCanvas.toDataURL('image/jpeg', 0.94);
     return;
   }
 
-  const pad = Math.round(raw.width * 0.045);
-  const footerH = Math.round(raw.width * 0.16);
+  const pad = Math.round(sourceCanvas.width * 0.045);
+  const footerH = Math.round(sourceCanvas.width * 0.16);
   const out = document.createElement('canvas');
-  out.width = raw.width + pad * 2;
-  out.height = raw.height + pad + footerH;
+  out.width = sourceCanvas.width + pad * 2;
+  out.height = sourceCanvas.height + pad + footerH;
 
   const ctx = out.getContext('2d');
   ctx.fillStyle = '#fafaf9';
   ctx.fillRect(0, 0, out.width, out.height);
-  ctx.drawImage(raw, pad, pad);
+  ctx.drawImage(sourceCanvas, pad, pad);
 
   const eqMm = Math.round(24 * meta.zoom);
   ctx.fillStyle = '#111827';
   ctx.font = `700 ${Math.round(out.width * 0.030)}px -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif`;
-  ctx.fillText(`AI CAMERA COACH  ·  ${meta.filterName}`, pad, raw.height + pad + footerH * 0.44);
+  ctx.fillText(`AI CAMERA COACH  ·  ${meta.filterName}${withEnhance ? ' · PRO' : ''}`, pad, sourceCanvas.height + pad + footerH * 0.44);
 
   ctx.fillStyle = '#4b5563';
   ctx.font = `500 ${Math.round(out.width * 0.0235)}px -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif`;
   const specText = `${eqMm}mm  f/${meta.aperture.toFixed(1)}  ${meta.shutter}s  ISO ${meta.iso}  EV ${meta.ev >= 0 ? '+' : ''}${meta.ev.toFixed(1)}  ${meta.wb}K`;
-  ctx.fillText(specText, pad, raw.height + pad + footerH * 0.76);
+  ctx.fillText(specText, pad, sourceCanvas.height + pad + footerH * 0.76);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#059669';
   ctx.font = `700 ${Math.round(out.width * 0.028)}px -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif`;
-  ctx.fillText(`構圖光影 ${meta.score} 分`, out.width - pad, raw.height + pad + footerH * 0.58);
+  ctx.fillText(`構圖光影 ${meta.score} 分`, out.width - pad, sourceCanvas.height + pad + footerH * 0.58);
 
   el.capturedMetaBadge.textContent = `${meta.schemeName} · ${meta.score} 分`;
   el.capturedPreviewImg.src = out.toDataURL('image/jpeg', 0.94);
@@ -1274,6 +1348,48 @@ function bindEvents() {
   });
 
   el.watermarkToggle.addEventListener('change', refreshCapturedPreview);
+  if (el.autoEnhanceToggle) {
+    el.autoEnhanceToggle.addEventListener('change', refreshCapturedPreview);
+  }
+  if (el.copyCheatSheetBtn) {
+    el.copyCheatSheetBtn.addEventListener('click', async () => {
+      const txt = el.cheatSheetText.textContent || '';
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch (_err) {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      el.copyCheatSheetBtn.textContent = '✓ 已複製';
+      setTimeout(() => { el.copyCheatSheetBtn.textContent = '複製參數'; }, 1500);
+    });
+  }
+  if (el.deleteShotBtn) {
+    el.deleteShotBtn.addEventListener('click', () => {
+      if (state.shotHistory.length === 0) return;
+      state.shotHistory.splice(state.activeHistoryIdx, 1);
+      if (state.shotHistory.length === 0) {
+        state.activeHistoryIdx = -1;
+        state.lastCapturedRawCanvas = null;
+        state.lastCapturedMeta = null;
+        el.galleryThumbImg.style.display = 'none';
+        el.galleryPlaceholder.style.display = 'block';
+        el.galleryModal.classList.remove('open');
+      } else {
+        state.activeHistoryIdx = Math.min(state.activeHistoryIdx, state.shotHistory.length - 1);
+        const cur = state.shotHistory[state.activeHistoryIdx];
+        state.lastCapturedRawCanvas = cur.rawCanvas;
+        state.lastCapturedMeta = cur.meta;
+        refreshCapturedPreview();
+        el.galleryThumbImg.src = el.capturedPreviewImg.src;
+      }
+      renderFilmstrip();
+    });
+  }
 
   el.downloadPhotoBtn.addEventListener('click', () => {
     if (!el.capturedPreviewImg.src) return;

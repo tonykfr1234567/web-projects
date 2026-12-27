@@ -1,6 +1,11 @@
 import * as THREE from 'three';
 import { VIEW_MODES } from './constants.js';
 import { getOutdoorGroundY, isPointBlockedOutdoor } from './StreetViewSystem.js';
+import {
+  buildHeartIslandRig,
+  buildHeartIslandSharedGeometries,
+  HEART_CLAY_PALETTE,
+} from './HeartIslandBuilder.js';
 
 const FLOOR_Y_5F = 19.2;
 const EYE_OFFSET_5F = 1.48;
@@ -601,6 +606,72 @@ const STAGE3_CORES_5F = [
   { x: -42.0, z: -9.9 },
 ];
 
+
+// ==================== v10.1 角色風格與「跟任何人玩」小遊戲常數 ====================
+
+const CHARACTER_STYLE_MINECRAFT = 'minecraft';
+const CHARACTER_STYLE_HEART = 'heart_island';
+const CHARACTER_STYLE_ACNH = 'acnh';
+
+function normalizeCharacterStyle(style) {
+  const s = String(style || '').trim().toLowerCase();
+  if (s === 'heart_island' || s === 'heartisland' || s === 'heart') return CHARACTER_STYLE_HEART;
+  if (s === 'acnh' || s === 'acn') return CHARACTER_STYLE_ACNH;
+  if (s === 'minecraft' || s === 'mc' || s === 'voxel') return CHARACTER_STYLE_MINECRAFT;
+  return null;
+}
+
+function hashString(str) {
+  let h = 7;
+  const s = String(str || '');
+  for (let i = 0; i < s.length; i += 1) {
+    h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  }
+  return h;
+}
+
+// 四種「跟任何人玩」的兒童友善小遊戲設定
+const PERSON_GAME_DEFS = {
+  spar: { label: '⚔️ 泡棉劍友誼比武', shortLabel: '泡棉劍比武', timeLimit: 30, reward: 60, consolation: 10 },
+  tag: { label: '🏃 你追我跑鬼抓人', shortLabel: '鬼抓人', timeLimit: 25, reward: 65, consolation: 10 },
+  dance_pk: { label: '💃 韓國舞曲雙人合跳', shortLabel: '韓國舞曲合跳', timeLimit: 22, reward: 55, consolation: 10 },
+  rps: { label: '✊✌️🖐️ 猜拳大對決', shortLabel: '猜拳大對決', timeLimit: 90, reward: 45, consolation: 15 },
+};
+
+const RPS_CHOICES = {
+  scissors: { icon: '✌️', name: '剪刀', beats: 'paper' },
+  rock: { icon: '✊', name: '石頭', beats: 'scissors' },
+  paper: { icon: '🖐️', name: '布', beats: 'rock' },
+};
+const RPS_KEYS = ['scissors', 'rock', 'paper'];
+
+function normalizeRpsChoice(choice) {
+  const s = String(choice ?? '').trim().toLowerCase();
+  if (['scissors', 'scissor', 's', '剪刀', '✌️', '✌'].includes(s)) return 'scissors';
+  if (['rock', 'r', '石頭', '✊'].includes(s)) return 'rock';
+  if (['paper', 'p', '布', '🖐️', '🖐', '✋'].includes(s)) return 'paper';
+  return null;
+}
+
+// 合跳 PK 的韓國熱門舞曲輪播（emoteId 與玩家／小夥伴既有舞步動畫一致）
+const DANCE_EMOTES = [
+  { id: 'kpop_gangnam', label: '🐴 江南騎馬舞' },
+  { id: 'kpop_apt', label: '⚡ APT. 交叉手舞' },
+  { id: 'kpop_idol', label: '✨ 偶像活力舞' },
+];
+const DANCE_BPM = 112;
+
+// 常駐小夥伴的名片資訊（供點擊小夥伴時打開與同仁相容的互動面板）
+const BUDDY_PROFILE_EXTRAS = {
+  buddy_1f_01: { englishName: 'Brave Block', role: '正門廣場迎賓小夥伴', outfitLabel: '青藍連帽衫＋藍色長褲' },
+  buddy_1f_02: { englishName: 'Diamond Kui', role: '正門廣場舞蹈小夥伴', outfitLabel: '粉紅上衣＋紫色長褲' },
+  buddy_1f_03: { englishName: 'Flash Ale', role: '正門廣場衝刺小夥伴', outfitLabel: '綠色上衣＋深藍長褲' },
+  buddy_1f_04: { englishName: 'Star Gem', role: '正門廣場尋寶小夥伴', outfitLabel: '黃色上衣＋墨綠長褲' },
+  buddy_5f_01: { englishName: 'Block Kai', role: '5F 北歐交誼廳小夥伴', outfitLabel: '天藍上衣＋石板灰長褲' },
+  buddy_5f_02: { englishName: 'Redstone Moe', role: '5F 交誼廳小夥伴', outfitLabel: '玫瑰紅上衣＋靛藍長褲' },
+  buddy_5f_03: { englishName: 'Slime Bao', role: '5F 吧台小夥伴', outfitLabel: '草綠上衣＋深藍長褲' },
+};
+
 export class CampusGameSystem {
   constructor(
     scene,
@@ -615,6 +686,13 @@ export class CampusGameSystem {
       onKnockbackPlayer = null,
       onTeleportPlayer = null,
       onMaterialsCreated = null,
+      initialStyle = 'minecraft',
+      onBonkColleague = null,
+      onStartAgentOverride = null,
+      onStopAgentOverride = null,
+      onAgentOverrideMove = null,
+      onRequestPlayerDance = null,
+      onMiniGameEnd = null,
     } = {}
   ) {
     this.scene = scene;
@@ -628,6 +706,22 @@ export class CampusGameSystem {
     this.onKnockbackPlayer = onKnockbackPlayer;
     this.onTeleportPlayer = onTeleportPlayer;
     this.onMaterialsCreated = onMaterialsCreated;
+    this.onBonkColleague = onBonkColleague;
+    this.onStartAgentOverride = onStartAgentOverride;
+    this.onStopAgentOverride = onStopAgentOverride;
+    this.onAgentOverrideMove = onAgentOverrideMove;
+    this.onRequestPlayerDance = onRequestPlayerDance;
+    this.onMiniGameEnd = onMiniGameEnd;
+    this.characterStyle = normalizeCharacterStyle(initialStyle) || CHARACTER_STYLE_MINECRAFT;
+    this._roundGeos = new Map();
+    this._roundMats = new Map();
+    this._heartShared = null;
+    this.activeMiniGame = null;
+    this._mgIndicator = null;
+    this._mgHudAccum = 0;
+    this._clock = 0;
+    this._bonkTrack = { key: null, count: 0, at: -99 };
+    this._bonkCoinAt = new Map();
 
     this.gameMode = false;
     this.profileKey = 'guest';
@@ -1090,6 +1184,57 @@ export class CampusGameSystem {
     const baseY = this._getGroundBaseY(spec.homeX, spec.homeZ, spec.mode);
     group.position.set(spec.homeX, baseY, spec.homeZ);
 
+    // 依目前全場角色風格（方塊人／政策島黏土公仔／動森 Q 版）建構模型，確保全場 100% 一致
+    const rig = this._buildBuddyRig(spec, this.characterStyle);
+    group.add(rig.rigRoot);
+
+    // 頭頂可愛名牌與愛心條 Sprite
+    const badgeTex = createBuddyBadgeTexture(spec.name, 5, 5, spec.accentCss || '#38bdf8');
+    const badgeMat = new THREE.SpriteMaterial({
+      map: badgeTex,
+      transparent: true,
+      depthWrite: false,
+    });
+    const badgeSprite = new THREE.Sprite(badgeMat);
+    badgeSprite.scale.set(1.55, 0.58, 1);
+    badgeSprite.position.set(0, 2.02, 0);
+    group.add(badgeSprite);
+
+    markSkipStreetRaycast(group);
+    return {
+      spec,
+      isArenaFighter,
+      group,
+      rigStyle: rig.style,
+      rigRoot: rig.rigRoot,
+      headPivot: rig.headPivot,
+      leftArmPivot: rig.leftArmPivot,
+      rightArmPivot: rig.rightArmPivot,
+      leftLegPivot: rig.leftLegPivot,
+      rightLegPivot: rig.rightLegPivot,
+      allBodyMeshes: rig.allBodyMeshes,
+      badgeSprite,
+      badgeMat,
+      engaged: null,
+      x: spec.homeX,
+      z: spec.homeZ,
+      yOffset: 0,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      yaw: 0,
+      hearts: 5,
+      maxHearts: 5,
+      hitFlashTimer: 0,
+      swingTimer: 0,
+      attackCooldown: 1.5 + Math.random() * 1.5,
+      wanderPhase: Math.random() * Math.PI * 2,
+      danceIndex: 0,
+    };
+  }
+
+  /** 麥塊方塊人模型（'minecraft' 風格） */
+  _buildVoxelRig(spec) {
     const skinMat = new THREE.MeshStandardMaterial({ color: spec.skinHex || 0xf6c9a0, roughness: 0.65 });
     const hairMat = new THREE.MeshStandardMaterial({ color: spec.hairHex || 0x3b2314, roughness: 0.75 });
     const shirtMat = new THREE.MeshStandardMaterial({ color: spec.shirtHex || 0x06b6d4, roughness: 0.6 });
@@ -1102,7 +1247,6 @@ export class CampusGameSystem {
     });
 
     const rigRoot = new THREE.Group();
-    group.add(rigRoot);
 
     // 雙腿（髖關節在 y = 0.56）
     const leftLegPivot = new THREE.Group();
@@ -1171,28 +1315,8 @@ export class CampusGameSystem {
 
     rigRoot.add(leftLegPivot, rightLegPivot, torsoMesh, leftArmPivot, rightArmPivot, headPivot);
 
-    // 頭頂可愛名牌與愛心條 Sprite
-    const badgeTex = createBuddyBadgeTexture(spec.name, 5, 5, spec.accentCss || '#38bdf8');
-    const badgeMat = new THREE.SpriteMaterial({
-      map: badgeTex,
-      transparent: true,
-      depthWrite: false,
-    });
-    const badgeSprite = new THREE.Sprite(badgeMat);
-    badgeSprite.scale.set(1.55, 0.58, 1);
-    badgeSprite.position.set(0, 2.02, 0);
-    group.add(badgeSprite);
-
     const allBodyMeshes = [leftLegMesh, rightLegMesh, torsoMesh, leftArmMesh, rightArmMesh, headMesh];
-    allBodyMeshes.forEach((m) => {
-      m.userData.__origMaterial = m.material;
-    });
-
-    markSkipStreetRaycast(group);
     return {
-      spec,
-      isArenaFighter,
-      group,
       rigRoot,
       headPivot,
       leftArmPivot,
@@ -1200,23 +1324,1363 @@ export class CampusGameSystem {
       leftLegPivot,
       rightLegPivot,
       allBodyMeshes,
-      badgeSprite,
-      badgeMat,
-      x: spec.homeX,
-      z: spec.homeZ,
-      yOffset: 0,
-      vx: 0,
-      vy: 0,
-      vz: 0,
-      yaw: 0,
-      hearts: 5,
-      maxHearts: 5,
-      hitFlashTimer: 0,
-      swingTimer: 0,
-      attackCooldown: 1.5 + Math.random() * 1.5,
-      wanderPhase: Math.random() * Math.PI * 2,
-      danceIndex: 0,
     };
+  }
+
+  // ==================== 角色風格 100% 一致化（麥塊方塊人／政策島黏土公仔／動森 Q 版） ====================
+
+  getCharacterStyle() {
+    return this.characterStyle;
+  }
+
+  /**
+   * 切換場上所有夥伴與對手（常駐小夥伴、關卡 4 擂台對手、關卡 5 木頭人跑者）的角色風格，
+   * 讓畫面上永遠不會出現「一半圓頭黏土人、一半方塊人」。
+   */
+  setCharacterStyle(style) {
+    const next = normalizeCharacterStyle(style);
+    const all = this._collectAllBuddies();
+    if (!next) return { changed: false, style: this.characterStyle, count: all.length };
+    if (next === this.characterStyle) return { changed: false, style: next, count: all.length };
+    this.characterStyle = next;
+    all.forEach((b) => this._swapBuddyRig(b));
+    this.onMaterialsCreated?.(this.root);
+    this._emitState();
+    return { changed: true, style: next, count: all.length };
+  }
+
+  _collectAllBuddies() {
+    const list = [...this._ambientBuddies];
+    const st = this.activeStageState;
+    if (st?.arenaFighters) list.push(...st.arenaFighters);
+    if (st?.redLightRunners) list.push(...st.redLightRunners);
+    return list;
+  }
+
+  _getRoundGeo(key, factory) {
+    let g = this._roundGeos.get(key);
+    if (!g) {
+      g = factory();
+      g.userData = g.userData || {};
+      g.userData.__sharedGameGeo = true;
+      this._roundGeos.set(key, g);
+    }
+    return g;
+  }
+
+  _getRoundMat(key, factory) {
+    let m = this._roundMats.get(key);
+    if (!m) {
+      m = factory();
+      m.userData = m.userData || {};
+      m.userData.__sharedGameMat = true;
+      this._roundMats.set(key, m);
+    }
+    return m;
+  }
+
+  _ensureHeartShared() {
+    if (this._heartShared) return this._heartShared;
+    const geo = buildHeartIslandSharedGeometries();
+    Object.values(geo).forEach((g) => {
+      if (g?.isBufferGeometry) {
+        g.userData = g.userData || {};
+        g.userData.__sharedGameGeo = true;
+      }
+    });
+    const dummyAcn = {
+      flipFlopStrapsMerged: new THREE.BoxGeometry(0.08, 0.02, 0.08),
+      clogUpper: new THREE.CapsuleGeometry(0.052, 0.075, 6, 10),
+    };
+    Object.values(dummyAcn).forEach((g) => {
+      g.userData = g.userData || {};
+      g.userData.__sharedGameGeo = true;
+    });
+    const mk = (color, roughness = 0.74, extra = {}) =>
+      this._getRoundMat(`hi_prop_${color.toString(16)}_${roughness}`, () =>
+        new THREE.MeshStandardMaterial({ color, roughness, ...extra })
+      );
+    const propMats = {
+      slipperBlue: mk(0x1e6bd6, 0.72),
+      slipperWhite: mk(0xf7f5ef, 0.76),
+      slipperBlack: mk(0x23262d, 0.76),
+      flipFlopNavy: mk(0x273b59, 0.76),
+      clogGrey: mk(0x7c8691, 0.78),
+      headphoneBand: mk(0x2a2d34, 0.45),
+      headphoneAccent: mk(0x3ca595, 0.42),
+    };
+    this._heartShared = { geo, dummyAcn, propMats };
+    return this._heartShared;
+  }
+
+  _isFemaleBuddy(spec) {
+    if (spec.gender) return spec.gender === 'f';
+    const c = new THREE.Color(spec.shirtHex ?? 0x38bdf8);
+    return c.r > 0.9 && c.g < 0.5;
+  }
+
+  _makeBuddySword(spec) {
+    const swordHex = spec.swordHex || 0xf59e0b;
+    const handleMat = this._getRoundMat(`sword_handle_${(spec.hairHex || 0x3b2314).toString(16)}`, () =>
+      new THREE.MeshStandardMaterial({ color: spec.hairHex || 0x3b2314, roughness: 0.75 })
+    );
+    const bladeMat = this._getRoundMat(`sword_blade_${swordHex.toString(16)}`, () =>
+      new THREE.MeshStandardMaterial({
+        color: swordHex,
+        emissive: swordHex,
+        emissiveIntensity: 0.32,
+        roughness: 0.3,
+      })
+    );
+    const sword = new THREE.Group();
+    sword.name = 'BuddyFoamSword';
+    const handle = new THREE.Mesh(this._geos.unitBox, handleMat);
+    handle.scale.set(0.07, 0.2, 0.07);
+    const guard = new THREE.Mesh(this._geos.unitBox, this._mats.gold);
+    guard.scale.set(0.24, 0.07, 0.09);
+    guard.position.y = 0.1;
+    const blade = new THREE.Mesh(this._geos.unitBox, bladeMat);
+    blade.scale.set(0.12, 0.56, 0.07);
+    blade.position.y = 0.4;
+    sword.add(handle, guard, blade);
+    return sword;
+  }
+
+  /** 政策島霧面黏土公仔版常駐夥伴（沿用同仁的 buildHeartIslandRig，與全場同仁風格完全一致） */
+  _buildHeartBuddyRig(spec) {
+    const sh = this._ensureHeartShared();
+    const h = hashString(spec.id || spec.name);
+    const idx = h % 97;
+    const female = this._isFemaleBuddy(spec);
+    const topHex = Number.isFinite(spec.shirtHex) ? spec.shirtHex : 0x38bdf8;
+    const botHex = Number.isFinite(spec.pantsHex) ? spec.pantsHex : 0x334155;
+    const topKey = `buddy_top_${topHex.toString(16)}`;
+    const botKey = `buddy_bot_${botHex.toString(16)}`;
+    HEART_CLAY_PALETTE.tops[topKey] = topHex;
+    HEART_CLAY_PALETTE.bottoms[botKey] = botHex;
+    const maleHair = ['curly_short', 'slick_back', 'buzz_cut'];
+    const femaleHair = ['high_ponytail', 'low_ponytail', 'pixie_short'];
+    const heartSpec = {
+      id: spec.id,
+      name: spec.name,
+      gender: female ? 'f' : 'm',
+      dress: 'casual_hoodie',
+      top: topKey,
+      bottom: botKey,
+      footwear: 'sneaker',
+      glasses: 'none',
+      prop: null,
+      hairStyle: female ? femaleHair[h % femaleHair.length] : maleHair[h % maleHair.length],
+      face: { skin: idx, hairCol: idx + 3, mouth: 'warm_smile' },
+      deptCode: '1F',
+      isOutdoor: true,
+    };
+    const { bodyRig, rig } = buildHeartIslandRig({
+      spec: heartSpec,
+      idx,
+      isTouch: false,
+      geo: sh.geo,
+      acnSharedGeo: sh.dummyAcn,
+      propMats: sh.propMats,
+      getCachedMat: (k, f) => this._getRoundMat(k, f),
+      attachProps: null,
+    });
+    bodyRig.scale.multiplyScalar(1.22);
+    const rigRoot = new THREE.Group();
+    rigRoot.name = 'HeartIslandBuddyRig';
+    rigRoot.add(bodyRig);
+
+    const sword = this._makeBuddySword(spec);
+    sword.position.set(0, -0.12, 0.05);
+    sword.rotation.x = Math.PI * 0.32;
+    sword.scale.setScalar(0.72);
+    rig.rightArm.elbowPivot.add(sword);
+
+    return {
+      rigRoot,
+      headPivot: rig.headPivot,
+      leftArmPivot: rig.leftArm.shoulderPivot,
+      rightArmPivot: rig.rightArm.shoulderPivot,
+      leftLegPivot: rig.leftLeg.hipPivot,
+      rightLegPivot: rig.rightLeg.hipPivot,
+    };
+  }
+
+  /** 動物森友會圓潤 Q 版公仔版常駐夥伴 */
+  _buildAcnhBuddyRig(spec) {
+    const hash = hashString(spec.id || spec.name);
+    const female = this._isFemaleBuddy(spec);
+    const geo = (k, f) => this._getRoundGeo(`ac_${k}`, f);
+    const mat = (role, color, rough = 0.75, extra = {}) =>
+      this._getRoundMat(`ac_${role}_${color.toString(16)}`, () =>
+        new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra })
+      );
+    const skinMat = mat('skin', spec.skinHex ?? 0xf6c9a0, 0.72);
+    const hairMat = mat('hair', spec.hairHex ?? 0x3b2314, 0.76);
+    const topMat = mat('top', spec.shirtHex ?? 0x38bdf8, 0.78);
+    const bottomMat = mat('bottom', spec.pantsHex ?? 0x334155, 0.82);
+    const noseMat = mat('nose', 0xe36646, 0.62);
+    const eyeMat = mat('eye', 0x181515, 0.25);
+    const sparkMat = mat('spark', 0xffffff, 0.3, { emissive: 0xffffff, emissiveIntensity: 0.3 });
+    const blushMat = mat('blush', 0xf48b9c, 0.75);
+    const shoeMat = mat('shoe', 0xf8f6f0, 0.72);
+
+    const rigRoot = new THREE.Group();
+    rigRoot.name = 'AcnhBuddyRig';
+    const body = new THREE.Group();
+    body.scale.setScalar(1.22);
+    rigRoot.add(body);
+
+    const pelvisPivot = new THREE.Group();
+    pelvisPivot.position.set(0, 0.44, 0);
+    body.add(pelvisPivot);
+    const torsoPivot = new THREE.Group();
+    pelvisPivot.add(torsoPivot);
+
+    const torsoMesh = new THREE.Mesh(geo('torso', () => new THREE.CylinderGeometry(0.135, 0.175, 0.36, 20)), topMat);
+    torsoMesh.position.set(0, 0.18, 0);
+    torsoMesh.castShadow = true;
+    torsoPivot.add(torsoMesh);
+
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 0.37, 0);
+    torsoPivot.add(headPivot);
+    const headMesh = new THREE.Mesh(geo('head', () => new THREE.SphereGeometry(0.245, 24, 20)), skinMat);
+    headMesh.scale.set(1.06, 0.95, 0.98);
+    headMesh.position.set(0, 0.22, 0);
+    headMesh.castShadow = true;
+    headPivot.add(headMesh);
+
+    const nose = new THREE.Mesh(geo('nose', () => new THREE.ConeGeometry(0.028, 0.052, 4)), noseMat);
+    nose.rotation.x = Math.PI * 0.45;
+    nose.position.set(0, 0.215, 0.245);
+    headPivot.add(nose);
+
+    const eyeGeo = geo('eye', () => new THREE.SphereGeometry(0.028, 12, 10));
+    const sparkGeo = geo('spark', () => new THREE.SphereGeometry(0.01, 8, 8));
+    const blushGeo = geo('blush', () => new THREE.SphereGeometry(0.032, 10, 8));
+    for (const sgn of [-1, 1]) {
+      const eye = new THREE.Mesh(eyeGeo, eyeMat);
+      eye.scale.set(0.85, 1.25, 0.45);
+      eye.position.set(sgn * 0.082, 0.228, 0.224);
+      const spark = new THREE.Mesh(sparkGeo, sparkMat);
+      spark.position.set(sgn * 0.082 + 0.008, 0.242, 0.236);
+      const blush = new THREE.Mesh(blushGeo, blushMat);
+      blush.scale.set(1.25, 0.72, 0.35);
+      blush.position.set(sgn * 0.135, 0.185, 0.205);
+      headPivot.add(eye, spark, blush);
+    }
+
+    const hairCap = new THREE.Mesh(
+      geo('hairCap', () => new THREE.SphereGeometry(0.258, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.58)),
+      hairMat
+    );
+    hairCap.position.set(0, 0.232, -0.012);
+    hairCap.rotation.x = -0.24;
+    headPivot.add(hairCap);
+    if (female || hash % 3 === 0) {
+      const tail = new THREE.Mesh(geo('ponytail', () => new THREE.SphereGeometry(0.095, 14, 12)), hairMat);
+      tail.position.set(0, 0.3, -0.25);
+      headPivot.add(tail);
+    }
+
+    const armGeo = geo('arm', () => new THREE.CapsuleGeometry(0.046, 0.18, 6, 12));
+    const handGeo = geo('hand', () => new THREE.SphereGeometry(0.048, 10, 10));
+    const buildArm = (sgn) => {
+      const pivot = new THREE.Group();
+      pivot.position.set(sgn * 0.17, 0.32, 0);
+      torsoPivot.add(pivot);
+      const arm = new THREE.Mesh(armGeo, topMat);
+      arm.position.set(0, -0.11, 0);
+      const hand = new THREE.Mesh(handGeo, skinMat);
+      hand.position.set(0, -0.22, 0);
+      arm.castShadow = true;
+      pivot.add(arm, hand);
+      return pivot;
+    };
+    const leftArmPivot = buildArm(-1);
+    const rightArmPivot = buildArm(1);
+
+    const legGeo = geo('leg', () => new THREE.CapsuleGeometry(0.055, 0.24, 6, 12));
+    const shoeGeo = geo('shoe', () => new THREE.CapsuleGeometry(0.058, 0.065, 6, 12));
+    const buildLeg = (sgn) => {
+      const pivot = new THREE.Group();
+      pivot.position.set(sgn * 0.075, 0, 0);
+      pelvisPivot.add(pivot);
+      const leg = new THREE.Mesh(legGeo, bottomMat);
+      leg.position.set(0, -0.19, 0);
+      leg.castShadow = true;
+      const shoe = new THREE.Mesh(shoeGeo, shoeMat);
+      shoe.rotation.x = Math.PI / 2;
+      shoe.position.set(0, -0.405, 0.022);
+      pivot.add(leg, shoe);
+      return pivot;
+    };
+    const leftLegPivot = buildLeg(-1);
+    const rightLegPivot = buildLeg(1);
+
+    const sword = this._makeBuddySword(spec);
+    sword.position.set(0, -0.22, 0.05);
+    sword.rotation.x = Math.PI * 0.32;
+    sword.scale.setScalar(0.72);
+    rightArmPivot.add(sword);
+
+    return { rigRoot, headPivot, leftArmPivot, rightArmPivot, leftLegPivot, rightLegPivot };
+  }
+
+  _buildBuddyRig(spec, style = this.characterStyle) {
+    let rig;
+    if (style === CHARACTER_STYLE_HEART) {
+      rig = this._buildHeartBuddyRig(spec);
+    } else if (style === CHARACTER_STYLE_ACNH) {
+      rig = this._buildAcnhBuddyRig(spec);
+    } else {
+      rig = this._buildVoxelRig(spec);
+    }
+    if (!rig.allBodyMeshes) {
+      const meshes = [];
+      rig.rigRoot.traverse((o) => {
+        if (o.isMesh) meshes.push(o);
+      });
+      rig.allBodyMeshes = meshes;
+    }
+    rig.allBodyMeshes.forEach((m) => {
+      m.userData.__origMaterial = m.material;
+    });
+    markSkipStreetRaycast(rig.rigRoot);
+    rig.style = style;
+    return rig;
+  }
+
+  _disposeRigOwned(root) {
+    root.traverse((obj) => {
+      if (obj.geometry && !obj.geometry.userData?.__sharedGameGeo) {
+        obj.geometry.dispose?.();
+      }
+      const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
+      mats.forEach((mt) => {
+        if (mt && !mt.userData?.__sharedGameMat) mt.dispose?.();
+      });
+    });
+  }
+
+  _swapBuddyRig(buddy) {
+    if (buddy.rigStyle === this.characterStyle) return;
+    buddy.allBodyMeshes?.forEach((m) => {
+      if (m.userData.__origMaterial) m.material = m.userData.__origMaterial;
+    });
+    buddy.hitFlashTimer = 0;
+    if (buddy.rigRoot) {
+      buddy.group.remove(buddy.rigRoot);
+      this._disposeRigOwned(buddy.rigRoot);
+    }
+    const rig = this._buildBuddyRig(buddy.spec, this.characterStyle);
+    buddy.group.add(rig.rigRoot);
+    buddy.rigRoot = rig.rigRoot;
+    buddy.headPivot = rig.headPivot;
+    buddy.leftArmPivot = rig.leftArmPivot;
+    buddy.rightArmPivot = rig.rightArmPivot;
+    buddy.leftLegPivot = rig.leftLegPivot;
+    buddy.rightLegPivot = rig.rightLegPivot;
+    buddy.allBodyMeshes = rig.allBodyMeshes;
+    buddy.rigStyle = rig.style;
+  }
+
+  // ==================== 常駐小夥伴點擊／靠近互動（與同仁名片相容） ====================
+
+  _buildBuddyInfo(buddy) {
+    const ex = BUDDY_PROFILE_EXTRAS[buddy.spec.id] || {};
+    const cheers = buddy.spec.cheers || [];
+    return {
+      id: buddy.spec.id,
+      isBuddy: true,
+      name: buddy.spec.name,
+      englishName: ex.englishName || 'Block Buddy',
+      role: ex.role || '園區方塊小夥伴',
+      outfitLabel: ex.outfitLabel || '園區小夥伴裝',
+      greeting: cheers.length ? cheers[Math.floor(Math.random() * cheers.length)] : '嗨～一起來玩遊戲吧！',
+      x: buddy.x,
+      z: buddy.z,
+      mode: buddy.spec.mode,
+    };
+  }
+
+  /**
+   * 在 5F 或 1F 直接點擊／輕觸任何一位常駐小夥伴，回傳與同仁相容的角色資訊物件；沒點到回傳 null。
+   */
+  raycastBuddyAtClientPoint(clientX, clientY, camera, domElement, mode) {
+    if (!camera || !domElement || !Number.isFinite(clientX) || !Number.isFinite(clientY)) return null;
+    const rect = domElement.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return null;
+    const candidates = this._ambientBuddies.filter((b) => b.spec.mode === mode);
+    if (candidates.length === 0) return null;
+
+    const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ndcY = -(((clientY - rect.top) / rect.height) * 2 - 1);
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
+
+    let best = null;
+    let bestDist = Infinity;
+    for (const buddy of candidates) {
+      buddy.group.updateWorldMatrix(true, true);
+      const hits = raycaster.intersectObject(buddy.group, true);
+      if (hits.length > 0 && hits[0].distance < bestDist) {
+        bestDist = hits[0].distance;
+        best = buddy;
+      }
+    }
+    if (best) return this._buildBuddyInfo(best);
+
+    // 手指輕觸容錯：投影到螢幕座標，56px 內視為點到
+    let nearest = null;
+    let nearestPx = 56;
+    const v = new THREE.Vector3();
+    for (const buddy of candidates) {
+      v.set(buddy.group.position.x, buddy.group.position.y + 1.0, buddy.group.position.z).project(camera);
+      if (v.z > 1 || v.z < -1) continue;
+      const px = ((v.x + 1) / 2) * rect.width + rect.left;
+      const py = ((1 - v.y) / 2) * rect.height + rect.top;
+      const d = Math.hypot(px - clientX, py - clientY);
+      if (d < nearestPx) {
+        nearestPx = d;
+        nearest = buddy;
+      }
+    }
+    return nearest ? this._buildBuddyInfo(nearest) : null;
+  }
+
+  /** 回傳最近的常駐小夥伴（含 distance），供靠近快速邀玩提示使用 */
+  findNearestBuddy(x, z, mode, maxDist = 2.8) {
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return null;
+    let best = null;
+    let bestD = maxDist;
+    for (const buddy of this._ambientBuddies) {
+      if (buddy.spec.mode !== mode) continue;
+      const d = Math.hypot(buddy.x - x, buddy.z - z);
+      if (d <= bestD) {
+        bestD = d;
+        best = buddy;
+      }
+    }
+    if (!best) return null;
+    return { ...this._buildBuddyInfo(best), distance: Number(bestD.toFixed(2)) };
+  }
+
+  /** 全體 90 人（同仁＋路人＋小夥伴）裡最近的一位，供「靠近人物邀玩膠囊」使用 */
+  findNearestPerson(x, z, mode, maxDist = 2.6) {
+    let best = this.findNearestBuddy(x, z, mode, maxDist);
+    let bestD = best ? best.distance : maxDist;
+    const list = this._getColleagueList(mode);
+    for (const col of list) {
+      if (!Number.isFinite(col.x) || !Number.isFinite(col.z)) continue;
+      const d = Math.hypot(col.x - x, col.z - z);
+      if (d <= bestD) {
+        bestD = d;
+        best = {
+          id: col.id,
+          empId: col.empId,
+          name: col.name,
+          x: col.x,
+          z: col.z,
+          mode,
+          agent: col.agent,
+          isBuddy: false,
+          distance: Number(d.toFixed(2)),
+        };
+      }
+    }
+    return best;
+  }
+
+  _getColleagueList(mode) {
+    let list = null;
+    try {
+      if (typeof this.getColleaguePositions === 'function') {
+        list = this.getColleaguePositions(mode);
+      } else if (this.peopleSystem) {
+        const agents = mode === VIEW_MODES.STREET_1F ? this.peopleSystem.outdoorAgents : this.peopleSystem.agents;
+        if (Array.isArray(agents)) {
+          list = agents.map((ag) => ({
+            id: ag.spec?.id,
+            empId: ag.spec?.empId,
+            name: ag.spec?.name || '園區夥伴',
+            x: ag.group?.position?.x ?? ag.x ?? 0,
+            z: ag.group?.position?.z ?? ag.z ?? 0,
+            agent: ag,
+          }));
+        }
+      }
+    } catch (err) {
+      list = null;
+    }
+    return Array.isArray(list) ? list : [];
+  }
+
+  // ==================== 揮劍命中任何同仁／路人 ====================
+
+  _isMiniGameTargetColleague(col) {
+    const m = this.activeMiniGame;
+    if (!m || m.kind !== 'agent') return false;
+    if (col.agent && m.agent && col.agent === m.agent) return true;
+    if (col.id != null && m.info?.id != null && col.id === m.info.id) return true;
+    if (col.empId != null && m.info?.empId != null && col.empId === m.info.empId) return true;
+    return false;
+  }
+
+  _handleColleagueSwordHits(ps, fwdX, fwdZ, reach, knockMult, isDiamond) {
+    const list = this._getColleagueList(ps.mode);
+    if (list.length === 0) return 0;
+    let best = null;
+    let bestScore = Infinity;
+    for (const col of list) {
+      if (!Number.isFinite(col.x) || !Number.isFinite(col.z)) continue;
+      const dx = col.x - ps.x;
+      const dz = col.z - ps.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > reach + 0.25) continue;
+      const dot = dist < 0.05 ? 1 : (dx / dist) * fwdX + (dz / dist) * fwdZ;
+      if (dot <= 0.15 && dist > 1.2) continue;
+      const score = this._isMiniGameTargetColleague(col) ? dist - 5 : dist;
+      if (score < bestScore) {
+        bestScore = score;
+        best = { col, dx, dz, dist };
+      }
+    }
+    if (!best) return 0;
+
+    const { col, dx, dz, dist } = best;
+    const nx = dist > 0.05 ? dx / dist : fwdX;
+    const nz = dist > 0.05 ? dz / dist : fwdZ;
+
+    if (this._isMiniGameTargetColleague(col)) {
+      const g = this.activeMiniGame.gameType;
+      if (g === 'spar' || g === 'tag') {
+        this._onMiniGameTargetHit(nx, nz, knockMult, isDiamond);
+        return 1;
+      }
+    }
+
+    // 一般友善敲敲：爆出彩色方塊星星、掉落驚喜金幣、清脆敲擊音效
+    this.sfx?.playBonkHit?.();
+    if (typeof this.onBonkColleague === 'function') {
+      this.onBonkColleague(col, nx, nz);
+    } else if (col.agent && typeof this.peopleSystem?.bonkAgentWithFoamSword === 'function') {
+      this.peopleSystem.bonkAgentWithFoamSword(col.agent, nx, nz);
+    }
+    const hitY = this._getGroundBaseY(col.x, col.z, ps.mode) + 1.3;
+    this._spawnVoxelParticles(
+      col.x,
+      hitY,
+      col.z,
+      isDiamond
+        ? [0x22d3ee, 0xfacc15, 0xf472b6, 0x4ade80, 0xa855f7]
+        : [0xfacc15, 0xf472b6, 0x38bdf8, 0x4ade80, 0xfb923c],
+      isDiamond ? 20 : 14,
+      1.05
+    );
+
+    const key = String(col.id ?? col.empId ?? col.name ?? 'person');
+    const lastCoinAt = this._bonkCoinAt.get(key);
+    if (lastCoinAt === undefined || this._clock - lastCoinAt > 0.9) {
+      this._bonkCoinAt.set(key, this._clock);
+      if (this._bonkCoinAt.size > 120) this._bonkCoinAt.clear();
+      this._spawnDroppedCoins(col.x, hitY, col.z, ps.mode, 2, 2);
+      const gain = this._addCoins(5, true);
+      this._toast(`😆 ${col.name || '朋友'}被泡棉劍輕輕敲到，笑著掉出驚喜金幣！（+${gain} 🪙）`);
+    }
+
+    // 連續敲同一位兩次 → 自動邀請友誼比武
+    const tr = this._bonkTrack;
+    if (tr.key === key && this._clock - tr.at <= 3.2) {
+      tr.count += 1;
+    } else {
+      tr.count = 1;
+    }
+    tr.key = key;
+    tr.at = this._clock;
+    if (tr.count >= 2 && !this.activeMiniGame && !this.activeStage) {
+      tr.count = 0;
+      this.startPersonMiniGame(
+        {
+          id: col.id,
+          empId: col.empId,
+          name: col.name,
+          x: col.x,
+          z: col.z,
+          mode: ps.mode,
+          agent: col.agent,
+          isBuddy: false,
+        },
+        'spar'
+      );
+    }
+    return 1;
+  }
+
+  // ==================== 跟全園區任何人玩的 4 種即時互動小遊戲 ====================
+
+  _isBlockedForBuddy(x, z, mode) {
+    return mode === VIEW_MODES.WALK
+      ? Boolean(this.collision?.hitsCollider?.(x, z, 0.32))
+      : isPointBlockedOutdoor(x, z, 0.55);
+  }
+
+  _moveMiniOpponent(m, dirX, dirZ, speed, dt) {
+    const len = Math.hypot(dirX, dirZ);
+    if (len < 1e-4 || speed <= 0) return false;
+    const ux = dirX / len;
+    const uz = dirZ / len;
+    const step = speed * dt;
+    const tryMove = (sx, sz) => {
+      const nx = m.x + sx;
+      const nz = m.z + sz;
+      if (this._isBlockedForBuddy(nx, nz, m.mode)) return false;
+      m.x = nx;
+      m.z = nz;
+      return true;
+    };
+    return tryMove(ux * step, uz * step) || tryMove(ux * step, 0) || tryMove(0, uz * step);
+  }
+
+  _getPlayerFacingVec(ps) {
+    const useFace = ps.viewPersonMode !== '1p' && Number.isFinite(ps.facingYaw);
+    return useFace
+      ? { x: Math.sin(ps.facingYaw), z: Math.cos(ps.facingYaw) }
+      : { x: -Math.sin(ps.yaw || 0), z: -Math.cos(ps.yaw || 0) };
+  }
+
+  _resolveMiniGameTarget(info, ps) {
+    if (!info) return null;
+    const isBuddyId = typeof info.id === 'string' && info.id.startsWith('buddy_');
+    if (info.isBuddy || isBuddyId) {
+      const buddy = this._ambientBuddies.find((b) => b.spec.id === info.id);
+      if (!buddy) return null;
+      return {
+        kind: 'buddy',
+        buddy,
+        name: buddy.spec.name,
+        mode: buddy.spec.mode,
+        x: buddy.x,
+        z: buddy.z,
+        baseY: this._getGroundBaseY(buddy.x, buddy.z, buddy.spec.mode),
+        info: this._buildBuddyInfo(buddy),
+      };
+    }
+
+    const mode = info.mode || ps.mode;
+    const list = this._getColleagueList(mode);
+    const found = list.find(
+      (c) =>
+        (info.agent && c.agent === info.agent) ||
+        (info.id != null && c.id === info.id) ||
+        (info.empId != null && c.empId === info.empId) ||
+        (info.name && c.name === info.name)
+    );
+    const agent = found?.agent || info.agent || null;
+    const x = Number.isFinite(found?.x) ? found.x : Number.isFinite(agent?.group?.position?.x) ? agent.group.position.x : info.x;
+    const z = Number.isFinite(found?.z) ? found.z : Number.isFinite(agent?.group?.position?.z) ? agent.group.position.z : info.z;
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return null;
+    const baseY = Number.isFinite(agent?.group?.position?.y)
+      ? agent.group.position.y
+      : this._getGroundBaseY(x, z, mode);
+    return {
+      kind: 'agent',
+      agent,
+      name: info.name || found?.name || '園區朋友',
+      mode,
+      x,
+      z,
+      baseY,
+      info: { ...info, id: info.id ?? found?.id, empId: info.empId ?? found?.empId, mode, isBuddy: false, agent },
+    };
+  }
+
+  startPersonMiniGame(targetInfo, gameType) {
+    const def = PERSON_GAME_DEFS[gameType];
+    if (!def) return { ok: false, reason: '還不認識這個小遊戲喔' };
+    if (!targetInfo) return { ok: false, reason: '找不到遊戲對手' };
+    if (this.activeStage) {
+      this._toast('🎯 先完成或結束目前的關卡，再來跟朋友玩遊戲喔！');
+      return { ok: false, reason: '關卡進行中' };
+    }
+    const ps = this._lastPlayerState;
+    const target = this._resolveMiniGameTarget(targetInfo, ps);
+    if (!target) {
+      this._toast('😅 他剛好走開了，換一位朋友玩玩看吧！');
+      return { ok: false, reason: '找不到對手' };
+    }
+    if (target.mode !== ps.mode) {
+      this._toast('🚶 先走到他身邊（同一層樓）再邀請他玩遊戲喔！');
+      return { ok: false, reason: '不在同一層樓' };
+    }
+    if (this.activeMiniGame) this.abortPersonMiniGame({ silent: true });
+
+    const m = {
+      gameType,
+      def,
+      label: def.label,
+      name: target.name,
+      kind: target.kind,
+      buddy: target.buddy || null,
+      agent: target.agent || null,
+      info: target.info,
+      mode: target.mode,
+      x: target.x,
+      z: target.z,
+      homeX: target.x,
+      homeZ: target.z,
+      baseY: target.baseY,
+      yaw: Math.atan2(ps.x - target.x, ps.z - target.z),
+      yOffset: 0,
+      anim: 'idle',
+      elapsed: 0,
+      timeLimit: def.timeLimit,
+      reward: def.reward,
+      swingTimer: 0,
+      attackCooldown: 0.8,
+      hitCooldown: 0,
+      kvx: 0,
+      kvz: 0,
+      stun: 0,
+      strafeDir: Math.random() < 0.5 ? 1 : -1,
+      strafeTimer: 1.2,
+      boostTimer: 0,
+      boostCooldown: 1.2,
+      wander: Math.random() * 6,
+      lastDist: Math.hypot(ps.x - target.x, ps.z - target.z),
+      hits: 0,
+      maxHits: 3,
+      perfect: 0,
+      perfectNeed: 5,
+      beatPhase: 0,
+      bpm: DANCE_BPM,
+      emoteIdx: 0,
+      emoteId: DANCE_EMOTES[0].id,
+      lastTapAt: -9,
+      prevJumpUp: false,
+      playerScore: 0,
+      oppScore: 0,
+      round: 1,
+      rps: { phase: 'choose', t: 0, playerChoice: null, oppChoice: null, resolved: false, lastText: '' },
+      indicatorKey: '',
+    };
+
+    if (target.buddy) {
+      const b = target.buddy;
+      b.engaged = m;
+      b.vx = 0;
+      b.vz = 0;
+      b.vy = 0;
+      b.yOffset = 0;
+    } else {
+      this.onStartAgentOverride?.(m.info, gameType);
+    }
+    this.activeMiniGame = m;
+
+    const n = m.name;
+    if (gameType === 'spar') {
+      this._toast(`⚔️ 跟 ${n} 的泡棉劍友誼比武開始！揮劍打中他 3 次就贏（限時 ${def.timeLimit} 秒，賞金 +${def.reward} 🪙）`);
+    } else if (gameType === 'tag') {
+      this._toast(`🏃 鬼抓人開始！追到 ${n} 身邊 1.5 公尺內或揮劍拍到他就贏（限時 ${def.timeLimit} 秒，賞金 +${def.reward} 🪙）`);
+    } else if (gameType === 'dance_pk') {
+      this._setMiniDanceEmote(m, 0, true);
+      this._toast(`💃 跟 ${n} 合跳開始！節拍圈亮起時按「🎵 跟拍熱舞」，累積 5 次 PERFECT ✨ 就贏（賞金 +${def.reward} 🪙）`);
+    } else {
+      this._toast(`✊✌️🖐️ 跟 ${n} 猜拳！三戰兩勝，快選一個出拳吧（賞金 +${def.reward} 🪙）`);
+    }
+    this.sfx?.playPowerup?.('equip');
+    this._applyMiniGameTarget(m);
+    this._emitState();
+    return { ok: true, gameType, name: n };
+  }
+
+  abortPersonMiniGame({ silent = false } = {}) {
+    const m = this.activeMiniGame;
+    if (!m) return false;
+    this.activeMiniGame = null;
+    this._releaseMiniGameTarget(m);
+    if (!silent) this._toast('👋 小遊戲先暫停囉，隨時都可以再邀朋友一起玩！');
+    this._emitState();
+    return true;
+  }
+
+  _releaseMiniGameTarget(m) {
+    if (m.buddy) {
+      const b = m.buddy;
+      b.engaged = null;
+      b.yOffset = 0;
+      b.hitFlashTimer = 0;
+      b.allBodyMeshes?.forEach((mesh) => {
+        if (mesh.userData.__origMaterial) mesh.material = mesh.userData.__origMaterial;
+      });
+      b.rigRoot?.rotation.set(0, 0, 0);
+    } else {
+      this.onStopAgentOverride?.(m.info);
+    }
+    if (m.gameType === 'dance_pk') this.onRequestPlayerDance?.(null);
+    if (this._mgIndicator) this._mgIndicator.visible = false;
+  }
+
+  _finishMiniGame(win, reason = '') {
+    const m = this.activeMiniGame;
+    if (!m) return;
+    this.activeMiniGame = null;
+    this._releaseMiniGameTarget(m);
+    const ps = this._lastPlayerState;
+    const def = m.def;
+    const gain = this._addCoins(win ? def.reward : def.consolation, false);
+
+    if (win) {
+      this._celebrateFireworksAroundPlayer(3);
+      const baseY = this._getGroundBaseY(m.x, m.z, m.mode);
+      this._spawnVoxelParticles(m.x, baseY + 1.6, m.z, [0xfacc15, 0xf472b6, 0x38bdf8, 0x4ade80, 0xa855f7], 26, 1.3);
+      this._spawnDroppedCoins(ps.x, (Number.isFinite(ps.y) ? ps.y : baseY) + 1.8, ps.z, m.mode, 6, 1);
+      this._toast(`🏆 贏啦！跟 ${m.name} 玩「${def.shortLabel}」大獲全勝，抱走 +${gain} 🪙！`);
+    } else if (reason === 'timeout') {
+      this._toast(`⏰ 時間到～沒關係！歡樂參加獎 +${gain} 🪙，再跟 ${m.name} 玩一次吧！`);
+    } else {
+      this._toast(`🎁 跟 ${m.name} 玩得好開心！歡樂參加獎 +${gain} 🪙，下次再來挑戰！`);
+    }
+    this.onMiniGameEnd?.({
+      gameType: m.gameType,
+      win: Boolean(win),
+      reason,
+      reward: gain,
+      name: m.name,
+      info: m.info,
+    });
+    this._emitState();
+  }
+
+  _onMiniGameTargetHit(nx, nz, knockMult = 1, isDiamond = false) {
+    const m = this.activeMiniGame;
+    if (!m) return false;
+    if (m.gameType === 'tag') {
+      this._toast(`🎯 拍到啦！${m.name} 被你抓到了！`);
+      this._finishMiniGame(true, 'tagged');
+      return true;
+    }
+    if (m.gameType !== 'spar' || m.hitCooldown > 0) return false;
+    m.hitCooldown = 0.45;
+    m.hits += 1;
+    m.stun = 0.55;
+    m.kvx = nx * 5.2 * knockMult;
+    m.kvz = nz * 5.2 * knockMult;
+    this.sfx?.playBonkHit?.();
+    if (m.buddy) {
+      m.buddy.hitFlashTimer = 0.24;
+      m.buddy.allBodyMeshes.forEach((mesh) => {
+        mesh.material = this._mats.hitFlashWhite;
+      });
+    }
+    const hitY = this._getGroundBaseY(m.x, m.z, m.mode) + 1.35;
+    this._spawnVoxelParticles(
+      m.x,
+      hitY,
+      m.z,
+      isDiamond ? [0x22d3ee, 0xfacc15, 0xf472b6, 0x4ade80] : [0xfacc15, 0xfb7185, 0x38bdf8, 0xffffff],
+      isDiamond ? 18 : 12,
+      1.1
+    );
+    if (m.hits >= m.maxHits) {
+      this._toast(`💥 第 3 劍！${m.name} 笑著認輸了！`);
+      this._finishMiniGame(true, 'hits');
+    } else {
+      this._toast(`💥 命中！${m.name} 還剩 ${m.maxHits - m.hits} 顆愛心（${m.hits}/${m.maxHits}）`);
+      this._emitState();
+    }
+    return true;
+  }
+
+  _setMiniDanceEmote(m, idx, silent = false) {
+    m.emoteIdx = idx;
+    const e = DANCE_EMOTES[idx % DANCE_EMOTES.length];
+    m.emoteId = e.id;
+    this.onRequestPlayerDance?.(e.id);
+    if (!silent) this._toast(`🎶 換舞曲囉：${e.label}！`);
+  }
+
+  /** 合跳 PK：玩家在節拍圈亮起時點擊（或跳躍）；準拍累積 5 次 PERFECT ✨ 即獲勝 */
+  triggerDanceBeatTap() {
+    const m = this.activeMiniGame;
+    if (!m || m.gameType !== 'dance_pk') return { ok: false, reason: '目前沒有在玩合跳 PK' };
+    if (this._clock - m.lastTapAt < 0.18) return { ok: false, reason: '太快囉' };
+    m.lastTapAt = this._clock;
+    const frac = m.beatPhase - Math.floor(m.beatPhase);
+    const onBeat = Math.min(frac, 1 - frac) <= 0.26;
+    const ps = this._lastPlayerState;
+    if (onBeat) {
+      m.perfect += 1;
+      this.sfx?.playPowerup?.('equip');
+      const y = (Number.isFinite(ps.y) ? ps.y : this._getGroundBaseY(ps.x, ps.z, ps.mode)) + 2.0;
+      this._spawnVoxelParticles(ps.x, y, ps.z, [0xf472b6, 0x22d3ee, 0xfacc15, 0xa855f7], 10, 0.8);
+      this._toast(`PERFECT ✨ 準拍！（${m.perfect}/${m.perfectNeed}）`);
+      if (m.perfect >= m.perfectNeed) {
+        this._finishMiniGame(true, 'perfect');
+      } else {
+        this._emitState();
+      }
+      return { ok: true, perfect: true, count: m.perfect };
+    }
+    this._toast('🎵 再抓準一點～等圈圈亮起來再點！');
+    return { ok: true, perfect: false, count: m.perfect };
+  }
+
+  /** 猜拳：choice 可為 'scissors' | 'rock' | 'paper'（或 剪刀／石頭／布／✌️／✊／🖐️） */
+  submitRpsChoice(choice) {
+    const m = this.activeMiniGame;
+    if (!m || m.gameType !== 'rps') return { ok: false, reason: '目前沒有在玩猜拳喔' };
+    if (m.rps.phase !== 'choose') return { ok: false, reason: '這一局還在揭曉中，等一下下～' };
+    const key = normalizeRpsChoice(choice);
+    if (!key) return { ok: false, reason: '請選剪刀、石頭或布' };
+    m.rps.playerChoice = key;
+    m.rps.oppChoice = RPS_KEYS[Math.floor(Math.random() * RPS_KEYS.length)];
+    m.rps.phase = 'reveal';
+    m.rps.t = 0;
+    m.rps.resolved = false;
+    this.onBouncePlayer?.(4.4);
+    this.sfx?.playBouncePad?.();
+    this._emitState();
+    return { ok: true, choice: key };
+  }
+
+  _resolveRpsRound(m) {
+    const pc = m.rps.playerChoice;
+    const oc = m.rps.oppChoice;
+    const P = RPS_CHOICES[pc];
+    const O = RPS_CHOICES[oc];
+    const ps = this._lastPlayerState;
+    let res = 'draw';
+    if (pc !== oc) res = P.beats === oc ? 'win' : 'lose';
+    const text = `你出 ${P.icon}${P.name}，${m.name}出 ${O.icon}${O.name}`;
+    const y = (Number.isFinite(ps.y) ? ps.y : this._getGroundBaseY(ps.x, ps.z, ps.mode)) + 2.0;
+    if (res === 'win') {
+      m.playerScore += 1;
+      this._spawnVoxelParticles(ps.x, y, ps.z, [0xfacc15, 0xfef08a, 0xfde047, 0xffffff], 18, 1.0);
+      this.sfx?.playLuckyBlock?.();
+      this._toast(`${text}　🎉 贏一局！`);
+    } else if (res === 'lose') {
+      m.oppScore += 1;
+      this._toast(`${text}　😆 這局輸了，再接再厲！`);
+    } else {
+      this._toast(`${text}　🤝 平手，再來一次！`);
+    }
+    m.rps.lastText = text;
+    m.rps.result = res;
+    m.rps.resolved = true;
+    this._emitState();
+  }
+
+  _applyMiniGameTarget(m) {
+    if (m.buddy) return; // 常駐小夥伴由 _applyEngagedBuddy 讀取 m 的位置與動作
+    const state = {
+      x: m.x,
+      z: m.z,
+      yaw: m.yaw,
+      yOffset: m.yOffset || 0,
+      baseY: m.baseY,
+      anim: m.anim,
+      gameType: m.gameType,
+      emoteId: m.emoteId,
+      beatPhase: m.beatPhase,
+      moving: m.anim === 'walk' || m.anim === 'run',
+    };
+    if (typeof this.onAgentOverrideMove === 'function') {
+      this.onAgentOverrideMove(m.info, state);
+    } else if (m.agent?.group) {
+      m.agent.group.position.set(m.x, m.baseY + (m.yOffset || 0), m.z);
+      m.agent.group.rotation.y = m.yaw;
+    }
+  }
+
+  _updateMiniGame(dt, elapsed, ps) {
+    const m = this.activeMiniGame;
+    if (!m) return;
+    if (ps.mode !== m.mode) {
+      this._toast('👋 離開這層樓了，小遊戲先暫停，下次再玩喔！');
+      this.abortPersonMiniGame({ silent: true });
+      return;
+    }
+    m.elapsed += dt;
+    const dx = ps.x - m.x;
+    const dz = ps.z - m.z;
+    const dist = Math.hypot(dx, dz);
+    m.lastDist = dist;
+    m.hitCooldown = Math.max(0, m.hitCooldown - dt);
+    m.swingTimer = Math.max(0, m.swingTimer - dt);
+    let moving = false;
+
+    if (m.gameType === 'spar') {
+      m.yaw = Math.atan2(dx, dz);
+      m.attackCooldown -= dt;
+      m.stun = Math.max(0, m.stun - dt);
+      const kv = Math.hypot(m.kvx, m.kvz);
+      if (kv > 0.25) {
+        this._moveMiniOpponent(m, m.kvx, m.kvz, kv, dt);
+        const decay = Math.max(0, 1 - dt * 7);
+        m.kvx *= decay;
+        m.kvz *= decay;
+      } else {
+        m.kvx = 0;
+        m.kvz = 0;
+      }
+      if (m.stun <= 0) {
+        m.strafeTimer -= dt;
+        if (m.strafeTimer <= 0) {
+          m.strafeDir *= -1;
+          m.strafeTimer = 1.2 + Math.random() * 1.2;
+        }
+        const want = 2.1;
+        if (dist > want + 0.5) {
+          moving = this._moveMiniOpponent(m, dx, dz, 2.7, dt);
+        } else if (dist < want - 0.7) {
+          moving = this._moveMiniOpponent(m, -dx, -dz, 2.2, dt);
+        } else {
+          moving = this._moveMiniOpponent(m, -dz * m.strafeDir, dx * m.strafeDir, 1.5, dt);
+        }
+        if (dist < 2.3 && m.attackCooldown <= 0) {
+          m.attackCooldown = 1.5 + Math.random() * 1.4;
+          m.swingTimer = 0.32;
+        }
+      }
+      m.yOffset = m.stun > 0 ? Math.sin((m.stun / 0.55) * Math.PI) * 0.28 : 0;
+      m.anim = m.swingTimer > 0 ? 'sword' : moving ? 'walk' : 'idle';
+    } else if (m.gameType === 'tag') {
+      if (dist <= 1.55) {
+        this._toast(`🎯 抓到啦！${m.name} 被你追上了！`);
+        this._finishMiniGame(true, 'tagged');
+        return;
+      }
+      m.boostTimer = Math.max(0, m.boostTimer - dt);
+      m.boostCooldown -= dt;
+      if (dist < 3.2 && m.boostCooldown <= 0) {
+        m.boostTimer = 0.7;
+        m.boostCooldown = 3.2;
+      }
+      const speed = m.boostTimer > 0 ? 4.6 : 3.0;
+      let fx = -dx;
+      let fz = -dz;
+      const fl = Math.hypot(fx, fz) || 1;
+      fx /= fl;
+      fz /= fl;
+      const hd = Math.hypot(m.x - m.homeX, m.z - m.homeZ);
+      if (hd > 11) {
+        const w = Math.min(1.5, (hd - 11) / 5);
+        fx += ((m.homeX - m.x) / hd) * w;
+        fz += ((m.homeZ - m.z) / hd) * w;
+      }
+      m.wander += dt * 1.7;
+      const base = Math.atan2(fz, fx) + Math.sin(m.wander) * 0.35;
+      for (const off of [0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.4, -2.4]) {
+        const a = base + off;
+        const ux = Math.cos(a);
+        const uz = Math.sin(a);
+        if (this._isBlockedForBuddy(m.x + ux * 0.9, m.z + uz * 0.9, m.mode)) continue;
+        moving = this._moveMiniOpponent(m, ux, uz, speed, dt);
+        if (moving) {
+          m.yaw = Math.atan2(ux, uz);
+          break;
+        }
+      }
+      if (!moving) m.yaw = Math.atan2(dx, dz);
+      m.yOffset = 0;
+      m.anim = moving ? 'run' : 'idle';
+    } else if (m.gameType === 'dance_pk') {
+      const fwd = this._getPlayerFacingVec(ps);
+      const tx = ps.x + fwd.x * 1.75;
+      const tz = ps.z + fwd.z * 1.75;
+      const tdx = tx - m.x;
+      const tdz = tz - m.z;
+      const td = Math.hypot(tdx, tdz);
+      if (td > 0.35) {
+        moving = this._moveMiniOpponent(m, tdx, tdz, Math.min(5.5, 1.5 + td * 2.2), dt);
+      }
+      m.yaw = Math.atan2(dx, dz);
+      m.beatPhase += dt * (m.bpm / 60);
+      const idx = Math.floor(m.beatPhase / 8) % DANCE_EMOTES.length;
+      if (idx !== m.emoteIdx) this._setMiniDanceEmote(m, idx);
+      const jumpUp = (ps.jumpOffsetY || 0) > 0.18;
+      if (jumpUp && !m.prevJumpUp) this.triggerDanceBeatTap();
+      m.prevJumpUp = jumpUp;
+      if (!this.activeMiniGame) return;
+      m.anim = td < 0.8 || m.elapsed > 2.5 ? 'dance' : 'walk';
+    } else if (m.gameType === 'rps') {
+      m.yaw = Math.atan2(dx, dz);
+      const fwd = this._getPlayerFacingVec(ps);
+      const tx = ps.x + fwd.x * 2.0;
+      const tz = ps.z + fwd.z * 2.0;
+      if (m.rps.phase === 'choose') {
+        if (dist > 2.6) {
+          moving = this._moveMiniOpponent(m, tx - m.x, tz - m.z, 3.0, dt);
+        }
+        m.yOffset = 0;
+        m.anim = moving ? 'walk' : 'rock';
+      } else {
+        m.rps.t += dt;
+        m.anim = 'reveal';
+        m.yOffset = m.rps.t < 0.7 ? Math.sin((m.rps.t / 0.7) * Math.PI) * 0.55 : 0;
+        if (!m.rps.resolved && m.rps.t >= 0.5) this._resolveRpsRound(m);
+        if (m.rps.t >= 1.7) {
+          if (m.playerScore >= 2) {
+            this._finishMiniGame(true, 'rps');
+            return;
+          }
+          if (m.oppScore >= 2) {
+            this._finishMiniGame(false, 'rps');
+            return;
+          }
+          m.round += 1;
+          m.rps.phase = 'choose';
+          m.rps.t = 0;
+          m.rps.playerChoice = null;
+          m.rps.oppChoice = null;
+          m.rps.resolved = false;
+          this._emitState();
+        }
+      }
+    }
+
+    if (m.elapsed >= m.timeLimit) {
+      this._finishMiniGame(false, 'timeout');
+      return;
+    }
+
+    this._applyMiniGameTarget(m);
+    this._updateMiniGameIndicator(m, dt);
+  }
+
+  // ---------- 對手頭頂指標（血條／旋轉金星／比數） ----------
+
+  _makeIndicatorTexture(line1, line2 = '', big = false) {
+    if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.clearRect(0, 0, 256, 128);
+        if (!big) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          if (typeof ctx.roundRect === 'function') ctx.roundRect(8, 10, 240, 108, 24);
+          else ctx.rect(8, 10, 240, 108);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff';
+        if (big) {
+          ctx.font = '96px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+          ctx.fillText(line1, 128, 66);
+        } else {
+          ctx.font = '38px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+          ctx.fillText(line1, 128, line2 ? 46 : 64);
+          if (line2) {
+            ctx.font = 'bold 26px "Microsoft JhengHei", "PingFang TC", sans-serif';
+            ctx.fillText(line2, 128, 92);
+          }
+        }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+    }
+    const tex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  _ensureMgIndicator() {
+    if (this._mgIndicator) return this._mgIndicator;
+    const mat = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false });
+    mat.userData.__skipCsm = true;
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.set(2.0, 1.0, 1);
+    sprite.renderOrder = 50;
+    sprite.userData.__skipStreetRaycast = true;
+    sprite.visible = false;
+    this.fxGroup.add(sprite);
+    this._mgIndicator = sprite;
+    return sprite;
+  }
+
+  _updateMiniGameIndicator(m, dt) {
+    const sprite = this._ensureMgIndicator();
+    let l1 = '';
+    let l2 = '';
+    let big = false;
+    if (m.gameType === 'spar') {
+      const left = Math.max(0, m.maxHits - m.hits);
+      l1 = '❤️'.repeat(left) + '🤍'.repeat(m.maxHits - left);
+      l2 = m.name;
+    } else if (m.gameType === 'tag') {
+      l1 = '⭐';
+      big = true;
+    } else if (m.gameType === 'dance_pk') {
+      l1 = '💃🎵';
+      l2 = `${m.perfect}/${m.perfectNeed} ✨`;
+    } else {
+      if (m.rps.phase === 'reveal' && m.rps.oppChoice && m.rps.t >= 0.3) {
+        l1 = RPS_CHOICES[m.rps.oppChoice].icon;
+      } else {
+        l1 = '✊';
+      }
+      l2 = `你 ${m.playerScore} : ${m.oppScore} ${m.name.slice(0, 5)}`;
+    }
+    const key = `${m.gameType}|${l1}|${l2}`;
+    if (key !== m.indicatorKey) {
+      m.indicatorKey = key;
+      const old = sprite.material.map;
+      sprite.material.map = this._makeIndicatorTexture(l1, l2, big);
+      sprite.material.needsUpdate = true;
+      old?.dispose?.();
+    }
+    sprite.scale.set(big ? 1.1 : 2.0, big ? 0.55 : 1.0, 1);
+    sprite.material.rotation = big ? (sprite.material.rotation + dt * 3.2) % (Math.PI * 2) : 0;
+    const baseY = m.buddy ? this._getGroundBaseY(m.x, m.z, m.mode) : m.baseY;
+    const lift = m.buddy ? 2.45 : 2.5;
+    sprite.position.set(m.x, baseY + (m.yOffset || 0) + lift, m.z);
+    sprite.visible = true;
+  }
+
+  getMiniGameState() {
+    const m = this.activeMiniGame;
+    if (!m) return null;
+    const remainingSec = Math.max(0, m.timeLimit - m.elapsed);
+    let progressText = '';
+    let hint = '';
+    if (m.gameType === 'spar') {
+      progressText = `${m.hits}/${m.maxHits} ❤️`;
+      hint = `揮泡棉劍打中 ${m.name} ${m.maxHits} 次！`;
+    } else if (m.gameType === 'tag') {
+      progressText = `距離 ${Math.max(0, m.lastDist - 1.55).toFixed(1)} 公尺`;
+      hint = `追到 1.5 公尺內，或揮劍拍到 ${m.name}！`;
+    } else if (m.gameType === 'dance_pk') {
+      progressText = `${m.perfect}/${m.perfectNeed} ✨`;
+      hint = '節拍圈亮起時點「🎵 跟上節拍」！';
+    } else {
+      progressText = `${m.playerScore}:${m.oppScore}`;
+      hint = m.rps.phase === 'reveal' ? m.rps.lastText || '揭曉中…' : '三戰兩勝，選一個出拳吧！';
+    }
+    const frac = m.beatPhase - Math.floor(m.beatPhase);
+    const beatDist = Math.min(frac, 1 - frac);
+    const emote = DANCE_EMOTES[m.emoteIdx % DANCE_EMOTES.length];
+    return {
+      active: true,
+      gameType: m.gameType,
+      id: m.gameType,
+      title: m.label,
+      shortTitle: m.def.shortLabel,
+      opponentName: m.name,
+      opponentIsBuddy: Boolean(m.buddy),
+      progressText,
+      hint,
+      remainingSec: Number(remainingSec.toFixed(1)),
+      timeLimitSec: m.timeLimit,
+      rewardCoins: m.reward,
+      showActionBar: m.gameType === 'rps' || m.gameType === 'dance_pk',
+      hits: m.hits,
+      maxHits: m.maxHits,
+      perfect: m.perfect,
+      perfectNeed: m.perfectNeed,
+      playerScore: m.playerScore,
+      oppScore: m.oppScore,
+      round: m.round,
+      rps: {
+        phase: m.rps.phase,
+        playerChoice: m.rps.playerChoice,
+        oppChoice: m.rps.phase === 'reveal' && m.rps.t >= 0.3 ? m.rps.oppChoice : null,
+        resultText: m.rps.lastText,
+        canChoose: m.rps.phase === 'choose',
+      },
+      dance: {
+        emoteId: emote.id,
+        emoteLabel: emote.label,
+        onBeat: beatDist <= 0.26,
+        beatPulse: Number(Math.max(0, 1 - beatDist / 0.5).toFixed(2)),
+      },
+    };
+  }
+
+  /** 常駐小夥伴被邀請玩遊戲時的專屬姿態（位置與動作都由小遊戲 m 控制） */
+  _applyEngagedBuddy(buddy, dt, elapsed) {
+    const m = buddy.engaged;
+    if (buddy.hitFlashTimer > 0) {
+      buddy.hitFlashTimer = Math.max(0, buddy.hitFlashTimer - dt);
+      if (buddy.hitFlashTimer === 0) {
+        buddy.allBodyMeshes.forEach((mesh) => {
+          mesh.material = mesh.userData.__origMaterial;
+        });
+      }
+    }
+    buddy.x = m.x;
+    buddy.z = m.z;
+    buddy.yaw = m.yaw;
+    buddy.yOffset = m.yOffset || 0;
+    buddy.vx = 0;
+    buddy.vz = 0;
+    buddy.vy = 0;
+    buddy.rigRoot.rotation.set(0, 0, 0);
+    buddy.headPivot.rotation.set(0, 0, 0);
+    buddy.leftLegPivot.rotation.set(0, 0, 0);
+    buddy.rightLegPivot.rotation.set(0, 0, 0);
+    buddy.leftArmPivot.rotation.set(0, 0, 0);
+    buddy.rightArmPivot.rotation.set(0, 0, 0);
+    const ph = buddy.wanderPhase;
+    switch (m.anim) {
+      case 'run': {
+        const sw = Math.sin(elapsed * 11 + ph) * 0.9;
+        buddy.leftLegPivot.rotation.x = sw;
+        buddy.rightLegPivot.rotation.x = -sw;
+        buddy.leftArmPivot.rotation.x = -sw * 0.9;
+        buddy.rightArmPivot.rotation.x = sw * 0.9 - 0.2;
+        buddy.rigRoot.rotation.x = 0.12;
+        break;
+      }
+      case 'walk': {
+        const sw = Math.sin(elapsed * 6.5 + ph) * 0.5;
+        buddy.leftLegPivot.rotation.x = sw;
+        buddy.rightLegPivot.rotation.x = -sw;
+        buddy.leftArmPivot.rotation.x = -sw * 0.7;
+        buddy.rightArmPivot.rotation.x = sw * 0.7 - 0.35;
+        break;
+      }
+      case 'sword': {
+        const t = Math.min(1, Math.max(0, m.swingTimer / 0.32));
+        buddy.rightArmPivot.rotation.x = -1.8 + (1 - t) * 1.6;
+        buddy.leftArmPivot.rotation.x = -0.2;
+        break;
+      }
+      case 'rock': {
+        buddy.rightArmPivot.rotation.set(-1.25 + Math.sin(elapsed * 10) * 0.45, 0, -0.1);
+        buddy.leftArmPivot.rotation.x = -0.3;
+        break;
+      }
+      case 'reveal': {
+        buddy.rightArmPivot.rotation.set(-2.5, 0, -0.15);
+        buddy.leftArmPivot.rotation.set(-0.4, 0, 0.3);
+        break;
+      }
+      case 'dance': {
+        this._applyDancePose(
+          buddy,
+          { isDancing: true, beatPhase: m.beatPhase, emoteId: m.emoteId },
+          elapsed
+        );
+        break;
+      }
+      default: {
+        buddy.rightArmPivot.rotation.x = -0.45;
+        buddy.leftArmPivot.rotation.x = Math.sin(elapsed * 2 + ph) * 0.05;
+      }
+    }
+    const baseY = this._getGroundBaseY(buddy.x, buddy.z, buddy.spec.mode);
+    buddy.group.position.set(buddy.x, baseY + buddy.yOffset, buddy.z);
+    buddy.group.rotation.y = buddy.yaw;
   }
 
   _updateBuddyHeartsBadge(buddy) {
@@ -1488,6 +2952,8 @@ export class CampusGameSystem {
       equipped: { ...this.wallet.equipped },
       ownedItems: [...this.wallet.ownedItems],
       activeStage,
+      activeMiniGame: this.getMiniGameState(),
+      characterStyle: this.characterStyle,
       totalStars: walletState.totalStars,
       maxTotalStars: walletState.maxTotalStars,
     };
@@ -1755,8 +3221,11 @@ export class CampusGameSystem {
 
     this.sfx?.playSwordSwing?.();
 
-    const fwdX = -Math.sin(ps.yaw || 0);
-    const fwdZ = -Math.cos(ps.yaw || 0);
+    // v10.1：非第一人稱時，揮劍方向與判定扇形對齊角色正臉 360° 朝向（左手搖桿轉哪、人臉與揮劍就朝哪）
+    const useFace = ps.viewPersonMode !== '1p' && Number.isFinite(ps.facingYaw);
+    const fwdX = useFace ? Math.sin(ps.facingYaw) : -Math.sin(ps.yaw || 0);
+    const fwdZ = useFace ? Math.cos(ps.facingYaw) : -Math.cos(ps.yaw || 0);
+    const arcYaw = useFace ? ps.facingYaw + Math.PI : ps.yaw || 0;
     const handY = (Number.isFinite(ps.y) ? ps.y : this._getGroundBaseY(ps.x, ps.z, ps.mode)) + 1.05;
 
     // 1. 生成揮劍弧光特效（若持繽紛煙火魔杖，額外在前方炸開絢麗 3D 體素煙火！）
@@ -1769,7 +3238,7 @@ export class CampusGameSystem {
     });
     const arcMesh = new THREE.Mesh(this._geos.slashTorus, arcMat);
     arcMesh.position.set(ps.x + fwdX * 0.9, handY, ps.z + fwdZ * 0.9);
-    arcMesh.rotation.set(Math.PI / 2, 0, -(ps.yaw || 0) - Math.PI * 0.4);
+    arcMesh.rotation.set(Math.PI / 2, 0, -arcYaw - Math.PI * 0.4);
     if (isDiamond) arcMesh.scale.setScalar(1.32);
     arcMesh.userData.__skipStreetRaycast = true;
     this.fxGroup.add(arcMesh);
@@ -1828,9 +3297,21 @@ export class CampusGameSystem {
       const dot = dist < 0.05 ? 1 : (dx / dist) * fwdX + (dz / dist) * fwdZ;
       if (dot < -0.1 && dist > 1.35) continue;
 
+      if (this.activeMiniGame && this.activeMiniGame.buddy === buddy) {
+        // 小遊戲對手：比武算命中、鬼抓人算抓到，其餘遊戲只當作輕輕敲敲
+        const g = this.activeMiniGame.gameType;
+        if (g === 'spar' || g === 'tag') {
+          hitCount += 1;
+          this._onMiniGameTargetHit(dist > 0.05 ? dx / dist : fwdX, dist > 0.05 ? dz / dist : fwdZ, knockMult, isDiamond);
+        }
+        continue;
+      }
       hitCount += 1;
       this._applyFunBonkToBuddy(buddy, dx, dz, dist, knockMult, isDiamond);
     }
+
+    // 3.5 揮劍命中全園區任何同仁／戶外路人：彩色星星＋驚喜金幣＋連續兩次自動邀請友誼比武
+    hitCount += this._handleColleagueSwordHits(ps, fwdX, fwdZ, reach, knockMult, isDiamond);
 
     // 4. 友善同事互動彩蛋：若揮劍掃到一般同事或園區鄰居附近，冒出歡樂彩色星星與讚美回呼（100% 零傷害保護 69 位員工！）
     if (hitCount === 0 && this._colleagueCheerCooldown <= 0) {
@@ -1970,6 +3451,7 @@ export class CampusGameSystem {
       return { ok: false, reason: '找不到指定關卡' };
     }
 
+    this.abortPersonMiniGame({ silent: true });
     this._clearStageObjects();
     this.gameMode = true;
     this.hearts = this.maxHearts;
@@ -2570,6 +4052,7 @@ export class CampusGameSystem {
 
     // 計時器遞減
     let hudDirty = false;
+    this._clock += clampedDt;
     if (this._attackCooldown > 0) this._attackCooldown = Math.max(0, this._attackCooldown - clampedDt);
     if (this._colleagueCheerCooldown > 0) {
       this._colleagueCheerCooldown = Math.max(0, this._colleagueCheerCooldown - clampedDt);
@@ -2602,6 +4085,16 @@ export class CampusGameSystem {
 
     // 2. 更新幸運方塊／對戰噴出的物理彈跳金幣
     this._updateDroppedCoins(clampedDt, ps);
+
+    // 2.5 更新跟任何人玩的即時小遊戲（比武／鬼抓人／合跳 PK／猜拳）
+    if (this.activeMiniGame) {
+      this._updateMiniGame(clampedDt, elapsed, ps);
+      this._mgHudAccum += clampedDt;
+      if (this._mgHudAccum >= 0.1) {
+        this._mgHudAccum = 0;
+        hudDirty = true;
+      }
+    }
 
     // 3. 更新常駐方塊小夥伴（漫步、彈飛物理、K-Pop 8m 舞台隊形同步伴舞！）
     this._updateAmbientBuddies(clampedDt, elapsed, ps, playerDanceInfo);
@@ -2810,6 +4303,46 @@ export class CampusGameSystem {
     }
   }
 
+  /** 韓國舞曲舞步姿態（江南騎馬舞／APT.／偶像活力舞），供 K-Pop 伴舞與合跳 PK 共用 */
+  _applyDancePose(buddy, danceInfo, elapsed) {
+    const beat = (Number(danceInfo.beatPhase) || elapsed * 2.2) * Math.PI * 2;
+    const emote = danceInfo.emoteId || 'kpop_gangnam';
+
+    if (emote === 'kpop_gangnam') {
+      // 🐴 江南騎馬舞：彈性馬步跳躍 ＋ 雙手交疊握韁繩 / 舉右手旋轉甩繩！
+      buddy.yOffset = Math.abs(Math.sin(beat)) * 0.22;
+      const lassoMeasure = Math.floor((Number(danceInfo.beatPhase) || elapsed * 2.2) / 4) % 2 === 1;
+      buddy.leftArmPivot.rotation.set(-1.1 + Math.sin(beat * 2) * 0.22, 0.38, 0.25);
+      if (lassoMeasure) {
+        buddy.rightArmPivot.rotation.set(-2.55, 0, Math.sin(beat * 2) * 0.55);
+      } else {
+        buddy.rightArmPivot.rotation.set(-1.1 + Math.sin(beat * 2) * 0.22, -0.38, -0.25);
+      }
+      buddy.leftLegPivot.rotation.z = -0.22 - Math.abs(Math.sin(beat)) * 0.18;
+      buddy.rightLegPivot.rotation.z = 0.22 + Math.abs(Math.cos(beat)) * 0.18;
+      buddy.headPivot.rotation.y = Math.sin(beat) * 0.18;
+    } else if (emote === 'kpop_apt') {
+      // ⚡ APT. 交叉手節奏舞：胸前雙手上下交替疊樓梯 ＋ 俏皮歪頭扭腰！
+      const alt = Math.sin(beat);
+      buddy.yOffset = Math.abs(Math.cos(beat)) * 0.1;
+      buddy.leftArmPivot.rotation.set(-1.35 + alt * 0.42, 0.52, 0.2);
+      buddy.rightArmPivot.rotation.set(-1.35 - alt * 0.42, -0.52, -0.2);
+      buddy.headPivot.rotation.z = alt * 0.26;
+      buddy.rigRoot.rotation.y = alt * 0.22;
+      buddy.leftLegPivot.rotation.x = alt * 0.35;
+      buddy.rightLegPivot.rotation.x = -alt * 0.35;
+    } else {
+      // ✨ 偶像活力舞 / 歡慶熱舞：高速雙臂揮舞與大愛心！
+      const wave = Math.sin(beat);
+      buddy.yOffset = Math.abs(wave) * 0.18;
+      buddy.leftArmPivot.rotation.set(-2.3 + wave * 0.45, 0, -0.35);
+      buddy.rightArmPivot.rotation.set(-2.3 - wave * 0.45, 0, 0.35);
+      buddy.leftLegPivot.rotation.x = -wave * 0.45;
+      buddy.rightLegPivot.rotation.x = wave * 0.45;
+      buddy.headPivot.rotation.z = Math.cos(beat) * 0.18;
+    }
+  }
+
   _applyBuddyPhysicsAndPose(buddy, dt, elapsed, danceInfo = null, playerPos = null) {
     // 擊中白光閃爍復原
     if (buddy.hitFlashTimer > 0) {
@@ -2881,42 +4414,7 @@ export class CampusGameSystem {
       // 面向與玩家相同舞台正面（玩家正臉或相機方向）
       buddy.yaw = (playerPos.yaw || 0) + Math.PI;
 
-      const beat = (Number(danceInfo.beatPhase) || elapsed * 2.2) * Math.PI * 2;
-      const emote = danceInfo.emoteId || 'kpop_gangnam';
-
-      if (emote === 'kpop_gangnam') {
-        // 🐴 江南騎馬舞：彈性馬步跳躍 ＋ 雙手交疊握韁繩 / 舉右手旋轉甩繩！
-        buddy.yOffset = Math.abs(Math.sin(beat)) * 0.22;
-        const lassoMeasure = Math.floor((Number(danceInfo.beatPhase) || elapsed * 2.2) / 4) % 2 === 1;
-        buddy.leftArmPivot.rotation.set(-1.1 + Math.sin(beat * 2) * 0.22, 0.38, 0.25);
-        if (lassoMeasure) {
-          buddy.rightArmPivot.rotation.set(-2.55, 0, Math.sin(beat * 2) * 0.55);
-        } else {
-          buddy.rightArmPivot.rotation.set(-1.1 + Math.sin(beat * 2) * 0.22, -0.38, -0.25);
-        }
-        buddy.leftLegPivot.rotation.z = -0.22 - Math.abs(Math.sin(beat)) * 0.18;
-        buddy.rightLegPivot.rotation.z = 0.22 + Math.abs(Math.cos(beat)) * 0.18;
-        buddy.headPivot.rotation.y = Math.sin(beat) * 0.18;
-      } else if (emote === 'kpop_apt') {
-        // ⚡ APT. 交叉手節奏舞：胸前雙手上下交替疊樓梯 ＋ 俏皮歪頭扭腰！
-        const alt = Math.sin(beat);
-        buddy.yOffset = Math.abs(Math.cos(beat)) * 0.1;
-        buddy.leftArmPivot.rotation.set(-1.35 + alt * 0.42, 0.52, 0.2);
-        buddy.rightArmPivot.rotation.set(-1.35 - alt * 0.42, -0.52, -0.2);
-        buddy.headPivot.rotation.z = alt * 0.26;
-        buddy.rigRoot.rotation.y = alt * 0.22;
-        buddy.leftLegPivot.rotation.x = alt * 0.35;
-        buddy.rightLegPivot.rotation.x = -alt * 0.35;
-      } else {
-        // ✨ 偶像活力舞 / 歡慶熱舞：高速雙臂揮舞與大愛心！
-        const wave = Math.sin(beat);
-        buddy.yOffset = Math.abs(wave) * 0.18;
-        buddy.leftArmPivot.rotation.set(-2.3 + wave * 0.45, 0, -0.35);
-        buddy.rightArmPivot.rotation.set(-2.3 - wave * 0.45, 0, 0.35);
-        buddy.leftLegPivot.rotation.x = -wave * 0.45;
-        buddy.rightLegPivot.rotation.x = wave * 0.45;
-        buddy.headPivot.rotation.z = Math.cos(beat) * 0.18;
-      }
+      this._applyDancePose(buddy, danceInfo, elapsed);
     } else if (!isKnocked && !buddy.isArenaFighter) {
       // 悠閒回歸家園點位輕快散步並向玩家揮手
       buddy.rigRoot.rotation.y = 0;
@@ -2964,7 +4462,12 @@ export class CampusGameSystem {
 
   _updateAmbientBuddies(dt, elapsed, ps, playerDanceInfo) {
     for (let i = 0; i < this._ambientBuddies.length; i += 1) {
-      this._applyBuddyPhysicsAndPose(this._ambientBuddies[i], dt, elapsed, playerDanceInfo, ps);
+      const b = this._ambientBuddies[i];
+      if (b.engaged) {
+        this._applyEngagedBuddy(b, dt, elapsed);
+      } else {
+        this._applyBuddyPhysicsAndPose(b, dt, elapsed, playerDanceInfo, ps);
+      }
     }
   }
 
@@ -3377,7 +4880,20 @@ export class CampusGameSystem {
   }
 
   dispose() {
+    this.abortPersonMiniGame({ silent: true });
     this._clearStageObjects();
+    if (this._mgIndicator) {
+      this.fxGroup.remove(this._mgIndicator);
+      this._mgIndicator.material.map?.dispose?.();
+      this._mgIndicator.material.dispose();
+      this._mgIndicator = null;
+    }
+    this._roundGeos.forEach((g) => g.dispose?.());
+    this._roundMats.forEach((m) => m.dispose?.());
+    if (this._heartShared) {
+      Object.values(this._heartShared.geo).forEach((g) => g?.dispose?.());
+      Object.values(this._heartShared.dummyAcn).forEach((g) => g?.dispose?.());
+    }
     if (this.root.parent) {
       this.root.parent.remove(this.root);
     }

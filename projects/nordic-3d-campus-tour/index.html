@@ -418,12 +418,48 @@
           <button type="button" id="btn-close-person-dialog" class="close-mini-btn" aria-label="關閉名片">✕</button>
         </div>
         <p class="person-greeting" id="person-dialog-text"></p>
+        <div class="person-games-box" aria-label="跟這位角色一起玩遊戲">
+          <div class="person-games-title">🎮 馬上跟他／她一起玩遊戲（贏金幣！）</div>
+          <div class="pgame-grid">
+            <button type="button" id="btn-pgame-spar" class="pgame-btn is-spar" data-pgame="spar">⚔️ 泡棉劍比武 <span>+60🪙</span></button>
+            <button type="button" id="btn-pgame-tag" class="pgame-btn is-tag" data-pgame="tag">🏃 鬼抓人追逐 <span>+65🪙</span></button>
+            <button type="button" id="btn-pgame-dance" class="pgame-btn is-dance" data-pgame="dance_pk">💃 韓國舞曲合跳 <span>+55🪙</span></button>
+            <button type="button" id="btn-pgame-rps" class="pgame-btn is-rps" data-pgame="rps">✊✌️🖐️ 猜拳大對決 <span>+45🪙</span></button>
+          </div>
+        </div>
         <div class="person-dialog-actions">
           <button type="button" id="btn-person-peer" class="secondary-btn small-btn">🤝 與鄰近同事互動</button>
           <button type="button" id="btn-person-follow" class="primary-btn small-btn">👣 跟隨他逛辦公室</button>
           <button type="button" id="btn-person-visit" class="secondary-btn small-btn">🚀 看此部門空間</button>
         </div>
       </section>
+
+      <!-- 靠近園區任何一位同事、路人或小夥伴時浮現的一鍵邀玩膠囊（純搖桿模式下亦可使用） -->
+      <div id="nearby-play-pill" class="nearby-play-pill glass-card hidden" role="status" aria-live="polite">
+        <button type="button" id="btn-nearby-open-games" class="nearby-play-main">
+          <span aria-hidden="true">🎲</span>
+          <span id="nearby-play-label">跟同事玩遊戲</span>
+        </button>
+        <button type="button" id="btn-nearby-quick-spar" class="nearby-play-spar" title="立刻跟這位朋友泡棉劍比武！">⚔️ 比武</button>
+      </div>
+
+      <!-- 猜拳大對決 ＆ 韓國舞曲合跳 PK 即時互動條（不擋主角與對手） -->
+      <div id="minigame-action-bar" class="minigame-action-bar glass-card hidden" role="region" aria-label="互動小遊戲操作列">
+        <div class="mg-bar-head">
+          <strong id="mg-bar-title">✊✌️🖐️ 猜拳大對決</strong>
+          <span id="mg-bar-score" class="mg-bar-score">你 0 : 0 對手</span>
+          <button type="button" id="btn-mg-abort" class="close-mini-btn" aria-label="結束小遊戲">✕</button>
+        </div>
+        <div id="mg-rps-controls" class="mg-rps-controls hidden">
+          <button type="button" class="mg-choice-btn" data-rps="scissors">✌️ 剪刀</button>
+          <button type="button" class="mg-choice-btn" data-rps="rock">✊ 石頭</button>
+          <button type="button" class="mg-choice-btn" data-rps="paper">🖐️ 布</button>
+        </div>
+        <div id="mg-dance-controls" class="mg-dance-controls hidden">
+          <button type="button" id="btn-mg-beat-tap" class="mg-beat-btn">🎵 跟上節拍點擊！(0 / 5 ✨)</button>
+        </div>
+        <div id="mg-bar-hint" class="mg-bar-hint">三戰兩勝，選一個出拳吧！</div>
+      </div>
 
       <!-- 左側統合導覽抽屜（雙分頁：全公司 69 位同仁名冊 / 52 處 5F 空間＋1F 園區地標） -->
       <aside id="spaces-drawer" class="spaces-drawer glass-card is-collapsed" aria-label="全公司同仁與空間導覽">

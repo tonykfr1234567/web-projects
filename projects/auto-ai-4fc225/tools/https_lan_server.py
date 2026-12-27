@@ -324,7 +324,7 @@ class CoachRequestHandler(http.server.SimpleHTTPRequestHandler):
 </head>
 <body>
   <div class="card">
-    <h1>📸 光影導師 AI Camera Coach v2.0 雙模控制台</h1>
+    <h1>📸 光影導師 AI Camera Coach v4.0 雙模控制台</h1>
     <p>支援「全球 5G 免開電腦正式加密版」與「本機區網離線加密版」，手機相機一掃即拍：</p>
     <div class="dual-grid">
       <div class="mode-box cloud">

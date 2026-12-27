@@ -239,26 +239,45 @@
     </div>
   </div>
 
-  <!-- 彈窗 3：作品預覽與專業攝影參數浮水印直出 -->
+  <!-- 彈窗 3：作品預覽、拍後四維度評分卡、歷史膠捲與原廠參數照抄卡 -->
   <div id="galleryModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="sheet-header">
-        <h3>🎞️ 作品檢視與攝影師參數相框</h3>
+        <h3>🎞️ 作品檢視、四維度評分與參數相框</h3>
         <button class="close-btn" data-close="galleryModal" type="button">關閉</button>
       </div>
       <div class="preview-photo-wrap">
         <img id="capturedPreviewImg" alt="拍攝成品預覽" />
       </div>
-      <div style="display:flex; align-items:center; justify-content:space-between; font-size:12px; color:#cbd5e1;">
+      <div id="scoreBreakdown" class="score-breakdown">
+        <div class="score-metric"><span>水平機位</span><strong id="metricImu">96</strong></div>
+        <div class="score-metric"><span>構圖張力</span><strong id="metricComp">92</strong></div>
+        <div class="score-metric"><span>曝光層次</span><strong id="metricExp">94</strong></div>
+        <div class="score-metric"><span>光影氛圍</span><strong id="metricLight">95</strong></div>
+      </div>
+      <div id="nativeCheatSheet" class="report-section" style="padding:9px 11px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+          <h4 style="margin:0;">📋 原廠相機／單眼參數照抄建議</h4>
+          <button id="copyCheatSheetBtn" class="snap-rec-btn" type="button" style="padding:3px 9px; font-size:11px;">複製參數</button>
+        </div>
+        <p id="cheatSheetText" style="font-size:11.5px;">切至 2x 人像焦段、光圈 f/1.8、點臉測光並微調曝光 -0.3 EV，可獲得同等立體光影。</p>
+      </div>
+      <div id="filmstripRow" class="filmstrip-row"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:#cbd5e1; flex-wrap:wrap;">
         <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
           <input id="watermarkToggle" type="checkbox" checked />
-          <span>附上大師極簡光圈快門參數白邊相框</span>
+          <span>白邊參數相框</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input id="autoEnhanceToggle" type="checkbox" />
+          <span>✨ 一鍵大師精修調色</span>
         </label>
         <span id="capturedMetaBadge">構圖 94 分</span>
       </div>
       <div style="display:flex; gap:8px;">
-        <button id="downloadPhotoBtn" class="primary-action-btn" type="button">⬇️ 儲存高畫質成片到手機／電腦</button>
-        <button id="uploadSampleBtn" class="close-btn" style="white-space:nowrap;" type="button">📂 載入照片練構圖</button>
+        <button id="downloadPhotoBtn" class="primary-action-btn" type="button">⬇️ 儲存成片</button>
+        <button id="deleteShotBtn" class="close-btn" style="white-space:nowrap;" type="button">🗑️ 刪除</button>
+        <button id="uploadSampleBtn" class="close-btn" style="white-space:nowrap;" type="button">📂 載入照片</button>
       </div>
     </div>
   </div>

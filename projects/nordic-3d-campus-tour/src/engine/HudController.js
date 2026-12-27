@@ -191,6 +191,20 @@ export class HudController {
       btnPersonPeer: document.getElementById('btn-person-peer'),
       btnPersonFollow: document.getElementById('btn-person-follow'),
       btnPersonVisit: document.getElementById('btn-person-visit'),
+      personGameButtons: Array.from(document.querySelectorAll('#person-dialog [data-pgame]')),
+      nearbyPlayPill: document.getElementById('nearby-play-pill'),
+      btnNearbyOpenGames: document.getElementById('btn-nearby-open-games'),
+      nearbyPlayLabel: document.getElementById('nearby-play-label'),
+      btnNearbyQuickSpar: document.getElementById('btn-nearby-quick-spar'),
+      minigameActionBar: document.getElementById('minigame-action-bar'),
+      mgBarTitle: document.getElementById('mg-bar-title'),
+      mgBarScore: document.getElementById('mg-bar-score'),
+      btnMgAbort: document.getElementById('btn-mg-abort'),
+      mgRpsControls: document.getElementById('mg-rps-controls'),
+      mgRpsButtons: Array.from(document.querySelectorAll('#mg-rps-controls [data-rps]')),
+      mgDanceControls: document.getElementById('mg-dance-controls'),
+      btnMgBeatTap: document.getElementById('btn-mg-beat-tap'),
+      mgBarHint: document.getElementById('mg-bar-hint'),
       spacesDrawer: document.getElementById('spaces-drawer'),
       spacesSummary: document.getElementById('spaces-summary'),
       drawerTabs: Array.from(document.querySelectorAll('[data-drawer-tab]')),
@@ -1035,12 +1049,13 @@ export class HudController {
     this.el.personAvatar.classList.toggle('is-male', info.gender !== 'f');
     this.el.personName.textContent = info.name;
     this.el.personEn.textContent = info.englishName || '';
-    this.el.personEmpId.textContent = `#${info.empId || ''} · ${info.genderLabel || ''}`;
+    const empLabel = info.empId ? `#${info.empId}${info.genderLabel ? ` · ${info.genderLabel}` : ''}` : (info.isBuddy ? '園區小夥伴' : '1F 園區好友');
+    this.el.personEmpId.textContent = empLabel;
     this.el.personEmpId.classList.toggle('is-female', info.gender === 'f');
     this.el.personEmpId.classList.toggle('is-male', info.gender !== 'f');
-    this.el.personRole.textContent = `${info.role}（${info.zoneLabel}）`;
+    this.el.personRole.textContent = info.zoneLabel ? `${info.role || '園區夥伴'}（${info.zoneLabel}）` : (info.role || '園區互動夥伴');
     this.el.personOutfit.textContent = info.outfitLabel || '';
-    this.el.personText.textContent = info.greeting;
+    this.el.personText.textContent = info.greeting || '嗨！來跟我一起玩遊戲吧！';
 
     this.el.btnPersonPeer.classList.toggle('hidden', !info.nearbyPeerName);
     if (info.nearbyPeerName) {
@@ -1052,6 +1067,7 @@ export class HudController {
     }
     this.el.btnPersonFollow.classList.toggle('hidden', !info.canFollow);
     this.el.btnPersonVisit.classList.toggle('hidden', !info.recommendRoomId);
+    document.body?.classList.add('is-minigame-open');
     this.el.personDialog.classList.remove('hidden');
 
     if (this.isTouch) {
@@ -1064,9 +1080,23 @@ export class HudController {
   hidePersonDialog() {
     const wasOpen = !this.el.personDialog.classList.contains('hidden');
     this.activePersonInfo = null;
+    document.body?.classList.remove('is-minigame-open');
     this.el.personDialog.classList.add('hidden');
     if (wasOpen) {
       this._emitOverlayState();
+    }
+  }
+
+  setNearbyPersonPrompt(personInfo) {
+    this._nearbyPersonInfo = personInfo || null;
+    if (!this.el.nearbyPlayPill) return;
+    const shouldHide =
+      !personInfo ||
+      !this.el.personDialog.classList.contains('hidden') ||
+      (this.el.minigameActionBar && !this.el.minigameActionBar.classList.contains('hidden'));
+    this.el.nearbyPlayPill.classList.toggle('hidden', shouldHide);
+    if (!shouldHide && this.el.nearbyPlayLabel) {
+      this.el.nearbyPlayLabel.textContent = `跟 ${personInfo.name} 玩遊戲`;
     }
   }
 
@@ -1376,7 +1406,15 @@ export class HudController {
       }
     }
 
-    const stg = state.activeStage || state.currentStage || state.stage || null;
+    const mg = state.activeMiniGame || null;
+    const stg = state.activeStage || state.currentStage || state.stage || (mg ? {
+      id: mg.gameType,
+      active: true,
+      title: `${mg.title} · ${mg.opponentName}`,
+      progressText: mg.progressText,
+      timeLeft: mg.remainingSec,
+      isBattle: mg.gameType === 'spar',
+    } : null);
     if (this.el.gameStageBanner) {
       if (stg && stg.active !== false) {
         this.el.gameStageBanner.classList.remove('hidden');
@@ -1404,7 +1442,7 @@ export class HudController {
         }
 
         const stgId = String(stg.id || stg.stageId || '');
-        const isBattle = Boolean(state.isBattleStage || stg.isBattle || stgId.includes('battle'));
+        const isBattle = Boolean(state.isBattleStage || stg.isBattle || stgId.includes('battle') || stgId === 'spar');
         if (this.isBattleStage !== isBattle) {
           this.isBattleStage = isBattle;
           document.body?.classList.toggle('is-battle-stage', isBattle);
@@ -1417,6 +1455,25 @@ export class HudController {
           this.isBattleStage = false;
           document.body?.classList.remove('is-battle-stage');
           this.el.actionPad?.classList.remove('is-battle-stage');
+        }
+      }
+    }
+
+    if (this.el.minigameActionBar) {
+      const showMgBar = Boolean(mg && mg.active && mg.showActionBar);
+      this.el.minigameActionBar.classList.toggle('hidden', !showMgBar);
+      if (showMgBar) {
+        if (this.el.mgBarTitle) this.el.mgBarTitle.textContent = `${mg.title} · ${mg.opponentName}`;
+        if (this.el.mgBarScore) {
+          this.el.mgBarScore.textContent =
+            mg.gameType === 'rps' ? `你 ${mg.playerScore} : ${mg.oppScore} ${mg.opponentName}` : mg.progressText;
+        }
+        if (this.el.mgBarHint) this.el.mgBarHint.textContent = mg.hint || '';
+        this.el.mgRpsControls?.classList.toggle('hidden', mg.gameType !== 'rps');
+        this.el.mgDanceControls?.classList.toggle('hidden', mg.gameType !== 'dance_pk');
+        if (mg.gameType === 'dance_pk' && this.el.btnMgBeatTap) {
+          this.el.btnMgBeatTap.textContent = `🎵 跟上節拍點擊！(${mg.perfect} / ${mg.perfectNeed} ✨)`;
+          this.el.btnMgBeatTap.classList.toggle('is-on-beat', Boolean(mg.dance?.onBeat));
         }
       }
     }
@@ -2857,6 +2914,43 @@ export class HudController {
 
     this.el.chkAutoPointerLock.addEventListener('change', () => {
       this.cb.onAutoPointerLockChange?.(this.el.chkAutoPointerLock.checked);
+    });
+
+    // v10.1：名片四宮格遊戲、靠近邀玩膠囊與猜拳／合跳互動條事件綁定
+    this.el.personGameButtons?.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const gameType = btn.dataset.pgame;
+        const info = this.activePersonInfo;
+        if (!info || !gameType) return;
+        this.hidePersonDialog();
+        this.cb.onStartPersonMiniGame?.(info, gameType);
+      });
+    });
+
+    this.el.btnNearbyOpenGames?.addEventListener('click', () => {
+      if (this._nearbyPersonInfo) {
+        this.cb.onOpenNearbyPerson?.(this._nearbyPersonInfo);
+      }
+    });
+
+    this.el.btnNearbyQuickSpar?.addEventListener('click', () => {
+      if (this._nearbyPersonInfo) {
+        this.cb.onStartPersonMiniGame?.(this._nearbyPersonInfo, 'spar');
+      }
+    });
+
+    this.el.mgRpsButtons?.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.cb.onRpsChoice?.(btn.dataset.rps);
+      });
+    });
+
+    this.el.btnMgBeatTap?.addEventListener('click', () => {
+      this.cb.onDanceBeatTap?.();
+    });
+
+    this.el.btnMgAbort?.addEventListener('click', () => {
+      this.cb.onAbortMiniGame?.();
     });
   }
 

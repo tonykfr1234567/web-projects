@@ -4757,3 +4757,205 @@ body.is-cinema-mode #btn-exit-pure-gamepad,
 body.is-ui-hidden #btn-exit-pure-gamepad {
   display: none !important;
 }
+
+/* ==========================================================================
+   v10.1 跟任何人玩 4 種互動小遊戲：名片四宮格、靠近一鍵邀玩膠囊與猜拳／合跳互動條
+   ========================================================================== */
+.person-games-box {
+  margin: 10px 0 8px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(240, 253, 244, 0.92), rgba(254, 249, 195, 0.88));
+  border: 1px solid rgba(22, 163, 74, 0.28);
+}
+
+.person-games-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #166534;
+  margin-bottom: 7px;
+}
+
+.pgame-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.pgame-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.9);
+  color: #0f172a;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.pgame-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+
+.pgame-btn span {
+  font-size: 10.5px;
+  color: #b45309;
+  font-weight: 800;
+}
+
+.pgame-btn.is-spar { border-color: rgba(245, 158, 11, 0.45); }
+.pgame-btn.is-tag { border-color: rgba(16, 185, 129, 0.45); }
+.pgame-btn.is-dance { border-color: rgba(168, 85, 247, 0.45); }
+.pgame-btn.is-rps { border-color: rgba(59, 130, 246, 0.45); }
+
+.nearby-play-pill {
+  position: fixed;
+  left: 50%;
+  bottom: calc(68px + var(--safe-bottom));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 11px;
+  border-radius: 999px;
+  z-index: 36;
+  background: rgba(255, 253, 245, 0.92);
+  border: 1.5px solid rgba(22, 163, 74, 0.48);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+  pointer-events: auto;
+}
+
+.nearby-play-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: #14532d;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 4px 4px;
+  white-space: nowrap;
+}
+
+.nearby-play-spar {
+  border: none;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.minigame-action-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(68px + var(--safe-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  min-width: 268px;
+  max-width: calc(100vw - 24px);
+  z-index: 46;
+  background: rgba(255, 253, 248, 0.95);
+  border: 1.5px solid rgba(124, 58, 237, 0.36);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+  pointer-events: auto;
+}
+
+.mg-bar-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #0f172a;
+}
+
+.mg-bar-score {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.14);
+  color: #6d28d9;
+}
+
+.mg-rps-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mg-choice-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(59, 130, 246, 0.38);
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.14s ease;
+}
+
+.mg-choice-btn:hover,
+.mg-choice-btn:active {
+  transform: scale(1.06);
+  background: linear-gradient(135deg, #2563eb, #0284c7);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.mg-beat-btn {
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #db2777, #7c3aed);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+  transition: transform 0.1s ease, box-shadow 0.12s ease;
+}
+
+.mg-beat-btn.is-on-beat {
+  transform: scale(1.07);
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.65), 0 8px 24px rgba(219, 39, 119, 0.45);
+}
+
+.mg-bar-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+}
+
+body.is-pure-gamepad .nearby-play-pill,
+body.is-pure-gamepad .minigame-action-bar {
+  bottom: calc(18px + var(--safe-bottom));
+}
+
+body.is-pure-gamepad.is-minigame-open #person-dialog {
+  display: block !important;
+}
+
+body.is-compact-hud .nearby-play-pill,
+body.is-compact-hud .minigame-action-bar {
+  bottom: calc(46px + var(--safe-bottom));
+}

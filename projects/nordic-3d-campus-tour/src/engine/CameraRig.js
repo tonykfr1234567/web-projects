@@ -48,6 +48,9 @@ export class CameraRig {
 
     this.camera.rotation.order = 'YXZ';
     this.yaw = 0;
+    // v10.1 人物臉部朝向（Three.js 角色正臉為 +Z；相機 yaw 看向 -Z 時，背對鏡頭的模型角度 = yaw + π）
+    this.characterFacingYaw = Math.PI;
+    this._lastInputLen = 0;
     this.pitch = -0.03;
     this.baseFov = this.isTouch ? 76 : 70;
     this.targetFov = this.baseFov;
@@ -194,6 +197,11 @@ export class CameraRig {
     this._coyoteTimer = 0;
     this._impulseVx = 0;
     this._impulseVz = 0;
+  }
+
+  // v10.1 把人臉朝向同步回「背對鏡頭」的預設角度（轉場、傳送、換場景時使用）
+  _syncFacingToCamera() {
+    this.characterFacingYaw = this.yaw + Math.PI;
   }
 
   // ---------- v10.0 視角切換（1P / 3P / 正面自拍）與跳蹲物理 API ----------
@@ -457,6 +465,7 @@ export class CameraRig {
     this._syncPlayerHorizontalAndGround(safe.x, safe.z, VIEW_MODES.WALK);
     const eyeY = this.playerFootY + manifest.meta.eyeHeight;
     this.yaw = spawn.yaw || 0;
+    this._syncFacingToCamera();
     this.pitch = spawn.pitch ?? -0.03;
     this._applyViewPersonCamera(eyeY);
 
@@ -588,6 +597,7 @@ export class CameraRig {
     const prevWasStreet = this.isStreetMode(this.mode);
 
     this.mode = nextMode;
+    this._syncFacingToCamera();
     this.walkVelocity.set(0, 0, 0);
     this._impulseVx = 0;
     this._impulseVz = 0;
@@ -629,6 +639,7 @@ export class CameraRig {
         this.transition = null;
         this._syncPlayerHorizontalAndGround(safe.x, safe.z, VIEW_MODES.WALK);
         this.yaw = targetYaw;
+        this._syncFacingToCamera();
         this.pitch = targetPitch;
         this._applyViewPersonCamera(targetPos.y - this.crouchBlend * 0.56);
       } else {
@@ -661,6 +672,7 @@ export class CameraRig {
         this.transition = null;
         this._syncPlayerHorizontalAndGround(spawn.pos[0], spawn.pos[2], VIEW_MODES.STREET_1F);
         this.yaw = targetYaw;
+        this._syncFacingToCamera();
         this.pitch = targetPitch;
         this._applyViewPersonCamera(targetPos.y - this.crouchBlend * 0.56);
       } else {
@@ -751,6 +763,7 @@ export class CameraRig {
   flyToRoom(room) {
     if (!room) return;
     this.stopAutoTour();
+    this._syncFacingToCamera();
     this.setMode(VIEW_MODES.WALK, {
       immediate: false,
       customSpawn: room.spawn,
@@ -759,6 +772,7 @@ export class CameraRig {
 
   flyToCustomPose(mode, pos, yaw, pitch = -0.04) {
     this.stopAutoTour();
+    this._syncFacingToCamera();
     this.setMode(mode, {
       immediate: false,
       customSpawn: { pos, yaw, pitch },
@@ -768,6 +782,7 @@ export class CameraRig {
   teleportTo2DPoint(worldX, worldZ, targetMode = null) {
     if (!this.manifest) return;
     this.stopAutoTour();
+    this._syncFacingToCamera();
     const useMode = targetMode || (this.mode === VIEW_MODES.STREET_1F || this.mode === VIEW_MODES.CAMPUS ? VIEW_MODES.STREET_1F : VIEW_MODES.WALK);
     if (useMode === VIEW_MODES.STREET_1F) {
       this.setMode(VIEW_MODES.STREET_1F, {
@@ -902,6 +917,7 @@ export class CameraRig {
     { zoomRush = true, customDuration = null, pathPoints = null, fromOrbit = false } = {}
   ) {
     const useCamStart = fromOrbit || this.orbit.enabled;
+    this._syncFacingToCamera();
     let startYaw = this.yaw;
     let startPitch = THREE.MathUtils.clamp(this.pitch, -1.35, 1.35);
     if (useCamStart) {
@@ -990,7 +1006,11 @@ export class CameraRig {
         x: this.playerX,
         y: this.playerFootY,
         z: this.playerZ,
-        headingRad: Math.atan2(-Math.sin(this.yaw), -Math.cos(this.yaw)),
+        // v10.1：第三人稱／自拍視角以「人臉真正朝向」當標記方向；第一人稱沿用視線方向
+        headingRad:
+          this.viewPersonMode !== '1p'
+            ? this.characterFacingYaw
+            : Math.atan2(-Math.sin(this.yaw), -Math.cos(this.yaw)),
         compassDeg: this.getCompassBearingDeg(),
         mode: this.mode,
         viewPersonMode: this.viewPersonMode,
@@ -1024,6 +1044,11 @@ export class CameraRig {
       pitch: this.pitch,
       mode: this.mode,
       viewPersonMode: this.viewPersonMode,
+      // v10.1 人臉朝向（模型旋轉角）與移動輸入強度
+      facingYaw: this.characterFacingYaw,
+      inputLen: this._lastInputLen,
+      moveWorldX: Math.sin(this.characterFacingYaw),
+      moveWorldZ: Math.cos(this.characterFacingYaw),
     };
   }
 
@@ -1032,6 +1057,9 @@ export class CameraRig {
   }
 
   getPlayerForwardVector() {
+    if (this.viewPersonMode !== '1p') {
+      return new THREE.Vector3(Math.sin(this.characterFacingYaw), 0, Math.cos(this.characterFacingYaw));
+    }
     return new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
   }
 
@@ -1076,6 +1104,7 @@ export class CameraRig {
 
       if (this.transition.type === 'street') {
         this.yaw = this.transition.startYaw + this.transition.deltaYaw * t;
+        this.characterFacingYaw = this.yaw + Math.PI;
         this.pitch = THREE.MathUtils.lerp(this.transition.startPitch, this.transition.endPitch, t);
 
         // 同步更新玩家物理座標與地面高度
@@ -1207,6 +1236,8 @@ export class CameraRig {
           this.isGrounded = true;
           const yawDiff = normalizeAngleDelta(this.yaw, pose.yaw);
           this.yaw += yawDiff * Math.min(1, dt * 3.2);
+          this.characterFacingYaw = this.yaw + Math.PI;
+          this._lastInputLen = 0;
           this.pitch += (pose.pitch - this.pitch) * Math.min(1, dt * 3.2);
           this._applyViewPersonCamera(pose.y - this.crouchBlend * 0.56);
           return;
@@ -1246,8 +1277,22 @@ export class CameraRig {
     const rightX = Math.cos(this.yaw);
     const rightZ = -Math.sin(this.yaw);
 
-    const targetVx = (forwardX * inputForward + rightX * inputRight) * maxSpeed;
-    const targetVz = (forwardZ * inputForward + rightZ * inputRight) * maxSpeed;
+    const rawDirX = forwardX * inputForward + rightX * inputRight;
+    const rawDirZ = forwardZ * inputForward + rightZ * inputRight;
+    this._lastInputLen = Math.min(1, inputLen);
+
+    // v10.1 人臉 100% 跟著左手 360° 搖桿／WASD 的移動方向轉向（含左、右、後退與斜推）
+    if (inputLen > 0.05) {
+      const targetFaceYaw = Math.atan2(rawDirX, rawDirZ);
+      this.characterFacingYaw +=
+        normalizeAngleDelta(this.characterFacingYaw, targetFaceYaw) * Math.min(1, dt * 16.5);
+    } else if (this.viewPersonMode === '1p') {
+      this.characterFacingYaw = this.yaw + Math.PI;
+    }
+    // 3p／selfie 停下時保留目前朝向，往鏡頭走停下就能直接看到主角正臉
+
+    const targetVx = rawDirX * maxSpeed;
+    const targetVz = rawDirZ * maxSpeed;
 
     const accel = inputLen > 0.02 ? 16.0 : 18.0;
     const lerpFactor = Math.min(1, dt * accel);

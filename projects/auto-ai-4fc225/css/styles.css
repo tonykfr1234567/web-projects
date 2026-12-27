@@ -528,32 +528,42 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.deck-row-top::-webkit-scrollbar {
+  display: none;
 }
 
 .scheme-selector-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 13px;
+  gap: 5px;
+  padding: 5px 10px;
   border-radius: 999px;
   background: rgba(251, 191, 36, 0.13);
   border: 1px solid rgba(251, 191, 36, 0.35);
   color: #fde68a;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
 }
 
 .aspect-btn,
 .auto-apply-btn {
-  padding: 5px 10px;
+  padding: 5px 8px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid var(--border-subtle);
   color: #e2e8f0;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
 }
 
@@ -988,7 +998,70 @@ html, body {
 
 .preview-photo-wrap img {
   width: 100%;
-  max-height: 52dvh;
+  max-height: 44dvh;
   object-fit: contain;
+  display: block;
+}
+
+/* v3.0 拍後四維度評分卡與歷史縮圖膠捲列 */
+.score-breakdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.score-metric {
+  padding: 7px 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+.score-metric span {
+  display: block;
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.score-metric strong {
+  display: block;
+  font-size: 14px;
+  color: var(--accent-green);
+  margin-top: 2px;
+}
+
+.filmstrip-row {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 0;
+  scrollbar-width: none;
+}
+
+.filmstrip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.filmstrip-item {
+  width: 52px;
+  height: 52px;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 0;
+  background: #000;
+}
+
+.filmstrip-item.active {
+  border-color: var(--accent-green);
+}
+
+.filmstrip-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   display: block;
 }

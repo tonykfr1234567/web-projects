@@ -1663,8 +1663,16 @@ export class PlayerAvatarSystem {
     // 同步角色世界腳底位置
     this.root.position.set(playerState.x, playerState.y, playerState.z);
 
-    // 角色正面朝向：玩家視線前方為 (-sin(yaw), 0, -cos(yaw))，Three.js 模型正面為 +Z，因此目標旋轉為 yaw + PI
-    const targetModelYaw = (playerState.yaw || 0) + Math.PI;
+    // v10.1 角色正臉方向：優先使用鏡頭組算出的「移動方向」臉部朝向，左手 360° 搖桿推左／右／後時人臉也跟著轉。
+    // Three.js 模型正面為 +Z；若沒有 facingYaw，退回老算法 yaw + PI（背對鏡頭）。
+    const isMovingNow = (playerState.inputLen || 0) > 0.05;
+    let targetModelYaw = Number.isFinite(playerState.facingYaw)
+      ? playerState.facingYaw
+      : (playerState.yaw || 0) + Math.PI;
+    // 正面自拍視角跳舞／做表情且沒在走：維持面向鏡頭（舞台方向）
+    if (this.activeEmote && playerState.viewPersonMode === 'selfie' && !isMovingNow) {
+      targetModelYaw = (playerState.yaw || 0) + Math.PI;
+    }
     const yawDiff = normalizeAngleDelta(this._visualYaw, targetModelYaw);
     this._visualYaw += yawDiff * Math.min(1, dt * 18.0);
     this.avatarTurnGroup.rotation.y = this._visualYaw;
@@ -1749,8 +1757,9 @@ export class PlayerAvatarSystem {
         j.rightArmPivot.rotation.x += crouch * 0.28;
       }
 
-      // 頭部微隨相機俯仰角自然上下看
-      j.headPivot.rotation.x += THREE.MathUtils.clamp(-(playerState.pitch || 0) * 0.55, -0.45, 0.45);
+      // 頭部微隨相機俯仰角自然上下看；角色面向鏡頭走來時反向縮放，避免低頭／抬頭反轉
+      const cosRel = Math.cos(normalizeAngleDelta(this._visualYaw, (playerState.yaw || 0) + Math.PI));
+      j.headPivot.rotation.x += THREE.MathUtils.clamp(-(playerState.pitch || 0) * 0.55 * cosRel, -0.45, 0.45);
     }
 
     // 3. 右手揮泡棉劍／魔杖大弧度斬擊疊加動畫（0.32s）

@@ -294,31 +294,26 @@ export async function bootstrap3D({
   });
 
   const setCharacterStyle = (nextStyle) => {
-    if (nextStyle === CHARACTER_STYLES.MINECRAFT) {
-      playerAvatar?.setAvatarStyle(CHARACTER_STYLES.MINECRAFT);
-      if (cameraRig.isStreetMode() && cameraRig.getViewPersonMode() === VIEW_PERSON_MODES.FIRST_PERSON) {
-        cameraRig.setViewPersonMode(VIEW_PERSON_MODES.THIRD_PERSON);
-      }
-      hud.updateCharacterStyleUI(CHARACTER_STYLES.MINECRAFT, peopleSystem.getAllAgentsMeta(), null);
-      if (playerAvatar) {
-        hud.updatePlayerProfileUI(toHudProfile(playerAvatar.getProfileSummary()));
-      }
-      syncJoystickVisibility();
-      return { changed: true, style: CHARACTER_STYLES.MINECRAFT, count: peopleSystem.agents.length };
-    }
-    playerAvatar?.setAvatarStyle(nextStyle);
-    const res = peopleSystem.setCharacterStyle(nextStyle);
+    const valid = Object.values(CHARACTER_STYLES).includes(nextStyle) ? nextStyle : CHARACTER_STYLES.HEART_ISLAND;
+    // v10.1：全場景 90 位角色（主角＋5F 69 位同仁＋1F 14 位戶外行人＋7 位園區小夥伴）100% 同步為完全一致的造型風格！
+    const res = peopleSystem.setCharacterStyle(valid);
+    playerAvatar?.setAvatarStyle(valid);
+    campusGame?.setCharacterStyle(valid);
     const activeOutfit = hud.activePersonInfo
       ? (() => {
           const ag = peopleSystem.getAgentById(hud.activePersonInfo.id);
           return ag ? peopleSystem.formatOutfitLabel(ag.spec) : null;
         })()
       : null;
-    hud.updateCharacterStyleUI(res.style, peopleSystem.getAllAgentsMeta(), activeOutfit);
+    hud.updateCharacterStyleUI(valid, peopleSystem.getAllAgentsMeta(), activeOutfit);
     if (playerAvatar) {
       hud.updatePlayerProfileUI(toHudProfile(playerAvatar.getProfileSummary()));
     }
-    return res;
+    if (valid === CHARACTER_STYLES.MINECRAFT && cameraRig.isStreetMode() && cameraRig.getViewPersonMode() === VIEW_PERSON_MODES.FIRST_PERSON) {
+      cameraRig.setViewPersonMode(VIEW_PERSON_MODES.THIRD_PERSON);
+    }
+    syncJoystickVisibility();
+    return { ...res, style: valid };
   };
 
   const refreshPerfStatsNow = () => {
@@ -581,9 +576,12 @@ export async function bootstrap3D({
         if (enabled && !cameraRig.isStreetMode()) {
           cameraRig.setMode(VIEW_MODES.WALK);
         }
+        if (enabled && cameraRig.getViewPersonMode() === VIEW_PERSON_MODES.FIRST_PERSON) {
+          cameraRig.setViewPersonMode(VIEW_PERSON_MODES.THIRD_PERSON);
+        }
         syncJoystickVisibility();
         if (enabled) {
-          hud.showActivityToast('🕹️ 純搖桿模式：已隱藏選單，左搖桿 360° 移動、右鍵蹲下與跳躍！', 'day');
+          hud.showActivityToast('🕹️ 純搖桿模式：左搖桿 360° 控制人臉與前進方向，右鍵蹲下與跳躍！', 'day');
         }
       },
       onPlayerJump: () => {
@@ -676,7 +674,45 @@ export async function bootstrap3D({
         syncJoystickVisibility();
       },
       onAbortStage: () => {
-        campusGame?.abortStage();
+        if (campusGame?.activeMiniGame) {
+          campusGame.abortPersonMiniGame();
+        } else {
+          campusGame?.abortStage();
+        }
+      },
+      onStartPersonMiniGame: (personInfo, gameType) => {
+        if (!campusGame || !personInfo) return;
+        if (!campusGame.gameMode) {
+          campusGame.setGameMode(true);
+        }
+        if (cameraRig.getViewPersonMode() === VIEW_PERSON_MODES.FIRST_PERSON) {
+          cameraRig.setViewPersonMode(VIEW_PERSON_MODES.THIRD_PERSON);
+        }
+        campusGame.startPersonMiniGame(personInfo, gameType);
+        syncJoystickVisibility();
+      },
+      onOpenNearbyPerson: (personInfo) => {
+        if (!personInfo) return;
+        if (personInfo.isBuddy) {
+          hud.showPersonDialog(personInfo);
+          return;
+        }
+        const ag = peopleSystem.getAgentById(personInfo.id) || peopleSystem.outdoorAgents.find((a) => a.spec.id === personInfo.id);
+        if (ag) {
+          const info = peopleSystem.interactWithAgent(ag, sceneManager.camera.position);
+          hud.showPersonDialog(info);
+        } else {
+          hud.showPersonDialog(personInfo);
+        }
+      },
+      onRpsChoice: (choice) => {
+        campusGame?.submitRpsChoice(choice);
+      },
+      onDanceBeatTap: () => {
+        campusGame?.triggerDanceBeatTap();
+      },
+      onAbortMiniGame: () => {
+        campusGame?.abortPersonMiniGame();
       },
       onOpenShop: () => {
         if (!campusGame) return;
@@ -712,8 +748,9 @@ export async function bootstrap3D({
                 if (profile?.style) playerAvatar.setAvatarStyle(profile.style);
                 return playerAvatar.clearGoogleProfile();
               })();
+        peopleSystem.setClaimedPlayerEmpId(summary.empId || null);
         if (profile?.style) {
-          hud.updateCharacterStyleUI(profile.style, peopleSystem.getAllAgentsMeta(), null);
+          setCharacterStyle(profile.style);
         }
         if (cameraRig.isStreetMode() && cameraRig.getViewPersonMode() === VIEW_PERSON_MODES.FIRST_PERSON) {
           cameraRig.setViewPersonMode(VIEW_PERSON_MODES.THIRD_PERSON);
@@ -722,7 +759,7 @@ export async function bootstrap3D({
         hud.showActivityToast(
           summary.isGoogleLinked
             ? `🟢 已取用專屬人物：${summary.displayName}${summary.empId ? `（#${summary.empId}）` : ''}`
-            : '🧱 已切換為訪客麥塊冒險家',
+            : '🧱 已切換為訪客冒險家',
           'day'
         );
       },
@@ -765,11 +802,12 @@ export async function bootstrap3D({
   };
 
   playerAvatar = new PlayerAvatarSystem(sceneManager.scene, EMPLOYEE_ROSTER, {
-    initialStyle: CHARACTER_STYLES.MINECRAFT,
+    initialStyle: initialCharStyle,
     isTouch,
     onMaterialsChanged: (root) => sceneManager.registerCsmMaterials(root),
     onProfileChange: (summary) => {
       hud.updatePlayerProfileUI(toHudProfile(summary));
+      peopleSystem.setClaimedPlayerEmpId(summary.empId || null);
       campusGame?.setProfileKey(buildProfileKey(summary));
     },
     onEmoteChange: (danceInfo) => {
@@ -788,16 +826,50 @@ export async function bootstrap3D({
     sfx: gameSfx,
     collisionSystem,
     peopleSystem,
+    initialStyle: initialCharStyle,
     getColleaguePositions: (mode) => {
       const list = mode === VIEW_MODES.STREET_1F ? peopleSystem.outdoorAgents : peopleSystem.agents;
-      return list.map((a) => ({
-        id: a.spec.id,
-        empId: a.spec.empId,
-        name: a.spec.name,
-        x: a.group.position.x,
-        z: a.group.position.z,
-        agent: a,
-      }));
+      return list
+        .filter((a) => !a._claimedHidden)
+        .map((a) => ({
+          id: a.spec.id,
+          empId: a.spec.empId,
+          name: a.spec.name,
+          englishName: a.spec.englishName,
+          role: `${a.spec.deptCode || ''} ${a.spec.deptName || ''} · ${a.spec.title || ''}`.trim(),
+          outfitLabel: peopleSystem.formatOutfitLabel(a.spec),
+          greeting: a.spec.greeting,
+          gender: a.spec.gender,
+          isOutdoor: Boolean(a.isOutdoor),
+          x: a.group.position.x,
+          z: a.group.position.z,
+          agent: a,
+        }));
+    },
+    onBonkColleague: (col, nx, nz) => {
+      peopleSystem.bonkAgentWithFoamSword(col.id, nx, nz, 1);
+    },
+    onStartAgentOverride: (info, gameType) => {
+      const ps = cameraRig.getPlayerState();
+      peopleSystem.startAgentMiniGame(info.id, gameType, { playerX: ps.x, playerZ: ps.z });
+    },
+    onStopAgentOverride: (info) => {
+      peopleSystem.stopAgentMiniGame(info.id);
+    },
+    onAgentOverrideMove: (info, state) => {
+      const ag = peopleSystem.getAgentById(info.id) || peopleSystem.outdoorAgents.find((a) => a.spec.id === info.id);
+      if (ag?.group) {
+        ag.group.position.set(state.x, state.baseY + (state.yOffset || 0), state.z);
+        ag.yaw = state.yaw;
+        ag.group.rotation.y = state.yaw;
+      }
+    },
+    onRequestPlayerDance: (emoteId) => {
+      if (emoteId) {
+        playerAvatar?.triggerEmote(emoteId);
+      } else {
+        playerAvatar?.stopEmote();
+      }
     },
     onStateChange: (gState) => syncGameStateToSystems(gState),
     onToast: (msg) => hud.showActivityToast(msg, 'day'),
@@ -1003,6 +1075,18 @@ export async function bootstrap3D({
         return;
       }
 
+      const hitBuddy = campusGame?.raycastBuddyAtClientPoint(
+        clientX,
+        clientY,
+        sceneManager.camera,
+        domEl,
+        cameraRig.mode
+      );
+      if (hitBuddy) {
+        hud.showPersonDialog(hitBuddy);
+        return;
+      }
+
       const action = streetView.resolveTapAction(clientX, clientY, sceneManager.camera, domEl);
       if (action) {
         if (action.type === 'portal') {
@@ -1032,6 +1116,13 @@ export async function bootstrap3D({
     await yieldToPaint();
     collisionSystem.updateFromManifest(manifest);
     peopleSystem.configureFromManifest(manifest);
+    peopleSystem.setClaimedPlayerEmpId(playerAvatar?.getProfileSummary()?.empId || null);
+    // 確保初始風格在主角、83 位同仁／路人與園區小夥伴之間 100% 統一
+    const initStyle = playerAvatar?.getAvatarStyle() || initialCharStyle;
+    if (peopleSystem.getCharacterStyle() !== initStyle) {
+      peopleSystem.setCharacterStyle(initStyle);
+    }
+    campusGame?.setCharacterStyle(initStyle);
     sceneManager.registerCsmMaterials(sceneManager.scene);
     await yieldToPaint();
 
@@ -1214,29 +1305,16 @@ export async function bootstrap3D({
       const danceInfo = playerAvatar ? playerAvatar.getActiveDanceInfo() : { isDancing: false };
       campusGame?.update(dt, elapsed, playerState, danceInfo);
 
-      // 當玩家大跳韓國舞曲時，周圍 6.8 公尺內的同仁與戶外行人也一起開心揮手蹦跳伴舞！
-      if (danceInfo.isDancing && (isIndoor5F || isOutdoor1F)) {
-        const nearbyList = isOutdoor1F ? peopleSystem.outdoorAgents : peopleSystem.agents;
-        for (let i = 0; i < nearbyList.length; i += 1) {
-          const ag = nearbyList[i];
-          const d = Math.hypot(ag.group.position.x - playerState.x, ag.group.position.z - playerState.z);
-          if (d <= 6.8) {
-            ag.waveTimer = Math.max(ag.waveTimer || 0, 0.35);
-            if ((ag.hopTimer || 0) <= 0.02 && Math.sin(danceInfo.beatPhase * Math.PI) > 0.85) {
-              ag.hopTimer = 0.32;
-            }
-            if (!peopleSystem._proxBubbles.has(ag.spec.id)) {
-              peopleSystem._proxBubbles.set(ag.spec.id, {
-                agent: ag,
-                kind: 'greet',
-                header: `🎵 ${ag.spec.name}`,
-                text: '哇！韓國舞曲節奏超嗨，一起跳起來！💃✨',
-                ttl: 2.6,
-              });
-            }
-          }
-        }
-      }
+      // v10.1：全體同仁與戶外路人同步完整 K-Pop 韓國舞曲骨架編舞（江南騎馬舞 / APT. / 偶像舞）
+      peopleSystem.setGlobalDanceSync({
+        active: Boolean(danceInfo.isDancing && (isIndoor5F || isOutdoor1F)),
+        emoteId: danceInfo.emoteId,
+        beatPhase: danceInfo.beatPhase,
+        x: playerState.x,
+        z: playerState.z,
+        isOutdoor: isOutdoor1F,
+        radius: 7.5,
+      });
     }
     if (!isCinemaMode && !cinemaManualMode) {
       streetView.updateChevrons(sceneManager.camera, elapsed);
@@ -1282,6 +1360,12 @@ export async function bootstrap3D({
       minimap.render(pose);
       hud.updateCompass(pose.compassDeg);
       hud.setPortalPrompt(streetView.nearbyPortal);
+      if (uiFrameTick % 4 === 0 && (isIndoor5F || isOutdoor1F) && !campusGame?.activeMiniGame) {
+        const nearP = campusGame?.findNearestPerson(pose.x, pose.z, pose.mode, 2.6) || null;
+        hud.setNearbyPersonPrompt(nearP);
+      } else if (!isIndoor5F && !isOutdoor1F) {
+        hud.setNearbyPersonPrompt(null);
+      }
       const nearest1F =
         pose.mode === VIEW_MODES.STREET_1F
           ? streetView.getNearestNodeLabel(pose.x, pose.z, VIEW_MODES.STREET_1F)
