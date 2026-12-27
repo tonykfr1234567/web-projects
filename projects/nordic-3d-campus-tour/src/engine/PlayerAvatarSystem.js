@@ -1588,8 +1588,13 @@ export class PlayerAvatarSystem {
     this.onEmoteChange?.(this.getActiveDanceInfo());
   }
 
-  triggerAttackSwing() {
+  triggerAttackSwing(moveInfo = null) {
+    this._attackMove = moveInfo || { step: 1, name: '橫斬', color: '#38bdf8', duration: 0.30, isUltimate: false };
+    this._attackDuration = this._attackMove.duration || 0.30;
     this._attackTimer = this._attackDuration;
+    if (this._slashArcMesh?.material && this._attackMove.color) {
+      this._slashArcMesh.material.color.set(this._attackMove.color);
+    }
   }
 
   triggerHitFlash() {
@@ -1762,24 +1767,45 @@ export class PlayerAvatarSystem {
       j.headPivot.rotation.x += THREE.MathUtils.clamp(-(playerState.pitch || 0) * 0.55 * cosRel, -0.45, 0.45);
     }
 
-    // 3. 右手揮泡棉劍／魔杖大弧度斬擊疊加動畫（0.32s）
+    // 3. 右手揮泡棉劍／魔杖連段斬擊疊加動畫（支援橫斬／挑斬／十字斬／旋風斬／流星突刺／360° 大絕）
     if (this._attackTimer > 0) {
       this._attackTimer = Math.max(0, this._attackTimer - dt);
-      const p = 1 - this._attackTimer / this._attackDuration; // 0 -> 1
+      const p = 1 - this._attackTimer / Math.max(0.01, this._attackDuration); // 0 -> 1
       const swingCurve = Math.sin(p * Math.PI);
-      j.rightArmPivot.rotation.x = THREE.MathUtils.lerp(-2.15, 0.35, p);
-      j.rightArmPivot.rotation.y = THREE.MathUtils.lerp(0.55, -0.65, p);
-      j.rightArmPivot.rotation.z = 0.22 * swingCurve;
-      j.torsoPivot.rotation.y += (0.5 - p) * 0.45 * swingCurve;
+      const step = this._attackMove?.step || 1;
+      if (this._attackMove?.isUltimate) {
+        j.rightArmPivot.rotation.x = THREE.MathUtils.lerp(-2.5, 0.5, p);
+        j.rightArmPivot.rotation.y = THREE.MathUtils.lerp(1.1, -1.1, p);
+        j.rightArmPivot.rotation.z = 0.45 * swingCurve;
+        j.torsoPivot.rotation.y += p * Math.PI * 2;
+      } else if (step === 2) {
+        j.rightArmPivot.rotation.x = THREE.MathUtils.lerp(0.4, -2.2, p);
+        j.rightArmPivot.rotation.y = THREE.MathUtils.lerp(-0.4, 0.5, p);
+        j.rightArmPivot.rotation.z = -0.22 * swingCurve;
+        j.torsoPivot.rotation.y += (p - 0.5) * 0.55 * swingCurve;
+      } else if (step === 4) {
+        j.rightArmPivot.rotation.x = -1.25;
+        j.rightArmPivot.rotation.y = 0.65;
+        j.rightArmPivot.rotation.z = 0.35;
+        j.torsoPivot.rotation.y += p * Math.PI * 2;
+      } else {
+        j.rightArmPivot.rotation.x = THREE.MathUtils.lerp(-2.15, 0.35, p);
+        j.rightArmPivot.rotation.y = THREE.MathUtils.lerp(0.55, -0.65, p);
+        j.rightArmPivot.rotation.z = 0.22 * swingCurve;
+        j.torsoPivot.rotation.y += (0.5 - p) * 0.45 * swingCurve;
+      }
 
       if (this._slashArcMesh) {
         this._slashArcMesh.visible = true;
-        this._slashArcMesh.material.opacity = swingCurve * 0.78;
-        this._slashArcMesh.rotation.z = -p * 2.2;
+        this._slashArcMesh.material.opacity = swingCurve * (this._attackMove?.isUltimate ? 0.96 : 0.78);
+        const arcScale = this._attackMove?.isUltimate ? 1.85 : 1 + (step - 1) * 0.14;
+        this._slashArcMesh.scale.setScalar(arcScale);
+        this._slashArcMesh.rotation.z = (step % 2 === 0 ? 1 : -1) * p * (this._attackMove?.isUltimate ? 6.28 : 2.6);
       }
     } else if (this._slashArcMesh && this._slashArcMesh.visible) {
       this._slashArcMesh.visible = false;
       this._slashArcMesh.material.opacity = 0;
+      this._slashArcMesh.scale.setScalar(1);
     }
 
     // 跳舞／做表情動作時自動收起手持泡棉劍，避免交叉手跳騎馬舞或 APT. 時擋住主角臉部；揮劍瞬間自動亮出

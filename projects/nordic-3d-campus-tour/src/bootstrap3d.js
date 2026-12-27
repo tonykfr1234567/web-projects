@@ -24,6 +24,7 @@ import { EMPLOYEE_ROSTER } from './data/employeeRoster.js';
 import { AVATAR_EMOTES, PlayerAvatarSystem } from './engine/PlayerAvatarSystem.js';
 import { GameAudioSfx } from './engine/GameAudioSfx.js';
 import { GAME_STAGES, SHOP_ITEMS, CampusGameSystem } from './engine/CampusGameSystem.js';
+import { SwordComboTracker, getPersonUltimate } from './engine/SwordComboUltimate.js';
 
 function get1FNodeDefaultYaw(node) {
   if (!node) return 0;
@@ -177,6 +178,26 @@ export async function bootstrap3D({
     outfitLabel: summary?.outfitLabel || '',
     style: summary?.style || playerAvatar?.getAvatarStyle() || CHARACTER_STYLES.MINECRAFT,
   });
+
+  const swordCombo = new SwordComboTracker();
+  let _ultOrbit = null;
+
+  const startUltimateOrbit = (target, ult) => {
+    const ps = cameraRig.getPlayerState();
+    const radius = Math.max(1.25, Math.min(2.1, Math.hypot(ps.x - target.x, ps.z - target.z) || 1.55));
+    const startAngle = Math.atan2(ps.x - target.x, ps.z - target.z);
+    _ultOrbit = {
+      target,
+      ult,
+      cx: target.x,
+      cz: target.z,
+      radius,
+      startAngle,
+      elapsed: 0,
+      duration: 0.65,
+      orbits: ult?.orbits || 1,
+    };
+  };
 
   const syncJoystickVisibility = () => {
     if (isCinemaMode) {
@@ -573,6 +594,7 @@ export async function bootstrap3D({
         syncJoystickVisibility();
       },
       onPureGamepadChange: (enabled) => {
+        cameraRig.setPureGamepadMode(enabled);
         if (enabled && !cameraRig.isStreetMode()) {
           cameraRig.setMode(VIEW_MODES.WALK);
         }
@@ -581,7 +603,7 @@ export async function bootstrap3D({
         }
         syncJoystickVisibility();
         if (enabled) {
-          hud.showActivityToast('🕹️ 純搖桿模式：左搖桿 360° 控制人臉與前進方向，右鍵蹲下與跳躍！', 'day');
+          hud.showActivityToast('🕹️ 純搖桿模式：滑鼠不鎖中心，右下跳躍為主鈕、招式道具環繞一圈！', 'day');
         }
       },
       onPlayerJump: () => {
@@ -598,8 +620,29 @@ export async function bootstrap3D({
       },
       onPlayerAttack: () => {
         if (!cameraRig.isStreetMode()) return;
+        const tap = swordCombo.registerTap();
         playerAvatar?.stopEmote();
-        playerAvatar?.triggerAttackSwing();
+        let activeMove = tap.move;
+        let ultTarget = null;
+        if (tap.isUltimate) {
+          const ps = cameraRig.getPlayerState();
+          ultTarget = campusGame?.findNearestPerson(ps.x, ps.z, cameraRig.mode, 5.5) || null;
+          const ultKey = ultTarget ? (ultTarget.empId || ultTarget.id || ultTarget.name) : (playerAvatar?.profile?.empId || 'player');
+          const ult = getPersonUltimate(ultKey, ultTarget?.name || '主角');
+          activeMove = {
+            ...tap.move,
+            name: ult.name,
+            color: ult.color,
+            orbits: ult.orbits,
+          };
+          hud.showActivityToast(`🔥 360° 大絕發動！${ultTarget ? `鎖定 ${ultTarget.name}：` : ''}${ult.name}`, 'day');
+          if (ultTarget && Number.isFinite(ultTarget.x) && Number.isFinite(ultTarget.z)) {
+            startUltimateOrbit(ultTarget, ult);
+          }
+        } else {
+          hud.showActivityToast(`${activeMove.icon} ${activeMove.name}（連擊 ×${tap.combo}）`, 'day');
+        }
+        playerAvatar?.triggerAttackSwing(activeMove);
         campusGame?.handlePlayerAttack(cameraRig.getPlayerState());
       },
       onPlayerEmote: (emoteId) => {
@@ -1211,6 +1254,7 @@ export async function bootstrap3D({
       startGameStage: (stageId) => hud.cb.onStartStage?.(stageId),
       triggerPlayerEmote: (emoteId) => hud.cb.onPlayerEmote?.(emoteId),
       triggerPlayerAttack: () => hud.cb.onPlayerAttack?.(),
+      getPersonUltimate: (personKey, fallbackName) => getPersonUltimate(personKey, fallbackName),
       setGoogleProfile: (profile) => hud.cb.onGoogleProfileChange?.(profile),
       toggleAutoRotate: () => cameraRig.toggleAutoRotate(),
       toggleCleanRecordUI: (force) => hud.setCleanRecordUI(typeof force === 'boolean' ? force : !hud.isUiHidden),
@@ -1258,6 +1302,44 @@ export async function bootstrap3D({
         },
       }),
     };
+
+    // 滑鼠直接點擊 3D 畫面也能揮劍（非拖曳超過 8px），連點越快揮出越多不同招式＋觸發 360° 專屬大絕！
+    let _slashDownPos = null;
+    sceneManager.renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      _slashDownPos = { x: e.clientX, y: e.clientY, t: performance.now() };
+    });
+    sceneManager.renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!_slashDownPos) return;
+      const dist = Math.hypot(e.clientX - _slashDownPos.x, e.clientY - _slashDownPos.y);
+      const dt = performance.now() - _slashDownPos.t;
+      _slashDownPos = null;
+      if (dist <= 8 && dt <= 320 && cameraRig.isStreetMode() && !cameraRig.isMouseLookLocked()) {
+        hud.cb.onPlayerAttack?.();
+      }
+    });
+
+    // 繞目標 360° 衝刺大絕更新迴圈
+    let _lastUltTick = performance.now();
+    const tickUltimateOrbit = () => {
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - _lastUltTick) / 1000));
+      _lastUltTick = now;
+      if (_ultOrbit) {
+        _ultOrbit.elapsed += dt;
+        const p = Math.min(1, _ultOrbit.elapsed / _ultOrbit.duration);
+        const angle = _ultOrbit.startAngle + p * Math.PI * 2 * _ultOrbit.orbits;
+        const nx = _ultOrbit.cx + Math.sin(angle) * _ultOrbit.radius;
+        const nz = _ultOrbit.cz + Math.cos(angle) * _ultOrbit.radius;
+        cameraRig.teleportTo2DPoint(nx, nz);
+        cameraRig.characterFacingYaw = Math.atan2(_ultOrbit.cx - nx, _ultOrbit.cz - nz);
+        if (p >= 1) {
+          _ultOrbit = null;
+        }
+      }
+      requestAnimationFrame(tickUltimateOrbit);
+    };
+    requestAnimationFrame(tickUltimateOrbit);
 
     window.addEventListener('resize', () => {
       minimap.resize();

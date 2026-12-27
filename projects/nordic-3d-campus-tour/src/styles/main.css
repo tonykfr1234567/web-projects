@@ -4732,25 +4732,135 @@ body.is-pure-gamepad #joystick-zone {
 body.is-pure-gamepad #action-pad {
   right: calc(16px + var(--safe-right));
   bottom: calc(16px + var(--safe-bottom));
+  width: 176px;
+  height: 184px;
+  position: fixed;
+  display: block !important;
+  pointer-events: none;
 }
 
-body.is-pure-gamepad #action-pad .action-sub-row > :not(#btn-act-attack) {
-  display: none !important;
+body.is-pure-gamepad #action-pad .action-sub-row,
+body.is-pure-gamepad #action-pad .action-main-row {
+  position: static;
+  display: block !important;
+  gap: 0;
+  pointer-events: none;
 }
 
-body.is-pure-gamepad:not(.is-battle-stage) #action-pad #btn-act-attack {
-  display: none !important;
-}
-
-body.is-pure-gamepad.is-battle-stage #action-pad #btn-act-attack {
-  width: 42px;
-  height: 42px;
-  padding: 0;
+/* 核心右下角大顆清楚「往上跳躍」主按鈕 */
+body.is-pure-gamepad #action-pad #btn-act-jump {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 74px;
+  height: 74px;
   border-radius: 50%;
+  pointer-events: auto;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: linear-gradient(145deg, rgba(34, 197, 94, 0.94), rgba(16, 185, 129, 0.88)) !important;
+  border: 2.5px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 10px 26px rgba(16, 185, 129, 0.42), inset 0 2px 6px rgba(255, 255, 255, 0.45);
+  color: #ffffff !important;
+  z-index: 4;
 }
 
-body.is-pure-gamepad.is-battle-stage #action-pad #btn-act-attack span:last-child {
-  display: none;
+body.is-pure-gamepad #action-pad #btn-act-jump .act-glyph {
+  font-size: 22px;
+  line-height: 1;
+}
+
+body.is-pure-gamepad #action-pad #btn-act-jump .act-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+/* 其餘招式與道具按鈕以跳躍鈕為圓心，清楚環繞一圈弧線排列 */
+body.is-pure-gamepad #action-pad #btn-act-crouch,
+body.is-pure-gamepad #action-pad #btn-act-attack,
+body.is-pure-gamepad #action-pad #btn-act-dance,
+body.is-pure-gamepad #action-pad #btn-open-shop,
+body.is-pure-gamepad #action-pad #btn-toggle-view-person {
+  position: absolute;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  pointer-events: auto;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.82) !important;
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+  color: #0f172a !important;
+  font-size: 10px !important;
+  font-weight: 700;
+  z-index: 3;
+}
+
+body.is-pure-gamepad #action-pad #btn-act-crouch span:first-child,
+body.is-pure-gamepad #action-pad #btn-act-attack span:first-child,
+body.is-pure-gamepad #action-pad #btn-act-dance span:first-child,
+body.is-pure-gamepad #action-pad #btn-open-shop span:first-child,
+body.is-pure-gamepad #action-pad #btn-toggle-view-person span:first-child {
+  font-size: 16px;
+  line-height: 1;
+}
+
+body.is-pure-gamepad #action-pad #btn-act-crouch span:last-child,
+body.is-pure-gamepad #action-pad #btn-act-attack span:last-child,
+body.is-pure-gamepad #action-pad #btn-act-dance span:last-child,
+body.is-pure-gamepad #action-pad #btn-open-shop span:last-child,
+body.is-pure-gamepad #action-pad #btn-toggle-view-person span:last-child {
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* 186° 最左下方：蹲下 */
+body.is-pure-gamepad #action-pad #btn-act-crouch {
+  right: 118px;
+  bottom: 6px;
+}
+
+/* 155° 左偏上：揮劍 */
+body.is-pure-gamepad #action-pad #btn-act-attack {
+  right: 110px;
+  bottom: 60px;
+  background: linear-gradient(145deg, rgba(254, 243, 199, 0.94), rgba(253, 230, 138, 0.9)) !important;
+  border-color: rgba(245, 158, 11, 0.65) !important;
+}
+
+/* 126° 左上方：舞步 */
+body.is-pure-gamepad #action-pad #btn-act-dance {
+  right: 82px;
+  bottom: 106px;
+}
+
+/* 98° 正上偏左：商店 */
+body.is-pure-gamepad #action-pad #btn-open-shop {
+  right: 52px;
+  bottom: 128px;
+}
+
+/* 72° 正上方：切換視角 */
+body.is-pure-gamepad #action-pad #btn-toggle-view-person {
+  right: 4px;
+  bottom: 136px;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
 }
 
 body.is-cinema-mode #btn-exit-pure-gamepad,

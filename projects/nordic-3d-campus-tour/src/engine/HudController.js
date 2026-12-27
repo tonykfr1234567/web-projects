@@ -1055,7 +1055,9 @@ export class HudController {
     this.el.personEmpId.classList.toggle('is-male', info.gender !== 'f');
     this.el.personRole.textContent = info.zoneLabel ? `${info.role || '園區夥伴'}（${info.zoneLabel}）` : (info.role || '園區互動夥伴');
     this.el.personOutfit.textContent = info.outfitLabel || '';
-    this.el.personText.textContent = info.greeting || '嗨！來跟我一起玩遊戲吧！';
+    const ultInfo = window.__NORDIC_3D__?.getPersonUltimate?.(info.empId || info.id || info.name, info.name);
+    const baseGreeting = info.greeting || '嗨！來跟我一起玩遊戲吧！';
+    this.el.personText.textContent = ultInfo ? `${baseGreeting}\n🔥 專屬大絕：${ultInfo.name}` : baseGreeting;
 
     this.el.btnPersonPeer.classList.toggle('hidden', !info.nearbyPeerName);
     if (info.nearbyPeerName) {

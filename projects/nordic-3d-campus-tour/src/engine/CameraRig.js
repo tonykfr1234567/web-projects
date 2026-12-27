@@ -97,6 +97,7 @@ export class CameraRig {
     this._glideAnchorVec = new THREE.Vector3();
 
     this.autoPointerLock = false;
+    this.pureGamepadMode = false;
     this.isPointerLocked = false;
     this.wasdMouseLookActive = false;
     this._lastFreeLookClientX = null;
@@ -477,6 +478,7 @@ export class CameraRig {
   }
 
   _requestNativePointerLock() {
+    if (this.pureGamepadMode) return;
     if (typeof document === 'undefined' || !this.domElement) return;
     if (document.pointerLockElement === this.domElement) return;
     try {
@@ -490,7 +492,7 @@ export class CameraRig {
   }
 
   engageWasdLookLock() {
-    if (!this.isStreetMode() || this.isTouch) return;
+    if (!this.isStreetMode() || this.isTouch || this.pureGamepadMode) return;
     const wasLocked = this.isMouseLookLocked();
     this.wasdMouseLookActive = true;
     this._mouseDragActive = false;
@@ -579,10 +581,18 @@ export class CameraRig {
 
   setAutoPointerLock(enabled) {
     this.autoPointerLock = Boolean(enabled);
-    if (this.autoPointerLock && this.isStreetMode()) {
+    if (this.autoPointerLock && this.isStreetMode() && !this.pureGamepadMode) {
       this.engageWasdLookLock();
     } else if (!this.autoPointerLock && this.isMouseLookLocked()) {
       this.releaseWasdLookLock('toggle');
+    }
+  }
+
+  setPureGamepadMode(enabled) {
+    const next = Boolean(enabled);
+    this.pureGamepadMode = next;
+    if (next && this.isMouseLookLocked()) {
+      this.releaseWasdLookLock('gamepad');
     }
   }
 
@@ -1532,6 +1542,7 @@ export class CameraRig {
       if (
         this.isStreetMode() &&
         !this.isTouch &&
+        !this.pureGamepadMode &&
         !e.ctrlKey &&
         !e.metaKey &&
         !e.altKey &&
@@ -1673,7 +1684,7 @@ export class CameraRig {
       }
 
       if (e.button === 0) {
-        if (this.autoPointerLock && !this.isPointerLocked) {
+        if (this.autoPointerLock && !this.pureGamepadMode && !this.isPointerLocked) {
           this.domElement.requestPointerLock?.();
         } else {
           this._mouseDragActive = true;

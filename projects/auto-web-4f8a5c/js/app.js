@@ -1839,6 +1839,9 @@ function bindEvents() {
     showToast('⬇️ 已下載三方比對成果圖卡 PNG！');
   });
 
+  els.btnExportCsv?.addEventListener('click', () => exportCheckinsCsv());
+  els.btnExportPdf?.addEventListener('click', () => exportCheckinsPdfReport());
+
   els.btnClearAllData?.addEventListener('click', async () => {
     await AppStore.clearAll();
     state.checkins = [];
@@ -1934,6 +1937,199 @@ function bindEvents() {
     if (state.currentStep === 1) renderStep1MiniChart();
     if (state.currentStep === 4) refreshTrendChartAndHistory();
   });
+}
+
+function csvCell(value) {
+  const str = String(value ?? '');
+  return `"${str.replace(/"/g, '""')}"`;
+}
+
+function exportCheckinsCsv() {
+  const rows = state.checkins || [];
+  if (rows.length === 0) {
+    showToast('目前尚無練後打卡紀錄可匯出，請先產出至少一筆三方比對報告。');
+    return;
+  }
+
+  const headers = [
+    '打卡次數',
+    '日期時間',
+    '訓練器材',
+    '訓練動作',
+    '今日實測體重(kg)',
+    '今日預期體重(kg)',
+    '實測與預期差值(kg)',
+    '目標達成率(%)',
+    '剩餘距離(%)',
+    '體態輪廓貼合率(%)',
+    '尚差幅度(%)',
+    '標準組數完成率(%)',
+    '未完成率(%)',
+    '姿勢合格率(%)',
+    '待調整率(%)'
+  ];
+
+  const lines = [headers.map(csvCell).join(',')];
+  rows.forEach((chk, idx) => {
+    const goalPair = toComplementPair(chk.goalProgressPct ?? 0);
+    const contourPair = toComplementPair(chk.contourAlignmentPct ?? 0);
+    const setPair = toComplementPair(chk.setCompletionPct ?? 100);
+    const formPair = toComplementPair(chk.formPassPct ?? 90);
+    const diff = Number(chk.weightDiffKg) || 0;
+    const diffStr = `${diff > 0 ? '+' : ''}${diff.toFixed(1)}`;
+    lines.push([
+      chk.sessionIndex || idx + 1,
+      chk.dateLabel || '',
+      chk.equipmentName || '',
+      chk.exerciseName || '',
+      Number(chk.measuredWeightKg || 0).toFixed(1),
+      Number(chk.expectedTodayWeightKg || 0).toFixed(1),
+      diffStr,
+      goalPair.primary.toFixed(1),
+      goalPair.secondary.toFixed(1),
+      contourPair.primary.toFixed(1),
+      contourPair.secondary.toFixed(1),
+      setPair.primary.toFixed(1),
+      setPair.secondary.toFixed(1),
+      formPair.primary.toFixed(1),
+      formPair.secondary.toFixed(1)
+    ].map(csvCell).join(','));
+  });
+
+  // 加上 UTF-8 BOM，讓 Excel 直接雙擊開啟時繁體中文不亂碼
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  link.download = `健身訓練與體重歷史紀錄_${dateTag}.csv`;
+  link.href = url;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(`📄 已匯出 ${rows.length} 筆訓練與體重紀錄 CSV 表格！`);
+}
+
+function exportCheckinsPdfReport() {
+  const rows = state.checkins || [];
+  if (rows.length === 0) {
+    showToast('目前尚無練後打卡紀錄可匯出，請先產出至少一筆三方比對報告。');
+    return;
+  }
+
+  const rx = state.prescription || computePrescription(state.profile);
+  const latest = rows[rows.length - 1];
+  const baseWeight = Number(state.baselineRecord?.weightKg ?? state.profile.weightKg);
+  const latestWeight = Number(latest.measuredWeightKg ?? baseWeight);
+  const totalDelta = Number((latestWeight - baseWeight).toFixed(1));
+  const totalDeltaStr = `${totalDelta > 0 ? '+' : ''}${totalDelta.toFixed(1)} kg`;
+  const chartDataUrl = els.weightTrendCanvas ? els.weightTrendCanvas.toDataURL('image/png') : '';
+  const dateLabel = new Date().toLocaleString('zh-TW', { hour12: false });
+
+  const tableRowsHtml = rows
+    .map((chk, idx) => {
+      const diff = Number(chk.weightDiffKg) || 0;
+      const diffStr = `${diff > 0 ? '+' : ''}${diff.toFixed(1)} kg`;
+      const goalPair = toComplementPair(chk.goalProgressPct ?? 0);
+      const setPair = toComplementPair(chk.setCompletionPct ?? 100);
+      const formPair = toComplementPair(chk.formPassPct ?? 90);
+      return `
+        <tr>
+          <td class="nowrap">第 ${escapeHtml(chk.sessionIndex || idx + 1)} 次</td>
+          <td class="nowrap">${escapeHtml(chk.dateLabel || '')}</td>
+          <td>${escapeHtml(chk.equipmentName || '')} — ${escapeHtml(chk.exerciseName || '')}</td>
+          <td class="nowrap num">${Number(chk.measuredWeightKg || 0).toFixed(1)} kg</td>
+          <td class="nowrap num">${Number(chk.expectedTodayWeightKg || 0).toFixed(1)} kg</td>
+          <td class="nowrap num">${escapeHtml(diffStr)}</td>
+          <td class="nowrap num">${goalPair.primaryText} / ${goalPair.secondaryText}</td>
+          <td class="nowrap num">${setPair.primaryText}</td>
+          <td class="nowrap num">${formPair.primaryText}</td>
+        </tr>
+      `;
+    })
+    .join('');
+
+  const html = `<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>AI 健身姿勢教練 — 訓練歷史與體重報告</title>
+  <style>
+    @page { size: A4 landscape; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; color: #0f172a; margin: 0; padding: 16px; line-height: 1.5; }
+    h1, h2, h3, h4 { break-after: avoid; margin: 0 0 8px; color: #0f172a; }
+    .meta { color: #475569; font-size: 12px; margin-bottom: 14px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .summary-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; break-inside: avoid; }
+    .summary-card span { display: block; font-size: 11px; color: #475569; }
+    .summary-card strong { display: block; font-size: 18px; margin-top: 2px; color: #0f172a; }
+    .chart-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-bottom: 14px; text-align: center; break-inside: avoid; }
+    .chart-box img { max-width: 100%; max-height: 220px; height: auto; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11.5px; }
+    thead { display: table-header-group; }
+    tr, td, th { break-inside: avoid; }
+    th, td { border-bottom: 1px solid #cbd5e1; border-right: 1px solid #e2e8f0; padding: 7px 8px; text-align: left; }
+    th:first-child, td:first-child { border-left: 1px solid #e2e8f0; }
+    th { background: #0f172a; color: #f8fafc; border-top: 1px solid #0f172a; font-weight: 700; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    .nowrap { white-space: nowrap; }
+    .num { text-align: right; }
+    .print-bar { margin-bottom: 12px; display: flex; justify-content: flex-end; gap: 8px; }
+    .print-bar button { padding: 8px 14px; background: #0284c7; color: #fff; border: 0; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    @media print { .print-bar { display: none; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <button type="button" onclick="window.print()">列印／另存為 PDF</button>
+  </div>
+  <h1>AI 健身姿勢教練 — 訓練歷史與體重驗收報告</h1>
+  <div class="meta">產出時間：${escapeHtml(dateLabel)} ｜ 身高 ${escapeHtml(state.profile.heightCm)} cm ｜ 處方週期 ${escapeHtml(rx.targetWeeks)} 週 ｜ 累積打卡 ${rows.length} 次</div>
+  <div class="summary-grid">
+    <div class="summary-card"><span>起始基準體重</span><strong>${baseWeight.toFixed(1)} kg</strong></div>
+    <div class="summary-card"><span>最新實測體重</span><strong>${latestWeight.toFixed(1)} kg</strong></div>
+    <div class="summary-card"><span>累積體重變化</span><strong>${escapeHtml(totalDeltaStr)}</strong></div>
+    <div class="summary-card"><span>期末目標體重</span><strong>${Number(rx.projectedEndWeightKg).toFixed(1)} kg</strong></div>
+  </div>
+  ${chartDataUrl ? `<div class="chart-box"><h3>預期體重軌跡 vs 每次練後實測體重</h3><img src="${chartDataUrl}" alt="體重趨勢圖"></div>` : ''}
+  <h3>歷次練後打卡明細表</h3>
+  <table>
+    <thead>
+      <tr>
+        <th class="nowrap">次數</th>
+        <th class="nowrap">日期時間</th>
+        <th>器材與動作</th>
+        <th class="nowrap num">實測體重</th>
+        <th class="nowrap num">預期體重</th>
+        <th class="nowrap num">差值</th>
+        <th class="nowrap num">達成 / 剩餘</th>
+        <th class="nowrap num">組數完成</th>
+        <th class="nowrap num">姿勢合格</th>
+      </tr>
+    </thead>
+    <tbody>${tableRowsHtml}</tbody>
+  </table>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank', 'width=1100,height=760');
+  if (!win) {
+    showToast('瀏覽器攔截了列印視窗，請允許彈出視窗後再點「匯出 PDF 報告」。');
+    return;
+  }
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  setTimeout(() => {
+    try {
+      win.print();
+    } catch {
+      // 使用者可手動點頁面上的「列印／另存為 PDF」按鈕
+    }
+  }, 350);
+  showToast('🖨️ 已開啟可列印／另存 PDF 的訓練歷史報告！');
 }
 
 async function initApp() {

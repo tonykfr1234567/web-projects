@@ -795,9 +795,17 @@
         <div class="card mt-md">
           <div class="card-header-flex">
             <h3 class="card-heading">📈 預期體重軌跡 vs 每次練後實測體重雙折線趨勢圖</h3>
-            <button type="button" id="btnClearAllData" class="btn btn-ghost btn-xs">
-              🗑️ 清空本機打卡紀錄
-            </button>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center;">
+              <button type="button" id="btnExportCsv" class="btn btn-outline btn-xs">
+                📄 匯出 CSV 表格
+              </button>
+              <button type="button" id="btnExportPdf" class="btn btn-primary btn-xs">
+                🖨️ 匯出 PDF 報告
+              </button>
+              <button type="button" id="btnClearAllData" class="btn btn-ghost btn-xs">
+                🗑️ 清空本機打卡紀錄
+              </button>
+            </div>
           </div>
           <div class="trend-chart-wrap">
             <canvas id="weightTrendCanvas" width="920" height="360"></canvas>
