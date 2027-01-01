@@ -1703,7 +1703,9 @@ export class PlayerAvatarSystem {
     if (this.activeEmote) {
       const meta = EMOTE_MAP.get(this.activeEmote);
       this._emoteElapsed += dt;
-      if (meta && !meta.loop && this._emoteElapsed >= (meta.duration || 0.9)) {
+      // 所有動作與韓國舞曲統一最多維持 15 秒即自動停止
+      const maxDur = meta && !meta.loop ? Math.min(15, meta.duration || 0.9) : 15;
+      if (meta && this._emoteElapsed >= maxDur) {
         this.stopEmote();
       } else if (meta) {
         emoteHandledPose = true;

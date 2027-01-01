@@ -193,6 +193,13 @@
           <span id="game-coins-val">120</span>
         </div>
         <div id="game-hearts-val" class="game-hearts-pill" aria-label="角色活力愛心">❤️❤️❤️❤️❤️</div>
+        <button type="button" id="btn-mode-peace" class="battle-mode-pill is-peace is-active" title="和平相處模式（輕鬆逛園區）">🕊️ 和平相處</button>
+        <button type="button" id="btn-mode-brawl" class="battle-mode-pill" title="開啟全園區大亂鬥（頭頂顯示人名＋血量）">⚔️ 大亂鬥</button>
+        <button type="button" id="btn-mode-redwhite" class="battle-mode-pill is-rw" title="開啟紅白對決（紅隊 vs 白隊主動開戰）">🔴⚪ 紅白對決</button>
+        <button type="button" id="btn-mode-gta" class="battle-mode-pill is-gta" title="切換俠盜獵車手風格（搶汽車飆車、街頭打人）">🕶️ 俠盜獵車手</button>
+        <button type="button" id="btn-quick-floor" class="battle-mode-pill is-floor" title="一鍵切換 5F 辦公室 / 1F 戶外遊樂園">🌳 去戶外玩</button>
+        <div id="battle-alive-pill" class="battle-alive-pill hidden" aria-live="polite">🏢 辦公室剩餘 70 人</div>
+        <div id="gta-wanted-pill" class="gta-wanted-pill hidden" aria-live="polite">🚨 通緝 ☆☆☆☆☆</div>
         <div id="game-buff-pills" class="game-buff-pills" aria-live="polite"></div>
         <div id="game-stage-banner" class="game-stage-banner hidden" role="status" aria-live="polite">
           <span id="game-stage-title" class="game-stage-title">闖關進行中</span>
@@ -205,6 +212,13 @@
           <button type="button" id="btn-open-stages" class="game-mini-btn is-stage" title="選擇五大園區麥塊趣味關卡">🏁 選關</button>
           <button type="button" id="btn-strip-shop" class="game-mini-btn is-shop" title="打開麥塊方塊道具商店">🏪 商店</button>
         </div>
+      </div>
+
+      <!-- 🕶️ 俠盜獵車手專屬操作條（搶車上車 / 跳車下車 / 氮氣加速 / 消星逃脫） -->
+      <div id="gta-action-bar" class="gta-action-bar hidden" aria-label="俠盜獵車手操作列">
+        <button type="button" id="btn-gta-car" class="gta-act-btn is-car">🚗 搶車上車 (F)</button>
+        <button type="button" id="btn-gta-nitro" class="gta-act-btn is-nitro hidden">⚡ 氮氣加速</button>
+        <button type="button" id="btn-gta-clear-stars" class="gta-act-btn is-clear hidden">🕶️ 消星逃脫</button>
       </div>
 
       <!-- 辦公狀態切換即時浮動提示膠囊 -->

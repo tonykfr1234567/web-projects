@@ -10,7 +10,7 @@
 import { INTENSITY_LEVELS, computePrescription, AppStore } from './prescription-store.js';
 import { simulatePhysiqueOutcome, generateDemoPersonDataUrl } from './physique-simulator.js';
 import { evaluatePostWorkoutCheckin, renderWeightTrendChart } from './checkin-compare.js';
-import { EQUIPMENT_CATALOG, identifyEquipmentFromFrame, PoseCoachEngine } from './equipment-pose.js';
+import { EQUIPMENT_CATALOG, MUSCLE_LABELS, identifyEquipmentFromFrame, PoseCoachEngine } from './equipment-pose.js';
 
 /* ==================== 保底常數與工具函式 ==================== */
 
@@ -292,7 +292,11 @@ function cacheElements() {
     'headerEngineBadge', 'btnInstallPwa', 'btnOpenAiSettings', 'globalToast',
     'tab-step-1', 'tab-step-2', 'tab-step-3', 'tab-step-4',
     'panel-step-1', 'panel-step-2', 'panel-step-3', 'panel-step-4',
-    // Step 1
+    'mobileBottomNav',
+    // Step 1 + v2 Hero / Rings / Muscle Map
+    'heroQuickExercise', 'heroQuickSetsReps', 'heroQuickWeight', 'btnHeroQuickPose', 'btnHeroApkGuide',
+    'ringStep1Sets', 'ringStep1Form', 'ringStep1Goal',
+    'ringStep1SetsVal', 'ringStep1FormVal', 'ringStep1GoalVal', 'step1MuscleMap',
     'inputHeightCm', 'inputWeightKg', 'selectGoalType', 'selectTargetWeeks', 'selectWeeklyDays',
     'intensityCardsGrid', 'step1EquipmentChips', 'selectEquipment', 'selectExercise',
     'chkLockCustomSetsReps', 'btnApplyRecommendedSetsReps',
@@ -323,7 +327,12 @@ function cacheElements() {
     'listFormRules', 'listCommonMistakes',
     'statCurrentSet', 'statTargetSets', 'hudSetDonePct', 'hudSetRemPct',
     'statCurrentRep', 'statTargetReps', 'statInvalidReps',
-    'hudJointLabel', 'hudPhaseBadge', 'statPrimaryAngle', 'statTargetAngleRange',
+    'hudJointLabel', 'hudBestSideBadge', 'hudPhaseBadge', 'statPrimaryAngle', 'statTargetAngleRange',
+    'poseSparklineCanvas',
+    'tempoDonePct', 'tempoRemainPct', 'tempoSegEccentric', 'tempoSegHold', 'tempoSegConcentric',
+    'tempoSecEcc', 'tempoSecHold', 'tempoSecCon', 'barTempoProgress',
+    'ringStep3Sets', 'ringStep3Form', 'ringStep3Sym',
+    'ringStep3SetsVal', 'ringStep3FormVal', 'ringStep3SymVal', 'step3MuscleMap',
     'statFormScorePct', 'statFormPenaltyPct', 'barFormScore',
     'statSymmetryPct', 'statAsymmetryPct', 'barSymmetry',
     'statAvgFormScore', 'btnFinishWorkoutToCheckin',
@@ -346,7 +355,8 @@ function cacheElements() {
     'repContourAlignPct', 'repContourGapPct', 'barRepContour',
     'repSetCompPct', 'repSetIncPct', 'barRepSets',
     'repFormPassPct', 'repFormAdjPct', 'barRepForm',
-    'repCauseActionEffectBox', 'weightTrendCanvas', 'checkinHistoryList', 'btnClearAllData',
+    'repCauseActionEffectBox', 'weightTrendCanvas', 'checkinHistoryList',
+    'btnExportCsv', 'btnExportPdf', 'btnClearAllData',
     // Modals
     'modalAiSettings', 'btnCloseAiSettings', 'inputGeminiApiKey', 'btnToggleKeyVisible',
     'selectGeminiModel', 'btnClearAiKey', 'btnSaveAiSettings',
@@ -429,6 +439,16 @@ function switchStep(stepNumber, options = {}) {
       panel.classList.toggle('active', isActive);
       panel.hidden = !isActive;
     }
+  }
+
+  // 同步手機端底部固定拇指導覽列選中態
+  if (els.mobileBottomNav) {
+    els.mobileBottomNav.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+      const btnStep = Number(btn.getAttribute('data-mobile-step'));
+      const isAct = btnStep === step;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-current', isAct ? 'page' : 'false');
+    });
   }
 
   if (step === 1) {
@@ -663,7 +683,272 @@ function recomputeAndRenderPrescription() {
   }
 
   AppStore.saveProfile(state.profile).catch(() => {});
+
+  // v2 英雄首卡快速狀態膠囊同步
+  if (els.heroQuickExercise) els.heroQuickExercise.textContent = `${eq.icon || '🏋️'} ${ex.name}`;
+  if (els.heroQuickSetsReps) els.heroQuickSetsReps.textContent = `${rx.activeSets} 組 × ${rx.activeReps} 下`;
+  if (els.heroQuickWeight) {
+    els.heroQuickWeight.textContent = `${state.profile.weightKg.toFixed(1)} → ${rx.projectedEndWeightKg.toFixed(1)} kg`;
+  }
+
+  // v2 步驟 ① SVG 活動圓環與互動式目標發力肌群圖同步
+  updateStep1ActivityRings(weekSplit.primary);
+  renderTargetMuscleMap(els.step1MuscleMap, ex, false);
+  renderTargetMuscleMap(els.step3MuscleMap, ex, true);
+
   renderStep1MiniChart();
+}
+
+/* ==================== v2 視覺儀表元件：SVG 活動圓環、目標肌群發光圖、波形與 Tempo ==================== */
+
+function setSvgRingProgress(circleEl, pctVal) {
+  if (!circleEl) return;
+  const r = Number(circleEl.getAttribute('r')) || 40;
+  const circumference = 2 * Math.PI * r;
+  const clamped = Math.min(100, Math.max(0, Number(pctVal) || 0));
+  const offset = circumference * (1 - clamped / 100);
+  circleEl.setAttribute('stroke-dasharray', circumference.toFixed(2));
+  circleEl.setAttribute('stroke-dashoffset', offset.toFixed(2));
+}
+
+function updateStep1ActivityRings(trainDayPct = 57.1) {
+  const latest = state.checkins && state.checkins.length > 0 ? state.checkins[state.checkins.length - 1] : null;
+  const freqPct = Number(trainDayPct) || 57.1;
+  const formPct = Number(latest?.formPassPct ?? state.lastSessionStats?.avgFormScorePct ?? 92.5);
+  const goalPct = Number(latest?.goalProgressPct ?? 0);
+
+  setSvgRingProgress(els.ringStep1Sets, freqPct);
+  setSvgRingProgress(els.ringStep1Form, formPct);
+  setSvgRingProgress(els.ringStep1Goal, Math.max(6, goalPct));
+
+  if (els.ringStep1SetsVal) els.ringStep1SetsVal.textContent = `${freqPct.toFixed(1)}%`;
+  if (els.ringStep1FormVal) els.ringStep1FormVal.textContent = `${formPct.toFixed(1)}%`;
+  if (els.ringStep1GoalVal) els.ringStep1GoalVal.textContent = `${goalPct.toFixed(1)}%`;
+}
+
+function updateStep3ActivityRings(setPct = 0, formPct = 100, symPct = 98) {
+  setSvgRingProgress(els.ringStep3Sets, setPct);
+  setSvgRingProgress(els.ringStep3Form, formPct);
+  setSvgRingProgress(els.ringStep3Sym, symPct);
+
+  if (els.ringStep3SetsVal) els.ringStep3SetsVal.textContent = `${Number(setPct).toFixed(1)}%`;
+  if (els.ringStep3FormVal) els.ringStep3FormVal.textContent = `${Number(formPct).toFixed(1)}%`;
+  if (els.ringStep3SymVal) els.ringStep3SymVal.textContent = `${Number(symPct).toFixed(1)}%`;
+}
+
+function renderTargetMuscleMap(container, exercise, compact = false) {
+  if (!container || !exercise) return;
+  const primary = new Set(Array.isArray(exercise.primaryMuscles) ? exercise.primaryMuscles : ['quads', 'glutes']);
+  const secondary = new Set(Array.isArray(exercise.secondaryMuscles) ? exercise.secondaryMuscles : ['abs']);
+
+  const cls = (code) => {
+    if (primary.has(code)) return 'muscle-region is-primary';
+    if (secondary.has(code)) return 'muscle-region is-secondary';
+    return 'muscle-region';
+  };
+
+  const frontSvg = `
+    <div class="muscle-figure-box">
+      <svg class="muscle-figure-svg" viewBox="0 0 100 150" role="img" aria-label="正面目標肌群發光示意">
+        <!-- 頭部與頸部 -->
+        <circle class="muscle-base-silhouette" cx="50" cy="14" r="9"/>
+        <rect class="muscle-base-silhouette" x="46" y="23" width="8" height="6" rx="2"/>
+        <!-- 胸大肌 -->
+        <path class="${cls('chest')}" data-muscle="chest" d="M35 31 Q50 28 65 31 L63 48 Q50 51 37 48 Z"/>
+        <!-- 三角肌（前／中束） -->
+        <ellipse class="${cls('shoulders')}" data-muscle="shoulders" cx="29" cy="36" rx="7" ry="8"/>
+        <ellipse class="${cls('shoulders')}" data-muscle="shoulders" cx="71" cy="36" rx="7" ry="8"/>
+        <!-- 肱二頭肌 -->
+        <rect class="${cls('biceps')}" data-muscle="biceps" x="21" y="44" width="9" height="20" rx="4"/>
+        <rect class="${cls('biceps')}" data-muscle="biceps" x="70" y="44" width="9" height="20" rx="4"/>
+        <!-- 前臂肌群 -->
+        <rect class="${cls('forearms')}" data-muscle="forearms" x="19" y="65" width="8" height="21" rx="3.5"/>
+        <rect class="${cls('forearms')}" data-muscle="forearms" x="73" y="65" width="8" height="21" rx="3.5"/>
+        <!-- 腹直肌與核心 -->
+        <rect class="${cls('abs')}" data-muscle="abs" x="39" y="50" width="22" height="26" rx="5"/>
+        <!-- 髖骨底架 -->
+        <path class="muscle-base-silhouette" d="M36 77 L64 77 L62 88 L38 88 Z"/>
+        <!-- 股四頭肌 -->
+        <rect class="${cls('quads')}" data-muscle="quads" x="35" y="88" width="13" height="31" rx="5"/>
+        <rect class="${cls('quads')}" data-muscle="quads" x="52" y="88" width="13" height="31" rx="5"/>
+        <!-- 小腿 -->
+        <rect class="${cls('calves')}" data-muscle="calves" x="36" y="121" width="10" height="23" rx="4"/>
+        <rect class="${cls('calves')}" data-muscle="calves" x="54" y="121" width="10" height="23" rx="4"/>
+      </svg>
+      <span class="muscle-figure-label">正面視圖</span>
+    </div>
+  `;
+
+  const backSvg = `
+    <div class="muscle-figure-box">
+      <svg class="muscle-figure-svg" viewBox="0 0 100 150" role="img" aria-label="背面目標肌群發光示意">
+        <circle class="muscle-base-silhouette" cx="50" cy="14" r="9"/>
+        <!-- 斜方肌與菱形肌 -->
+        <path class="${cls('traps')}" data-muscle="traps" d="M43 24 L57 24 L67 35 L50 47 L33 35 Z"/>
+        <!-- 三角肌後束 -->
+        <ellipse class="${cls('rear_delts')}" data-muscle="rear_delts" cx="29" cy="36" rx="7" ry="7"/>
+        <ellipse class="${cls('rear_delts')}" data-muscle="rear_delts" cx="71" cy="36" rx="7" ry="7"/>
+        <!-- 肱三頭肌 -->
+        <rect class="${cls('triceps')}" data-muscle="triceps" x="21" y="44" width="9" height="20" rx="4"/>
+        <rect class="${cls('triceps')}" data-muscle="triceps" x="70" y="44" width="9" height="20" rx="4"/>
+        <!-- 前臂 -->
+        <rect class="${cls('forearms')}" data-muscle="forearms" x="19" y="65" width="8" height="21" rx="3.5"/>
+        <rect class="${cls('forearms')}" data-muscle="forearms" x="73" y="65" width="8" height="21" rx="3.5"/>
+        <!-- 背闊肌 -->
+        <path class="${cls('lats')}" data-muscle="lats" d="M34 40 L48 48 L45 64 L36 60 Z"/>
+        <path class="${cls('lats')}" data-muscle="lats" d="M66 40 L52 48 L55 64 L64 60 Z"/>
+        <!-- 豎脊肌／下背 -->
+        <rect class="${cls('lower_back')}" data-muscle="lower_back" x="43" y="56" width="14" height="19" rx="4"/>
+        <!-- 臀大肌 -->
+        <rect class="${cls('glutes')}" data-muscle="glutes" x="35" y="76" width="30" height="15" rx="6"/>
+        <!-- 腿後肌群 -->
+        <rect class="${cls('hamstrings')}" data-muscle="hamstrings" x="35" y="92" width="13" height="28" rx="5"/>
+        <rect class="${cls('hamstrings')}" data-muscle="hamstrings" x="52" y="92" width="13" height="28" rx="5"/>
+        <!-- 小腿肌群 -->
+        <rect class="${cls('calves')}" data-muscle="calves" x="36" y="122" width="10" height="22" rx="4"/>
+        <rect class="${cls('calves')}" data-muscle="calves" x="54" y="122" width="10" height="22" rx="4"/>
+      </svg>
+      <span class="muscle-figure-label">背面視圖</span>
+    </div>
+  `;
+
+  const primaryTags = [...primary]
+    .map((m) => `<span class="muscle-tag primary">● ${escapeHtml(MUSCLE_LABELS[m] || m)}</span>`)
+    .join('');
+  const secondaryTags = compact
+    ? [...secondary]
+        .slice(0, 2)
+        .map((m) => `<span class="muscle-tag secondary">${escapeHtml(MUSCLE_LABELS[m] || m)}</span>`)
+        .join('')
+    : [...secondary]
+        .map((m) => `<span class="muscle-tag secondary">${escapeHtml(MUSCLE_LABELS[m] || m)}</span>`)
+        .join('');
+
+  container.innerHTML = `
+    <div class="muscle-svg-pair">${frontSvg}${backSvg}</div>
+    <div class="muscle-tag-list">${primaryTags}${secondaryTags}</div>
+  `;
+}
+
+function renderAngleSparkline(canvas, angleHistory = [], targetAngles = null, formScorePct = 95) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const w = canvas.width || 440;
+  const h = canvas.height || 86;
+
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#050b16';
+  ctx.fillRect(0, 0, w, h);
+
+  const minAng = 30;
+  const maxAng = 185;
+  const padL = 32;
+  const padR = 14;
+  const padT = 8;
+  const padB = 10;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const yOf = (deg) => {
+    const clamped = Math.min(maxAng, Math.max(minAng, deg));
+    return padT + ((maxAng - clamped) / (maxAng - minAng)) * plotH;
+  };
+
+  // 水平參考虛線 (180 / 120 / 60)
+  ctx.save();
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.lineWidth = 1;
+  ctx.font = '600 10px system-ui, sans-serif';
+  ctx.fillStyle = '#64748b';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for (const tick of [170, 110, 50]) {
+    const y = yOf(tick);
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(w - padR, y);
+    ctx.stroke();
+    ctx.fillText(`${tick}°`, padL - 5, y);
+  }
+
+  // 目標峰值安全帶（翠綠半透明水平帶）
+  if (targetAngles && Number.isFinite(targetAngles.peakDeg)) {
+    const tol = Number(targetAngles.toleranceDeg) || 14;
+    const yTop = yOf(targetAngles.peakDeg + tol);
+    const yBot = yOf(targetAngles.peakDeg - tol);
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+    ctx.fillRect(padL, Math.min(yTop, yBot), plotW, Math.max(4, Math.abs(yBot - yTop)));
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+    ctx.setLineDash([4, 4]);
+    const yPeak = yOf(targetAngles.peakDeg);
+    ctx.beginPath();
+    ctx.moveTo(padL, yPeak);
+    ctx.lineTo(w - padR, yPeak);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // 繪製最近 60 幀平滑折線
+  const pts = Array.isArray(angleHistory) && angleHistory.length >= 2
+    ? angleHistory
+    : [{ angle: targetAngles?.startDeg ?? 170 }, { angle: targetAngles?.startDeg ?? 170 }];
+
+  const lineColor = formScorePct < 70 ? '#f87171' : formScorePct < 82 ? '#fbbf24' : '#22d3ee';
+  const count = pts.length;
+  const xOf = (i) => padL + (i / Math.max(1, count - 1)) * plotW;
+
+  // 柔和漸層填色
+  const grad = ctx.createLinearGradient(0, padT, 0, h - padB);
+  grad.addColorStop(0, `${lineColor}44`);
+  grad.addColorStop(1, `${lineColor}00`);
+
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const x = xOf(i);
+    const y = yOf(p.angle);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2.4;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // 填色區域
+  ctx.lineTo(xOf(count - 1), h - padB);
+  ctx.lineTo(xOf(0), h - padB);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // 尾端發光點
+  const lastX = xOf(count - 1);
+  const lastY = yOf(pts[count - 1].angle);
+  ctx.beginPath();
+  ctx.arc(lastX, lastY, 4.2, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.shadowColor = lineColor;
+  ctx.shadowBlur = 10;
+  ctx.fill();
+  ctx.restore();
+}
+
+function updateTempoGuide(tempo = null) {
+  if (!tempo) return;
+  if (els.tempoSecEcc && tempo.eccentricSec) els.tempoSecEcc.textContent = `${Number(tempo.eccentricSec).toFixed(1)}s`;
+  if (els.tempoSecHold && tempo.holdSec) els.tempoSecHold.textContent = `${Number(tempo.holdSec).toFixed(1)}s`;
+  if (els.tempoSecCon && tempo.concentricSec) els.tempoSecCon.textContent = `${Number(tempo.concentricSec).toFixed(1)}s`;
+
+  const p = String(tempo.phase || 'ready');
+  els.tempoSegEccentric?.classList.toggle('active', p === 'eccentric' || p === 'descending');
+  els.tempoSegHold?.classList.toggle('active', p === 'peak' || p === 'bottom');
+  els.tempoSegConcentric?.classList.toggle('active', p === 'concentric' || p === 'ascending');
+
+  const pair = toComplementPair(tempo.phaseProgressPct ?? 0);
+  if (els.tempoDonePct) els.tempoDonePct.textContent = pair.primaryText;
+  if (els.tempoRemainPct) els.tempoRemainPct.textContent = pair.secondaryText;
+  if (els.barTempoProgress) els.barTempoProgress.style.width = `${pair.primary}%`;
 }
 
 function renderStep1MiniChart() {
@@ -909,6 +1194,18 @@ function syncStep3TargetAndRules() {
     restSeconds: rx.restSeconds,
     voiceEnabled: state.voiceEnabled
   });
+
+  // v2 同步步驟 ③ 肌群圖、Tempo 秒數與初始波形基準
+  renderTargetMuscleMap(els.step3MuscleMap, ex, true);
+  updateTempoGuide({
+    phase: 'ready',
+    eccentricSec: ex.tempoSpec?.eccentricSec ?? 2.0,
+    holdSec: ex.tempoSpec?.holdSec ?? 0.5,
+    concentricSec: ex.tempoSpec?.concentricSec ?? 1.0,
+    phaseProgressPct: 0
+  });
+  renderAngleSparkline(els.poseSparklineCanvas, [], ex.targetAngles || null, 95);
+  updateStep3ActivityRings(0, 100, 98);
 }
 
 /**
@@ -1093,6 +1390,24 @@ function handlePoseFrameUpdate(frameState = {}) {
 
   const avgForm = Number(frameState.avgFormScorePct ?? formPair.primary).toFixed(1);
   if (els.statAvgFormScore) els.statAvgFormScore.textContent = `${avgForm}%`;
+
+  // v2 即時更新 One-Euro 自動選邊膠囊、角度波形 Sparkline、Tempo 節奏條與三環儀表
+  if (els.hudBestSideBadge) {
+    const sideLabel = frameState.activeSideLabel || '雙側加權';
+    els.hudBestSideBadge.textContent = frameState.occluded
+      ? '⚠️ 關節略遮擋'
+      : `One-Euro・${sideLabel}`;
+  }
+  renderAngleSparkline(
+    els.poseSparklineCanvas,
+    frameState.angleHistory,
+    frameState.targetAngles,
+    formPair.primary
+  );
+  if (frameState.tempo) {
+    updateTempoGuide(frameState.tempo);
+  }
+  updateStep3ActivityRings(setProgPair.primary, formPair.primary, symPair.primary);
 
   // 遠距大字即時姿勢指導橫幅
   if (els.liveCoachBanner && els.liveCoachText && els.liveCoachIcon) {
@@ -1438,6 +1753,12 @@ function renderCheckinReportToDom(report) {
   if (els.repCauseActionEffectBox) {
     els.repCauseActionEffectBox.innerHTML = formatStructuredCaeHtml(report.causeActionEffectText);
   }
+
+  // 同步更新步驟 ① 活動圓環的目標推進度與姿勢標準度
+  if (state.prescription) {
+    const wk = toComplementPair((state.prescription.weeklyDays / 7) * 100);
+    updateStep1ActivityRings(wk.primary);
+  }
 }
 
 function refreshTrendChartAndHistory() {
@@ -1498,6 +1819,30 @@ function bindEvents() {
   for (let i = 1; i <= 4; i += 1) {
     els[`tab-step-${i}`]?.addEventListener('click', () => switchStep(i));
   }
+
+  // 手機端底部固定拇指導覽列
+  if (els.mobileBottomNav) {
+    els.mobileBottomNav.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetStep = Number(btn.getAttribute('data-mobile-step'));
+        if (targetStep >= 1 && targetStep <= 4) switchStep(targetStep);
+      });
+    });
+  }
+
+  // v2 英雄首卡快速按鈕
+  els.btnHeroQuickPose?.addEventListener('click', () => {
+    switchStep(3);
+    const engine = ensurePoseEngine();
+    syncStep3TargetAndRules();
+    engine.startDemoMode(state.profile.exerciseId);
+    state.poseMode = 'demo';
+    showToast('▶️ 已直接進入 One-Euro 33 點互動骨架示範訓練！');
+  });
+
+  els.btnHeroApkGuide?.addEventListener('click', () => {
+    els.modalInstallGuide?.classList.remove('hidden');
+  });
 
   // 步驟 ① 輸入聯動
   const onBasicProfileChange = () => {
@@ -1829,9 +2174,17 @@ function bindEvents() {
       showToast('請先點擊「📊 產出三方成效＆體重比對報告」以生成可下載的三方成果圖卡！');
       return;
     }
-    const link = document.createElement('a');
     const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    link.download = `健身體態三方驗收報告_${dateTag}.png`;
+    const fileName = `健身體態三方驗收報告_${dateTag}.png`;
+    // Android APK 原生橋接：直存至系統 Downloads 資料夾
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64File === 'function') {
+      const base64 = dataUrl.split(',')[1] || '';
+      window.AndroidBridge.saveBase64File(fileName, 'image/png', base64);
+      showToast(`⬇️ 已透過 Android 儲存三方成果圖卡至下載資料夾（${fileName}）！`);
+      return;
+    }
+    const link = document.createElement('a');
+    link.download = fileName;
     link.href = dataUrl;
     document.body.appendChild(link);
     link.click();
@@ -1997,11 +2350,24 @@ function exportCheckinsCsv() {
   });
 
   // 加上 UTF-8 BOM，讓 Excel 直接雙擊開啟時繁體中文不亂碼
-  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const csvText = '\uFEFF' + lines.join('\r\n');
+  const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const fileName = `健身訓練與體重歷史紀錄_${dateTag}.csv`;
+
+  // Android APK 原生橋接：直存至系統 Downloads 資料夾
+  if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64File === 'function') {
+    const bytes = new TextEncoder().encode(csvText);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+    window.AndroidBridge.saveBase64File(fileName, 'text/csv', btoa(bin));
+    showToast(`📄 已透過 Android 匯出 ${rows.length} 筆 CSV 紀錄至下載資料夾！`);
+    return;
+  }
+
+  const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  link.download = `健身訓練與體重歷史紀錄_${dateTag}.csv`;
+  link.download = fileName;
   link.href = url;
   document.body.appendChild(link);
   link.click();

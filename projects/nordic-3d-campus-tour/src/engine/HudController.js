@@ -1041,8 +1041,10 @@ export class HudController {
     }
   }
 
-  showPersonDialog(info) {
+  showPersonDialog(info, options = {}) {
     if (!info) return;
+    // v11.1 只有玩家親自點擊該人的人頭／身體才允許彈出名片，其餘自動或靠近事件一律忽略
+    if (!options.fromClick) return;
     this.activePersonInfo = info;
     this.el.personAvatar.textContent = info.name.slice(0, 1);
     this.el.personAvatar.classList.toggle('is-female', info.gender === 'f');
@@ -1189,6 +1191,37 @@ export class HudController {
     }
   }
 
+  _clearMenuAutoHide() {
+    if (this._menuAutoHideTimer) {
+      clearTimeout(this._menuAutoHideTimer);
+      this._menuAutoHideTimer = null;
+    }
+  }
+
+  _scheduleMenuAutoHide() {
+    this._clearMenuAutoHide();
+    if (this.isPureGamepad) return;
+    // v11.5 展開選單後，最多 10 秒沒動作自動隱藏回傳說對決純搖桿介面
+    this._menuAutoHideTimer = setTimeout(() => {
+      this._menuAutoHideTimer = null;
+      if (!this.isPureGamepad) {
+        this.setPureGamepadMode(true);
+      }
+    }, 10000);
+  }
+
+  _ensureMenuAutoHideListeners() {
+    if (this._menuAutoHideBound || typeof window === 'undefined') return;
+    this._menuAutoHideBound = true;
+    const resetIfOpen = () => {
+      if (!this.isPureGamepad) {
+        this._scheduleMenuAutoHide();
+      }
+    };
+    window.addEventListener('pointerdown', resetIfOpen, { passive: true });
+    window.addEventListener('keydown', resetIfOpen, { passive: true });
+  }
+
   setPureGamepadMode(enabled) {
     const next = Boolean(enabled);
     this.isPureGamepad = next;
@@ -1197,9 +1230,14 @@ export class HudController {
       this.el.btnPureGamepad.classList.toggle('is-active', next);
       this.el.btnPureGamepad.setAttribute('aria-pressed', String(next));
     }
-    this.el.btnExitPureGamepad?.classList.toggle('hidden', !next);
+    if (this.el.btnExitPureGamepad) {
+      this.el.btnExitPureGamepad.classList.remove('hidden');
+      this.el.btnExitPureGamepad.textContent = next ? '☰ 顯示選單' : '✕ 隱藏選單';
+      this.el.btnExitPureGamepad.title = next ? '點擊顯示完整選單' : '點擊立即隱藏選單（或 10 秒無動作自動隱藏）';
+    }
 
     if (next) {
+      this._clearMenuAutoHide();
       this.el.settingsPopover?.classList.add('hidden');
       this.el.btnToggleSettings?.classList.remove('is-active');
       this.setEmoteWheelOpen(false);
@@ -1210,6 +1248,9 @@ export class HudController {
         this.el.minimapCard?.classList.add('is-mobile-hidden');
         this.el.btnMobileMinimap?.classList.remove('is-active');
       }
+    } else {
+      this._ensureMenuAutoHideListeners();
+      this._scheduleMenuAutoHide();
     }
 
     this.cb.onPureGamepadChange?.(next);
@@ -2353,7 +2394,7 @@ export class HudController {
     });
 
     this.el.btnExitPureGamepad?.addEventListener('click', () => {
-      this.setPureGamepadMode(false);
+      this.setPureGamepadMode(!this.isPureGamepad);
     });
 
     this.el.btnAbortStage?.addEventListener('click', () => {

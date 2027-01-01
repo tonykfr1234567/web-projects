@@ -86,7 +86,7 @@ export class CameraRig {
     this._impulseVx = 0;
     this._impulseVz = 0;
 
-    this.viewPersonMode = '1p';
+    this.viewPersonMode = '3p';
     this.platformHeightResolver = null;
     this.cameraClipResolver = null;
 
@@ -205,11 +205,12 @@ export class CameraRig {
     this.characterFacingYaw = this.yaw + Math.PI;
   }
 
-  // ---------- v10.0 視角切換（1P / 3P / 正面自拍）與跳蹲物理 API ----------
+  // ---------- v10.4 固定第三人稱視角（取消 1P，保留 3P 全身 ↔ 正面自拍）與跳蹲物理 API ----------
   setViewPersonMode(mode) {
-    if (!VALID_VIEW_PERSON_MODES.includes(mode)) return this.viewPersonMode;
-    const changed = this.viewPersonMode !== mode;
-    this.viewPersonMode = mode;
+    const resolved = mode === '1p' ? '3p' : mode;
+    if (!VALID_VIEW_PERSON_MODES.includes(resolved)) return this.viewPersonMode;
+    const changed = this.viewPersonMode !== resolved;
+    this.viewPersonMode = resolved;
     if (this.isStreetMode() && !this.transition) {
       const eyeY = this.playerFootY + this._getBaseEyeOffset(this.mode) - this.crouchBlend * 0.56;
       this._applyViewPersonCamera(eyeY);
@@ -221,8 +222,7 @@ export class CameraRig {
   }
 
   cycleViewPersonMode() {
-    const idx = VALID_VIEW_PERSON_MODES.indexOf(this.viewPersonMode);
-    const next = VALID_VIEW_PERSON_MODES[(idx + 1) % VALID_VIEW_PERSON_MODES.length];
+    const next = this.viewPersonMode === '3p' ? 'selfie' : '3p';
     return this.setViewPersonMode(next);
   }
 
@@ -399,11 +399,12 @@ export class CameraRig {
     );
 
     if (this.viewPersonMode === '3p') {
-      const baseDist = is1F ? 3.1 : 2.25;
+      const baseDist = is1F ? (this.drivingCameraBoost ? 8.4 : 3.1) : 2.25;
+      const heightBoost = is1F && this.drivingCameraBoost ? 2.1 : 0;
       const orbitPitch = THREE.MathUtils.clamp(-this.pitch * 0.62, -0.42, 0.82);
       const horizDist = baseDist * Math.cos(orbitPitch);
       const idealY = THREE.MathUtils.clamp(
-        eyeY + 0.45 + Math.sin(orbitPitch) * baseDist * 0.72,
+        eyeY + 0.45 + heightBoost + Math.sin(orbitPitch) * baseDist * 0.72,
         minCamY,
         maxCamY
       );
@@ -478,36 +479,13 @@ export class CameraRig {
   }
 
   _requestNativePointerLock() {
-    if (this.pureGamepadMode) return;
-    if (typeof document === 'undefined' || !this.domElement) return;
-    if (document.pointerLockElement === this.domElement) return;
-    try {
-      const p = this.domElement.requestPointerLock?.();
-      if (p && typeof p.catch === 'function') {
-        p.catch(() => {});
-      }
-    } catch {
-      // 忽略瀏覽器冷卻期間之暫時拒絕，後續按鍵或點擊將自動補鎖
-    }
+    // v10.4 全模式永不鎖定滑鼠，方便玩家隨時點擊道具、技能與左鍵揮劍
+    return;
   }
 
   engageWasdLookLock() {
-    if (!this.isStreetMode() || this.isTouch || this.pureGamepadMode) return;
-    const wasLocked = this.isMouseLookLocked();
-    this.wasdMouseLookActive = true;
-    this._mouseDragActive = false;
-    this._downPos = null;
-    this._dragExceededDeadzone = false;
-    this.yawVel = 0;
-    this.pitchVel = 0;
-    this.domElement?.classList?.remove('is-grabbing', 'is-pointer');
-    if (typeof document !== 'undefined') {
-      document.body?.classList.add('is-wasd-look-locked');
-    }
-    this._requestNativePointerLock();
-    if (!wasLocked) {
-      this.onPointerLockChange?.(true, 'wasd');
-    }
+    // v10.4 全模式永不鎖定滑鼠中心視角
+    return;
   }
 
   releaseWasdLookLock(reason = 'keyboard') {
@@ -1464,16 +1442,11 @@ export class CameraRig {
     const dYaw = dx * sens;
     const dPitch = dy * sens;
     this.yaw += dYaw;
-    this.pitch = THREE.MathUtils.clamp(
-      this.pitch + dPitch,
-      THREE.MathUtils.degToRad(-72),
-      THREE.MathUtils.degToRad(72)
-    );
+    this.pitch = 0; // v10.9 維持平視角度，無法看天花板與地板
     if (recordVelocity) {
       const targetYawVel = THREE.MathUtils.clamp((dYaw / dtSec) * 0.42, -4.2, 4.2);
-      const targetPitchVel = THREE.MathUtils.clamp((dPitch / dtSec) * 0.42, -3.2, 3.2);
       this.yawVel = this.yawVel * 0.35 + targetYawVel * 0.65;
-      this.pitchVel = this.pitchVel * 0.35 + targetPitchVel * 0.65;
+      this.pitchVel = 0;
     }
   }
 
@@ -1481,33 +1454,24 @@ export class CameraRig {
     this._onKeyDown = (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
 
-      // 1. 在 WASD 滑鼠置中視角鎖定模式下，按鍵盤 Alt / Tab / M / ` / Esc 解除鎖定（保留 KeyC 供順暢蹲下！）
-      if (
-        this.isMouseLookLocked() &&
-        ['Escape', 'AltLeft', 'AltRight', 'Tab', 'KeyM', 'Backquote'].includes(e.code)
-      ) {
-        if (e.code !== 'Escape') {
-          e.preventDefault();
-        }
-        this.releaseWasdLookLock(e.code === 'Escape' ? 'escape' : 'keyboard');
-        return;
-      }
-
       this.keys.add(e.code);
-      if (this.isStreetMode() && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+      if (this.isStreetMode() && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'AltLeft', 'AltRight'].includes(e.code)) {
         e.preventDefault();
       }
 
-      // v10.0 跳躍（Space）、蹲下（按住 Ctrl 或按 C 切換）、視角切換（按 V 切換 1P / 3P / 自拍）
+      // v10.4 操作綁定：Space 跳躍、Alt 按住蹲下（亦相容 Ctrl/C）、Enter 打人／揮劍連段、V 切換 3P/自拍
       if (this.isStreetMode()) {
         if (e.code === 'Space' && !e.repeat) {
           this.triggerJump();
-        } else if ((e.code === 'ControlLeft' || e.code === 'ControlRight') && !e.repeat) {
+        } else if ((e.code === 'AltLeft' || e.code === 'AltRight' || e.code === 'ControlLeft' || e.code === 'ControlRight') && !e.repeat) {
           this._ctrlHoldCrouch = true;
           this.setCrouch(true);
         } else if (e.code === 'KeyC' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
           e.preventDefault();
           this.toggleCrouch();
+        } else if (e.code === 'Enter' && !e.repeat) {
+          e.preventDefault();
+          this.onAttackKey?.();
         } else if (e.code === 'KeyV' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
           e.preventDefault();
           this.cycleViewPersonMode();
@@ -1555,8 +1519,10 @@ export class CameraRig {
     this._onKeyUp = (e) => {
       this.keys.delete(e.code);
       if (
-        (e.code === 'ControlLeft' || e.code === 'ControlRight') &&
+        (e.code === 'AltLeft' || e.code === 'AltRight' || e.code === 'ControlLeft' || e.code === 'ControlRight') &&
         this._ctrlHoldCrouch &&
+        !this.keys.has('AltLeft') &&
+        !this.keys.has('AltRight') &&
         !this.keys.has('ControlLeft') &&
         !this.keys.has('ControlRight')
       ) {
@@ -1628,17 +1594,6 @@ export class CameraRig {
         this.onManualTakeover?.();
       }
 
-      // v10.0 滑鼠右鍵蹲下（支援長按蹲下放開起身，以及短按一下切換蹲下／站起，鎖定滑鼠模式下同樣即時生效！）
-      if (this.isStreetMode() && e.button === 2 && e.pointerType !== 'touch') {
-        e.preventDefault?.();
-        this._rightBtnDownAt = performance.now();
-        this._rightBtnWasCrouching = this.isCrouching;
-        if (!this.isCrouching) {
-          this.setCrouch(true);
-        }
-        return;
-      }
-
       // 若目前已處於 WASD 滑鼠置中視角鎖定模式，點擊滑鼠不再觸發點地板移動
       if (this.isMouseLookLocked() && e.pointerType !== 'touch') {
         this._downPos = null;
@@ -1683,20 +1638,34 @@ export class CameraRig {
         return;
       }
 
-      if (e.button === 0) {
-        if (this.autoPointerLock && !this.pureGamepadMode && !this.isPointerLocked) {
-          this.domElement.requestPointerLock?.();
-        } else {
-          this._mouseDragActive = true;
-          this._lastMouseX = e.clientX;
-          this._lastMouseY = e.clientY;
-          this._lastDragTs = performance.now();
-          this.yawVel = 0;
-          this.pitchVel = 0;
-          try {
-            this.domElement.setPointerCapture?.(e.pointerId);
-          } catch {}
+      if (e.button === 2) {
+        // v10.9 滑鼠右鍵唯一功能：按一下立刻把畫面旋轉對齊人物臉部朝向，並維持平視角度
+        e.preventDefault?.();
+        const faceYaw = Number.isFinite(this.characterFacingYaw) ? this.characterFacingYaw : (this.yaw + Math.PI);
+        this.yaw = faceYaw - Math.PI;
+        this.pitch = 0;
+        this.yawVel = 0;
+        this.pitchVel = 0;
+        this._rightDragFaceActive = false;
+        this._mouseDragActive = false;
+        if (!this.transition) {
+          const eyeY = this.playerFootY + this._getBaseEyeOffset(this.mode) - this.crouchBlend * 0.56;
+          this._applyViewPersonCamera(eyeY);
         }
+        return;
+      }
+
+      if (e.button === 0) {
+        this._rightDragFaceActive = false;
+        this._mouseDragActive = true;
+        this._lastMouseX = e.clientX;
+        this._lastMouseY = e.clientY;
+        this._lastDragTs = performance.now();
+        this.yawVel = 0;
+        this.pitchVel = 0;
+        try {
+          this.domElement.setPointerCapture?.(e.pointerId);
+        } catch {}
       }
     };
 
@@ -1747,11 +1716,7 @@ export class CameraRig {
           const speedBoost = 1 + Math.min(0.45, Math.hypot(dx, dy) / 90) * 0.35;
           const sens = this.baseWasdLookSens * this.mouseLookSensitivity * fovFactor * speedBoost;
           this.yaw -= dx * sens;
-          this.pitch = THREE.MathUtils.clamp(
-            this.pitch - dy * sens,
-            THREE.MathUtils.degToRad(-72),
-            THREE.MathUtils.degToRad(72)
-          );
+          this.pitch = 0; // v10.9 維持平視角度，不看天花板也不看地板
           if (!this.transition) {
             const eyeY = this.playerFootY + this._getBaseEyeOffset(this.mode) - this.crouchBlend * 0.56;
             this._applyViewPersonCamera(eyeY);
@@ -1809,6 +1774,9 @@ export class CameraRig {
         this._lastMouseX = e.clientX;
         this._lastMouseY = e.clientY;
         this._applyStreetGrabDelta(dx, dy, 0.0034, true);
+        if (this._rightDragFaceActive) {
+          this.characterFacingYaw = this.yaw + Math.PI;
+        }
         return;
       }
 
@@ -1831,18 +1799,14 @@ export class CameraRig {
     };
 
     this._onPointerUp = (e) => {
-      if (e.button === 2 && this._rightBtnDownAt > 0) {
-        const heldMs = performance.now() - this._rightBtnDownAt;
+      if (e.button === 2) {
+        this._rightDragFaceActive = false;
+        this._mouseDragActive = false;
         this._rightBtnDownAt = 0;
-        if (heldMs < 260) {
-          // 短按右鍵：若按下前原本已蹲下則切換站起；若按下前為站立則維持剛切換的蹲下狀態
-          if (this._rightBtnWasCrouching) {
-            this.setCrouch(false);
-          }
-        } else {
-          // 長按右鍵潛行：放開右鍵即起身
-          this.setCrouch(false);
-        }
+        this.domElement.classList.remove('is-grabbing');
+        try {
+          this.domElement.releasePointerCapture?.(e.pointerId);
+        } catch {}
         return;
       }
 

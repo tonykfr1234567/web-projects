@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitness-pose-coach-v1';
+const CACHE_NAME = 'fitness-pose-coach-v2';
 
 const CORE_ASSETS = [
   './',
@@ -10,7 +10,9 @@ const CORE_ASSETS = [
   './js/physique-simulator.js',
   './js/checkin-compare.js',
   './js/equipment-pose.js',
-  './assets/icon.svg'
+  './assets/icon.svg',
+  './assets/app-icon.png',
+  './assets/hero-banner.png'
 ];
 
 self.addEventListener('install', (event) => {

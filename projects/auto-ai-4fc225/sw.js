@@ -1,9 +1,11 @@
-const CACHE_NAME = 'ai-camera-coach-v4';
+const CACHE_NAME = 'ai-camera-coach-v5.1';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/icon.svg',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
   './css/styles.css',
   './js/app.js',
   './js/presets.js',

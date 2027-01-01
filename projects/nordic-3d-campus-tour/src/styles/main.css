@@ -4705,11 +4705,9 @@ body.is-compact-hud .settings-popover {
 
 body.is-pure-gamepad .hud-top,
 body.is-pure-gamepad #quick-pills-row,
-body.is-pure-gamepad #game-hud-strip,
 body.is-pure-gamepad .hud-bottom-bar,
 body.is-pure-gamepad #minimap-card,
 body.is-pure-gamepad #gsv-controls,
-body.is-pure-gamepad #emote-wheel-bar,
 body.is-pure-gamepad #campus-presets-bar,
 body.is-pure-gamepad #settings-popover,
 body.is-pure-gamepad #spaces-drawer,
@@ -4723,17 +4721,194 @@ body.is-pure-gamepad #people-bubbles-layer {
   display: none !important;
 }
 
+/* v11.6 隱藏選單後，左上角精巧顯示「生命值＋目前金幣量」 */
+body.is-pure-gamepad #game-hud-strip {
+  display: inline-flex !important;
+  position: fixed !important;
+  top: calc(12px + var(--safe-top)) !important;
+  left: calc(14px + var(--safe-left)) !important;
+  right: auto !important;
+  transform: none !important;
+  padding: 5px 12px !important;
+  gap: 10px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+  align-items: center;
+  z-index: 38;
+}
+
+body.is-pure-gamepad #game-hud-strip > :not(#game-hearts-val):not(.game-stat-pill.is-coins):not(.battle-mode-pill):not(#battle-alive-pill):not(#gta-wanted-pill) {
+  display: none !important;
+}
+
+.gta-wanted-pill {
+  order: 6;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(88, 28, 135, 0.92));
+  color: #fde047;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  border: 1.5px solid rgba(250, 204, 21, 0.72);
+  box-shadow: 0 0 12px rgba(234, 179, 8, 0.35);
+}
+
+.gta-wanted-pill.hidden {
+  display: none !important;
+}
+
+.battle-mode-pill.is-gta {
+  order: 5;
+  border-color: rgba(168, 85, 247, 0.72);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(88, 28, 135, 0.9));
+  color: #f8fafc;
+}
+
+.battle-mode-pill.is-floor {
+  order: 7;
+  border-color: rgba(56, 189, 248, 0.85);
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.96), rgba(37, 99, 235, 0.94));
+  color: #ffffff;
+}
+
+.gta-action-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + var(--safe-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 44;
+  pointer-events: auto;
+}
+
+.gta-action-bar.hidden {
+  display: none !important;
+}
+
+.gta-act-btn {
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.gta-act-btn:active {
+  transform: scale(0.94);
+}
+
+.gta-act-btn.is-car.is-driving {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+}
+
+.gta-act-btn.is-nitro {
+  background: linear-gradient(135deg, #06b6d4, #2563eb);
+}
+
+.gta-act-btn.is-clear {
+  background: linear-gradient(135deg, #7c3aed, #4c1d95);
+}
+
+.gta-act-btn.hidden {
+  display: none !important;
+}
+
+.battle-alive-pill {
+  order: 5;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+}
+
+.battle-alive-pill.hidden {
+  display: none !important;
+}
+
+.battle-mode-pill {
+  order: 3;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(245, 158, 11, 0.55);
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.94), rgba(253, 230, 138, 0.9));
+  color: #78350f;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.battle-mode-pill.is-rw {
+  order: 4;
+  border-color: rgba(239, 68, 68, 0.55);
+  background: linear-gradient(135deg, rgba(254, 226, 226, 0.96), rgba(255, 255, 255, 0.96));
+  color: #991b1b;
+}
+
+.battle-mode-pill.is-active {
+  box-shadow: 0 0 0 2px #f59e0b, 0 4px 12px rgba(239, 68, 68, 0.35);
+  transform: scale(1.04);
+}
+
+body.is-pure-gamepad #game-hud-strip #game-hearts-val {
+  order: 1;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+body.is-pure-gamepad #game-hud-strip .game-stat-pill.is-coins {
+  order: 2;
+  font-size: 13px;
+  font-weight: 800;
+}
+
 body.is-pure-gamepad #joystick-zone {
   display: flex !important;
-  left: calc(16px + var(--safe-left));
-  bottom: calc(16px + var(--safe-bottom));
+  left: calc(18px + var(--safe-left));
+  bottom: calc(18px + var(--safe-bottom));
+  width: 138px !important;
+  height: 138px !important;
+}
+
+body.is-pure-gamepad #joystick-zone .joystick-base {
+  width: 138px !important;
+  height: 138px !important;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.24), rgba(15, 23, 42, 0.48)) !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35), inset 0 0 18px rgba(255, 255, 255, 0.16) !important;
+  backdrop-filter: blur(12px);
+}
+
+body.is-pure-gamepad #joystick-zone .joystick-knob {
+  width: 56px !important;
+  height: 56px !important;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #cbd5e1) !important;
+  border: 2px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.4) !important;
 }
 
 body.is-pure-gamepad #action-pad {
-  right: calc(16px + var(--safe-right));
-  bottom: calc(16px + var(--safe-bottom));
-  width: 176px;
-  height: 184px;
+  right: calc(18px + var(--safe-right));
+  bottom: calc(18px + var(--safe-bottom));
+  width: 186px;
+  height: 186px;
   position: fixed;
   display: block !important;
   pointer-events: none;
@@ -4747,49 +4922,15 @@ body.is-pure-gamepad #action-pad .action-main-row {
   pointer-events: none;
 }
 
-/* 核心右下角大顆清楚「往上跳躍」主按鈕 */
-body.is-pure-gamepad #action-pad #btn-act-jump {
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
-  width: 74px;
-  height: 74px;
-  border-radius: 50%;
-  pointer-events: auto;
-  display: flex !important;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  background: linear-gradient(145deg, rgba(34, 197, 94, 0.94), rgba(16, 185, 129, 0.88)) !important;
-  border: 2.5px solid rgba(255, 255, 255, 0.92) !important;
-  box-shadow: 0 10px 26px rgba(16, 185, 129, 0.42), inset 0 2px 6px rgba(255, 255, 255, 0.45);
-  color: #ffffff !important;
-  z-index: 4;
-}
-
-body.is-pure-gamepad #action-pad #btn-act-jump .act-glyph {
-  font-size: 22px;
-  line-height: 1;
-}
-
-body.is-pure-gamepad #action-pad #btn-act-jump .act-label {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #ffffff;
-}
-
-/* 其餘招式與道具按鈕以跳躍鈕為圓心，清楚環繞一圈弧線排列 */
-body.is-pure-gamepad #action-pad #btn-act-crouch,
+/* v14.6 右側 4 顆按鈕平均大小（60×60px）＋ 深色霓虹毛玻璃精品設計感 */
 body.is-pure-gamepad #action-pad #btn-act-attack,
+body.is-pure-gamepad #action-pad #btn-act-jump,
 body.is-pure-gamepad #action-pad #btn-act-dance,
-body.is-pure-gamepad #action-pad #btn-open-shop,
-body.is-pure-gamepad #action-pad #btn-toggle-view-person {
+body.is-pure-gamepad #action-pad #btn-open-shop {
   position: absolute;
-  width: 48px !important;
-  height: 48px !important;
-  min-width: 48px !important;
+  width: 60px !important;
+  height: 60px !important;
+  min-width: 60px !important;
   padding: 0 !important;
   border-radius: 50% !important;
   pointer-events: auto;
@@ -4797,70 +4938,95 @@ body.is-pure-gamepad #action-pad #btn-toggle-view-person {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
-  background: rgba(255, 255, 255, 0.82) !important;
-  backdrop-filter: blur(10px);
-  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
-  color: #0f172a !important;
-  font-size: 10px !important;
-  font-weight: 700;
-  z-index: 3;
+  gap: 2px;
+  background: linear-gradient(155deg, rgba(30, 41, 59, 0.84), rgba(15, 23, 42, 0.92)) !important;
+  backdrop-filter: blur(14px);
+  color: #f8fafc !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.42), inset 0 1.5px 3px rgba(255, 255, 255, 0.28);
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+  z-index: 4;
 }
 
-body.is-pure-gamepad #action-pad #btn-act-crouch span:first-child,
+body.is-pure-gamepad #action-pad #btn-act-attack:active,
+body.is-pure-gamepad #action-pad #btn-act-jump:active,
+body.is-pure-gamepad #action-pad #btn-act-dance:active,
+body.is-pure-gamepad #action-pad #btn-open-shop:active {
+  transform: scale(0.92);
+}
+
 body.is-pure-gamepad #action-pad #btn-act-attack span:first-child,
+body.is-pure-gamepad #action-pad #btn-act-jump .act-glyph,
 body.is-pure-gamepad #action-pad #btn-act-dance span:first-child,
-body.is-pure-gamepad #action-pad #btn-open-shop span:first-child,
-body.is-pure-gamepad #action-pad #btn-toggle-view-person span:first-child {
-  font-size: 16px;
+body.is-pure-gamepad #action-pad #btn-open-shop span:first-child {
+  font-size: 20px;
   line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
 
-body.is-pure-gamepad #action-pad #btn-act-crouch span:last-child,
 body.is-pure-gamepad #action-pad #btn-act-attack span:last-child,
+body.is-pure-gamepad #action-pad #btn-act-jump .act-label,
 body.is-pure-gamepad #action-pad #btn-act-dance span:last-child,
-body.is-pure-gamepad #action-pad #btn-open-shop span:last-child,
-body.is-pure-gamepad #action-pad #btn-toggle-view-person span:last-child {
-  font-size: 9px;
+body.is-pure-gamepad #action-pad #btn-open-shop span:last-child {
+  font-size: 11px;
   line-height: 1;
   font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #f8fafc !important;
   white-space: nowrap;
 }
 
-/* 186° 最左下方：蹲下 */
-body.is-pure-gamepad #action-pad #btn-act-crouch {
-  right: 118px;
-  bottom: 6px;
-}
-
-/* 155° 左偏上：揮劍 */
+/* 右下核心位：⚔️ 揮劍（琥珀金霓虹環） */
 body.is-pure-gamepad #action-pad #btn-act-attack {
-  right: 110px;
-  bottom: 60px;
-  background: linear-gradient(145deg, rgba(254, 243, 199, 0.94), rgba(253, 230, 138, 0.9)) !important;
-  border-color: rgba(245, 158, 11, 0.65) !important;
+  right: 6px;
+  bottom: 6px;
+  border: 2px solid rgba(251, 191, 36, 0.92) !important;
+  box-shadow: 0 10px 24px rgba(245, 158, 11, 0.38), inset 0 1.5px 4px rgba(254, 243, 199, 0.38);
 }
 
-/* 126° 左上方：舞步 */
+/* v14.1 隱藏蹲下按鈕，並讓純搖桿模式點「舞步」時能清楚彈出舞步選擇列 */
+body.is-pure-gamepad #action-pad #btn-act-crouch,
+#btn-act-crouch {
+  display: none !important;
+}
+
+body.is-pure-gamepad #emote-wheel-bar:not(.hidden) {
+  display: flex !important;
+  position: fixed !important;
+  left: 50% !important;
+  bottom: calc(96px + var(--safe-bottom)) !important;
+  transform: translateX(-50%) !important;
+  z-index: 45 !important;
+  max-width: min(92vw, 680px) !important;
+}
+
+/* 左下方弧位：⬆️ 跳躍（翡翠綠霓虹環） */
+body.is-pure-gamepad #action-pad #btn-act-jump {
+  right: 84px;
+  bottom: 18px;
+  border: 2px solid rgba(52, 211, 153, 0.92) !important;
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.34), inset 0 1.5px 4px rgba(167, 243, 208, 0.32);
+}
+
+/* 左上方弧位：💃 舞步（玫紅紫霓虹環） */
 body.is-pure-gamepad #action-pad #btn-act-dance {
-  right: 82px;
-  bottom: 106px;
+  right: 76px;
+  bottom: 92px;
+  border: 2px solid rgba(244, 114, 182, 0.92) !important;
+  box-shadow: 0 10px 24px rgba(236, 72, 153, 0.34), inset 0 1.5px 4px rgba(251, 207, 232, 0.32);
 }
 
-/* 98° 正上偏左：商店 */
+/* 隱藏 3P 全身切換選項，讓傳說對決環狀技能列更俐落 */
+body.is-pure-gamepad #action-pad #btn-toggle-view-person,
+#btn-toggle-view-person {
+  display: none !important;
+}
+
+/* 正上方弧位：🏪 商店（天藍光霓虹環） */
 body.is-pure-gamepad #action-pad #btn-open-shop {
-  right: 52px;
-  bottom: 128px;
-}
-
-/* 72° 正上方：切換視角 */
-body.is-pure-gamepad #action-pad #btn-toggle-view-person {
-  right: 4px;
-  bottom: 136px;
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
+  right: 6px;
+  bottom: 96px;
+  border: 2px solid rgba(56, 189, 248, 0.92) !important;
+  box-shadow: 0 10px 24px rgba(14, 165, 233, 0.34), inset 0 1.5px 4px rgba(186, 230, 253, 0.32);
 }
 
 body.is-cinema-mode #btn-exit-pure-gamepad,

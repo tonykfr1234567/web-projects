@@ -688,6 +688,50 @@ export class ModelLoader {
     // 2. 1F 戶外園區：將 Campus_NativeTrees、Campus_StreetLife 與靜態建築外殼按材質合併並移除碎網格（保留掀頂、高亮、水面與可行走道路獨立）
     if (campusGroup) {
       campusGroup.updateWorldMatrix(true, true);
+      // v14.2 徹底修復戶外斑馬線與綠色穿越道深度衝突（Z-Fighting 閃爍）
+      campusGroup.traverse((obj) => {
+        if (!obj.isMesh || !obj.material) return;
+        const nm = `${obj.name || ''} ${obj.material?.name || ''}`.toLowerCase();
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        if (/(zebra|crosswalk|stripe|marking|road_line|lane|white_line|arrow)/.test(nm)) {
+          obj.position.y += 0.026;
+          for (const m of mats) {
+            m.polygonOffset = true;
+            m.polygonOffsetFactor = -3;
+            m.polygonOffsetUnits = -3;
+          }
+        } else if (/(green_cross|cross_pad|ped_green|green_walk|crosswalk_bg)/.test(nm)) {
+          obj.position.y += 0.012;
+          for (const m of mats) {
+            m.polygonOffset = true;
+            m.polygonOffsetFactor = -1;
+            m.polygonOffsetUnits = -1;
+          }
+        } else if (/(landscape_roads|road)/.test(nm)) {
+          // 檢查是否為綠色穿越道底板或白色標線（依材質顏色自動分層，確保所有 GLB 命名都適用）
+          const c = mats[0]?.color;
+          if (c) {
+            const isGreenPad = c.g > 0.35 && c.g > c.r * 1.4 && c.g > c.b * 1.1;
+            const isWhiteStripe = c.r > 0.78 && c.g > 0.78 && c.b > 0.78;
+            if (isWhiteStripe) {
+              obj.position.y += 0.026;
+              for (const m of mats) {
+                m.polygonOffset = true;
+                m.polygonOffsetFactor = -3;
+                m.polygonOffsetUnits = -3;
+              }
+            } else if (isGreenPad) {
+              obj.position.y += 0.012;
+              for (const m of mats) {
+                m.polygonOffset = true;
+                m.polygonOffsetFactor = -1;
+                m.polygonOffsetUnits = -1;
+              }
+            }
+          }
+        }
+      });
+
       const propRe = /(Campus_NativeTrees|Campus_StreetLife|B_LowerFloors|Campus_Buildings_ACD)/i;
       const specialSkipRe = /(Collider_|B_UpperFloors|B_Roof|B_5F_Highlight|Water|Landscape_Roads)/i;
       const propCandidates = [];

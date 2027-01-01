@@ -61,7 +61,7 @@ export class SceneManager {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.AgXToneMapping;
     this.renderer.toneMappingExposure = 1.0;
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.enabled = false;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     // 關閉每次子通道自動歸零，改於每幀 render() 起點統一 reset，確保即時效能面板統計整幀真實總 Draw Calls 與三角面數
     this.renderer.info.autoReset = false;
@@ -384,7 +384,7 @@ export class SceneManager {
     }
 
     // PostEffectComposer 的 ToneMappingEffect(AGX) 統一負責最終色調映射，渲染器本體切為 NoToneMapping 防止重複套用
-    this.useComposer = true;
+    this.useComposer = false;
     this.renderer.toneMapping = THREE.NoToneMapping;
 
     if (this.n8aoPass) {
@@ -1255,7 +1255,7 @@ export class SceneManager {
     let appliedDpr = Math.min(rawDpr, maxDpr);
 
     if (mode === 'performance') {
-      maxDpr = this.isMobile ? 1.25 : 1.5;
+      maxDpr = this.isMobile ? 1.75 : 2.0;
       shadowSize = this.isMobile ? 512 : 1024;
       appliedDpr = Math.min(rawDpr, maxDpr);
     } else if (mode === '4k_ultra') {
@@ -1274,7 +1274,7 @@ export class SceneManager {
         appliedDpr = THREE.MathUtils.clamp(Math.min(desiredDpr, budgetDpr, edgeDpr, maxDpr), Math.min(rawDpr, maxDpr), maxDpr);
       }
     } else {
-      maxDpr = this.isMobile ? 1.5 : 2.0;
+      maxDpr = this.isMobile ? 2.25 : 2.5;
       shadowSize = this.isTouch ? 1024 : 2048;
       appliedDpr = Math.min(rawDpr, maxDpr);
     }

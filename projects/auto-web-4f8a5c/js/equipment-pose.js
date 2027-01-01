@@ -1,11 +1,126 @@
 /**
- * 健身器材視覺辨識 ＋ MediaPipe 33 點即時骨架姿勢校正 ＋ 標準組數計數引擎
+ * 健身器材視覺辨識 ＋ MediaPipe 33 點即時骨架姿勢校正 ＋ 標準組數計數引擎（v2）
+ *
+ * v2 開源演算法強化（參考 OneEuroFilter / MediaPipe / MuscleMap / Free Exercise DB）：
+ * - One-Euro Filter（一歐元自適應低延遲平滑濾波器）：動態依速度調整平滑度，靜止穩如磐石、發力零拖影
+ * - 雙側關節可見度加權自動擇優（Auto Best-Side Selection + 0.08 遲滯防閃跳）
+ * - 5 階段遲滯防誤判狀態機（Hysteresis Rep Counter + 650ms 最短耗時防抖）
+ * - 即時關節角度波形（60 幀 Angle Sparkline）＋ 離心／底停／向心節奏（Tempo）輸出
+ * - 6 大器材／9 項動作主／次目標肌群代碼（驅動正／背面人體發光肌群圖）
  *
  * 匯出介面：
+ * - MUSCLE_LABELS
  * - EQUIPMENT_CATALOG
+ * - resolveEquipmentAndExercise
+ * - computeJointAngleDeg
+ * - OneEuroFilter
  * - identifyEquipmentFromFrame(sourceEl, geminiConfig)
  * - PoseCoachEngine
  */
+
+/**
+ * 肌群代碼與臺灣正體中文名稱對照表（供正／背面人體目標肌群發光 SVG 使用）
+ */
+export const MUSCLE_LABELS = Object.freeze({
+  chest: '胸大肌',
+  shoulders: '三角肌（前／中束）',
+  rear_delts: '三角肌後束',
+  biceps: '肱二頭肌',
+  triceps: '肱三頭肌',
+  forearms: '前臂肌群',
+  abs: '腹直肌與核心',
+  traps: '斜方肌與菱形肌',
+  lats: '背闊肌',
+  lower_back: '豎脊肌（下背）',
+  quads: '股四頭肌',
+  hamstrings: '腿後肌群',
+  glutes: '臀大肌',
+  calves: '小腿肌群'
+});
+
+/**
+ * 一歐元濾波器（One-Euro Filter）
+ * 透過真實影格時間差 dt 動態計算截止頻率 fc = minCutoff + beta * |dxHat|，
+ * 同時兼顧靜止時抗抖動與快速發力時低延遲（參考 jaantollander/OneEuroFilter）。
+ */
+export class OneEuroFilter {
+  constructor({ minCutoff = 1.0, beta = 0.015, dCutoff = 1.0 } = {}) {
+    this.minCutoff = Number.isFinite(minCutoff) && minCutoff > 0 ? minCutoff : 1.0;
+    this.beta = Number.isFinite(beta) && beta >= 0 ? beta : 0.015;
+    this.dCutoff = Number.isFinite(dCutoff) && dCutoff > 0 ? dCutoff : 1.0;
+    this.reset();
+  }
+
+  reset() {
+    this._xPrev = null;
+    this._dxPrev = 0;
+    this._tPrev = null;
+  }
+
+  _alpha(dt, cutoff) {
+    const tau = 1.0 / (2 * Math.PI * Math.max(1e-4, cutoff));
+    return 1.0 / (1.0 + tau / Math.max(1e-4, dt));
+  }
+
+  filter(value, timestampSec) {
+    if (!Number.isFinite(value)) return this._xPrev ?? 0;
+    const t = Number.isFinite(timestampSec) ? timestampSec : (this._tPrev ?? 0) + 1 / 30;
+    if (this._xPrev === null || this._tPrev === null) {
+      this._xPrev = value;
+      this._dxPrev = 0;
+      this._tPrev = t;
+      return value;
+    }
+
+    const dt = Math.max(1e-4, Math.min(0.5, t - this._tPrev));
+    const dx = (value - this._xPrev) / dt;
+    const aD = this._alpha(dt, this.dCutoff);
+    const dxHat = aD * dx + (1 - aD) * this._dxPrev;
+
+    const cutoff = this.minCutoff + this.beta * Math.abs(dxHat);
+    const aX = this._alpha(dt, cutoff);
+    const xHat = aX * value + (1 - aX) * this._xPrev;
+
+    this._xPrev = xHat;
+    this._dxPrev = dxHat;
+    this._tPrev = t;
+    return xHat;
+  }
+}
+
+/**
+ * 針對 33 點 MediaPipe 骨架 (x, y) 座標批次執行的 One-Euro 平滑器
+ * 參數依 GitHub 實戰建議：minCutoff=1.2, beta=0.007, dCutoff=1.0
+ */
+class LandmarkOneEuroFilter33 {
+  constructor() {
+    this.filters = Array.from({ length: 33 }, () => ({
+      x: new OneEuroFilter({ minCutoff: 1.2, beta: 0.007, dCutoff: 1.0 }),
+      y: new OneEuroFilter({ minCutoff: 1.2, beta: 0.007, dCutoff: 1.0 })
+    }));
+  }
+
+  reset() {
+    for (const pair of this.filters) {
+      pair.x.reset();
+      pair.y.reset();
+    }
+  }
+
+  filterLandmarks(rawLandmarks, timestampSec) {
+    if (!Array.isArray(rawLandmarks)) return rawLandmarks;
+    return rawLandmarks.map((pt, idx) => {
+      if (!pt || idx >= this.filters.length) return pt;
+      const pair = this.filters[idx];
+      return {
+        x: pair.x.filter(pt.x, timestampSec),
+        y: pair.y.filter(pt.y, timestampSec),
+        z: pt.z || 0,
+        visibility: pt.visibility ?? 0.95
+      };
+    });
+  }
+}
 
 /**
  * 將主項百分比轉換為嚴格互補的一對百分比 [primaryPct, complementPct]
@@ -46,6 +161,9 @@ const CATALOG_ITEMS = [
         primaryJointLabel: '肘關節彎曲角',
         jointType: 'elbow',
         targetAngles: { startDeg: 165, peakDeg: 50, toleranceDeg: 15 },
+        primaryMuscles: ['biceps'],
+        secondaryMuscles: ['forearms', 'shoulders', 'abs'],
+        tempoSpec: { eccentricSec: 2.0, holdSec: 0.5, concentricSec: 1.0 },
         commonMistakes: [
           '利用腰部前後擺盪借力把啞鈴甩上來，導致腰椎壓力過大',
           '彎舉時手肘大幅往前跑，變成前三角肌代償發力',
@@ -63,6 +181,9 @@ const CATALOG_ITEMS = [
         primaryJointLabel: '肘關節推舉角',
         jointType: 'elbow',
         targetAngles: { startDeg: 85, peakDeg: 168, toleranceDeg: 14 },
+        primaryMuscles: ['shoulders', 'triceps'],
+        secondaryMuscles: ['traps', 'abs', 'chest'],
+        tempoSpec: { eccentricSec: 2.0, holdSec: 0.5, concentricSec: 1.0 },
         commonMistakes: [
           '向上推舉未推至高點即提前折返，三角肌刺激行程減半',
           '雙手推舉高低不對稱，或聳肩壓迫斜方肌與頸部',
@@ -94,6 +215,9 @@ const CATALOG_ITEMS = [
         primaryJointLabel: '膝關節深蹲角',
         jointType: 'knee',
         targetAngles: { startDeg: 172, peakDeg: 88, toleranceDeg: 14 },
+        primaryMuscles: ['quads', 'glutes'],
+        secondaryMuscles: ['hamstrings', 'abs', 'lower_back', 'calves'],
+        tempoSpec: { eccentricSec: 2.5, holdSec: 0.5, concentricSec: 1.2 },
         commonMistakes: [
           '下蹲深度不足（半蹲即起身），股四頭肌與臀大肌張力不完整',
           '起身時雙膝向內塌陷（膝內扣），增加膝關節韌帶負擔',
@@ -111,6 +235,9 @@ const CATALOG_ITEMS = [
         primaryJointLabel: '髖關節鉸鏈角',
         jointType: 'hip',
         targetAngles: { startDeg: 172, peakDeg: 95, toleranceDeg: 14 },
+        primaryMuscles: ['hamstrings', 'glutes'],
+        secondaryMuscles: ['lower_back', 'lats', 'forearms', 'abs'],
+        tempoSpec: { eccentricSec: 2.5, holdSec: 0.5, concentricSec: 1.2 },
         commonMistakes: [
           '把硬舉做成深蹲（膝蓋彎曲過多），腿後肌群與臀部沒吃力',
           '槓鈴遠離大腿前側漂移，或上背圓背彎腰拉起',
@@ -142,6 +269,9 @@ const CATALOG_ITEMS = [
         primaryJointLabel: '肘關節臥推角',
         jointType: 'elbow',
         targetAngles: { startDeg: 168, peakDeg: 82, toleranceDeg: 14 },
+        primaryMuscles: ['chest', 'triceps'],
+        secondaryMuscles: ['shoulders', 'abs'],
+        tempoSpec: { eccentricSec: 2.2, holdSec: 0.5, concentricSec: 1.0 },
         commonMistakes: [
           '手肘外翻成 90° T 字形，容易造成肩關節夾擠不適',
           '下放深度過淺（半程臥推）或胸口彈震借力推起',
@@ -173,6 +303,9 @@ const CATALOG_ITEMS = [
         primaryJointLabel: '肘關節下拉角',
         jointType: 'elbow',
         targetAngles: { startDeg: 168, peakDeg: 75, toleranceDeg: 15 },
+        primaryMuscles: ['lats', 'traps'],
+        secondaryMuscles: ['biceps', 'rear_delts', 'forearms'],
+        tempoSpec: { eccentricSec: 2.0, holdSec: 0.6, concentricSec: 1.0 },
         commonMistakes: [
           '身體大幅往後躺用體重甩桿下拉，背闊肌反而沒出力',
           '聳肩用手臂二頭肌硬拉，或下拉至脖子後方傷及肩關節',
@@ -204,6 +337,9 @@ const CATALOG_ITEMS = [
         primaryJointLabel: '肘關節後拉角',
         jointType: 'elbow',
         targetAngles: { startDeg: 168, peakDeg: 78, toleranceDeg: 15 },
+        primaryMuscles: ['lats', 'traps', 'rear_delts'],
+        secondaryMuscles: ['biceps', 'lower_back', 'forearms'],
+        tempoSpec: { eccentricSec: 2.0, holdSec: 0.6, concentricSec: 1.0 },
         commonMistakes: [
           '軀幹大幅前後搖晃像划龍舟，用下背代償背部肌群',
           '聳肩且手肘外展過高，變成上斜方肌緊繃酸痛',
@@ -235,6 +371,9 @@ const CATALOG_ITEMS = [
         primaryJointLabel: '膝關節深蹲角',
         jointType: 'knee',
         targetAngles: { startDeg: 172, peakDeg: 90, toleranceDeg: 15 },
+        primaryMuscles: ['quads', 'glutes'],
+        secondaryMuscles: ['hamstrings', 'abs', 'calves'],
+        tempoSpec: { eccentricSec: 2.0, holdSec: 0.5, concentricSec: 1.0 },
         commonMistakes: [
           '重心往前跑到腳尖導致腳跟離地、膝蓋壓力過大',
           '下蹲不到一半就站起，臀腿肌群刺激不足',
@@ -252,6 +391,9 @@ const CATALOG_ITEMS = [
         primaryJointLabel: '肘關節支撐角',
         jointType: 'elbow',
         targetAngles: { startDeg: 168, peakDeg: 85, toleranceDeg: 15 },
+        primaryMuscles: ['chest', 'triceps'],
+        secondaryMuscles: ['shoulders', 'abs'],
+        tempoSpec: { eccentricSec: 2.0, holdSec: 0.5, concentricSec: 1.0 },
         commonMistakes: [
           '核心沒收緊導致腰部下塌（塌腰）或屁股翹太高',
           '手肘往外張開成 90°，壓迫肩膀且胸肌發力不順',
@@ -272,7 +414,13 @@ export const EQUIPMENT_CATALOG = Object.freeze(
   (() => {
     const arr = CATALOG_ITEMS.map((item) => ({
       ...item,
-      exercises: item.exercises.map((ex) => ({ ...ex, targetAngles: { ...ex.targetAngles } }))
+      exercises: item.exercises.map((ex) => ({
+        ...ex,
+        targetAngles: { ...ex.targetAngles },
+        primaryMuscles: [...(ex.primaryMuscles || [])],
+        secondaryMuscles: [...(ex.secondaryMuscles || [])],
+        tempoSpec: { ...(ex.tempoSpec || { eccentricSec: 2.0, holdSec: 0.5, concentricSec: 1.0 }) }
+      }))
     }));
     for (const item of arr) {
       Object.defineProperty(arr, item.id, {
@@ -1194,9 +1342,9 @@ function generateBiomechanicalLandmarks(exerciseId, progress, isDeviationRep, as
 }
 
 /**
- * 評估單幀 33 點骨架的關節角度、左右對稱度與即時姿勢扣分項目
+ * 評估單幀 33 點骨架的關節角度、雙側自動擇優（含 0.08 遲滯防閃跳）、左右對稱度與即時姿勢扣分項目
  */
-function evaluatePoseFrame(landmarks, exercise, aspectRatio = 1) {
+function evaluatePoseFrame(landmarks, exercise, aspectRatio = 1, prevSelectedSide = 'both') {
   if (!Array.isArray(landmarks) || landmarks.length < 29) {
     const [formScorePct, formPenaltyPct] = toComplementaryPct(0);
     const [symmetryPct, asymmetryPct] = toComplementaryPct(100);
@@ -1206,6 +1354,11 @@ function evaluatePoseFrame(landmarks, exercise, aspectRatio = 1) {
       rightAngleDeg: 0,
       vertexIndex: 13,
       arcIndices: [11, 13, 15],
+      activeSide: 'both',
+      activeSideLabel: '雙側加權',
+      occluded: true,
+      visLeft: 0,
+      visRight: 0,
       formScorePct,
       formPenaltyPct,
       symmetryPct,
@@ -1248,10 +1401,49 @@ function evaluatePoseFrame(landmarks, exercise, aspectRatio = 1) {
     aspectRatio
   );
 
-  // 可見度加權平均主關節角（若單側側面入鏡，自動偏向高可見度側）
+  // 雙側可見度加權自動擇優（Auto Best-Side Selection + 0.08 遲滯防左右閃跳）
+  const occluded = visL < 0.5 && visR < 0.5;
+  let activeSide = 'both';
   let primaryAngle = (leftAngle * visL + rightAngle * visR) / Math.max(0.01, visL + visR);
-  if (visL > visR + 0.35) primaryAngle = leftAngle;
-  else if (visR > visL + 0.35) primaryAngle = rightAngle;
+
+  if (visL >= 0.65 && visR >= 0.65 && Math.abs(visL - visR) < 0.15) {
+    activeSide = 'both';
+    primaryAngle = (leftAngle * visL + rightAngle * visR) / Math.max(0.01, visL + visR);
+  } else if (prevSelectedSide === 'left') {
+    if (visR > visL + 0.08) {
+      activeSide = 'right';
+      primaryAngle = rightAngle;
+    } else {
+      activeSide = 'left';
+      primaryAngle = leftAngle;
+    }
+  } else if (prevSelectedSide === 'right') {
+    if (visL > visR + 0.08) {
+      activeSide = 'left';
+      primaryAngle = leftAngle;
+    } else {
+      activeSide = 'right';
+      primaryAngle = rightAngle;
+    }
+  } else {
+    if (visL > visR + 0.08) {
+      activeSide = 'left';
+      primaryAngle = leftAngle;
+    } else if (visR > visL + 0.08) {
+      activeSide = 'right';
+      primaryAngle = rightAngle;
+    } else {
+      activeSide = 'both';
+      primaryAngle = (leftAngle * visL + rightAngle * visR) / Math.max(0.01, visL + visR);
+    }
+  }
+
+  const activeSideLabel =
+    activeSide === 'left'
+      ? '自動鎖定左側'
+      : activeSide === 'right'
+        ? '自動鎖定右側'
+        : '雙側加權';
 
   // 左右對稱度計算
   const lrAngleDiff = Math.abs(leftAngle - rightAngle);
@@ -1265,7 +1457,9 @@ function evaluatePoseFrame(landmarks, exercise, aspectRatio = 1) {
   const frameIssues = [];
   let penalty = 0;
 
-  if (lrAngleDiff >= 12 && Math.min(visL, visR) > 0.45) {
+  if (occluded) {
+    frameIssues.push('鏡頭略微遮擋主要關節，請調整站位或光線讓全身更清晰');
+  } else if (lrAngleDiff >= 12 && Math.min(visL, visR) > 0.45) {
     const diffRound = Math.round(lrAngleDiff);
     penalty += Math.min(18, (lrAngleDiff - 9) * 1.5);
     frameIssues.push(`雙側動作角度相差約 ${diffRound}°，請放慢並對齊左右出力速度`);
@@ -1334,7 +1528,12 @@ function evaluatePoseFrame(landmarks, exercise, aspectRatio = 1) {
   const rawFrameScore = Math.max(35, 98.5 - penalty);
   const [formScorePct, formPenaltyPct] = toComplementaryPct(rawFrameScore);
 
-  const activeTriplet = visL >= visR ? leftTriplet : rightTriplet;
+  const activeTriplet =
+    activeSide === 'left'
+      ? leftTriplet
+      : activeSide === 'right'
+        ? rightTriplet
+        : (visL >= visR ? leftTriplet : rightTriplet);
 
   return {
     primaryAngleDeg: Number(primaryAngle.toFixed(1)),
@@ -1342,6 +1541,11 @@ function evaluatePoseFrame(landmarks, exercise, aspectRatio = 1) {
     rightAngleDeg: Number(rightAngle.toFixed(1)),
     vertexIndex: activeTriplet[1],
     arcIndices: activeTriplet,
+    activeSide,
+    activeSideLabel,
+    occluded,
+    visLeft: Number(visL.toFixed(2)),
+    visRight: Number(visR.toFixed(2)),
     formScorePct,
     formPenaltyPct,
     symmetryPct,
@@ -1432,6 +1636,15 @@ export class PoseCoachEngine {
     this._demoStartMs = 0;
     this._demoCycleDurationMs = 2200; // 2.2 秒完整離心->停頓->向心週期
     this._demoSpeedMultiplier = 1;
+
+    // v2 演算法狀態：One-Euro Filter 濾波器、雙側自動擇優遲滯記憶、角度波形歷史與節奏追蹤
+    this._landmarkFilter = new LandmarkOneEuroFilter33();
+    this._angleFilter = new OneEuroFilter({ minCutoff: 1.0, beta: 0.015, dCutoff: 1.0 });
+    this._activeSide = 'both';
+    this._activeSideLabel = '雙側加權';
+    this._occluded = false;
+    this._angleHistory = [];
+    this._minRepDurationMs = 650; // 最短單次耗時防抖（消弭臨界角連跳假次數）
 
     this.resetSession();
   }
@@ -1556,6 +1769,14 @@ export class PoseCoachEngine {
 
     this.smoothedAngleDeg = this.exercise?.targetAngles?.startDeg ?? 170;
     this._hasSmoothedAngle = false;
+    this._landmarkFilter?.reset();
+    this._angleFilter?.reset();
+    this._activeSide = 'both';
+    this._activeSideLabel = '雙側加權';
+    this._occluded = false;
+    this._angleHistory = [];
+    this._phaseEnteredAtMs = now;
+    this._repStartedAtMs = 0;
     this.lastLandmarks = null;
     this.currentFormScorePct = 95;
     this.currentFormPenaltyPct = 5;
@@ -1607,14 +1828,23 @@ export class PoseCoachEngine {
         throw new Error('CAMERA_API_UNAVAILABLE');
       }
 
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: { ideal: this.facingMode },
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
-        },
-        audio: false
-      });
+      let stream = null;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: this.facingMode },
+            width: { ideal: 640 },
+            height: { ideal: 480 }
+          },
+          audio: false
+        });
+      } catch {
+        // 彈性備援：避免部分 Android WebView 因解析度約束觸發 OverconstrainedError
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false
+        });
+      }
 
       this.mediaStream = stream;
       if (this.videoEl) {
@@ -1771,6 +2001,21 @@ export class PoseCoachEngine {
       (this.totalValidReps / totalTargetReps) * 100
     );
 
+    // 動作節奏（Tempo）階段進度與互補百分比（嚴格 === 100.0%）
+    const tempoSpec = this.exercise.tempoSpec || { eccentricSec: 2.0, holdSec: 0.5, concentricSec: 1.0 };
+    const nowMs = this._nowMs();
+    const phaseElapsedSec = Math.max(0, (nowMs - (this._phaseEnteredAtMs || nowMs)) / 1000);
+    let targetPhaseSec = tempoSpec.eccentricSec;
+    if (this.phase === 'peak') targetPhaseSec = tempoSpec.holdSec;
+    else if (this.phase === 'concentric') targetPhaseSec = tempoSpec.concentricSec;
+    else if (this.phase === 'ready' || this.phase === 'idle') targetPhaseSec = 1.0;
+
+    const rawTempoPct =
+      this.phase === 'idle' || this.phase === 'ready'
+        ? 0
+        : Math.min(100, (phaseElapsedSec / Math.max(0.2, targetPhaseSec)) * 100);
+    const [tempoDonePct, tempoRemainPct] = toComplementaryPct(rawTempoPct);
+
     return {
       mode: this.mode,
       equipmentId: this.equipmentId,
@@ -1778,6 +2023,8 @@ export class PoseCoachEngine {
       exerciseId: this.exerciseId,
       exerciseName: this.exercise.name,
       primaryJointLabel: this.exercise.primaryJointLabel,
+      primaryMuscles: [...(this.exercise.primaryMuscles || [])],
+      secondaryMuscles: [...(this.exercise.secondaryMuscles || [])],
       phase: this.phase,
       phaseLabel: PHASE_LABELS[this.phase] || '訓練中',
       currentSet: this.currentSet,
@@ -1789,6 +2036,21 @@ export class PoseCoachEngine {
       invalidReps: this.invalidReps,
       primaryAngleDeg: Number((this.smoothedAngleDeg || 0).toFixed(1)),
       targetAngleRangeText,
+      targetAngles: { ...this.exercise.targetAngles },
+      filterName: 'One-Euro Filter',
+      activeSide: this._activeSide || 'both',
+      activeSideLabel: this._activeSideLabel || '雙側加權',
+      occluded: Boolean(this._occluded),
+      angleHistory: this._angleHistory ? [...this._angleHistory] : [],
+      tempo: {
+        phase: this.phase,
+        eccentricSec: tempoSpec.eccentricSec,
+        holdSec: tempoSpec.holdSec,
+        concentricSec: tempoSpec.concentricSec,
+        phaseElapsedSec: Number(phaseElapsedSec.toFixed(2)),
+        phaseProgressPct: tempoDonePct,
+        phaseRemainPct: tempoRemainPct
+      },
       formScorePct,
       formPenaltyPct,
       symmetryPct,
@@ -1812,6 +2074,7 @@ export class PoseCoachEngine {
     this._repStage = 'waiting_start'; // 'waiting_start' | 'ready' | 'moving' | 'peaked'
     this._repExtremeAngle = null;
     this._repPeakReached = false;
+    this._repStartedAtMs = 0;
     this._repFramePenalties = [];
     this._repMinSymmetry = 100;
     this._repCollectedIssues = new Set();
@@ -1949,29 +2212,64 @@ export class PoseCoachEngine {
       return;
     }
 
-    this.lastLandmarks = landmarks;
+    // 4. 針對 33 點骨架座標執行 One-Euro Filter 抗抖動濾波（真實相機降噪最有感）
+    const nowSec = nowMs / 1000;
+    const filteredLandmarks =
+      this.mode === 'camera' && this._landmarkFilter
+        ? this._landmarkFilter.filterLandmarks(landmarks, nowSec)
+        : landmarks;
 
-    // 4. 評估關節角度、對稱度與即時姿勢分數
-    const evalResult = evaluatePoseFrame(landmarks, this.exercise, aspect);
-    if (!this._hasSmoothedAngle) {
-      this.smoothedAngleDeg = evalResult.primaryAngleDeg;
-      this._hasSmoothedAngle = true;
-    } else {
-      // 指數移動平均平滑，兼顧抗抖動與峰值靈敏度
-      const alpha = this.mode === 'demo' ? 0.65 : 0.42;
-      this.smoothedAngleDeg = this.smoothedAngleDeg * (1 - alpha) + evalResult.primaryAngleDeg * alpha;
+    this.lastLandmarks = filteredLandmarks;
+
+    // 5. 評估關節角度（雙側可見度自動擇優＋0.08 遲滯防閃跳）、對稱度與即時姿勢分數
+    const evalResult = evaluatePoseFrame(filteredLandmarks, this.exercise, aspect, this._activeSide);
+    this._activeSide = evalResult.activeSide || 'both';
+    this._activeSideLabel = evalResult.activeSideLabel || '雙側加權';
+    this._occluded = Boolean(evalResult.occluded);
+
+    if (!evalResult.occluded) {
+      if (!this._hasSmoothedAngle) {
+        this._angleFilter?.reset();
+        this.smoothedAngleDeg = this._angleFilter
+          ? this._angleFilter.filter(evalResult.primaryAngleDeg, nowSec)
+          : evalResult.primaryAngleDeg;
+        this._hasSmoothedAngle = true;
+      } else {
+        this.smoothedAngleDeg = this._angleFilter
+          ? this._angleFilter.filter(evalResult.primaryAngleDeg, nowSec)
+          : evalResult.primaryAngleDeg;
+      }
+    }
+
+    // 寫入最近 60 幀角度波形歷史供即時 Sparkline 迷你折線圖繪製
+    if (!Array.isArray(this._angleHistory)) this._angleHistory = [];
+    this._angleHistory.push({
+      angle: Number((this.smoothedAngleDeg || 0).toFixed(1)),
+      t: nowMs,
+      phase: this.phase
+    });
+    if (this._angleHistory.length > 60) {
+      this._angleHistory.shift();
     }
 
     this.currentSymmetryPct = evalResult.symmetryPct;
     this.currentAsymmetryPct = evalResult.asymmetryPct;
 
-    // 5. 推進「起始位 -> 峰值位 -> 回到起始位」嚴格計次狀態機
-    this._stepRepStateMachine(this.smoothedAngleDeg, evalResult, nowMs);
+    // 6. 推進 5 階段遲滯防誤判計次狀態機
+    const prevPhase = this.phase;
+    if (!evalResult.occluded) {
+      this._stepRepStateMachine(this.smoothedAngleDeg, evalResult, nowMs);
+    } else {
+      this.coachTip = '鏡頭略微遮擋主要關節，已保留上一幀角度；請調整站位或光線';
+    }
+    if (this.phase !== prevPhase) {
+      this._phaseEnteredAtMs = nowMs;
+    }
 
-    // 6. 繪製 Canvas 即時骨架、關節角度圓弧與綠／黃／紅狀態外框
+    // 7. 繪製 Canvas 即時骨架、關節角度圓弧與綠／黃／紅狀態外框
     this._renderCanvasOverlay(canvasW, canvasH, evalResult);
 
-    // 7. 發送每幀狀態更新
+    // 8. 發送每幀狀態更新
     this._emitFrameState();
   }
 
@@ -2029,20 +2327,23 @@ export class PoseCoachEngine {
   }
 
   /**
-   * 嚴格「起始位 → 峰值位 → 回到起始位」動作狀態機與 70% 有效次數守門
+   * 嚴格 5 階段遲滯防誤判狀態機（Hysteresis Rep Counter）與 70% 有效次數守門
+   * 進出閾值保留 8°～12° 遲滯區間＋最短單次耗時 650ms 防抖，徹底消弭臨界角假連跳
    */
   _stepRepStateMachine(angleDeg, evalResult, nowMs) {
     const { startDeg, peakDeg, toleranceDeg } = this.exercise.targetAngles;
     const isDecreasing = startDeg > peakDeg; // true: 屈曲型(170->88->170), false: 推舉伸展型(85->168->85)
     const fullSpan = Math.max(20, Math.abs(startDeg - peakDeg));
+    const hysteresisBand = 10; // 10° 遲滯防抖區間（介於建議 8°～12°）
 
     const inStartZone = isDecreasing
       ? angleDeg >= startDeg - toleranceDeg - 4
       : angleDeg <= startDeg + toleranceDeg + 4;
 
+    // 離開起始位需額外跨過遲滯帶，避免在起始邊緣反覆觸發
     const leftStartThreshold = isDecreasing
-      ? startDeg - Math.max(toleranceDeg + 5, fullSpan * 0.24)
-      : startDeg + Math.max(toleranceDeg + 5, fullSpan * 0.24);
+      ? startDeg - Math.max(toleranceDeg + hysteresisBand, fullSpan * 0.25)
+      : startDeg + Math.max(toleranceDeg + hysteresisBand, fullSpan * 0.25);
 
     const hasMovedOut = isDecreasing
       ? angleDeg <= leftStartThreshold
@@ -2066,6 +2367,7 @@ export class PoseCoachEngine {
       this.phase = 'ready';
       if (hasMovedOut) {
         this._repStage = 'moving';
+        this._repStartedAtMs = nowMs;
         this._repExtremeAngle = angleDeg;
         this._repPeakReached = inPeakZone;
         this._repFramePenalties = [evalResult.framePenaltyPoints];
@@ -2074,19 +2376,19 @@ export class PoseCoachEngine {
         this.phase = 'eccentric';
       }
     } else if (this._repStage === 'moving' || this._repStage === 'peaked') {
-      // 更新本次極值角度
+      // 更新本次極值角度（向心轉換加入遲滯門檻防抖）
       if (isDecreasing) {
         if (angleDeg < this._repExtremeAngle) {
           this._repExtremeAngle = angleDeg;
           this.phase = inPeakZone ? 'peak' : 'eccentric';
-        } else if (angleDeg > this._repExtremeAngle + 5) {
+        } else if (angleDeg > this._repExtremeAngle + hysteresisBand * 0.8) {
           this.phase = 'concentric';
         }
       } else {
         if (angleDeg > this._repExtremeAngle) {
           this._repExtremeAngle = angleDeg;
           this.phase = inPeakZone ? 'peak' : 'eccentric';
-        } else if (angleDeg < this._repExtremeAngle - 5) {
+        } else if (angleDeg < this._repExtremeAngle - hysteresisBand * 0.8) {
           this.phase = 'concentric';
         }
       }
@@ -2094,7 +2396,7 @@ export class PoseCoachEngine {
       if (inPeakZone) {
         this._repPeakReached = true;
         this._repStage = 'peaked';
-        if (Math.abs(angleDeg - this._repExtremeAngle) <= 4) {
+        if (Math.abs(angleDeg - this._repExtremeAngle) <= 4.5) {
           this.phase = 'peak';
         }
       }
@@ -2105,11 +2407,14 @@ export class PoseCoachEngine {
         this._repCollectedIssues.add(issue);
       }
 
-      // 檢查是否回到起始位以結算這一下
+      // 檢查是否回到起始位以結算這一下（含 650ms 最短耗時防抖）
       if (inStartZone) {
-        const validAttempt = isDecreasing
-          ? this._repExtremeAngle <= minAttemptThreshold
-          : this._repExtremeAngle >= minAttemptThreshold;
+        const repDurationMs = nowMs - (this._repStartedAtMs || 0);
+        const validAttempt =
+          repDurationMs >= this._minRepDurationMs &&
+          (isDecreasing
+            ? this._repExtremeAngle <= minAttemptThreshold
+            : this._repExtremeAngle >= minAttemptThreshold);
 
         if (validAttempt) {
           this._finalizeSingleRep(nowMs, isDecreasing, peakDeg, toleranceDeg);

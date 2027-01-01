@@ -3111,6 +3111,11 @@ export class PeopleSystem {
 
       if (agent._bonk) this._updateBonk(agent, dt);
 
+      // v14.7 大亂鬥／紅白對決期間由 TeamBattleSystem 接管追擊與揮武器動畫，避免被座位巡邏拉回
+      if (agent._battleOverride) {
+        continue;
+      }
+
       // v10.1 小遊戲中的同事／路人：由小遊戲狀態機接管移動與骨架
       if (agent.miniGame) {
         this._updateMiniGameAgent(agent, dt, elapsed, playerPosNow);

@@ -25,6 +25,9 @@ import { AVATAR_EMOTES, PlayerAvatarSystem } from './engine/PlayerAvatarSystem.j
 import { GameAudioSfx } from './engine/GameAudioSfx.js';
 import { GAME_STAGES, SHOP_ITEMS, CampusGameSystem } from './engine/CampusGameSystem.js';
 import { SwordComboTracker, getPersonUltimate } from './engine/SwordComboUltimate.js';
+import { OutdoorParkourSystem } from './engine/OutdoorParkourSystem.js';
+import { TeamBattleSystem } from './engine/TeamBattleSystem.js';
+import { GtaStyleSystem } from './engine/GtaStyleSystem.js';
 
 function get1FNodeDefaultYaw(node) {
   if (!node) return 0;
@@ -182,7 +185,7 @@ export async function bootstrap3D({
   const swordCombo = new SwordComboTracker();
   let _ultOrbit = null;
 
-  const startUltimateOrbit = (target, ult) => {
+  let startUltimateOrbit = (target, ult) => {
     const ps = cameraRig.getPlayerState();
     const radius = Math.max(1.25, Math.min(2.1, Math.hypot(ps.x - target.x, ps.z - target.z) || 1.55));
     const startAngle = Math.atan2(ps.x - target.x, ps.z - target.z);
@@ -637,13 +640,25 @@ export async function bootstrap3D({
           };
           hud.showActivityToast(`🔥 360° 大絕發動！${ultTarget ? `鎖定 ${ultTarget.name}：` : ''}${ult.name}`, 'day');
           if (ultTarget && Number.isFinite(ultTarget.x) && Number.isFinite(ultTarget.z)) {
-            startUltimateOrbit(ultTarget, ult);
+            const distToTarget = Math.hypot(ultTarget.x - ps.x, ultTarget.z - ps.z);
+            if (distToTarget <= 3.0) {
+              startUltimateOrbit(ultTarget, ult);
+            }
           }
         } else {
           hud.showActivityToast(`${activeMove.icon} ${activeMove.name}（連擊 ×${tap.combo}）`, 'day');
         }
         playerAvatar?.triggerAttackSwing(activeMove);
+        if (window.__nordicGtaSystem?.active) {
+          window.__nordicGtaSystem.onPlayerPunch(cameraRig, peopleSystem, hud);
+        }
         campusGame?.handlePlayerAttack(cameraRig.getPlayerState());
+        teamBattle?.handlePlayerSlash(
+          cameraRig.getPlayerState(),
+          Math.round(28 * (activeMove?.damageMult || 1)),
+          campusGame,
+          hud
+        );
       },
       onPlayerEmote: (emoteId) => {
         if (!playerAvatar) return;
@@ -1114,7 +1129,7 @@ export async function bootstrap3D({
       );
       if (hitAgent) {
         const info = peopleSystem.interactWithAgent(hitAgent, sceneManager.camera.position);
-        hud.showPersonDialog(info);
+        hud.showPersonDialog(info, { fromClick: true });
         return;
       }
 
@@ -1126,7 +1141,7 @@ export async function bootstrap3D({
         cameraRig.mode
       );
       if (hitBuddy) {
-        hud.showPersonDialog(hitBuddy);
+        hud.showPersonDialog(hitBuddy, { fromClick: true });
         return;
       }
 
@@ -1225,6 +1240,10 @@ export async function bootstrap3D({
     hud.updateDayNightUI(sceneManager.isNightMode, sceneManager.lightingMode, sceneManager.sunTimeHour, false);
     hud.updateRayTracingUI(sceneManager.getRayTracingStatus());
     hud.updateQualityUI(sceneManager.qualityMode, sceneManager.getRenderResolution());
+    cameraRig.setViewPersonMode(VIEW_PERSON_MODES.THIRD_PERSON);
+    cameraRig.onAttackKey = () => hud.cb.onPlayerAttack?.();
+    // v10.7 模擬傳說對決布局：預設啟動純搖桿模式，畫面只留左側 360° 搖桿與右側環狀招式
+    hud.setPureGamepadMode(true);
     syncJoystickVisibility();
 
     window.__NORDIC_3D__ = {
@@ -1303,43 +1322,206 @@ export async function bootstrap3D({
       }),
     };
 
-    // 滑鼠直接點擊 3D 畫面也能揮劍（非拖曳超過 8px），連點越快揮出越多不同招式＋觸發 360° 專屬大絕！
-    let _slashDownPos = null;
-    sceneManager.renderer.domElement.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      _slashDownPos = { x: e.clientX, y: e.clientY, t: performance.now() };
+    // v11.4 僅點擊「⚔️ 揮劍」按鈕或按 Enter 才揮劍；點畫面地板恢復正常移動，不誤觸揮劍也不亂瞬移
+
+    const outdoorParkour = new OutdoorParkourSystem(sceneManager.scene, 0);
+    // 串聯戶外爬梯／高台／走單槓／階梯到 CameraRig.platformHeightResolver，徹底消除爬梯瞬移與重力打架
+    const prevPlatformResolver = cameraRig.platformHeightResolver;
+    cameraRig.platformHeightResolver = (x, z, mode, currentFootY) => {
+      const baseH = typeof prevPlatformResolver === 'function' ? prevPlatformResolver(x, z, mode, currentFootY) : 0;
+      if (mode !== VIEW_MODES.STREET_1F) return baseH;
+      const parkourH = outdoorParkour.getPlatformExtraY(x, z, currentFootY, getOutdoorGroundY(x, z));
+      return Math.max(baseH || 0, parkourH || 0);
+    };
+    const teamBattle = new TeamBattleSystem(sceneManager.scene);
+    const gtaSystem = new GtaStyleSystem(sceneManager.scene);
+    window.__nordicGtaSystem = gtaSystem;
+    const btnPeace = document.getElementById('btn-mode-peace');
+    const btnBrawl = document.getElementById('btn-mode-brawl');
+    const btnRW = document.getElementById('btn-mode-redwhite');
+    const btnGta = document.getElementById('btn-mode-gta');
+    const btnQuickFloor = document.getElementById('btn-quick-floor');
+    const alivePill = document.getElementById('battle-alive-pill');
+    const gtaWantedPill = document.getElementById('gta-wanted-pill');
+    const gtaActionBar = document.getElementById('gta-action-bar');
+    const btnGtaCar = document.getElementById('btn-gta-car');
+    const btnGtaNitro = document.getElementById('btn-gta-nitro');
+    const btnGtaClearStars = document.getElementById('btn-gta-clear-stars');
+
+    gtaSystem._onUiSync = (st) => {
+      if (gtaWantedPill) {
+        gtaWantedPill.classList.toggle('hidden', !st.active);
+        const filled = '⭐'.repeat(st.wantedStars);
+        const empty = '☆'.repeat(5 - st.wantedStars);
+        gtaWantedPill.textContent = `🚨 通緝 ${filled}${empty}`;
+      }
+      if (gtaActionBar) {
+        gtaActionBar.classList.toggle('hidden', !st.active);
+      }
+      if (btnGtaCar) {
+        btnGtaCar.classList.toggle('is-driving', st.driving);
+        if (st.driving) {
+          btnGtaCar.textContent = '🚪 跳車下車 (F)';
+        } else if (st.nearbyCarLabel) {
+          btnGtaCar.textContent = `${st.nearbyCarLabel} (F)`;
+        } else {
+          btnGtaCar.textContent = '🚗 走近汽車搶車 (F)';
+        }
+      }
+      btnGtaNitro?.classList.toggle('hidden', !st.driving);
+      btnGtaClearStars?.classList.toggle('hidden', st.wantedStars <= 0);
+    };
+
+    teamBattle._onAliveCountChange = (summary) => {
+      if (!alivePill) return;
+      if (summary.mode === 'peace') {
+        alivePill.classList.add('hidden');
+        return;
+      }
+      alivePill.classList.remove('hidden');
+      if (summary.mode === 'redwhite') {
+        alivePill.textContent = `🏢 剩餘 🔴${summary.red} vs ⚪${summary.white}（共 ${summary.total} 人）`;
+      } else {
+        alivePill.textContent = `🏢 辦公室剩餘 ${summary.total} 人`;
+      }
+    };
+    const syncBattleBtns = () => {
+      btnPeace?.classList.toggle('is-active', !gtaSystem.active && teamBattle.mode === 'peace');
+      btnBrawl?.classList.toggle('is-active', !gtaSystem.active && teamBattle.mode === 'brawl');
+      btnRW?.classList.toggle('is-active', !gtaSystem.active && teamBattle.mode === 'redwhite');
+      btnGta?.classList.toggle('is-active', gtaSystem.active);
+    };
+    btnPeace?.addEventListener('click', () => {
+      gtaSystem.setActive(false, cameraRig, playerAvatar, hud);
+      teamBattle.setMode('peace', peopleSystem, playerAvatar, hud, cameraRig.getPlayerState(), campusGame);
+      syncBattleBtns();
     });
-    sceneManager.renderer.domElement.addEventListener('pointerup', (e) => {
-      if (!_slashDownPos) return;
-      const dist = Math.hypot(e.clientX - _slashDownPos.x, e.clientY - _slashDownPos.y);
-      const dt = performance.now() - _slashDownPos.t;
-      _slashDownPos = null;
-      if (dist <= 8 && dt <= 320 && cameraRig.isStreetMode() && !cameraRig.isMouseLookLocked()) {
-        hud.cb.onPlayerAttack?.();
+    btnBrawl?.addEventListener('click', () => {
+      gtaSystem.setActive(false, cameraRig, playerAvatar, hud);
+      teamBattle.setMode('brawl', peopleSystem, playerAvatar, hud, cameraRig.getPlayerState(), campusGame);
+      syncBattleBtns();
+    });
+    btnRW?.addEventListener('click', () => {
+      gtaSystem.setActive(false, cameraRig, playerAvatar, hud);
+      teamBattle.setMode('redwhite', peopleSystem, playerAvatar, hud, cameraRig.getPlayerState(), campusGame);
+      syncBattleBtns();
+    });
+    btnGta?.addEventListener('click', () => {
+      teamBattle.setMode('peace', peopleSystem, playerAvatar, hud, cameraRig.getPlayerState(), campusGame);
+      gtaSystem.setActive(!gtaSystem.active, cameraRig, playerAvatar, hud);
+      syncBattleBtns();
+    });
+    btnGtaCar?.addEventListener('click', () => {
+      gtaSystem.toggleCar(cameraRig, playerAvatar, hud);
+    });
+    btnGtaNitro?.addEventListener('click', () => {
+      gtaSystem.triggerNitro(hud);
+    });
+    btnGtaClearStars?.addEventListener('click', () => {
+      gtaSystem.clearWanted(hud);
+    });
+    const syncQuickFloorBtn = () => {
+      if (!btnQuickFloor) return;
+      const is1F = cameraRig.mode === VIEW_MODES.STREET_1F;
+      btnQuickFloor.textContent = is1F ? '🏢 回辦公室' : '🌳 去戶外玩';
+    };
+    btnQuickFloor?.addEventListener('click', () => {
+      if (cameraRig.mode === VIEW_MODES.STREET_1F) {
+        if (gtaSystem.drivingCar) gtaSystem.exitCar(cameraRig, playerAvatar, hud, true);
+        cameraRig.setMode(VIEW_MODES.WALK, { immediate: true });
+        hud.showActivityToast('🏢 已回到 5F 北歐示範辦公室！', 'day');
+      } else {
+        cameraRig.setMode(VIEW_MODES.STREET_1F, {
+          immediate: true,
+          customSpawn: { pos: [0.0, getOutdoorGroundY(0, 35.0) + 1.58, 35.0], yaw: Math.PI, pitch: 0.04 },
+        });
+        hud.showActivityToast('🌳 已來到 1F 戶外遊樂園！', 'day');
+      }
+      syncQuickFloorBtn();
+    });
+    syncQuickFloorBtn();
+    window.addEventListener('keydown', (ev) => {
+      if (ev.code === 'KeyF' && gtaSystem.active) {
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        gtaSystem.toggleCar(cameraRig, playerAvatar, hud);
       }
     });
+    // 1F 戶外體能區＋5F 大亂鬥／紅白對決＋俠盜獵車手即時更新迴圈
+    let _parkourLastTs = 0;
+    const syncOutdoorParkour = () => {
+      const now = performance.now();
+      const dt = _parkourLastTs > 0 ? Math.min(0.05, (now - _parkourLastTs) / 1000) : 0.016;
+      _parkourLastTs = now;
 
-    // 繞目標 360° 衝刺大絕更新迴圈
-    let _lastUltTick = performance.now();
+      const is1F = cameraRig.mode === VIEW_MODES.STREET_1F;
+      if (btnQuickFloor) {
+        const wantText = is1F ? '🏢 回辦公室' : '🌳 去戶外玩';
+        if (btnQuickFloor.textContent !== wantText) btnQuickFloor.textContent = wantText;
+      }
+      outdoorParkour.group.visible = is1F;
+      if (is1F && !cameraRig.transition && !gtaSystem.drivingCar) {
+        const ps = cameraRig.getPlayerState();
+        const baseY = getOutdoorGroundY(ps.x, ps.z);
+        outdoorParkour.updateAndInteract(cameraRig, hud, dt, baseY);
+      }
+
+      teamBattle.update(dt, cameraRig, peopleSystem, campusGame, hud);
+      gtaSystem.update(dt, cameraRig, peopleSystem, playerAvatar, hud);
+      requestAnimationFrame(syncOutdoorParkour);
+    };
+    requestAnimationFrame(syncOutdoorParkour);
+
+    // 繞目標 360° 衝刺大絕更新迴圈（僅在大絕施放期間運行，平時零 CPU/GPU 開銷不拖慢 FPS）
+    let _ultRafId = 0;
+    let _lastUltTick = 0;
     const tickUltimateOrbit = () => {
+      if (!_ultOrbit) {
+        _ultRafId = 0;
+        return;
+      }
       const now = performance.now();
       const dt = Math.min(0.05, Math.max(0.001, (now - _lastUltTick) / 1000));
       _lastUltTick = now;
-      if (_ultOrbit) {
-        _ultOrbit.elapsed += dt;
-        const p = Math.min(1, _ultOrbit.elapsed / _ultOrbit.duration);
-        const angle = _ultOrbit.startAngle + p * Math.PI * 2 * _ultOrbit.orbits;
-        const nx = _ultOrbit.cx + Math.sin(angle) * _ultOrbit.radius;
-        const nz = _ultOrbit.cz + Math.cos(angle) * _ultOrbit.radius;
-        cameraRig.teleportTo2DPoint(nx, nz);
-        cameraRig.characterFacingYaw = Math.atan2(_ultOrbit.cx - nx, _ultOrbit.cz - nz);
-        if (p >= 1) {
-          _ultOrbit = null;
-        }
+      _ultOrbit.elapsed += dt;
+      const p = Math.min(1, _ultOrbit.elapsed / _ultOrbit.duration);
+      const angle = _ultOrbit.startAngle + p * Math.PI * 2 * _ultOrbit.orbits;
+      const nx = _ultOrbit.cx + Math.sin(angle) * _ultOrbit.radius;
+      const nz = _ultOrbit.cz + Math.cos(angle) * _ultOrbit.radius;
+      const curX = cameraRig.playerX;
+      const curZ = cameraRig.playerZ;
+      let stepX = nx - curX;
+      let stepZ = nz - curZ;
+      // 單幀最大位移上限 0.25m，徹底杜絕大絕瞬間瞬移
+      const stepLen = Math.hypot(stepX, stepZ);
+      if (stepLen > 0.25) {
+        stepX = (stepX / stepLen) * 0.25;
+        stepZ = (stepZ / stepLen) * 0.25;
       }
-      requestAnimationFrame(tickUltimateOrbit);
+      if (cameraRig.mode === VIEW_MODES.WALK && cameraRig.collision?.resolveMovement) {
+        const safe = cameraRig.collision.resolveMovement(curX, curZ, stepX, stepZ, 0.28);
+        cameraRig.playerX = safe.x;
+        cameraRig.playerZ = safe.z;
+      } else {
+        cameraRig.playerX = curX + stepX;
+        cameraRig.playerZ = curZ + stepZ;
+      }
+      cameraRig.characterFacingYaw = Math.atan2(_ultOrbit.cx - cameraRig.playerX, _ultOrbit.cz - cameraRig.playerZ);
+      if (p >= 1) {
+        _ultOrbit = null;
+        _ultRafId = 0;
+        return;
+      }
+      _ultRafId = requestAnimationFrame(tickUltimateOrbit);
     };
-    requestAnimationFrame(tickUltimateOrbit);
+    const _origStartUlt = startUltimateOrbit;
+    startUltimateOrbit = (target, ult) => {
+      _origStartUlt(target, ult);
+      if (!_ultRafId) {
+        _lastUltTick = performance.now();
+        _ultRafId = requestAnimationFrame(tickUltimateOrbit);
+      }
+    };
 
     window.addEventListener('resize', () => {
       minimap.resize();
@@ -1444,7 +1626,8 @@ export async function bootstrap3D({
       hud.setPortalPrompt(streetView.nearbyPortal);
       if (uiFrameTick % 4 === 0 && (isIndoor5F || isOutdoor1F) && !campusGame?.activeMiniGame) {
         const nearP = campusGame?.findNearestPerson(pose.x, pose.z, pose.mode, 2.6) || null;
-        hud.setNearbyPersonPrompt(nearP);
+        // v10.8 點人才出現互動視窗與遊戲選項，平常靠近不自動彈出干擾畫面
+        hud.setNearbyPersonPrompt(null);
       } else if (!isIndoor5F && !isOutdoor1F) {
         hud.setNearbyPersonPrompt(null);
       }

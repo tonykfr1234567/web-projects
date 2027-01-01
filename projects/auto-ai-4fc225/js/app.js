@@ -1393,11 +1393,24 @@ function bindEvents() {
 
   el.downloadPhotoBtn.addEventListener('click', () => {
     if (!el.capturedPreviewImg.src) return;
+    const fileName = `AI_Camera_Coach_${Date.now()}.jpg`;
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveImageToGallery === 'function') {
+      try {
+        window.AndroidBridge.saveImageToGallery(el.capturedPreviewImg.src, fileName);
+        return;
+      } catch (_err) {
+        // 若原生橋接失敗，退回瀏覽器下載
+      }
+    }
     const a = document.createElement('a');
     a.href = el.capturedPreviewImg.src;
-    a.download = `AI_Camera_Coach_${Date.now()}.jpg`;
+    a.download = fileName;
     a.click();
   });
+
+  window.__onCameraPermissionGranted = () => {
+    initCamera(state.facingMode);
+  };
 
   el.flipCamBtn.addEventListener('click', () => {
     if (state.mode === 'camera') {
