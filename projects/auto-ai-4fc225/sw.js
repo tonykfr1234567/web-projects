@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-camera-coach-v5.1';
+const CACHE_NAME = 'ai-camera-coach-v6.0';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const ASSETS = [
   './js/app.js',
   './js/presets.js',
   './js/vision_engine.js',
+  './js/pose_engine.js',
   './js/gemini_coach.js'
 ];
 

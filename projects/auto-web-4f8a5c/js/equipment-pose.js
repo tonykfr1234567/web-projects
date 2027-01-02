@@ -508,6 +508,27 @@ export function computeJointAngleDeg(a, b, c, aspectRatio = 1) {
 }
 
 /**
+ * 以 MediaPipe 3D 世界座標（worldLandmarks，單位：公尺）計算三點真實空間夾角，
+ * 消除斜側面 45° 鏡頭透視縮短造成的 2D 角度失真。
+ */
+function computeJointAngle3DDeg(a, b, c) {
+  if (!a || !b || !c) return 0;
+  const abx = (a.x ?? 0) - (b.x ?? 0);
+  const aby = (a.y ?? 0) - (b.y ?? 0);
+  const abz = (a.z ?? 0) - (b.z ?? 0);
+  const cbx = (c.x ?? 0) - (b.x ?? 0);
+  const cby = (c.y ?? 0) - (b.y ?? 0);
+  const cbz = (c.z ?? 0) - (b.z ?? 0);
+
+  const magAB = Math.hypot(abx, aby, abz);
+  const magCB = Math.hypot(cbx, cby, cbz);
+  if (magAB < 1e-6 || magCB < 1e-6) return 180;
+
+  const cosVal = Math.min(1, Math.max(-1, (abx * cbx + aby * cby + abz * cbz) / (magAB * magCB)));
+  return (Math.acos(cosVal) * 180) / Math.PI;
+}
+
+/**
  * 將任意來源元素 (<video>, <img>, <canvas>) 轉繪至分析用離線 Canvas
  */
 function extractSourceToCanvas(sourceEl, maxSide = 320) {
@@ -1343,8 +1364,9 @@ function generateBiomechanicalLandmarks(exerciseId, progress, isDeviationRep, as
 
 /**
  * 評估單幀 33 點骨架的關節角度、雙側自動擇優（含 0.08 遲滯防閃跳）、左右對稱度與即時姿勢扣分項目
+ * 若提供 MediaPipe 3D worldLandmarks，斜側面鏡頭自動啟用 3D 空間夾角避免透視縮短誤判。
  */
-function evaluatePoseFrame(landmarks, exercise, aspectRatio = 1, prevSelectedSide = 'both') {
+function evaluatePoseFrame(landmarks, exercise, aspectRatio = 1, prevSelectedSide = 'both', worldLandmarks = null) {
   if (!Array.isArray(landmarks) || landmarks.length < 29) {
     const [formScorePct, formPenaltyPct] = toComplementaryPct(0);
     const [symmetryPct, asymmetryPct] = toComplementaryPct(100);
@@ -1388,18 +1410,43 @@ function evaluatePoseFrame(landmarks, exercise, aspectRatio = 1, prevSelectedSid
       (landmarks[rightTriplet[1]]?.visibility ?? 0.9) +
       (landmarks[rightTriplet[2]]?.visibility ?? 0.9)) / 3;
 
-  const leftAngle = computeJointAngleDeg(
+  const leftAngle2D = computeJointAngleDeg(
     landmarks[leftTriplet[0]],
     landmarks[leftTriplet[1]],
     landmarks[leftTriplet[2]],
     aspectRatio
   );
-  const rightAngle = computeJointAngleDeg(
+  const rightAngle2D = computeJointAngleDeg(
     landmarks[rightTriplet[0]],
     landmarks[rightTriplet[1]],
     landmarks[rightTriplet[2]],
     aspectRatio
   );
+
+  const hasWorld3D = Array.isArray(worldLandmarks) && worldLandmarks.length >= 29;
+  const shoulderZDiff = hasWorld3D
+    ? Math.abs((worldLandmarks[11]?.z ?? 0) - (worldLandmarks[12]?.z ?? 0))
+    : 0;
+  const hipZDiff = hasWorld3D
+    ? Math.abs((worldLandmarks[23]?.z ?? 0) - (worldLandmarks[24]?.z ?? 0))
+    : 0;
+  const isObliqueView = hasWorld3D && Math.max(shoulderZDiff, hipZDiff) >= 0.08;
+  const use3DJointAngle = hasWorld3D && isObliqueView && (exercise.jointType === 'knee' || exercise.jointType === 'hip');
+
+  const leftAngle = use3DJointAngle
+    ? computeJointAngle3DDeg(
+        worldLandmarks[leftTriplet[0]],
+        worldLandmarks[leftTriplet[1]],
+        worldLandmarks[leftTriplet[2]]
+      )
+    : leftAngle2D;
+  const rightAngle = use3DJointAngle
+    ? computeJointAngle3DDeg(
+        worldLandmarks[rightTriplet[0]],
+        worldLandmarks[rightTriplet[1]],
+        worldLandmarks[rightTriplet[2]]
+      )
+    : rightAngle2D;
 
   // 雙側可見度加權自動擇優（Auto Best-Side Selection + 0.08 遲滯防左右閃跳）
   const occluded = visL < 0.5 && visR < 0.5;
@@ -1443,14 +1490,20 @@ function evaluatePoseFrame(landmarks, exercise, aspectRatio = 1, prevSelectedSid
       ? '自動鎖定左側'
       : activeSide === 'right'
         ? '自動鎖定右側'
-        : '雙側加權';
+        : use3DJointAngle
+          ? '3D 斜側校正'
+          : '雙側加權';
 
-  // 左右對稱度計算
+  // 左右對稱度計算（斜側鏡頭容許單目深度視差，避免誤報左右不對稱）
   const lrAngleDiff = Math.abs(leftAngle - rightAngle);
   const shoulderTiltPx = Math.abs((landmarks[11]?.y ?? 0) - (landmarks[12]?.y ?? 0));
+  const symDeadband = use3DJointAngle ? 21.0 : 3.5;
+  const symIssueThreshold = use3DJointAngle ? 28.0 : 12.0;
   const rawSymmetry = Math.max(
     45,
-    100 - Math.max(0, lrAngleDiff - 3.5) * 1.9 - Math.max(0, shoulderTiltPx - 0.025) * 180
+    100 -
+      Math.max(0, lrAngleDiff - symDeadband) * (use3DJointAngle ? 1.4 : 1.9) -
+      Math.max(0, shoulderTiltPx - (use3DJointAngle ? 0.045 : 0.025)) * 160
   );
   const [symmetryPct, asymmetryPct] = toComplementaryPct(rawSymmetry);
 
@@ -1459,9 +1512,9 @@ function evaluatePoseFrame(landmarks, exercise, aspectRatio = 1, prevSelectedSid
 
   if (occluded) {
     frameIssues.push('鏡頭略微遮擋主要關節，請調整站位或光線讓全身更清晰');
-  } else if (lrAngleDiff >= 12 && Math.min(visL, visR) > 0.45) {
+  } else if (lrAngleDiff >= symIssueThreshold && Math.min(visL, visR) > 0.45) {
     const diffRound = Math.round(lrAngleDiff);
-    penalty += Math.min(18, (lrAngleDiff - 9) * 1.5);
+    penalty += Math.min(18, (lrAngleDiff - (symIssueThreshold - 3)) * 1.5);
     frameIssues.push(`雙側動作角度相差約 ${diffRound}°，請放慢並對齊左右出力速度`);
   }
 
@@ -1479,10 +1532,21 @@ function evaluatePoseFrame(landmarks, exercise, aspectRatio = 1, prevSelectedSid
     y: ((landmarks[27]?.y ?? 0.88) + (landmarks[28]?.y ?? 0.88)) * 0.5
   };
 
-  // 軀幹與垂直軸夾角
-  const torsoDx = (midShoulder.x - midHip.x) * aspectRatio;
-  const torsoDy = midHip.y - midShoulder.y;
-  const torsoLeanDeg = (Math.atan2(Math.abs(torsoDx), Math.max(0.02, torsoDy)) * 180) / Math.PI;
+  // 軀幹與垂直軸夾角（有 3D 世界座標時改用 3D 真實前傾角）
+  let torsoLeanDeg = 0;
+  if (hasWorld3D) {
+    const ms3x = ((worldLandmarks[11]?.x ?? 0) + (worldLandmarks[12]?.x ?? 0)) * 0.5;
+    const ms3y = ((worldLandmarks[11]?.y ?? 0) + (worldLandmarks[12]?.y ?? 0)) * 0.5;
+    const ms3z = ((worldLandmarks[11]?.z ?? 0) + (worldLandmarks[12]?.z ?? 0)) * 0.5;
+    const mh3x = ((worldLandmarks[23]?.x ?? 0) + (worldLandmarks[24]?.x ?? 0)) * 0.5;
+    const mh3y = ((worldLandmarks[23]?.y ?? 0) + (worldLandmarks[24]?.y ?? 0)) * 0.5;
+    const mh3z = ((worldLandmarks[23]?.z ?? 0) + (worldLandmarks[24]?.z ?? 0)) * 0.5;
+    torsoLeanDeg = (Math.atan2(Math.hypot(ms3x - mh3x, ms3z - mh3z), Math.max(0.02, mh3y - ms3y)) * 180) / Math.PI;
+  } else {
+    const torsoDx = (midShoulder.x - midHip.x) * aspectRatio;
+    const torsoDy = midHip.y - midShoulder.y;
+    torsoLeanDeg = (Math.atan2(Math.abs(torsoDx), Math.max(0.02, torsoDy)) * 180) / Math.PI;
+  }
 
   if (exercise.id === 'dumbbell_curl') {
     if (torsoLeanDeg > 11) {
@@ -1511,10 +1575,24 @@ function evaluatePoseFrame(landmarks, exercise, aspectRatio = 1, prevSelectedSid
       frameIssues.push(`划船軀幹後仰過多，請挺胸維持直立回正約 ${adjustDeg}°`);
     }
   } else if (exercise.id === 'barbell_squat' || exercise.id === 'air_squat') {
-    if (torsoLeanDeg > 48) {
-      const adjustDeg = Math.max(8, Math.round(torsoLeanDeg - 36));
-      penalty += Math.min(24, (torsoLeanDeg - 44) * 2.0);
+    const noseY = landmarks[0]?.y ?? (midShoulder.y - 0.08);
+    const headDropped = noseY > midShoulder.y - 0.005;
+    const inSquatRange = primaryAngle < (exercise.targetAngles.startDeg - 20);
+    if (hasWorld3D && inSquatRange && headDropped && torsoLeanDeg > 32) {
+      const adjustDeg = Math.max(8, Math.round(torsoLeanDeg - 24));
+      penalty += 22;
+      frameIssues.push(`軀幹過度前傾且低頭拱背，請挺胸抬頭目視前方，將背部回正約 ${adjustDeg}°`);
+    } else if (torsoLeanDeg > (hasWorld3D ? 40 : 48)) {
+      const adjustDeg = Math.max(8, Math.round(torsoLeanDeg - (hasWorld3D ? 28 : 36)));
+      penalty += Math.min(24, (torsoLeanDeg - (hasWorld3D ? 36 : 44)) * 2.2);
       frameIssues.push(`軀幹前傾折腰過多，請挺胸抬高視線回正約 ${adjustDeg}°`);
+    }
+    // 偵測半蹲停滯／深度明顯不足且伴隨軀幹前傾拱背時，當幀立即提醒下蹲深度
+    const maxPeakAllowed = exercise.targetAngles.peakDeg + exercise.targetAngles.toleranceDeg;
+    if (hasWorld3D && penalty >= 18 && primaryAngle > maxPeakAllowed + 8 && primaryAngle < exercise.targetAngles.startDeg - 24) {
+      const shortfall = Math.max(10, Math.round(primaryAngle - exercise.targetAngles.peakDeg));
+      penalty += 16;
+      frameIssues.push(`下蹲深度不足（目前 ${Math.round(primaryAngle)}°），請再下蹲約 ${shortfall}° 至大腿平行地面`);
     }
   } else if (exercise.id === 'push_up') {
     const bodyLineDeg = computeJointAngleDeg(midShoulder, midHip, midAnkle, aspectRatio);
@@ -1528,12 +1606,20 @@ function evaluatePoseFrame(landmarks, exercise, aspectRatio = 1, prevSelectedSid
   const rawFrameScore = Math.max(35, 98.5 - penalty);
   const [formScorePct, formPenaltyPct] = toComplementaryPct(rawFrameScore);
 
-  const activeTriplet =
-    activeSide === 'left'
+  let activeTriplet;
+  if (use3DJointAngle) {
+    // 在斜側鏡頭畫面上，選取 2D 投影最貼近 3D 真實夾角的側面腿繪製角度扇形弧
+    activeTriplet = Math.abs(leftAngle2D - primaryAngle) <= Math.abs(rightAngle2D - primaryAngle)
       ? leftTriplet
-      : activeSide === 'right'
-        ? rightTriplet
-        : (visL >= visR ? leftTriplet : rightTriplet);
+      : rightTriplet;
+  } else {
+    activeTriplet =
+      activeSide === 'left'
+        ? leftTriplet
+        : activeSide === 'right'
+          ? rightTriplet
+          : (visL >= visR ? leftTriplet : rightTriplet);
+  }
 
   return {
     primaryAngleDeg: Number(primaryAngle.toFixed(1)),
@@ -1778,6 +1864,7 @@ export class PoseCoachEngine {
     this._phaseEnteredAtMs = now;
     this._repStartedAtMs = 0;
     this.lastLandmarks = null;
+    this._lastWorldLandmarks = null;
     this.currentFormScorePct = 95;
     this.currentFormPenaltyPct = 5;
     this.currentSymmetryPct = 97;
@@ -2200,6 +2287,7 @@ export class PoseCoachEngine {
 
       // 每 4 下穿插 1 下輕微姿勢偏差（第 4、8、12... 次嘗試）以展示即時糾正與無效次數攔截
       const isDeviationRep = attemptIndex % 4 === 3;
+      this._lastWorldLandmarks = null;
       landmarks = generateBiomechanicalLandmarks(this.exerciseId, progress, isDeviationRep, aspect);
     } else if (this.mode === 'camera') {
       landmarks = this._detectCameraLandmarks(nowMs, aspect);
@@ -2221,8 +2309,14 @@ export class PoseCoachEngine {
 
     this.lastLandmarks = filteredLandmarks;
 
-    // 5. 評估關節角度（雙側可見度自動擇優＋0.08 遲滯防閃跳）、對稱度與即時姿勢分數
-    const evalResult = evaluatePoseFrame(filteredLandmarks, this.exercise, aspect, this._activeSide);
+    // 5. 評估關節角度（雙側可見度自動擇優＋0.08 遲滯防閃跳＋3D 斜側防透視校正）、對稱度與即時姿勢分數
+    const evalResult = evaluatePoseFrame(
+      filteredLandmarks,
+      this.exercise,
+      aspect,
+      this._activeSide,
+      this.mode === 'camera' ? this._lastWorldLandmarks : null
+    );
     this._activeSide = evalResult.activeSide || 'both';
     this._activeSideLabel = evalResult.activeSideLabel || '雙側加權';
     this._occluded = Boolean(evalResult.occluded);
@@ -2301,6 +2395,8 @@ export class PoseCoachEngine {
       try {
         const result = this.poseLandmarker.detectForVideo(this.videoEl, nowMs);
         const rawLm = result?.landmarks?.[0];
+        const rawWorld = result?.worldLandmarks?.[0];
+        this._lastWorldLandmarks = Array.isArray(rawWorld) && rawWorld.length >= 29 ? rawWorld : null;
         if (Array.isArray(rawLm) && rawLm.length >= 29) {
           // 前鏡頭時同步將骨架 X 座標水平鏡像，對齊鏡像畫面
           if (this.facingMode === 'user') {
@@ -2321,6 +2417,7 @@ export class PoseCoachEngine {
     }
 
     // 完全離線無 CDN 模型時的內建生物力學骨架引導容錯
+    this._lastWorldLandmarks = null;
     const t = ((nowMs - this._demoStartMs) % this._demoCycleDurationMs) / this._demoCycleDurationMs;
     const p = 0.5 - 0.5 * Math.cos(t * Math.PI * 2);
     return generateBiomechanicalLandmarks(this.exerciseId, p, false, aspect);
@@ -2759,17 +2856,25 @@ export class PoseCoachEngine {
         ctx.stroke();
       }
 
-      // 繪製頭部圓環（以雙耳或鼻中心繪製立體頭廓，比單純臉部折線更乾淨好看）
+      // 繪製頭部圓環（真實相機模式採透明定位圈，避免遮擋人物臉部與視線方向）
       const nose = lm[0];
       if (nose) {
-        const headR = Math.max(12, Math.min(w, h) * 0.045);
+        const headR = Math.max(12, Math.min(w, h) * (this.mode === 'camera' ? 0.036 : 0.045));
         ctx.beginPath();
         ctx.arc(nose.x * w, nose.y * h, headR, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
-        ctx.fill();
-        ctx.lineWidth = lineScale * 1.2;
-        ctx.strokeStyle = borderColor;
-        ctx.stroke();
+        if (this.mode === 'camera') {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.06)';
+          ctx.fill();
+          ctx.lineWidth = lineScale * 0.9;
+          ctx.strokeStyle = `${borderColor}cc`;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+          ctx.fill();
+          ctx.lineWidth = lineScale * 1.2;
+          ctx.strokeStyle = borderColor;
+          ctx.stroke();
+        }
       }
 
       // 關節節點

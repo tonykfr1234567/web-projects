@@ -221,6 +221,29 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
+.hud-chip.pose-ok {
+  border-color: rgba(52, 211, 153, 0.7);
+  background: rgba(16, 48, 38, 0.78);
+}
+
+.hud-chip.pose-ok strong {
+  color: #34d399;
+}
+
+.hud-chip.pose-fix {
+  border-color: rgba(248, 113, 113, 0.8);
+  background: rgba(66, 20, 24, 0.82);
+}
+
+.hud-chip.pose-fix strong {
+  color: #fca5a5;
+}
+
+.coach-card.pose-warn {
+  border-color: rgba(248, 113, 113, 0.82);
+  background: rgba(48, 16, 20, 0.84);
+}
+
 .score-ring-box {
   display: flex;
   flex-direction: column;
@@ -417,14 +440,15 @@ html, body {
 }
 
 .coach-headline {
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #ffffff;
-  line-height: 1.28;
-  letter-spacing: 0.2px;
-  white-space: nowrap;
+  line-height: 1.32;
+  letter-spacing: 0.15px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .coach-subline {

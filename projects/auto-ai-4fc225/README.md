@@ -1,76 +1,76 @@
-# 光影導師 AI Camera Coach v5.1 — 智慧攝影機位、擺姿骨架、光線測光與全參數引導 App
+# 光影導師 AI Camera Coach v6.0 — 即時 33 點人體骨架抓錯修正、光線測光與全參數智慧相機
 
-- **Android APK 直接下載（GitHub Release v5.1.0）**：**[ai-camera-coach-v5.1.apk](https://github.com/tonykfr1234567/ai-camera-coach/releases/tag/v5.1.0)**（已內建系統相簿上傳 `onShowFileChooser`、`MediaStore` 原生儲存成片至相簿 `Pictures/AICameraCoach` 與相機權限同意後自動恢復取景）
-- **全球 5G／免安裝正式加密直連網址**：**https://ai-camera-coach.pages.dev**（iPhone Safari 與 Android Chrome 點開即可開啟相機與陀螺儀，點「分享 → 加入主畫面」即變身全螢幕無邊框相機 App）
-- **核心成果與量化規格**：整合 **2 套視覺引擎**（本機端 `60fps` 零額度即時測光陀螺儀追蹤 ＋ 按需觸發的 Gemini `v1` 多模態大師診斷）、**7 套專業擴增實境（Augmented Reality，AR）構圖方案**、**8 組模特兒發光擺姿骨架模版**、**全套攝影機核心參數即時推算與控制**（光圈景深 `f/1.4~f/16`、焦段、曝光補償 EV、感光度 ISO、快門速度、白平衡色溫 WB、MF 峰值對焦、過曝斑馬紋、暖膚柔光補光環、對準自動倒數 3 秒快門）與 **雙軌跨平台架構**（PWA 免安裝網頁版 ＋ Android WebView APK 原生包裝版／Flutter `Camera2`／`AVFoundation` 硬體控參架構）。
+- **Android APK 一鍵下載（GitHub Release `v6.0.0`）**：**https://github.com/tonykfr1234567/ai-camera-coach/releases/latest**
+- **iPhone / Android 全球 5G 免安裝直連網址**：**https://ai-camera-coach.pages.dev**（iPhone Safari 開啟後點「分享 → 加入主畫面」即變身全螢幕無邊框相機 App）
+- **核心量化規格**：本機零額度 **MediaPipe 33 點人體關節即時追蹤引擎**（自動判定姿勢對錯、紅／綠骨骼批改＋黃色方向箭頭＋語音口令修正）＋ **`60fps` RGB 直方圖逆光測光與陀螺儀水平導引** ＋ **按需觸發 Gemini `v1` 視覺大師診斷** ＋ **7 大專業相機設定（光圈 `f/1.4~f/16`、EV、ISO、快門、色溫 WB、底片色調、機位校正）**。
+
+![v6.0 實景人物實測三連拍：即時 33 點抓錯提醒 → 修正全綠鎖定 → 大師成片直出](./docs/guide_images/v6_00_before_after_showcase.png)
+
+---
+
+## 一、相機真的能對人即時抓捕動作、判斷對錯並提醒修正嗎？（前因 → 對策 → 成果）
+
+**答案：v6.0 正式支援 100% 即時真人 33 點骨架抓捕與自動動作修正！**
+
+1. **即時抓捕 33 個人體關節點，毫秒級批改姿勢對錯（零雲端額度消耗）**
+   - **前因**：傳統相機輔助只有靜態虛線框，看不出來被拍的人是不是「雙肩死板正對鏡頭顯寬」或「雙手直挺挺貼大腿像證件照」。
+   - **對策**：v6.0 內建手機端零額度 **MediaPipe Pose Landmarker 33 點人體骨架引擎（`js/pose_engine.js`）**，對準真人鏡頭即刻即時抓出頭、雙肩、雙肘、雙腕、雙髖、雙膝、雙踝座標，動態計算肩膀側轉角度、手肘自然曲線、臉部黃金站位與腿部延伸比例。
+   - **成果**：做對的部位亮**翡翠綠關節**；有待修正的部位亮**橘紅呼吸警示圈＋黃色修正方向箭頭**（如「側身 30°」、「手收腰前」、「自然交疊」），下方毛玻璃卡片立即跳出大白話修正口令（開啟右上 `🔊 語音` 會直接唸出來讓被拍的人照做！）。
+
+2. **機位高度陀螺儀 ＋ 光線測光直方圖 ＋ 全套 7 大相機參數一鍵到位**
+   - **前因**：就算動作擺好了，掌鏡者站著俯拍一樣會把人拍矮，遇到逆光或室內黃光也很容易臉黑或高光過曝。
+   - **對策**：同步讀取手機慣性測量單元（Inertial Measurement Unit，IMU，偵測俯仰與歪斜的陀螺儀）與 256 階 RGB 直方圖，自動推導最佳光圈、曝光補償 EV、感光度 ISO、安全快門與白平衡色溫 K 值，按一下 **`⚡ 一鍵套用`** 直接鎖定。
+   - **成果**：只有當 **「機位水平＋人物姿勢＋光影構圖」全部達標** 時，取景框與快門鍵才會亮起**翡翠綠最佳快門**（可開啟 `⏱️ 對準自拍` 自動倒數 3 秒按快門）。
+
+---
+
+## 二、實際 APP 操作手法逐步圖解（以實景人物示範）
+
+### 步驟 1：打開 App 對準人物 → AI 即時抓出 33 點骨架與動作錯誤
+
+![步驟 1：即時抓 33 點骨架抓錯並提醒修正](./docs/guide_images/v6_01_before_pose_detect_fix.png)
+
+- **操作手法**：
+  1. 確認頂部 **`🧍 抓骨架`** 為綠燈開啟狀態（預設已自動開啟），建議同步點亮 **`🔊 語音`** 讓手機直接唸出口令給被拍的人聽。
+  2. 左下點擊 **`📐 三分法人像站位`** 選好拍攝題材（人像、逆光特寫、全身顯高、街景、美食等），按 **`🕺 擺姿`** 可切換 8 組參考姿態。
+  3. 鏡頭對準人物後，若被攝者像上圖一樣「正對鏡頭、雙手直貼大腿」，App 會立刻在畫面上將雙肩與雙臂標為**橘紅警示關節**、畫出 **「側身 30°／手收腰前／自然交疊」黃色導引箭頭**，左上角顯示 `⚠️ 待修正 2 處`，下方毛玻璃紅框直接給出白話修正口令。
+
+---
+
+### 步驟 2：模特兒照口令修正姿勢 ＋ 掌鏡者回正機位 → 全身轉翡翠綠完美鎖定！
+
+![步驟 2：照口令修正後全身關節轉翡翠綠鎖定](./docs/guide_images/v6_02_after_pose_perfect_green.png)
+
+- **操作手法**：
+  1. 被攝者照著口令「身體微側 30° 靠向欄杆、雙手自然交疊於腰前、下巴微收迎向陽光」，畫面上的 33 點骨架瞬間全部轉為**翡翠綠**，左上角跳出 **`✅ 姿勢正確（98 分）`**！
+  2. 掌鏡者盯著毛玻璃卡片左側的手機水平框微微蹲低對準 `+4° / 水平 0°`，並點一下 **`⚡ 一鍵套用`**，自動鎖定 AI 推薦的 `f/1.8`、曝光 EV、ISO 與色溫。
+  3. 整圈取景框與底部快門亮起**翡翠綠「最佳快門」**，按下快門（或開啟 `⏱️ 對準自拍` 等 3 秒自動拍）即刻定格！
+
+---
+
+### 步驟 3：拍後四維度評分、一鍵大師精修調色與直接存入相簿
+
+![步驟 3：拍後四維度評分、大師精修調色與白邊相框成片](./docs/guide_images/v6_03_master_framed_result.png)
+
+- **操作手法**：
+  1. 按下快門後點擊左下角作品縮圖，系統自動結算 **水平機位／構圖張力／曝光層次／光影氛圍** 4 維度分數。
+  2. 勾選 **`✨ 一鍵大師精修調色`** 與 **`白邊參數相框`**，即可預覽附帶真實等效焦段、光圈、快門、ISO 與色溫的雜誌級相框成片。
+  3. 按 **`⬇️ 儲存成片`**（Android APK 版會直接呼叫系統 `MediaStore` 存入手機相簿），若想用單眼或原廠相機拍高畫質原圖，也可點右上 **`複製參數`** 一秒照抄。
+
+---
+
+### 步驟 4：iPhone 與 Android 快速安裝方式（雙條碼控制台）
+
+![步驟 4：全球 5G 直連、本機區網雙條碼與 APK 安裝導引](./docs/guide_images/05_dual_qr_console.png)
+
+- **Android 使用者**：前往 [GitHub Release 最新版](https://github.com/tonykfr1234567/ai-camera-coach/releases/latest) 直接下載安裝 `.apk`（內建相機權限恢復、相簿選圖與 `MediaStore` 存檔橋接）。
+- **iPhone 使用者**：掃描上圖左側條碼或開啟 **https://ai-camera-coach.pages.dev** → 點 Safari 底部 **「分享 → 加入主畫面」** 即可全螢幕使用。
+- **本機離線區網模式**：在電腦雙擊 `INSTALL.bat` 自動簽發區網自簽 HTTPS 憑證並開啟雙條碼控制台（無外網純內網環境亦可拍照測試）。
+
+---
+
+## 三、`n8n × Notion` 雙引擎系統架構圖與開源參考
 
 ![雙引擎與雙軌架構流程圖](./assets/architecture_flow_n8n_notion.svg)
 
----
-
-## 一、GitHub 開源優化項目對照表
-
-完整調研清單請參閱 [GITHUB_REFERENCES.md](./GITHUB_REFERENCES.md)，本版已吸收以下開源專案的設計精華：
-
-| 開源參考專案 | 借鏡與優化內容 |
-| :--- | :--- |
-| `jellydn/ai-photo-coach` | 構圖即時引導卡片、拍後量化評分與 Gemini 多模態診斷互動流程 |
-| `Aman451645/LumenFilm` | 電影膠片色調預設與白邊相框成片水印（真實 `mm / f/ / 快門 / ISO / EV / K`） |
-| `OpenMotionFX/OpenCamera` | 專業手動參數控制艙邏輯（ISO、快門、EV、色溫 WB 與硬體約束回寫） |
-| `Kenneth-Cho-InfoSec/Optics` | MF 峰值對焦邊緣偵測、高光過曝斑馬紋視覺提醒與等寬數字 `tabular-nums` 防抖動排版 |
-| `Apparence-io/camera_awesome` | Android 原生權限請求、媒體儲存橋接與跨平台相機生命週期設計 |
-| `slaycamera/composition-guides` | 7 套 AR 構圖導引線與 8 組發光擺姿骨架疊層 |
-
----
-
-## 二、圖文並茂實機操作手法（5 張完整無裁切教學截圖）
-
-### 步驟 1：主取景器全貌與 ①～⑤ 操作步驟總覽
-![主取景器全貌與操作步驟總覽](./docs/guide_images/01_main_steps_annotated.png)
-- **① 頂部工具列**：左上膠囊切換 AI 攝影師風格；右上依序開關 **語音口令**、**MF 峰值對焦**、**過曝斑馬紋**、**暖膚柔光補光環** 與 **模擬實景／上傳照片**。
-- **② 中央毛玻璃機位卡片**：即時顯示構圖光影分數、RGB 直方圖、俯仰／水平角度與建議參數。
-- **③ 構圖與擺姿快捷列**：切換構圖方案、循環 8 組擺姿骨架、開啟對準綠框自動 3 秒倒數自拍，或按 **`⚡ 一鍵套用`** 直接套用推薦值。
-- **④ 底部 7 大參數控制艙**：點擊 `光圈 f/`、`曝光 EV`、`感光 ISO`、`快門 S`、`色溫 WB`、`色調` 或 `機位` 展開微調滑桿。
-- **⑤ 底部快門列**：左下開啟拍後評分相簿、中央快門拍照、右下切換前後鏡頭。
-
-### 步驟 2：機位對準綠框＋模特兒擺姿骨架＋MF 峰值對焦與暖膚補光環
-![機位對準與峰值對焦操作手法](./docs/guide_images/02_pose_level_peaking.png)
-- 開啟 **峰值對焦** 後，畫面合焦清晰邊緣會即時描出翡翠綠線，方便判斷主體是否準焦。
-- 開啟 **暖膚補光環** 後，螢幕四周亮起柔光補光框，暗光或逆光人像可立即補亮膚色。
-- 點擊 **擺姿** 循環切換 8 組半透明發光骨架模版，被攝者可直接照著站姿擺拍。
-
-### 步驟 3：7 大參數微調與「✨ AI 大師」現場光影＋3 步擺姿診斷
-![7 大參數微調與 AI 大師診斷](./docs/guide_images/03_pro_params_and_ai_master.png)
-- 點擊底部任一參數格即可展開微調滑桿，或直接點擊吸附綠字「薦」最佳刻度。
-- 按下 **「✨ AI 大師」** 進行按需多模態診斷，清楚說明現場光影 **前因（為何欠曝／過曝或角度偏高）→ 對策（參數調整建議）→ 3 步擺姿引導**。
-
-### 步驟 4：拍後 4 維度評分卡＋一鍵複製參數＋大師精修白邊相框
-![拍後 4 維度評分卡與大師精修](./docs/guide_images/04_post_shot_review_enhance.png)
-- 拍照完成後自動計算 **機位、構圖、曝光、光影** 4 大維度分數。
-- 可切換 **白邊相框水印** 與 **一鍵大師精修調色**，並支援一鍵複製原廠相機參數；在 Android APK 版中點擊下載會透過原生 `AndroidBridge` 直接存入手機相簿 `Pictures/AICameraCoach`。
-
-### 步驟 5：全球 5G 直連與區網 HTTPS 雙條碼控制台
-![全球 5G 直連與區網 HTTPS 雙條碼控制台](./docs/guide_images/05_dual_qr_console.png)
-- 出門在外直接掃描左側 **Cloudflare Pages 正式網址（`https://ai-camera-coach.pages.dev`）** 或下載 **Android APK（`v5.1.0`）**。
-- 無外網純區域網路環境下，雙擊 `INSTALL.bat` 啟動 `tools/https_lan_server.py`，即可掃描右側區網 HTTPS 條碼使用。
-
----
-
-## 三、v5.1 Android APK 強化重點
-
-1. **支援系統相簿選圖上傳（`onShowFileChooser`）**：在 APK WebView 內點擊上傳照片可直接開啟系統相簿選取圖片進行光影分析。
-2. **原生 `MediaStore` 儲存成片至相簿（`@JavascriptInterface`）**：下載鍵偵測到 `window.AndroidBridge.saveImageToGallery` 時，直接將 JPEG 寫入 `Pictures/AICameraCoach` 並顯示提示 Toast（Android 9 以下相容 `WRITE_EXTERNAL_STORAGE`）。
-3. **相機權限同意後自動恢復取景（`onRequestPermissionsResult`）**：首次開啟允許相機權限後自動呼叫 `window.__onCameraPermissionGranted()` 恢復即時鏡頭預覽，無須手動重開 App。
-
----
-
-## 四、雙軌目錄結構說明
-
-| 路徑 | 用途說明 |
-| :--- | :--- |
-| `./index.html`、`./css/`、`./js/`、`./sw.js` | **第一軌：PWA v5.1 跨平台智慧相機**（快取版本 `ai-camera-coach-v5.1`） |
-| `./.github/workflows/build-apk.yml` | **Android APK 雲端自動化建置工作流**（產出 `ai-camera-coach-v5.1.apk`） |
-| `./docs/guide_images/` | **5 張完整無裁切繁體中文操作教學截圖** |
-| `./INSTALL.bat`、`./tools/https_lan_server.py` | **一鍵安裝與雙條碼控制台** |
-| `./wrangler.jsonc` | **Cloudflare 零機密靜態部署設定** |
-| `./native-flutter/` | **第二軌：Flutter 原生硬體控參完整架構** |
+完整 GitHub 開源攝影優化對照表請參閱 [GITHUB_REFERENCES.md](./GITHUB_REFERENCES.md)；原生硬體直控 CMOS 雙平台架構（Android `Camera2` ＋ iOS `AVFoundation`）位於 `./native-flutter/`。

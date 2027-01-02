@@ -11,6 +11,7 @@ import {
 } from './presets.js';
 import { LocalVisionCoachEngine } from './vision_engine.js';
 import { runAiMasterDiagnosis } from './gemini_coach.js';
+import { RealtimePoseCoachEngine, drawDetectedPoseOverlay } from './pose_engine.js';
 
 const STORAGE_KEY_API = 'ai_camera_coach_gemini_key';
 const STORAGE_KEY_MODEL = 'ai_camera_coach_gemini_model';
@@ -40,6 +41,7 @@ const state = {
   aspect: '3:4',
 
   // 專業輔助開關
+  poseTrackOn: true,
   peakingOn: false,
   zebraOn: false,
   fillLightOn: false,
@@ -57,6 +59,7 @@ const state = {
   imu: { pitch: 0.0, roll: 0.0 },
 
   latestTelemetry: null,
+  latestPoseResult: null,
   latestAiReport: null,
   lastCapturedRawCanvas: null,
   lastCapturedMeta: null,
@@ -65,6 +68,7 @@ const state = {
 };
 
 const visionEngine = new LocalVisionCoachEngine();
+const poseEngine = new RealtimePoseCoachEngine();
 
 const el = {
   viewportFrame: document.getElementById('viewportFrame'),
@@ -80,6 +84,7 @@ const el = {
 
   personaBtn: document.getElementById('personaBtn'),
   personaLabel: document.getElementById('personaLabel'),
+  poseTrackBtn: document.getElementById('poseTrackBtn'),
   voiceBtn: document.getElementById('voiceBtn'),
   peakingBtn: document.getElementById('peakingBtn'),
   zebraBtn: document.getElementById('zebraBtn'),
@@ -91,6 +96,8 @@ const el = {
   lightStatusText: document.getElementById('lightStatusText'),
   imuReadout: document.getElementById('imuReadout'),
   poseChipLabel: document.getElementById('poseChipLabel'),
+  poseAiBadge: document.getElementById('poseAiBadge'),
+  poseAiStatusText: document.getElementById('poseAiStatusText'),
   scoreNum: document.getElementById('scoreNum'),
 
   coachCard: document.getElementById('coachCard'),
@@ -591,8 +598,11 @@ function renderArOverlay(telemetry, timeMs) {
     ctx.setLineDash([]);
   }
 
-  // 2. 繪製模特兒擺姿 AR 骨架模版 (Pose Ghost Overlay)
+  // 2. 繪製模特兒擺姿 AR 骨架模版 (Pose Ghost Overlay) + 真實 33 點人體關節對錯標記
   drawPoseSkeletonOverlay(ctx, w, h, scheme.anchor, currentPose(), isAligned);
+  if (state.poseTrackOn && state.latestPoseResult && state.latestPoseResult.detected) {
+    drawDetectedPoseOverlay(ctx, w, h, state.latestPoseResult, timeMs);
+  }
 
   // 3. 中央電子陀螺儀水平準星
   const cx = w * 0.5;
@@ -740,29 +750,68 @@ function syncHudAndDeck(telemetry, nowMs) {
   el.lightStatusText.textContent = telemetry.lightDirection;
   el.imuReadout.textContent = `${state.imu.pitch >= 0 ? '+' : ''}${state.imu.pitch.toFixed(1)}° · 水平 ${state.imu.roll.toFixed(1)}°`;
   el.poseChipLabel.textContent = currentPose().name;
-  el.scoreNum.textContent = String(telemetry.score);
+
+  // 整合即時 33 點人體骨架對錯判定（優先提醒修正錯誤動作）
+  const pr = state.poseTrackOn ? state.latestPoseResult : null;
+  let combinedScore = telemetry.score;
+  let finalAligned = telemetry.aligned;
+  let finalHeadline = telemetry.headline;
+  let finalSubline = telemetry.subline;
+  let hasPoseIssue = false;
+
+  if (el.poseAiBadge && el.poseAiStatusText) {
+    el.poseAiBadge.classList.remove('pose-ok', 'pose-fix');
+    if (!state.poseTrackOn) {
+      el.poseAiStatusText.textContent = '已暫停骨架追蹤';
+    } else if (poseEngine.status === 'loading' || poseEngine.status === 'idle') {
+      el.poseAiStatusText.textContent = '載入 33 點骨架...';
+    } else if (poseEngine.status === 'fallback') {
+      el.poseAiStatusText.textContent = '離線輪廓重心模式';
+    } else if (pr && pr.detected) {
+      el.poseAiStatusText.textContent = pr.statusLabel;
+      el.poseAiBadge.classList.add(pr.isCorrect ? 'pose-ok' : 'pose-fix');
+      combinedScore = Math.round(telemetry.score * 0.45 + pr.poseScore * 0.55);
+      if (!pr.isCorrect) {
+        hasPoseIssue = true;
+        finalAligned = false;
+        finalHeadline = pr.primaryCorrection;
+        finalSubline = pr.issues.length > 1
+          ? `同時建議：${pr.issues[1].msg}`
+          : telemetry.subline;
+      } else if (telemetry.aligned) {
+        finalAligned = true;
+        finalHeadline = '✅ 機位與人物動作完美達標！穩住按快門';
+        finalSubline = `${pr.goodChecks.slice(0, 2).join(' · ')}`;
+      }
+    } else {
+      el.poseAiStatusText.textContent = '等待人物進入畫面';
+    }
+  }
+
+  el.scoreNum.textContent = String(combinedScore);
 
   const dy = Math.max(-10, Math.min(10, (state.imu.pitch - scheme.targetPitch) * 0.8));
   const rot = Math.max(-22, Math.min(22, -state.imu.roll));
   el.levelMovingPhone.style.transform = `translateY(${dy.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
 
-  el.coachCard.classList.toggle('aligned', telemetry.aligned);
-  el.viewportFrame.classList.toggle('perfect-lock', telemetry.aligned);
-  el.shutterBtn.classList.toggle('ready-green', telemetry.aligned);
-  el.shutterInnerText.textContent = telemetry.aligned ? '最佳快門' : '快門';
-  el.coachStateBadge.textContent = telemetry.aligned ? '完美鎖定' : '即時引導';
-  el.coachHeadline.textContent = telemetry.headline;
-  el.coachSubline.textContent = telemetry.subline;
+  el.coachCard.classList.toggle('aligned', finalAligned);
+  el.coachCard.classList.toggle('pose-warn', hasPoseIssue);
+  el.viewportFrame.classList.toggle('perfect-lock', finalAligned);
+  el.shutterBtn.classList.toggle('ready-green', finalAligned);
+  el.shutterInnerText.textContent = finalAligned ? '最佳快門' : '快門';
+  el.coachStateBadge.textContent = finalAligned ? '完美鎖定' : (hasPoseIssue ? '動作修正' : '即時引導');
+  el.coachHeadline.textContent = finalHeadline;
+  el.coachSubline.textContent = finalSubline;
 
-  handleAutoShutterCheck(telemetry, nowMs);
+  handleAutoShutterCheck({ ...telemetry, aligned: finalAligned }, nowMs);
 
   if (state.voiceOn && 'speechSynthesis' in window) {
     const wallNow = Date.now();
-    if (telemetry.headline !== state.lastSpokenText && wallNow - state.lastSpokenAt > 4500) {
-      state.lastSpokenText = telemetry.headline;
+    if (finalHeadline !== state.lastSpokenText && wallNow - state.lastSpokenAt > 4500) {
+      state.lastSpokenText = finalHeadline;
       state.lastSpokenAt = wallNow;
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(telemetry.headline);
+      const utter = new SpeechSynthesisUtterance(finalHeadline);
       utter.lang = 'zh-TW';
       utter.rate = 1.08;
       window.speechSynthesis.speak(utter);
@@ -816,6 +865,14 @@ function syncHudAndDeck(telemetry, nowMs) {
 let frameCount = 0;
 function mainLoop(timeMs) {
   renderProcessedFrame(timeMs);
+  if (state.poseTrackOn) {
+    state.latestPoseResult = poseEngine.evaluateFrame(
+      sourceBufferCanvas,
+      currentScheme(),
+      currentPose().id,
+      timeMs
+    );
+  }
   if (frameCount % 2 === 0 || !state.latestTelemetry) {
     state.latestTelemetry = visionEngine.analyzeFrame(
       sourceBufferCanvas,
@@ -823,6 +880,9 @@ function mainLoop(timeMs) {
       state.imu,
       state.spotPoint
     );
+    if (state.poseTrackOn && state.latestPoseResult && state.latestPoseResult.detected && state.latestPoseResult.bodyAnchor) {
+      state.latestTelemetry.subjectPos = state.latestPoseResult.bodyAnchor;
+    }
     visionEngine.drawHistogram(el.histogramCanvas, state.latestTelemetry.histograms);
     syncHudAndDeck(state.latestTelemetry, timeMs);
   }
@@ -939,7 +999,10 @@ function applyAllRecommendedParams() {
   state.iso = rec.iso;
   state.shutter = rec.shutter;
   state.wb = rec.wb;
-  state.zoom = rec.zoom;
+  // 僅於真實鏡頭模式自動切換焦段，避免對已匯入練習的構圖照進行二次裁切
+  if (state.mode === 'camera') {
+    state.zoom = rec.zoom;
+  }
   state.filterId = rec.filter;
   applyHardwareConstraintsIfSupported();
 
@@ -1442,6 +1505,14 @@ function bindEvents() {
     reader.readAsDataURL(file);
   });
 
+  if (el.poseTrackBtn) {
+    el.poseTrackBtn.addEventListener('click', () => {
+      state.poseTrackOn = !state.poseTrackOn;
+      el.poseTrackBtn.classList.toggle('active', state.poseTrackOn);
+      if (state.poseTrackOn && poseEngine.status === 'idle') poseEngine.init();
+    });
+  }
+
   el.requestGyroPermBtn.addEventListener('click', enableHardwareGyro);
 
   document.querySelectorAll('[data-close]').forEach((btn) => {
@@ -1459,6 +1530,7 @@ function bindEvents() {
 selectScheme(0);
 bindEvents();
 enableHardwareGyro();
+poseEngine.init();
 initCamera('environment');
 requestAnimationFrame(mainLoop);
 

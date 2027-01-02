@@ -24,6 +24,7 @@
       </button>
 
       <div class="top-actions">
+        <button id="poseTrackBtn" class="icon-btn active" type="button" title="即時抓捕人體 33 點骨架並提醒修正動作">🧍 抓骨架</button>
         <button id="voiceBtn" class="icon-btn" type="button" title="語音口令導引">🔊 語音</button>
         <button id="peakingBtn" class="icon-btn" type="button" title="MF 峰值對焦清晰邊緣綠線">🎯 峰值</button>
         <button id="zebraBtn" class="icon-btn" type="button" title="高光過曝斑馬紋警示">🦓 過曝</button>
@@ -68,6 +69,10 @@
             <div class="hud-chip" id="poseHintChip">
               <span>🕺 擺姿</span>
               <strong id="poseChipLabel">側靠回眸</strong>
+            </div>
+            <div class="hud-chip" id="poseAiBadge">
+              <span>🧍 AI 抓姿</span>
+              <strong id="poseAiStatusText">載入 33 點骨架...</strong>
             </div>
           </div>
 
